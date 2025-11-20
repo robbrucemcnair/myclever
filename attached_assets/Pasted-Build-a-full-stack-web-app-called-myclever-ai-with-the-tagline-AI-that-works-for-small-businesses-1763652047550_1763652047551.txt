@@ -1,0 +1,145 @@
+Build a full stack web app called “myclever.ai” with the tagline “AI that works for small businesses”.
+
+Goal of the product:
+A goal driven decision engine for small businesses. Users:
+1) Sign up and log in
+2) Set a business goal such as “Increase profit by 15 percent by Q2”
+3) Optionally connect apps like Xero, Sage, HubSpot and Shopify
+4) Click “Analyse my business”
+5) Get an AI generated summary plus a small list of clear, prioritised actions, each with evidence.
+
+Tech stack:
+- Front end: React + TypeScript SPA, using a clean component structure
+- Back end: Node + Express API
+- Database: PostgreSQL via an ORM (Prisma is fine)
+- AI: OpenAI API using gpt 4o mini by default, with API key read from an environment variable OPENAI_API_KEY
+- Auth: Email + password auth with JWT sessions
+
+Project structure:
+- /client for the React app
+- /server for the Node/Express API
+- Shared TypeScript types for key entities such as User, Workspace, Goal, IntegrationConnection, Insight and ActionItem.
+
+Core data model:
+- User: id, name, email, password hash, createdAt
+- Workspace: id, name, ownerId, createdAt
+- WorkspaceMember: id, workspaceId, userId, role
+- Goal: id, workspaceId, title, description, targetMetric, targetValue, targetDate, status
+- IntegrationConnection: id, workspaceId, provider (xero, sage, hubspot, shopify, mailchimp), status (connected, disconnected), createdAt, updatedAt, accessToken (string), refreshToken, expiresAt
+- Insight: id, workspaceId, goalId, summary (text), priorityScore (number), createdAt
+- ActionItem: id, insightId, title, description, impact (high/medium/low), effort (high/medium/low), evidence (text), status (todo, in_progress, done)
+Seed the database with one demo workspace and a couple of demo goals and insights so the app works immediately in “demo mode” even before real users sign up.
+
+Auth flows:
+- Implement backend routes for:
+  - POST /api/auth/register
+  - POST /api/auth/login
+  - GET /api/auth/me
+- Use JWT stored in http only cookies.
+- Protect all workspace, goal, insight and integration routes so they require a valid JWT and are scoped by workspaceId.
+- On the client side, create a simple auth context that stores the current user and workspace and redirects unauthenticated users to the login page.
+
+Pages and routes (front end):
+1) Public landing page “/”
+   - Hero section with copy:
+     - Headline: “AI that works for small businesses”
+     - Subheadline: “Turn your goals and data into clear priorities in under a minute.”
+     - Call to action buttons: “Start free” (goes to /signup) and “Try live demo” (goes to /demo)
+   - Three simple feature blocks:
+     - “Set your goal” – explain the user types a plain English goal.
+     - “Connect your tools” – Xero, Sage, HubSpot, Shopify icons.
+     - “Get your next 3 to 5 actions” – explain that it outputs prioritised actions, not dashboards.
+2) Signup page “/signup”
+   - Form fields: name, email, password, confirm password.
+   - On submit call POST /api/auth/register then log the user in and create a default workspace with their company name.
+3) Login page “/login”
+   - Email + password login that calls POST /api/auth/login.
+4) Dashboard page “/app”
+   - Top navigation with:
+     - Logo and title “myclever.ai”
+     - Links: “Goals”, “Insights”, “Connections”, “Account”, “Demo data toggle”.
+   - Main content:
+     - A panel showing the current primary goal with ability to edit title, description, target metric, target value and target date.
+     - A “Run analysis” button.
+     - Below that, show the latest Insight for this goal:
+       - Summary text at the top.
+       - A list of ActionItems as cards with:
+         - title
+         - short description
+         - impact and effort tags
+         - evidence text in a smaller font
+         - status pill with a button to mark as done.
+5) Goals page “/app/goals”
+   - Table of all goals for the workspace.
+   - Button to add a new goal.
+6) Connections page “/app/connections”
+   - Show tiles for Xero, Sage, HubSpot, Shopify and Mailchimp.
+   - Each tile shows:
+     - Provider logo
+     - Status badge “Connected” or “Not connected”
+     - Button “Connect” or “Disconnect”.
+   - For now, implement the “Connect” action with a fake OAuth flow:
+     - Clicking “Connect” calls POST /api/integrations/:provider/connect
+     - The server should generate and store a mock accessToken like “demo_token_{provider}” and set status = “connected”.
+     - Expose a clear TODO comment in the code in these handlers that explains where to plug in real OAuth later.
+7) Insights page “/app/insights”
+   - List of all Insights for the workspace ordered by createdAt desc.
+   - Each item shows goal title, summary, priorityScore and a “View actions” button that opens a detail view.
+
+AI analysis endpoint:
+- Implement a backend route POST /api/analyse that accepts:
+  - workspaceId
+  - goalId
+- The server should:
+  1) Look up the goal and any IntegrationConnection records for that workspace.
+  2) Prepare a small JSON object with:
+     - goal description and target
+     - a list of connected providers, for example ["xero","sage"].
+     - some mock KPI numbers (hard code for now, such as revenue, margin, overdue invoices, pipeline value).
+  3) Call the OpenAI API with a system prompt that explains:
+     - You are an SME decision engine.
+     - You must return a strict JSON object with:
+       {
+         "summary": string,
+         "priorityScore": number between 1 and 100,
+         "actions": [
+           {
+             "title": string,
+             "description": string,
+             "impact": "high" | "medium" | "low",
+             "effort": "high" | "medium" | "low",
+             "evidence": string
+           },
+           ...
+         ]
+       }
+  4) Parse and validate the JSON.
+  5) Create an Insight record and related ActionItem records in the database.
+  6) Return the saved Insight plus its actions to the client.
+
+Demo mode:
+- Add a “Try demo” button on the landing page that:
+  - logs in as a special demo user
+  - loads the seeded demo workspace, goals and insights
+  - allows people to click “Run analysis” which still calls the AI endpoint with mock KPI data.
+- For demo mode, it is fine if changes are not persisted forever. A simple reset on server restart is acceptable.
+
+UX requirements:
+- Keep the design clean and minimal, use a neutral blue and navy colour palette.
+- Make everything responsive so it works on desktop and mobile.
+- Use a simple layout: sidebar or topbar navigation, cards for content.
+- Show loading spinners and basic error messages for all async actions.
+
+Developer experience:
+- Provide a README that explains:
+  - How to run the client and server locally.
+  - Required environment variables: DATABASE_URL, OPENAI_API_KEY, JWT_SECRET.
+  - Where to plug in real OAuth credentials for Xero, Sage, HubSpot and Shopify.
+- Add clear TODO comments where real financial or CRM data should be pulled once those APIs are wired up.
+
+The result should be a working prototype where:
+- New users can sign up and log in.
+- They can create and edit goals.
+- They can click “Run analysis” to get AI generated priorities and actions based on their goal and mock KPI data.
+- They can click “Connect” on each provider to simulate an integration and see the status change to Connected.
+- Visitors can use a demo account to try the product without signing up.
