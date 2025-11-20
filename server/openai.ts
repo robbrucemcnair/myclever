@@ -1,0 +1,111 @@
+// Referenced from javascript_openai blueprint
+import OpenAI from "openai";
+
+// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+let openai: OpenAI | null = null;
+
+function getOpenAIClient(): OpenAI {
+  if (!openai) {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error("OPENAI_API_KEY environment variable is not set. Please add your OpenAI API key to use AI analysis features.");
+    }
+    openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return openai;
+}
+
+export interface AnalysisInput {
+  goalDescription: string;
+  goalTarget: string;
+  connectedProviders: string[];
+  mockKPIs: {
+    revenue: string;
+    margin: string;
+    overdueInvoices: number;
+    pipelineValue: string;
+    customerCount: number;
+  };
+}
+
+export interface AnalysisOutput {
+  summary: string;
+  priorityScore: number;
+  actions: Array<{
+    title: string;
+    description: string;
+    impact: "high" | "medium" | "low";
+    effort: "high" | "medium" | "low";
+    evidence: string;
+  }>;
+}
+
+export async function analyzeGoal(input: AnalysisInput): Promise<AnalysisOutput> {
+  const systemPrompt = `You are an expert SME (Small & Medium Enterprise) business advisor and decision engine. 
+Your role is to analyze business goals and data to provide clear, actionable insights.
+
+You must return a strict JSON object with this exact structure:
+{
+  "summary": "A clear 2-3 sentence summary of the key insights",
+  "priorityScore": <number between 1-100>,
+  "actions": [
+    {
+      "title": "Clear, action-oriented title",
+      "description": "Specific description of what to do",
+      "impact": "high" | "medium" | "low",
+      "effort": "high" | "medium" | "low",
+      "evidence": "Data-backed reasoning for this action"
+    }
+  ]
+}
+
+Provide 3-5 prioritized actions. Focus on practical, implementable steps that directly support the goal.`;
+
+  const userPrompt = `Analyze this business goal and data:
+
+Goal: ${input.goalDescription}
+Target: ${input.goalTarget}
+
+Connected data sources: ${input.connectedProviders.join(", ") || "None"}
+
+Current KPIs:
+- Revenue: ${input.mockKPIs.revenue}
+- Profit Margin: ${input.mockKPIs.margin}
+- Overdue Invoices: ${input.mockKPIs.overdueInvoices}
+- Sales Pipeline: ${input.mockKPIs.pipelineValue}
+- Customer Count: ${input.mockKPIs.customerCount}
+
+Provide actionable insights and 3-5 prioritized actions to achieve this goal.`;
+
+  try {
+    const client = getOpenAIClient();
+    const response = await client.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.7,
+    });
+
+    const content = response.choices[0].message.content;
+    if (!content) {
+      throw new Error("No response from OpenAI");
+    }
+
+    const result = JSON.parse(content) as AnalysisOutput;
+
+    // Validate the response structure
+    if (!result.summary || typeof result.priorityScore !== "number" || !Array.isArray(result.actions)) {
+      throw new Error("Invalid response structure from OpenAI");
+    }
+
+    // Ensure priority score is within bounds
+    result.priorityScore = Math.max(1, Math.min(100, result.priorityScore));
+
+    return result;
+  } catch (error) {
+    console.error("OpenAI analysis error:", error);
+    throw new Error("Failed to analyze with AI: " + (error as Error).message);
+  }
+}
