@@ -244,10 +244,23 @@ export class DatabaseStorage implements IStorage {
 
   // Action item methods
   async getInsightActions(insightId: number): Promise<ActionItem[]> {
-    return await db
+    const actions = await db
       .select()
       .from(actionItems)
       .where(eq(actionItems.insightId, insightId));
+    
+    // Parse subtasks from JSON strings
+    return actions.map(action => {
+      let subtasks = action.subtasks;
+      if (typeof subtasks === 'string') {
+        try {
+          subtasks = JSON.parse(subtasks);
+        } catch (e) {
+          subtasks = [];
+        }
+      }
+      return { ...action, subtasks: subtasks || [] };
+    }) as ActionItem[];
   }
 
   async createActionItem(insertAction: InsertActionItem): Promise<ActionItem> {
