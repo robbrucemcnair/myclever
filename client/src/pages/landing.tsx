@@ -36,7 +36,7 @@ export default function Landing() {
           </h1>
           
           <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
-            Combine your data and get a clear plan to hit your goals in minutes.
+            Combine your data and achieve your goals.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center pt-4">
