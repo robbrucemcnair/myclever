@@ -91,11 +91,29 @@ export default function Landing() {
                 Link Xero, Sage, HubSpot, Shopify, and more to get data-driven insights.
               </p>
               <div className="flex justify-center gap-3 pt-2">
-                <SiXero className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" title="Xero" />
-                <SiShopify className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" title="Shopify" />
-                <SiHubspot className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" title="HubSpot" />
-                <div className="w-6 md:w-7 h-6 md:h-7 rounded bg-muted flex items-center justify-center text-xs font-semibold text-muted-foreground">
-                  +
+                <div className="flex flex-col items-center gap-2" title="Xero">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <SiXero className="w-5 md:w-5 h-5 md:h-5 text-primary" />
+                  </div>
+                  <span className="text-xs text-primary">Xero</span>
+                </div>
+                <div className="flex flex-col items-center gap-2" title="Shopify">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <SiShopify className="w-5 md:w-5 h-5 md:h-5 text-primary" />
+                  </div>
+                  <span className="text-xs text-primary">Shopify</span>
+                </div>
+                <div className="flex flex-col items-center gap-2" title="HubSpot">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <SiHubspot className="w-5 md:w-5 h-5 md:h-5 text-primary" />
+                  </div>
+                  <span className="text-xs text-primary">HubSpot</span>
+                </div>
+                <div className="flex flex-col items-center gap-2" title="More">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <span className="text-xs font-semibold text-primary">+</span>
+                  </div>
+                  <span className="text-xs text-primary">More</span>
                 </div>
               </div>
             </div>
