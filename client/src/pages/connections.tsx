@@ -21,9 +21,23 @@ const INTEGRATION_CATEGORIES = [
   {
     name: "Finance & Accounting",
     description: "Connect your financial and accounting tools",
-    integrations: [
-      { provider: "xero", name: "Xero", description: "Accounting and financial data", icon: SiXero, category: "Finance & Accounting" },
-      { provider: "sage", name: "Sage", description: "Business management and accounting", category: "Finance & Accounting" },
+    subcategories: [
+      {
+        name: "Accounting",
+        integrations: [
+          { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", category: "Accounting" },
+          { provider: "xero", name: "Xero", description: "Accounting and financial data", icon: SiXero, category: "Accounting" },
+          { provider: "sage", name: "Sage", description: "Business management and accounting", category: "Accounting" },
+          { provider: "freeagent", name: "FreeAgent", description: "Online accounting software", category: "Accounting" },
+        ],
+      },
+      {
+        name: "Payroll",
+        integrations: [
+          { provider: "quickbooks-payroll", name: "QuickBooks Payroll", description: "Payroll processing and management", category: "Payroll" },
+          { provider: "sage-payroll", name: "Sage Payroll", description: "Payroll and HR solutions", category: "Payroll" },
+        ],
+      },
     ],
   },
   {
@@ -140,8 +154,99 @@ export default function Connections() {
                     <h2 className="text-2xl font-semibold mb-1">{category.name}</h2>
                     <p className="text-muted-foreground">{category.description}</p>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {category.integrations.map((integration) => {
+                  {category.subcategories ? (
+                    <div className="space-y-8">
+                      {category.subcategories.map((subcategory) => (
+                        <div key={subcategory.name} className="space-y-4">
+                          <h3 className="text-lg font-semibold text-muted-foreground">{subcategory.name}</h3>
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {subcategory.integrations.map((integration) => {
+                              const connection = getConnection(integration.provider);
+                              const isConnected = connection?.status === "connected";
+                              const IconComponent = integration.icon;
+
+                              return (
+                                <Card
+                                  key={integration.provider}
+                                  className={`hover-elevate transition-all ${
+                                    isConnected ? "border-primary/50 bg-primary/5" : ""
+                                  }`}
+                                  data-testid={`integration-${integration.provider}`}
+                                >
+                                  <CardHeader>
+                                    <div className="flex items-start justify-between mb-3">
+                                      <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl">
+                                        {IconComponent ? (
+                                          <IconComponent className="h-8 w-8 text-primary" />
+                                        ) : (
+                                          <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
+                                        )}
+                                      </div>
+                                      <Badge
+                                        variant={isConnected ? "default" : "secondary"}
+                                        className={isConnected ? "gap-1" : ""}
+                                      >
+                                        {isConnected && <Check className="h-3 w-3" />}
+                                        {isConnected ? "Connected" : "Not connected"}
+                                      </Badge>
+                                    </div>
+                                    <CardTitle className="text-lg">{integration.name}</CardTitle>
+                                    <CardDescription>{integration.description}</CardDescription>
+                                  </CardHeader>
+                                  <CardContent>
+                                    {isConnected ? (
+                                      <div className="space-y-3">
+                                        <div className="text-sm text-green-600 dark:text-green-400 font-medium">
+                                          ✓ Connected
+                                        </div>
+                                        <Button
+                                          variant="outline"
+                                          className="w-full"
+                                          onClick={() => disconnectMutation.mutate(connection.id)}
+                                          disabled={disconnectMutation.isPending}
+                                          data-testid={`button-disconnect-${integration.provider}`}
+                                        >
+                                          {disconnectMutation.isPending ? (
+                                            <>
+                                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                              Disconnecting...
+                                            </>
+                                          ) : (
+                                            "Disconnect"
+                                          )}
+                                        </Button>
+                                      </div>
+                                    ) : (
+                                      <Button
+                                        className="w-full"
+                                        onClick={() => connectMutation.mutate(integration.provider)}
+                                        disabled={connectMutation.isPending}
+                                        data-testid={`button-connect-${integration.provider}`}
+                                      >
+                                        {connectMutation.isPending ? (
+                                          <>
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            Connecting...
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Plug2 className="mr-2 h-4 w-4" />
+                                            Connect
+                                          </>
+                                        )}
+                                      </Button>
+                                    )}
+                                  </CardContent>
+                                </Card>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {category.integrations?.map((integration) => {
                       const connection = getConnection(integration.provider);
                       const isConnected = connection?.status === "connected";
                       const IconComponent = integration.icon;
@@ -221,7 +326,8 @@ export default function Connections() {
                         </Card>
                       );
                     })}
-                  </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </>
