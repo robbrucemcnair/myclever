@@ -127,11 +127,11 @@ export default function Dashboard() {
   return (
     <>
       <AppNav />
-      <main className="max-w-7xl mx-auto p-8 space-y-8">
+      <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8">
         {/* Current Goal Panel */}
         <Card>
           <CardHeader>
-            <div className="flex items-start justify-between">
+            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 md:gap-0">
               <div className="space-y-1 flex-1">
                 {isEditingGoal ? (
                   <div className="space-y-4">

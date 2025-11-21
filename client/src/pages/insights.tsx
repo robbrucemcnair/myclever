@@ -38,10 +38,10 @@ export default function Insights() {
   return (
     <>
       <AppNav />
-      <main className="max-w-7xl mx-auto p-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-semibold">Insights</h1>
-          <p className="text-muted-foreground mt-2">
+      <main className="max-w-7xl mx-auto p-4 md:p-8">
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-2xl md:text-3xl font-semibold">Insights</h1>
+          <p className="text-xs md:text-sm text-muted-foreground mt-2">
             AI-generated insights and action items for your goals
           </p>
         </div>
@@ -55,21 +55,21 @@ export default function Insights() {
             {insights.map((insight) => (
               <Card key={insight.id} className="hover-elevate" data-testid={`insight-card-${insight.id}`}>
                 <CardHeader>
-                  <div className="flex items-start justify-between gap-4 mb-2">
-                    <div className="flex items-center gap-2">
-                      <Lightbulb className="h-5 w-5 text-primary" />
+                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 mb-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Lightbulb className="h-5 w-5 text-primary flex-shrink-0" />
                       {insight.goal && (
-                        <Badge variant="secondary" className="gap-1">
+                        <Badge variant="secondary" className="gap-1 text-xs md:text-sm">
                           <Target className="h-3 w-3" />
                           {insight.goal.title}
                         </Badge>
                       )}
                     </div>
-                    <Badge variant="outline" className="text-base px-3 py-1">
+                    <Badge variant="outline" className="text-xs md:text-base px-2 md:px-3 py-1 flex-shrink-0 w-fit">
                       Priority: {insight.priorityScore}/100
                     </Badge>
                   </div>
-                  <CardDescription className="text-base leading-relaxed mt-4">
+                  <CardDescription className="text-sm md:text-base leading-relaxed mt-4">
                     {insight.summary}
                   </CardDescription>
                   <div className="text-xs text-muted-foreground mt-4">

@@ -72,17 +72,17 @@ export default function Goals() {
   return (
     <>
       <AppNav />
-      <main className="max-w-7xl mx-auto p-8">
-        <div className="flex items-center justify-between mb-8">
+      <main className="max-w-7xl mx-auto p-4 md:p-8">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 md:mb-8">
           <div>
-            <h1 className="text-3xl font-semibold">Goals</h1>
-            <p className="text-muted-foreground mt-2">
+            <h1 className="text-2xl md:text-3xl font-semibold">Goals</h1>
+            <p className="text-xs md:text-sm text-muted-foreground mt-2">
               Manage your business goals and track progress
             </p>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button data-testid="button-add-goal">
+              <Button className="w-full md:w-auto" data-testid="button-add-goal">
                 <Plus className="h-4 w-4 mr-2" />
                 Add Goal
               </Button>
