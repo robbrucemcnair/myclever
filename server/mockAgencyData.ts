@@ -1,0 +1,237 @@
+// Mock data for digital creative agency owner
+// This represents integrated data from: Trello, Harvest, Google Ads, LinkedIn, Facebook, Hootsuite, GA4, Mailchimp, Pipedrive, QB
+
+export const AGENCY_MOCK_DATA = {
+  agency: {
+    name: "Creative Minds Agency",
+    email: "rob.bruce.mcnair@gmail.com",
+    businessType: "agency",
+  },
+  projects: [
+    {
+      id: "proj_1",
+      name: "Tech Startup Brand Refresh",
+      client: "TechFlow Inc",
+      status: "in_progress",
+      source: "trello",
+      tasks: 24,
+      completedTasks: 18,
+      dueDate: "2025-12-15",
+    },
+    {
+      id: "proj_2",
+      name: "E-commerce Website Redesign",
+      client: "ShopHub",
+      status: "in_progress",
+      source: "trello",
+      tasks: 32,
+      completedTasks: 22,
+      dueDate: "2026-01-30",
+    },
+    {
+      id: "proj_3",
+      name: "Social Media Campaign Q4",
+      client: "StyleBrand Co",
+      status: "in_progress",
+      source: "trello",
+      tasks: 16,
+      completedTasks: 12,
+      dueDate: "2025-12-31",
+    },
+  ],
+  timeTracking: {
+    source: "harvest",
+    thisMonth: {
+      totalHours: 156,
+      billableHours: 134,
+      billableAmount: 13400,
+    },
+    topProjects: [
+      { projectName: "Tech Startup Brand Refresh", hours: 58, billable: true },
+      { projectName: "E-commerce Website Redesign", hours: 52, billable: true },
+      { projectName: "Social Media Campaign Q4", hours: 36, billable: true },
+      { projectName: "Internal Training", hours: 10, billable: false },
+    ],
+    teamUtilization: 78,
+  },
+  advertising: {
+    googleAds: {
+      source: "google-ads",
+      thisMonth: {
+        spend: 4200,
+        impressions: 156000,
+        clicks: 3240,
+        conversions: 45,
+        ctr: 2.08,
+        conversionRate: 1.39,
+        avgCpc: 1.30,
+        roas: 3.2,
+      },
+      campaigns: [
+        { name: "Brand Awareness - Tech", spend: 1200, conversions: 12, roas: 2.8 },
+        { name: "Lead Gen - Services", spend: 1800, conversions: 22, roas: 3.5 },
+        { name: "Retargeting - Website Visitors", spend: 1200, conversions: 11, roas: 3.1 },
+      ],
+    },
+    facebook: {
+      source: "facebook",
+      thisMonth: {
+        spend: 2100,
+        impressions: 89000,
+        clicks: 1240,
+        conversions: 28,
+        ctr: 1.39,
+        conversionRate: 2.26,
+        avgCpc: 1.69,
+        roas: 2.8,
+      },
+      campaigns: [
+        { name: "Awareness Carousel", spend: 700, conversions: 8, roas: 2.5 },
+        { name: "Conversion - Lead Form", spend: 900, conversions: 15, roas: 3.0 },
+        { name: "Engagement Posts", spend: 500, conversions: 5, roas: 2.4 },
+      ],
+    },
+    linkedin: {
+      source: "linkedin",
+      thisMonth: {
+        spend: 1800,
+        impressions: 45000,
+        clicks: 680,
+        conversions: 18,
+        ctr: 1.51,
+        conversionRate: 2.65,
+        avgCpc: 2.65,
+        roas: 2.5,
+      },
+      topPerformers: [
+        { contentType: "Thought Leadership", engage: 340, conversions: 12 },
+        { contentType: "Case Studies", engage: 220, conversions: 4 },
+        { contentType: "Industry News", engage: 120, conversions: 2 },
+      ],
+    },
+  },
+  socialMedia: {
+    source: "hootsuite",
+    thisMonth: {
+      postsPublished: 87,
+      totalEngagement: 12400,
+      followers: 18500,
+      followerGrowth: 8.2,
+    },
+    platforms: [
+      { platform: "instagram", posts: 28, engagement: 4200, followers: 8900 },
+      { platform: "linkedin", posts: 24, engagement: 3600, followers: 5200 },
+      { platform: "twitter", posts: 20, engagement: 2800, followers: 3100 },
+      { platform: "facebook", posts: 15, engagement: 1800, followers: 1300 },
+    ],
+  },
+  email: {
+    source: "mailchimp",
+    thisMonth: {
+      campaignsLaunched: 4,
+      subscriberCount: 8900,
+      avgOpenRate: 22.4,
+      avgClickRate: 3.8,
+    },
+    latestCampaigns: [
+      {
+        name: "Monthly Newsletter - Nov",
+        sentDate: "2025-11-01",
+        opens: 1980,
+        clicks: 420,
+        conversions: 8,
+      },
+      {
+        name: "Black Friday Promo",
+        sentDate: "2025-11-15",
+        opens: 2200,
+        clicks: 580,
+        conversions: 12,
+      },
+      {
+        name: "Case Study - Success Story",
+        sentDate: "2025-11-20",
+        opens: 1890,
+        clicks: 350,
+        conversions: 5,
+      },
+    ],
+  },
+  website: {
+    source: "ga4",
+    thisMonth: {
+      users: 24500,
+      sessions: 31200,
+      pageviews: 78900,
+      bounceRate: 42.3,
+      avgSessionDuration: 210,
+    },
+    topPages: [
+      { path: "/services", views: 12400, avgTime: 245, bounceRate: 35.2 },
+      { path: "/portfolio", views: 9800, avgTime: 280, bounceRate: 28.5 },
+      { path: "/contact", views: 7200, avgTime: 120, bounceRate: 15.8 },
+      { path: "/blog", views: 5600, avgTime: 195, bounceRate: 52.3 },
+    ],
+    trafficSources: [
+      { source: "google_organic", users: 9800, sessions: 12100 },
+      { source: "direct", users: 5200, sessions: 6400 },
+      { source: "google_ads", users: 4600, sessions: 5200 },
+      { source: "social_media", users: 3200, sessions: 4100 },
+      { source: "email", users: 1700, sessions: 2400 },
+    ],
+  },
+  sales: {
+    source: "pipedrive",
+    thisMonth: {
+      pipelineValue: 185000,
+      dealsInProgress: 12,
+      closedDeals: 3,
+      closedValue: 45000,
+      conversionRate: 25,
+    },
+    deals: [
+      { name: "TechFlow Brand Refresh", value: 28000, stage: "Proposal Sent", probability: 75 },
+      { name: "ShopHub Redesign", value: 35000, stage: "Negotiation", probability: 60 },
+      { name: "StyleBrand Social Campaign", value: 18000, stage: "Contract Sent", probability: 80 },
+      { name: "Corporate Training Program", value: 22000, stage: "Discovery", probability: 40 },
+      { name: "E-commerce Integration", value: 24000, stage: "Proposal Sent", probability: 50 },
+    ],
+    stageCounts: {
+      discovery: 3,
+      proposalSent: 5,
+      negotiation: 2,
+      contractSent: 2,
+    },
+  },
+  accounting: {
+    source: "quickbooks",
+    thisMonth: {
+      revenue: 58900,
+      expenses: 22340,
+      profit: 36560,
+      profitMargin: 62.1,
+    },
+    revenueBreakdown: [
+      { category: "Design Services", amount: 22500, percentage: 38.2 },
+      { category: "Social Media Management", amount: 18200, percentage: 30.9 },
+      { category: "Web Development", amount: 12400, percentage: 21.1 },
+      { category: "Consulting", amount: 5800, percentage: 9.8 },
+    ],
+    expenses: [
+      { category: "Salaries & Contractors", amount: 12000, percentage: 53.6 },
+      { category: "Software & Tools", amount: 4200, percentage: 18.8 },
+      { category: "Marketing", amount: 3100, percentage: 13.9 },
+      { category: "Office & Overhead", amount: 3040, percentage: 13.6 },
+    ],
+  },
+  payroll: {
+    source: "quickbooks-payroll",
+    thisMonth: {
+      employees: 6,
+      totalPayroll: 32000,
+      taxes: 4200,
+      benefits: 2100,
+    },
+    teamSize: 6,
+  },
+};

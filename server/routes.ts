@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { analyzeGoal } from "./openai";
+import { AGENCY_MOCK_DATA } from "./mockAgencyData";
 
 // Middleware to check authentication
 function requireAuth(req: any, res: any, next: any) {
@@ -244,6 +245,33 @@ export function registerRoutes(app: Express): Server {
       const actionId = parseInt(req.params.id);
       const action = await storage.updateActionItem(actionId, req.body);
       res.json(action);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Mock agency data endpoint
+  app.get("/api/mock-agency-data", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      res.json(AGENCY_MOCK_DATA);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Workspace endpoints
+  app.get("/api/workspace", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      res.json(req.workspace);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch("/api/workspace", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const updated = await storage.updateWorkspace(req.workspace.id, req.body);
+      res.json(updated);
     } catch (error) {
       next(error);
     }
