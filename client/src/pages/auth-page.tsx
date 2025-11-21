@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -56,9 +57,8 @@ export default function AuthPage() {
       <div className="flex items-center justify-center p-8">
         <Card className="w-full max-w-md border-0 shadow-none">
           <CardHeader className="text-center">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <Sparkles className="h-6 w-6 text-primary" />
-              <span className="text-2xl font-bold">myclever.ai</span>
+            <div className="flex items-center justify-center mb-4">
+              <img src={logoImage} alt="myclever" className="h-12" />
             </div>
             <CardTitle className="text-2xl">
               {isLogin ? "Welcome back" : "Create your account"}
