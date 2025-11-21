@@ -97,6 +97,9 @@ export default function Dashboard() {
       st.id === subtaskId ? { ...st, completed: !st.completed } : st
     );
     
+    // Check if all subtasks are now completed
+    const allCompleted = updatedSubtasks.every((st) => st.completed);
+    
     // Optimistic update: update the UI immediately
     const previousGoal = queryClient.getQueryData<GoalWithInsights>(["/api/goals/current"]);
     if (previousGoal?.latestInsight) {
@@ -105,15 +108,28 @@ export default function Dashboard() {
         latestInsight: {
           ...previousGoal.latestInsight,
           actions: previousGoal.latestInsight.actions.map((act) =>
-            act.id === action.id ? { ...act, subtasks: updatedSubtasks } : act
+            act.id === action.id ? { 
+              ...act, 
+              subtasks: updatedSubtasks,
+              // Auto-mark as done if all subtasks are completed, otherwise mark as todo
+              status: allCompleted ? "done" : "todo"
+            } : act
           ),
         },
       };
       queryClient.setQueryData(["/api/goals/current"], optimisticGoal);
     }
     
-    // Make the server call
+    // Make the server call for subtasks
     updateSubtaskMutation.mutate({ actionId: action.id, subtasks: updatedSubtasks });
+    
+    // If all subtasks are completed or uncompleted, also update the action status
+    if (allCompleted || !updatedSubtasks.some((st) => st.completed)) {
+      updateActionMutation.mutate({ 
+        id: action.id, 
+        status: allCompleted ? "done" : "todo" 
+      });
+    }
   };
 
   const handleEditGoal = () => {
