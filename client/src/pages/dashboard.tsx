@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar, Plug2, AlertCircle } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -79,6 +81,23 @@ export default function Dashboard() {
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
     },
   });
+
+  const updateSubtaskMutation = useMutation({
+    mutationFn: async ({ actionId, subtasks }: { actionId: number; subtasks: Array<{id: string; title: string; completed: boolean}> }) => {
+      await apiRequest("PATCH", `/api/actions/${actionId}`, { subtasks });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
+    },
+  });
+
+  const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean}>}, subtaskId: string) => {
+    if (!action.subtasks) return;
+    const updatedSubtasks = action.subtasks.map((st) =>
+      st.id === subtaskId ? { ...st, completed: !st.completed } : st
+    );
+    updateSubtaskMutation.mutate({ actionId: action.id, subtasks: updatedSubtasks });
+  };
 
   const handleEditGoal = () => {
     setEditedGoal(currentGoal || {});
@@ -315,6 +334,16 @@ export default function Dashboard() {
                 <h3 className="font-semibold text-lg">Recommended Actions</h3>
                 {currentGoal.latestInsight.actions?.map((action) => {
                   const isDone = action.status === "done";
+                  let subtasks = action.subtasks || [];
+                  if (typeof subtasks === 'string') {
+                    try {
+                      subtasks = JSON.parse(subtasks);
+                    } catch (e) {
+                      subtasks = [];
+                    }
+                  }
+                  const completedCount = subtasks.filter((st: any) => st.completed).length;
+                  const progressPercent = subtasks.length > 0 ? (completedCount / subtasks.length) * 100 : 0;
                   return (
                     <Card key={action.id} className={`hover-elevate ${isDone ? "bg-muted/50 opacity-60" : ""}`}>
                       <CardHeader>
@@ -323,23 +352,17 @@ export default function Dashboard() {
                             <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>{action.title}</CardTitle>
                             <CardDescription className={`mt-2 ${isDone ? "text-muted-foreground/60" : ""}`}>{action.description}</CardDescription>
                           </div>
-                          {!isDone ? (
-                            <Button
-                              size="sm"
-                              variant="default"
-                              onClick={() => updateActionMutation.mutate({
-                                id: action.id,
-                                status: "done"
-                              })}
-                              data-testid={`button-action-${action.id}`}
-                            >
-                              Mark done
-                            </Button>
-                          ) : (
-                            <Badge variant="secondary" className="bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30">
-                              ✓ Done
-                            </Badge>
-                          )}
+                          <Button
+                            size="sm"
+                            variant={isDone ? "secondary" : "default"}
+                            onClick={() => updateActionMutation.mutate({
+                              id: action.id,
+                              status: isDone ? "todo" : "done"
+                            })}
+                            data-testid={`button-action-${action.id}`}
+                          >
+                            {isDone ? "✓ Done" : "Mark done"}
+                          </Button>
                         </div>
                         <div className="flex gap-2 mt-4">
                           <Badge className={getImpactColor(action.impact)}>
@@ -349,6 +372,33 @@ export default function Dashboard() {
                             Effort: {action.effort}
                           </Badge>
                         </div>
+                        {subtasks.length > 0 && (
+                          <div className="mt-4 space-y-3">
+                            <div>
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-medium">Subtasks</span>
+                                <span className="text-xs text-muted-foreground">{completedCount}/{subtasks.length}</span>
+                              </div>
+                              <Progress value={progressPercent} className="h-2" />
+                            </div>
+                            <div className="space-y-2 pl-2">
+                              {(subtasks as any[]).map((subtask: any) => (
+                                <div key={subtask.id} className="flex items-start gap-3">
+                                  <Checkbox
+                                    checked={subtask.completed}
+                                    onCheckedChange={() => !isDone && handleSubtaskToggle(action, subtask.id)}
+                                    disabled={isDone}
+                                    className="mt-1"
+                                    data-testid={`checkbox-subtask-${subtask.id}`}
+                                  />
+                                  <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""} ${isDone ? "opacity-50" : ""}`}>
+                                    {subtask.title}
+                                  </label>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                         {action.evidence && (
                           <div className={`mt-4 p-4 rounded-md text-sm ${isDone ? "bg-muted/30" : "bg-muted"}`}>
                             <p className="font-medium mb-1">Evidence:</p>

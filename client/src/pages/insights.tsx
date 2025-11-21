@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, Lightbulb, ArrowRight, Target, Download, ChevronDown, ChevronUp } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Loader2, Lightbulb, ArrowRight, Target, Download } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Link as WouterLink } from "wouter";
 import type { Insight, Goal, ActionItem } from "@shared/schema";
@@ -17,7 +18,6 @@ type InsightWithDetails = Insight & {
 };
 
 export default function Insights() {
-  const [expandedActions, setExpandedActions] = useState<Set<number>>(new Set());
   const { data: insights, isLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
   });
@@ -46,16 +46,6 @@ export default function Insights() {
       st.id === subtaskId ? { ...st, completed: !st.completed } : st
     );
     updateSubtaskMutation.mutate({ actionId: action.id, subtasks: updatedSubtasks });
-  };
-
-  const toggleActionExpanded = (actionId: number) => {
-    const newExpanded = new Set(expandedActions);
-    if (newExpanded.has(actionId)) {
-      newExpanded.delete(actionId);
-    } else {
-      newExpanded.add(actionId);
-    }
-    setExpandedActions(newExpanded);
   };
 
   const handleExportData = async () => {
@@ -152,7 +142,6 @@ export default function Insights() {
                   {insight.actions && insight.actions.length > 0 ? (
                     <div className="space-y-3">
                       {insight.actions.map((action) => {
-                        const isExpanded = expandedActions.has(action.id);
                         let subtasks = action.subtasks || [];
                         // Handle if subtasks come back as a JSON string
                         if (typeof subtasks === 'string') {
@@ -163,6 +152,7 @@ export default function Insights() {
                           }
                         }
                         const completedCount = subtasks.filter((st: any) => st.completed).length;
+                        const progressPercent = subtasks.length > 0 ? (completedCount / subtasks.length) * 100 : 0;
                         const isDone = action.status === "done";
                         return (
                           <div
@@ -175,21 +165,15 @@ export default function Insights() {
                                 <h5 className={`font-medium mb-1 ${isDone ? "line-through text-muted-foreground" : ""}`}>{action.title}</h5>
                                 <p className={`text-sm ${isDone ? "text-muted-foreground/60" : "text-muted-foreground"}`}>{action.description}</p>
                               </div>
-                              {!isDone ? (
-                                <Button 
-                                  size="sm" 
-                                  variant="default"
-                                  onClick={() => updateActionStatusMutation.mutate({ actionId: action.id, status: "done" })}
-                                  disabled={updateActionStatusMutation.isPending}
-                                  data-testid={`button-mark-done-${action.id}`}
-                                >
-                                  Mark done
-                                </Button>
-                              ) : (
-                                <Badge variant="secondary" className="bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30">
-                                  ✓ Done
-                                </Badge>
-                              )}
+                              <Button 
+                                size="sm" 
+                                variant={isDone ? "secondary" : "default"}
+                                onClick={() => updateActionStatusMutation.mutate({ actionId: action.id, status: isDone ? "todo" : "done" })}
+                                disabled={updateActionStatusMutation.isPending}
+                                data-testid={`button-mark-done-${action.id}`}
+                              >
+                                {isDone ? "✓ Done" : "Mark done"}
+                              </Button>
                             </div>
                             <div className="flex gap-2 mt-3">
                               <Badge className={getImpactColor(action.impact)} variant="outline">
@@ -201,37 +185,30 @@ export default function Insights() {
                             </div>
 
                             {subtasks.length > 0 && (
-                              <div className="mt-3 pt-3 border-t">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => toggleActionExpanded(action.id)}
-                                  className="gap-2 mb-2"
-                                  data-testid={`button-toggle-subtasks-${action.id}`}
-                                  disabled={isDone}
-                                >
-                                  {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                                  Subtasks ({completedCount}/{subtasks.length})
-                                </Button>
-
-                                {isExpanded && (
-                                  <div className="space-y-2 mt-2 pl-4">
-                                    {(subtasks as any[]).map((subtask: any) => (
-                                      <div key={subtask.id} className="flex items-start gap-3">
-                                        <Checkbox
-                                          checked={subtask.completed}
-                                          onCheckedChange={() => !isDone && handleSubtaskToggle(action, subtask.id)}
-                                          disabled={isDone}
-                                          className="mt-1"
-                                          data-testid={`checkbox-subtask-${subtask.id}`}
-                                        />
-                                        <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""} ${isDone ? "opacity-50" : ""}`}>
-                                          {subtask.title}
-                                        </label>
-                                      </div>
-                                    ))}
+                              <div className="mt-4 space-y-3">
+                                <div>
+                                  <div className="flex items-center justify-between mb-2">
+                                    <span className="text-sm font-medium">Subtasks</span>
+                                    <span className="text-xs text-muted-foreground">{completedCount}/{subtasks.length}</span>
                                   </div>
-                                )}
+                                  <Progress value={progressPercent} className="h-2" />
+                                </div>
+                                <div className="space-y-2 pl-2">
+                                  {(subtasks as any[]).map((subtask: any) => (
+                                    <div key={subtask.id} className="flex items-start gap-3">
+                                      <Checkbox
+                                        checked={subtask.completed}
+                                        onCheckedChange={() => !isDone && handleSubtaskToggle(action, subtask.id)}
+                                        disabled={isDone}
+                                        className="mt-1"
+                                        data-testid={`checkbox-subtask-${subtask.id}`}
+                                      />
+                                      <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""} ${isDone ? "opacity-50" : ""}`}>
+                                        {subtask.title}
+                                      </label>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
                             )}
 
