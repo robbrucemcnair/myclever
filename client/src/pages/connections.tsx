@@ -1,9 +1,10 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Check, Plug2 } from "lucide-react";
+import { Loader2, Check, Plug2, ArrowRight } from "lucide-react";
 import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -102,6 +103,7 @@ const INTEGRATION_CATEGORIES = [
 ];
 
 export default function Connections() {
+  const [, navigate] = useLocation();
   const { toast } = useToast();
 
   const { data: connections, isLoading } = useQuery<IntegrationConnection[]>({
@@ -393,6 +395,29 @@ export default function Connections() {
             </CardContent>
           </Card>
         </section>
+
+        {/* Continue Button - Sticky Footer */}
+        {connectedCount > 0 && (
+          <section className="sticky bottom-0 left-0 right-0 bg-gradient-to-t from-background via-background to-transparent border-t">
+            <div className="max-w-7xl mx-auto p-4 md:p-8 py-6">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-semibold text-lg">Ready to continue?</h3>
+                  <p className="text-sm text-muted-foreground">Tell us about your business to get personalized AI insights</p>
+                </div>
+                <Button
+                  size="lg"
+                  onClick={() => navigate("/app/business-type")}
+                  className="gap-2 whitespace-nowrap"
+                  data-testid="button-continue-to-business-type"
+                >
+                  Next: Business Type
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
     </>
   );
