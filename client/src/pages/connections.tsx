@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, Plug2 } from "lucide-react";
-import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin } from "react-icons/si";
+import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
@@ -74,6 +74,29 @@ const INTEGRATION_CATEGORIES = [
       { provider: "facebook", name: "Facebook", description: "Facebook ads and insights", icon: SiFacebook, category: "Marketing & Communications" },
       { provider: "google-ads", name: "Google Ads", description: "Google advertising campaigns", icon: SiGoogle, category: "Marketing & Communications" },
       { provider: "linkedin", name: "LinkedIn", description: "LinkedIn ads and analytics", icon: SiLinkedin, category: "Marketing & Communications" },
+    ],
+  },
+  {
+    name: "Project & Time Management",
+    description: "Manage projects and track time across your team",
+    subcategories: [
+      {
+        name: "Time Tracking",
+        integrations: [
+          { provider: "toggl", name: "Toggl Track", description: "Time tracking and productivity monitoring", category: "Time Tracking" },
+          { provider: "harvest", name: "Harvest", description: "Time tracking and project management", category: "Time Tracking" },
+          { provider: "clockify", name: "Clockify", description: "Time tracking and reports", category: "Time Tracking" },
+        ],
+      },
+      {
+        name: "Project Management",
+        integrations: [
+          { provider: "asana", name: "Asana", description: "Team project management and collaboration", icon: SiAsana, category: "Project Management" },
+          { provider: "trello", name: "Trello", description: "Kanban-style task and project management", icon: SiTrello, category: "Project Management" },
+          { provider: "monday", name: "Monday.com", description: "Work operating system and project tracking", category: "Project Management" },
+          { provider: "clickup", name: "ClickUp", description: "All-in-one project and productivity platform", icon: SiClickup, category: "Project Management" },
+        ],
+      },
     ],
   },
 ];

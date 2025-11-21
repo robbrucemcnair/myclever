@@ -18,6 +18,7 @@ export const workspaces = pgTable("workspaces", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   name: text("name").notNull(),
   ownerId: integer("owner_id").notNull().references(() => users.id),
+  businessType: text("business_type"), // agency, ecommerce, service, other
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
