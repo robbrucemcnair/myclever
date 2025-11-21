@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, CheckCircle, Clock, AlertCircle } from "lucide-react";
+import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, ThumbsUp, Clock, AlertCircle } from "lucide-react";
 import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
@@ -22,7 +22,7 @@ export default function Landing() {
       {/* Hero Section */}
       <section className="relative min-h-screen flex flex-col items-center justify-center px-4 md:px-6 py-12 md:py-24">
         <div className="max-w-4xl mx-auto text-center space-y-6 md:space-y-8">
-          <div className="mb-6 md:mb-8">
+          <div className="mb-6 md:mb-8 inline-block p-4 md:p-6 rounded-lg bg-primary/10">
             <img src={logoImage} alt="myclever" className="h-20 md:h-32 mx-auto" />
           </div>
           
@@ -175,7 +175,7 @@ export default function Landing() {
                 </div>
                 <div className="flex flex-col items-center gap-2" title="Quick Wins">
                   <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
-                    <CheckCircle className="w-5 md:w-5 h-5 md:h-5 text-primary" />
+                    <ThumbsUp className="w-5 md:w-5 h-5 md:h-5 text-primary" />
                   </div>
                   <span className="text-xs text-primary">Quick Wins</span>
                 </div>
