@@ -149,7 +149,7 @@ export default function Dashboard() {
                     Connect your business tools (Xero, Sage, HubSpot, Shopify, etc.) to start getting AI-powered insights and recommendations.
                   </p>
                 </div>
-                <Link href="/integrations">
+                <Link href="/app/connections">
                   <Button size="lg" className="gap-2">
                     <Plug2 className="h-4 w-4" />
                     Connect your tools
