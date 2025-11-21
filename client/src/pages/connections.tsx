@@ -7,7 +7,7 @@ import { Loader2, Check, Plug2 } from "lucide-react";
 import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import sageLogoUrl from "@assets/generated_images/sage_green_s_logo.png";
+import sageLogoUrl from "@assets/generated_images/sage_pink_s_icon_light_grey.png";
 import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
 import type { IntegrationConnection } from "@shared/schema";
 
