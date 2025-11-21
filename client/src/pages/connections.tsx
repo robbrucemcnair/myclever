@@ -3,7 +3,7 @@ import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Check, Plug2, BarChart3, Zap, TrendingUp } from "lucide-react";
+import { Loader2, Check, Plug2 } from "lucide-react";
 import { SiXero, SiShopify, SiHubspot } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -17,32 +17,6 @@ const INTEGRATIONS = [
   { provider: "mailchimp", name: "Mailchimp", description: "Email marketing metrics" },
 ];
 
-const JOURNEY_STEPS = [
-  {
-    number: 1,
-    title: "Connect Your Tools",
-    description: "Link your business platforms like Xero, HubSpot, Shopify, and more",
-    icon: Plug2,
-  },
-  {
-    number: 2,
-    title: "Define Your Goal",
-    description: "Tell us what you want to achieve in plain English",
-    icon: TrendingUp,
-  },
-  {
-    number: 3,
-    title: "Get AI Insights",
-    description: "Receive AI-powered analysis and actionable recommendations",
-    icon: Zap,
-  },
-  {
-    number: 4,
-    title: "Execute & Track",
-    description: "Take action and monitor progress toward your goal",
-    icon: BarChart3,
-  },
-];
 
 export default function Connections() {
   const { toast } = useToast();
@@ -117,22 +91,6 @@ export default function Connections() {
                   </Badge>
                 </div>
               )}
-            </div>
-
-            {/* Journey Steps */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6">
-              {JOURNEY_STEPS.map((step) => (
-                <div key={step.number} className="text-center space-y-3">
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mx-auto">
-                    <step.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="text-sm font-semibold text-primary">Step {step.number}</div>
-                    <h3 className="font-semibold">{step.title}</h3>
-                    <p className="text-sm text-muted-foreground">{step.description}</p>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </section>
