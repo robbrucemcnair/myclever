@@ -111,20 +111,28 @@ export default function Landing() {
                 Simply type your business goal in plain English. No complex setup required.
               </p>
               <div className="flex justify-center gap-3 pt-2">
-                <div className="flex flex-col items-center gap-1" title="Revenue Growth">
-                  <TrendingUp className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                <div className="flex flex-col items-center gap-2" title="Revenue Growth">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <TrendingUp className="w-5 md:w-5 h-5 md:h-5 text-muted-foreground" />
+                  </div>
                   <span className="text-xs text-muted-foreground">Revenue</span>
                 </div>
-                <div className="flex flex-col items-center gap-1" title="Customer Growth">
-                  <Users className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                <div className="flex flex-col items-center gap-2" title="Customer Growth">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <Users className="w-5 md:w-5 h-5 md:h-5 text-muted-foreground" />
+                  </div>
                   <span className="text-xs text-muted-foreground">Customers</span>
                 </div>
-                <div className="flex flex-col items-center gap-1" title="Efficiency">
-                  <Zap className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                <div className="flex flex-col items-center gap-2" title="Efficiency">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <Zap className="w-5 md:w-5 h-5 md:h-5 text-muted-foreground" />
+                  </div>
                   <span className="text-xs text-muted-foreground">Efficiency</span>
                 </div>
-                <div className="flex flex-col items-center gap-1" title="Cost Reduction">
-                  <DollarSign className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                <div className="flex flex-col items-center gap-2" title="Cost Reduction">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <DollarSign className="w-5 md:w-5 h-5 md:h-5 text-muted-foreground" />
+                  </div>
                   <span className="text-xs text-muted-foreground">Costs</span>
                 </div>
               </div>
@@ -141,20 +149,28 @@ export default function Landing() {
                 AI prioritizes actions that matter most. Focus on what drives real results.
               </p>
               <div className="flex justify-center gap-3 pt-2">
-                <div className="flex flex-col items-center gap-1" title="High Impact">
-                  <AlertCircle className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                <div className="flex flex-col items-center gap-2" title="High Impact">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <AlertCircle className="w-5 md:w-5 h-5 md:h-5 text-muted-foreground" />
+                  </div>
                   <span className="text-xs text-muted-foreground">High Impact</span>
                 </div>
-                <div className="flex flex-col items-center gap-1" title="Quick Wins">
-                  <CheckCircle className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                <div className="flex flex-col items-center gap-2" title="Quick Wins">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <CheckCircle className="w-5 md:w-5 h-5 md:h-5 text-muted-foreground" />
+                  </div>
                   <span className="text-xs text-muted-foreground">Quick Wins</span>
                 </div>
-                <div className="flex flex-col items-center gap-1" title="Measurable">
-                  <BarChart3 className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                <div className="flex flex-col items-center gap-2" title="Measurable">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <BarChart3 className="w-5 md:w-5 h-5 md:h-5 text-muted-foreground" />
+                  </div>
                   <span className="text-xs text-muted-foreground">Measurable</span>
                 </div>
-                <div className="flex flex-col items-center gap-1" title="Time Priority">
-                  <Clock className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                <div className="flex flex-col items-center gap-2" title="Time Priority">
+                  <div className="w-8 md:w-9 h-8 md:h-9 rounded bg-muted flex items-center justify-center">
+                    <Clock className="w-5 md:w-5 h-5 md:h-5 text-muted-foreground" />
+                  </div>
                   <span className="text-xs text-muted-foreground">Urgent</span>
                 </div>
               </div>
