@@ -7,8 +7,10 @@ import { Loader2, Check, Plug2 } from "lucide-react";
 import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import sageLogoUrl from "@assets/generated_images/sage_green_s_logo.png";
-import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
+import quickbooksLogoUrl from "@assets/generated_images/quickbooks_professional_logo.png";
+import xeroLogoUrl from "@assets/generated_images/xero_professional_logo.png";
+import sageLogoUrl from "@assets/generated_images/sage_professional_logo.png";
+import freeagentLogoUrl from "@assets/generated_images/freeagent_professional_logo.png";
 import type { IntegrationConnection } from "@shared/schema";
 
 interface IntegrationConfig {
@@ -28,8 +30,8 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Accounting",
         integrations: [
-          { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", icon: SiQuickbooks, category: "Accounting" },
-          { provider: "xero", name: "Xero", description: "Accounting and financial data", icon: SiXero, category: "Accounting" },
+          { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", logoImage: quickbooksLogoUrl, category: "Accounting" },
+          { provider: "xero", name: "Xero", description: "Accounting and financial data", logoImage: xeroLogoUrl, category: "Accounting" },
           { provider: "sage", name: "Sage", description: "Business management and accounting", logoImage: sageLogoUrl, category: "Accounting" },
           { provider: "freeagent", name: "FreeAgent", description: "Online accounting software", logoImage: freeagentLogoUrl, category: "Accounting" },
         ],
@@ -190,13 +192,13 @@ export default function Connections() {
                                 >
                                   <CardHeader>
                                     <div className="flex items-start justify-between mb-3">
-                                      <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
+                                      <div className="h-16 w-16 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 flex items-center justify-center text-2xl overflow-hidden">
                                         {integration.logoImage ? (
-                                          <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
+                                          <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-contain p-2" />
                                         ) : IconComponent ? (
                                           <IconComponent className="h-8 w-8 text-primary" />
                                         ) : (
-                                          <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
+                                          <span className="font-bold text-primary text-lg">{integration.name.charAt(0)}</span>
                                         )}
                                       </div>
                                       <Badge
@@ -278,13 +280,13 @@ export default function Connections() {
                         >
                           <CardHeader>
                             <div className="flex items-start justify-between mb-3">
-                              <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
+                              <div className="h-16 w-16 rounded-lg bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 flex items-center justify-center text-2xl overflow-hidden">
                                 {integration.logoImage ? (
-                                  <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
+                                  <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-contain p-2" />
                                 ) : IconComponent ? (
                                   <IconComponent className="h-8 w-8 text-primary" />
                                 ) : (
-                                  <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
+                                  <span className="font-bold text-primary text-lg">{integration.name.charAt(0)}</span>
                                 )}
                               </div>
                               <Badge
