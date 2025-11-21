@@ -12,7 +12,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Target, Lightbulb, Plug2, LogOut } from "lucide-react";
-import brainLogo from "@assets/brain-logo.png";
+import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export function AppNav() {
   const { user, logoutMutation } = useAuth();
@@ -37,7 +37,7 @@ export function AppNav() {
       <div className="flex h-16 items-center px-6 gap-8">
         <Link href="/app">
           <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md -ml-3">
-            <img src={brainLogo} alt="myclever" className="h-24" />
+            <img src={logoImage} alt="myclever" className="h-24" />
           </div>
         </Link>
 
