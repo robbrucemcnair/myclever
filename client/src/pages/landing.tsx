@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Target, Plug2, ListChecks } from "lucide-react";
+import { ArrowRight, Target, Plug2, Rocket } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
@@ -120,7 +120,7 @@ export default function Landing() {
             {/* Step 3 */}
             <div className="text-center space-y-3 md:space-y-4">
               <div className="inline-flex items-center justify-center w-14 md:w-16 h-14 md:h-16 rounded-lg bg-primary/10 mb-3 md:mb-4">
-                <ListChecks className="h-7 md:h-8 w-7 md:w-8 text-primary" />
+                <Rocket className="h-7 md:h-8 w-7 md:w-8 text-primary" />
               </div>
               <div className="text-sm md:text-base font-semibold text-primary">Step 3</div>
               <h3 className="text-lg md:text-xl font-semibold">Execute your best moves</h3>
