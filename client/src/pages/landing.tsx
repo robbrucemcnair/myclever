@@ -31,11 +31,8 @@ export default function Landing() {
           </div>
           
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
-            AI that works
-            <br />
-            <span className="text-primary">for</span>
-            <br />
-            <span className="text-primary">small business</span>
+            AI that works <br />
+            <span className="text-primary">for small business</span>
           </h1>
           
           <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
