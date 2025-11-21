@@ -4,6 +4,7 @@ import { ArrowRight, Target, Plug2, ListChecks } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
+import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export default function Landing() {
   const { user } = useAuth();
@@ -20,6 +21,10 @@ export default function Landing() {
       {/* Hero Section */}
       <section className="relative min-h-screen flex flex-col items-center justify-center px-6 py-24">
         <div className="max-w-4xl mx-auto text-center space-y-8">
+          <div className="mb-8">
+            <img src={logoImage} alt="myclever" className="h-32 mx-auto" />
+          </div>
+          
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
             <span>AI-Powered Business Intelligence</span>
           </div>
