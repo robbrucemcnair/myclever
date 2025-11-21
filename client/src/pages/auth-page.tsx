@@ -69,7 +69,7 @@ export default function AuthPage() {
             <CardDescription>
               {isLogin 
                 ? "Sign in to access your AI-powered insights"
-                : "Start making smarter business decisions today"
+                : "Work smarter, not harder now"
               }
             </CardDescription>
           </CardHeader>
