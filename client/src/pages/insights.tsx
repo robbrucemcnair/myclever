@@ -31,6 +31,15 @@ export default function Insights() {
     },
   });
 
+  const updateActionStatusMutation = useMutation({
+    mutationFn: async ({ actionId, status }: { actionId: number; status: string }) => {
+      await apiRequest("PATCH", `/api/actions/${actionId}`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
+    },
+  });
+
   const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean}>}, subtaskId: string) => {
     if (!action.subtasks) return;
     const updatedSubtasks = action.subtasks.map((st) =>
@@ -165,9 +174,19 @@ export default function Insights() {
                                 <h5 className="font-medium mb-1">{action.title}</h5>
                                 <p className="text-sm text-muted-foreground">{action.description}</p>
                               </div>
-                              <Badge variant={action.status === "done" ? "default" : "secondary"}>
-                                {action.status}
-                              </Badge>
+                              {action.status !== "done" ? (
+                                <Button 
+                                  size="sm" 
+                                  variant="default"
+                                  onClick={() => updateActionStatusMutation.mutate({ actionId: action.id, status: "done" })}
+                                  disabled={updateActionStatusMutation.isPending}
+                                  data-testid={`button-mark-done-${action.id}`}
+                                >
+                                  Mark done
+                                </Button>
+                              ) : (
+                                <Badge variant="default">Done</Badge>
+                              )}
                             </div>
                             <div className="flex gap-2 mt-3">
                               <Badge className={getImpactColor(action.impact)} variant="outline">
