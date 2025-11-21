@@ -57,7 +57,7 @@ export default function AuthPage() {
       <div className="flex items-center justify-center p-8">
         <Card className="w-full max-w-md border-0 shadow-none">
           <CardHeader className="text-center">
-            <div className="flex items-center justify-center mb-4 inline-block p-3 rounded-lg bg-primary/10">
+            <div className="flex items-center justify-center mb-4">
               <img src={logoImage} alt="myclever" className="h-12" />
             </div>
             <CardTitle className="text-2xl">

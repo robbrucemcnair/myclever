@@ -22,8 +22,8 @@ export default function Landing() {
       {/* Hero Section */}
       <section className="relative min-h-screen flex flex-col items-center justify-center px-4 md:px-6 py-12 md:py-24">
         <div className="max-w-4xl mx-auto text-center space-y-6 md:space-y-8">
-          <div className="mb-6 md:mb-8 inline-block p-4 md:p-6 rounded-lg bg-primary/10">
-            <img src={logoImage} alt="myclever" className="h-20 md:h-32 mx-auto" />
+          <div className="mb-6 md:mb-8">
+            <img src={logoImage} alt="myclever" className="h-20 md:h-32 mx-auto" style={{ filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }} />
           </div>
           
           <div className="inline-flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium mb-4">
