@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign } from "lucide-react";
+import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, CheckCircle, Clock, AlertCircle } from "lucide-react";
 import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
@@ -140,6 +140,24 @@ export default function Landing() {
               <p className="text-sm md:text-base text-muted-foreground">
                 AI prioritizes actions that matter most. Focus on what drives real results.
               </p>
+              <div className="flex justify-center gap-3 pt-2">
+                <div className="flex flex-col items-center gap-1" title="High Impact">
+                  <AlertCircle className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">High Impact</span>
+                </div>
+                <div className="flex flex-col items-center gap-1" title="Quick Wins">
+                  <CheckCircle className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">Quick Wins</span>
+                </div>
+                <div className="flex flex-col items-center gap-1" title="Measurable">
+                  <BarChart3 className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">Measurable</span>
+                </div>
+                <div className="flex flex-col items-center gap-1" title="Time Priority">
+                  <Clock className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">Urgent</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
