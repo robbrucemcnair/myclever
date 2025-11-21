@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Lightbulb, Plug2, LogOut } from "lucide-react";
+import { Target, Lightbulb, Plug2, LogOut } from "lucide-react";
 import brainLogo from "@assets/brain-logo.png";
 
 export function AppNav() {
