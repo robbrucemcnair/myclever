@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, Plug2 } from "lucide-react";
-import { SiXero, SiShopify, SiHubspot } from "react-icons/si";
+import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { IntegrationConnection } from "@shared/schema";
@@ -25,7 +25,7 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Accounting",
         integrations: [
-          { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", category: "Accounting" },
+          { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", icon: SiQuickbooks, category: "Accounting" },
           { provider: "xero", name: "Xero", description: "Accounting and financial data", icon: SiXero, category: "Accounting" },
           { provider: "sage", name: "Sage", description: "Business management and accounting", category: "Accounting" },
           { provider: "freeagent", name: "FreeAgent", description: "Online accounting software", category: "Accounting" },
@@ -34,7 +34,7 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Payroll",
         integrations: [
-          { provider: "quickbooks-payroll", name: "QuickBooks Payroll", description: "Payroll processing and management", category: "Payroll" },
+          { provider: "quickbooks-payroll", name: "QuickBooks Payroll", description: "Payroll processing and management", icon: SiQuickbooks, category: "Payroll" },
           { provider: "sage-payroll", name: "Sage Payroll", description: "Payroll and HR solutions", category: "Payroll" },
         ],
       },
@@ -58,7 +58,7 @@ const INTEGRATION_CATEGORIES = [
     name: "Marketing & Communications",
     description: "Integrate your marketing and outreach tools",
     integrations: [
-      { provider: "mailchimp", name: "Mailchimp", description: "Email marketing metrics", category: "Marketing & Communications" },
+      { provider: "mailchimp", name: "Mailchimp", description: "Email marketing metrics", icon: SiMailchimp, category: "Marketing & Communications" },
     ],
   },
 ];
