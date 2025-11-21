@@ -144,8 +144,16 @@ export default function Insights() {
                     <div className="space-y-3">
                       {insight.actions.map((action) => {
                         const isExpanded = expandedActions.has(action.id);
-                        const subtasks = action.subtasks || [];
-                        const completedCount = subtasks.filter(st => st.completed).length;
+                        let subtasks = action.subtasks || [];
+                        // Handle if subtasks come back as a JSON string
+                        if (typeof subtasks === 'string') {
+                          try {
+                            subtasks = JSON.parse(subtasks);
+                          } catch (e) {
+                            subtasks = [];
+                          }
+                        }
+                        const completedCount = subtasks.filter((st: any) => st.completed).length;
                         return (
                           <div
                             key={action.id}
@@ -185,7 +193,7 @@ export default function Insights() {
 
                                 {isExpanded && (
                                   <div className="space-y-2 mt-2 pl-4">
-                                    {subtasks.map((subtask) => (
+                                    {(subtasks as any[]).map((subtask: any) => (
                                       <div key={subtask.id} className="flex items-start gap-3">
                                         <Checkbox
                                           checked={subtask.completed}
