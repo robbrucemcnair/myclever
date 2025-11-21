@@ -15,7 +15,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Loader2, Plus, Target, TrendingUp, Calendar } from "lucide-react";
+import { Loader2, Plus, Target, TrendingUp, Calendar, Sparkles } from "lucide-react";
+import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Goal } from "@shared/schema";
@@ -23,6 +24,7 @@ import type { Goal } from "@shared/schema";
 export default function Goals() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedGoalId, setSelectedGoalId] = useState<number | null>(null);
   const [newGoal, setNewGoal] = useState({
     title: "",
     description: "",
@@ -51,6 +53,32 @@ export default function Goals() {
       toast({
         title: "Goal created",
         description: "Your new goal has been created successfully.",
+      });
+    },
+  });
+
+  const analysisMutation = useMutation({
+    mutationFn: async (goalId: number) => {
+      const res = await apiRequest("POST", "/api/analyse", { goalId });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
+      toast({
+        title: "Analysis complete!",
+        description: "Your AI-powered insights are ready.",
+      });
+      setTimeout(() => {
+        setSelectedGoalId(null);
+      }, 1000);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Analysis failed",
+        description: error.message,
+        variant: "destructive",
       });
     },
   });
@@ -220,6 +248,35 @@ export default function Goals() {
                     </div>
                   </div>
                 </CardContent>
+                <div className="px-6 pb-6 flex gap-3">
+                  <Link href="/app/insights" className="flex-1">
+                    <Button variant="outline" className="w-full" data-testid={`button-view-insights-${goal.id}`}>
+                      View Insights
+                    </Button>
+                  </Link>
+                  <Button
+                    size="default"
+                    onClick={() => {
+                      setSelectedGoalId(goal.id);
+                      analysisMutation.mutate(goal.id);
+                    }}
+                    disabled={analysisMutation.isPending && selectedGoalId === goal.id}
+                    className="gap-2 flex-1"
+                    data-testid={`button-analyze-${goal.id}`}
+                  >
+                    {analysisMutation.isPending && selectedGoalId === goal.id ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-4 w-4" />
+                        Get Insights
+                      </>
+                    )}
+                  </Button>
+                </div>
               </Card>
             ))}
           </div>
