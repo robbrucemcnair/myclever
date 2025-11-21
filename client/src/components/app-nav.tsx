@@ -11,14 +11,15 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Sparkles, Target, Lightbulb, Plug2, LogOut } from "lucide-react";
+import { Target, Lightbulb, Plug2, LogOut } from "lucide-react";
+import brainLogo from "@assets/brain-logo.png";
 
 export function AppNav() {
   const { user, logoutMutation } = useAuth();
   const [location] = useLocation();
 
   const navItems = [
-    { href: "/app", label: "Dashboard", icon: Sparkles },
+    { href: "/app", label: "Dashboard", icon: Target },
     { href: "/app/goals", label: "Goals", icon: Target },
     { href: "/app/insights", label: "Insights", icon: Lightbulb },
     { href: "/app/connections", label: "Connections", icon: Plug2 },
@@ -36,7 +37,7 @@ export function AppNav() {
       <div className="flex h-16 items-center px-6 gap-8">
         <Link href="/app">
           <div className="flex items-center gap-2 cursor-pointer hover-elevate active-elevate-2 px-3 py-2 rounded-md -ml-3">
-            <Sparkles className="h-5 w-5 text-primary" />
+            <img src={brainLogo} alt="myclever" className="h-6 w-6" />
             <span className="font-bold text-lg">myclever.ai</span>
           </div>
         </Link>
