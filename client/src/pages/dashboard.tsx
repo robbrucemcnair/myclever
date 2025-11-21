@@ -79,7 +79,15 @@ export default function Dashboard() {
   };
 
   const handleSaveGoal = () => {
-    updateGoalMutation.mutate(editedGoal);
+    const { title, description, targetMetric, targetValue, targetDate, status } = editedGoal;
+    updateGoalMutation.mutate({
+      title,
+      description,
+      targetMetric,
+      targetValue,
+      targetDate,
+      status,
+    });
   };
 
   const handleCancelEdit = () => {
