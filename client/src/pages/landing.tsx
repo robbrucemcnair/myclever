@@ -58,7 +58,7 @@ export default function Landing() {
       </section>
 
       {/* Pricing CTA */}
-      <section className="py-12 md:py-16 px-4 md:px-6">
+      <section className="py-16 md:py-24 px-4 md:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Pricing built for growth</h2>
           <p className="text-base md:text-lg text-muted-foreground">Start free. Upgrade when you're ready.</p>
