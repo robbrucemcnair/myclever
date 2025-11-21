@@ -313,43 +313,52 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <h3 className="font-semibold text-lg">Recommended Actions</h3>
-                {currentGoal.latestInsight.actions?.map((action) => (
-                  <Card key={action.id} className="hover-elevate">
-                    <CardHeader>
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <CardTitle className="text-lg">{action.title}</CardTitle>
-                          <CardDescription className="mt-2">{action.description}</CardDescription>
+                {currentGoal.latestInsight.actions?.map((action) => {
+                  const isDone = action.status === "done";
+                  return (
+                    <Card key={action.id} className={`hover-elevate ${isDone ? "bg-muted/50 opacity-60" : ""}`}>
+                      <CardHeader>
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1">
+                            <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>{action.title}</CardTitle>
+                            <CardDescription className={`mt-2 ${isDone ? "text-muted-foreground/60" : ""}`}>{action.description}</CardDescription>
+                          </div>
+                          {!isDone ? (
+                            <Button
+                              size="sm"
+                              variant="default"
+                              onClick={() => updateActionMutation.mutate({
+                                id: action.id,
+                                status: "done"
+                              })}
+                              data-testid={`button-action-${action.id}`}
+                            >
+                              Mark done
+                            </Button>
+                          ) : (
+                            <Badge variant="secondary" className="bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30">
+                              ✓ Done
+                            </Badge>
+                          )}
                         </div>
-                        <Button
-                          size="sm"
-                          variant={action.status === "done" ? "secondary" : "outline"}
-                          onClick={() => updateActionMutation.mutate({
-                            id: action.id,
-                            status: action.status === "done" ? "todo" : "done"
-                          })}
-                          data-testid={`button-action-${action.id}`}
-                        >
-                          {action.status === "done" ? "✓ Done" : "Mark done"}
-                        </Button>
-                      </div>
-                      <div className="flex gap-2 mt-4">
-                        <Badge className={getImpactColor(action.impact)}>
-                          Impact: {action.impact}
-                        </Badge>
-                        <Badge className={getEffortColor(action.effort)}>
-                          Effort: {action.effort}
-                        </Badge>
-                      </div>
-                      {action.evidence && (
-                        <div className="mt-4 p-4 rounded-md bg-muted text-sm">
-                          <p className="font-medium mb-1">Evidence:</p>
-                          <p className="text-muted-foreground">{action.evidence}</p>
+                        <div className="flex gap-2 mt-4">
+                          <Badge className={getImpactColor(action.impact)}>
+                            Impact: {action.impact}
+                          </Badge>
+                          <Badge className={getEffortColor(action.effort)}>
+                            Effort: {action.effort}
+                          </Badge>
                         </div>
-                      )}
-                    </CardHeader>
-                  </Card>
-                ))}
+                        {action.evidence && (
+                          <div className={`mt-4 p-4 rounded-md text-sm ${isDone ? "bg-muted/30" : "bg-muted"}`}>
+                            <p className="font-medium mb-1">Evidence:</p>
+                            <p className={isDone ? "text-muted-foreground/60" : "text-muted-foreground"}>{action.evidence}</p>
+                          </div>
+                        )}
+                      </CardHeader>
+                    </Card>
+                  );
+                })}
               </CardContent>
             </Card>
           </div>
