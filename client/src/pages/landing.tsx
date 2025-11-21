@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Target, Plug2, Rocket } from "lucide-react";
+import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign } from "lucide-react";
 import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
@@ -110,6 +110,24 @@ export default function Landing() {
               <p className="text-sm md:text-base text-muted-foreground">
                 Simply type your business goal in plain English. No complex setup required.
               </p>
+              <div className="flex justify-center gap-3 pt-2">
+                <div className="flex flex-col items-center gap-1" title="Revenue Growth">
+                  <TrendingUp className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">Revenue</span>
+                </div>
+                <div className="flex flex-col items-center gap-1" title="Customer Growth">
+                  <Users className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">Customers</span>
+                </div>
+                <div className="flex flex-col items-center gap-1" title="Efficiency">
+                  <Zap className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">Efficiency</span>
+                </div>
+                <div className="flex flex-col items-center gap-1" title="Cost Reduction">
+                  <DollarSign className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground">Costs</span>
+                </div>
+              </div>
             </div>
 
             {/* Step 3 */}
