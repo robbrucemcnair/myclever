@@ -30,7 +30,7 @@ export default function Pricing() {
         "Try for free",
       ],
       cta: "Start free",
-      href: "/auth",
+      href: "/auth?signup=true",
       highlighted: false,
     },
     {
@@ -47,7 +47,7 @@ export default function Pricing() {
         "API access",
       ],
       cta: "Start 14-day trial",
-      href: "/auth",
+      href: "/auth?signup=true",
       highlighted: true,
     },
     {
@@ -64,7 +64,7 @@ export default function Pricing() {
         "White-label ready",
       ],
       cta: "Contact sales",
-      href: "/auth",
+      href: "/auth?signup=true",
       highlighted: false,
     },
     {
@@ -81,7 +81,7 @@ export default function Pricing() {
         "On-premise option",
       ],
       cta: "Schedule demo",
-      href: "/auth",
+      href: "/auth?signup=true",
       highlighted: false,
     },
   ];

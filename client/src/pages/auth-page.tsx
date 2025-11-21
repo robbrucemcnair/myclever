@@ -20,6 +20,7 @@ export default function AuthPage() {
 
   // Get demo mode from URL
   const isDemoMode = window.location.search.includes("demo=true");
+  const isSignupMode = window.location.search.includes("signup=true");
 
   useEffect(() => {
     if (user) {
@@ -32,8 +33,10 @@ export default function AuthPage() {
       setEmail("demo@myclever.ai");
       setPassword("demo123");
       setIsLogin(true);
+    } else if (isSignupMode) {
+      setIsLogin(false);
     }
-  }, [isDemoMode]);
+  }, [isDemoMode, isSignupMode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
