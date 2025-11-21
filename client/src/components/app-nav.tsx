@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,14 +10,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { LayoutDashboard, Target, Lightbulb, Plug2, LogOut } from "lucide-react";
+import { LayoutDashboard, Target, Lightbulb, Plug2, LogOut, Menu } from "lucide-react";
 import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export function AppNav() {
   const { user, logoutMutation } = useAuth();
   const [location] = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
     { href: "/app", label: "Dashboard", icon: LayoutDashboard },
@@ -34,14 +42,15 @@ export function AppNav() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background">
-      <div className="flex h-16 items-center px-6 gap-8">
+      <div className="flex h-16 items-center px-4 md:px-6 gap-2 md:gap-8">
         <Link href="/app">
           <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md -ml-3">
-            <img src={logoImage} alt="myclever" className="h-24" />
+            <img src={logoImage} alt="myclever" className="h-16 md:h-24" />
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 flex-1">
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-1 flex-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -59,8 +68,42 @@ export function AppNav() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 ml-auto">
           <ThemeToggle />
+          
+          {/* Mobile Menu */}
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild className="md:hidden">
+              <Button variant="ghost" size="icon" data-testid="button-mobile-menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-64">
+              <SheetHeader className="mb-6">
+                <h2 className="text-lg font-semibold">Navigation</h2>
+              </SheetHeader>
+              <nav className="flex flex-col gap-2">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link key={item.href} href={item.href}>
+                      <Button
+                        variant="ghost"
+                        className={`w-full justify-start ${isActive(item.href) ? "bg-secondary" : ""}`}
+                        onClick={() => setMobileMenuOpen(false)}
+                        data-testid={`nav-mobile-${item.label.toLowerCase()}`}
+                      >
+                        <Icon className="h-4 w-4 mr-2" />
+                        {item.label}
+                      </Button>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </SheetContent>
+          </Sheet>
+
+          {/* User Menu */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full" data-testid="button-user-menu">
