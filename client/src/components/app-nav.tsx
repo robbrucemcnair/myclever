@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Target, Lightbulb, Plug2, LogOut } from "lucide-react";
+import { LayoutDashboard, Target, Lightbulb, Plug2, LogOut } from "lucide-react";
 import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export function AppNav() {
@@ -19,7 +19,7 @@ export function AppNav() {
   const [location] = useLocation();
 
   const navItems = [
-    { href: "/app", label: "Dashboard", icon: Target },
+    { href: "/app", label: "Dashboard", icon: LayoutDashboard },
     { href: "/app/goals", label: "Goals", icon: Target },
     { href: "/app/insights", label: "Insights", icon: Lightbulb },
     { href: "/app/connections", label: "Connections", icon: Plug2 },
