@@ -58,7 +58,13 @@ export default function AuthPage() {
         <Card className="w-full max-w-md border-0 shadow-none">
           <CardHeader className="text-center">
             <div className="flex items-center justify-center mb-4">
-              <img src={logoImage} alt="myclever" className="h-12" />
+              <svg width="0" height="0">
+                <filter id="fillWhitePink">
+                  <feFlood floodColor="rgb(236, 72, 153)" floodOpacity="0.4" />
+                  <feComposite in="SourceGraphic" operator="screen" />
+                </filter>
+              </svg>
+              <img src={logoImage} alt="myclever" className="h-12" style={{ filter: 'url(#fillWhitePink)' }} />
             </div>
             <CardTitle className="text-2xl">
               {isLogin ? "Welcome back" : "Create your account"}
