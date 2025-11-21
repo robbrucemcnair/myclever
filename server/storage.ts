@@ -42,6 +42,7 @@ export interface IStorage {
   // Workspace methods
   getUserWorkspace(userId: number): Promise<Workspace | undefined>;
   createWorkspace(workspace: InsertWorkspace): Promise<Workspace>;
+  updateWorkspace(id: number, data: Partial<Workspace>): Promise<Workspace>;
   addWorkspaceMember(member: InsertWorkspaceMember): Promise<WorkspaceMember>;
 
   // Goal methods
@@ -119,6 +120,15 @@ export class DatabaseStorage implements IStorage {
     const [workspace] = await db
       .insert(workspaces)
       .values(insertWorkspace)
+      .returning();
+    return workspace;
+  }
+
+  async updateWorkspace(id: number, data: Partial<Workspace>): Promise<Workspace> {
+    const [workspace] = await db
+      .update(workspaces)
+      .set(data)
+      .where(eq(workspaces.id, id))
       .returning();
     return workspace;
   }

@@ -5,7 +5,9 @@ import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Building2, ShoppingCart, Briefcase, Zap } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, Building2, ShoppingCart, Briefcase, Zap, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Workspace } from "@shared/schema";
@@ -37,25 +39,66 @@ const BUSINESS_TYPES = [
   },
 ];
 
+const BUSINESS_STAGES = [
+  { value: "startup", label: "Startup (Early stage)" },
+  { value: "growth", label: "Growth (Finding product-market fit)" },
+  { value: "established", label: "Established (Steady operations)" },
+  { value: "scaling", label: "Scaling (Rapid growth phase)" },
+];
+
+const PRIMARY_GOALS = [
+  { value: "revenue_growth", label: "Increase Revenue" },
+  { value: "profitability", label: "Improve Profitability" },
+  { value: "efficiency", label: "Operational Efficiency" },
+  { value: "market_expansion", label: "Expand to New Markets" },
+  { value: "team_expansion", label: "Grow the Team" },
+];
+
+const TEAM_SIZES = [
+  { value: "solo", label: "Just me (Solo)" },
+  { value: "2-5", label: "2-5 people" },
+  { value: "5-10", label: "5-10 people" },
+  { value: "10-25", label: "10-25 people" },
+  { value: "25plus", label: "25+ people" },
+];
+
+const REVENUE_RANGES = [
+  { value: "under_10k", label: "Under $10k/month" },
+  { value: "10-50k", label: "$10k - $50k/month" },
+  { value: "50-100k", label: "$50k - $100k/month" },
+  { value: "100-250k", label: "$100k - $250k/month" },
+  { value: "250k_plus", label: "$250k+/month" },
+];
+
 export default function BusinessType() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [businessType, setBusinessType] = useState<string>("");
+  const [businessStage, setBusinessStage] = useState<string>("");
+  const [primaryGoal, setPrimaryGoal] = useState<string>("");
+  const [teamSize, setTeamSize] = useState<string>("");
+  const [monthlyRevenue, setMonthlyRevenue] = useState<string>("");
 
   const { data: workspace, isLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
   });
 
-  const updateBusinessTypeMutation = useMutation({
-    mutationFn: async (businessType: string) => {
-      const res = await apiRequest("PATCH", "/api/workspace", { businessType });
+  const updateQualificationsMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("PATCH", "/api/workspace", {
+        businessType,
+        businessStage,
+        primaryGoal,
+        teamSize,
+        monthlyRevenue,
+      });
       return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/workspace"] });
       toast({
-        title: "Great!",
-        description: "Business type saved. Redirecting to goals...",
+        title: "Perfect!",
+        description: "Your profile is set up. Let's create your first goal...",
       });
       setTimeout(() => navigate("/app/goals"), 1000);
     },
@@ -68,9 +111,18 @@ export default function BusinessType() {
     },
   });
 
-  const handleSelect = (businessType: string) => {
-    setSelected(businessType);
-    updateBusinessTypeMutation.mutate(businessType);
+  const isComplete = businessType && businessStage && primaryGoal && teamSize && monthlyRevenue;
+
+  const handleSubmit = () => {
+    if (!isComplete) {
+      toast({
+        title: "Complete all fields",
+        description: "Please answer all questions to continue",
+        variant: "destructive",
+      });
+      return;
+    }
+    updateQualificationsMutation.mutate();
   };
 
   if (isLoading) {
@@ -86,7 +138,7 @@ export default function BusinessType() {
       <AppNav />
       <main className="w-full">
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
-          <div className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16">
+          <div className="max-w-3xl mx-auto p-4 md:p-8 py-12 md:py-16">
             <div className="text-center space-y-4">
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-primary/10">
                 <Building2 className="h-8 w-8 text-primary" />
@@ -94,67 +146,157 @@ export default function BusinessType() {
               <div className="space-y-2">
                 <h1 className="text-3xl md:text-4xl font-bold">Tell us about your business</h1>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  Help us personalize your AI insights based on your business type
+                  Help us personalize your AI insights with better context about your business
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {BUSINESS_TYPES.map((type) => {
-              const IconComponent = type.icon;
-              const isSelected = selected === type.id;
-              const isLoading = updateBusinessTypeMutation.isPending && selected === type.id;
-
-              return (
-                <Card
-                  key={type.id}
-                  className={`cursor-pointer hover-elevate transition-all ${
-                    isSelected ? "border-primary/50 bg-primary/5" : ""
-                  }`}
-                  onClick={() => !updateBusinessTypeMutation.isPending && handleSelect(type.id)}
-                  data-testid={`button-business-type-${type.id}`}
-                >
-                  <CardHeader>
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center">
-                        <IconComponent className="h-6 w-6 text-primary" />
-                      </div>
-                      {isSelected && (
-                        <Badge className="gap-1">
-                          Selected
-                        </Badge>
-                      )}
-                    </div>
-                    <CardTitle>{type.name}</CardTitle>
-                    <CardDescription>{type.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button
-                      className="w-full"
-                      disabled={updateBusinessTypeMutation.isPending}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleSelect(type.id);
-                      }}
+        <section className="max-w-3xl mx-auto p-4 md:p-8 py-12 md:py-16">
+          <div className="space-y-8">
+            {/* Business Type - Card Selection */}
+            <div className="space-y-4">
+              <div>
+                <Label className="text-lg font-semibold">What type of business are you?</Label>
+                <p className="text-sm text-muted-foreground mt-1">Select the option that best describes your business</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {BUSINESS_TYPES.map((type) => {
+                  const IconComponent = type.icon;
+                  const isSelected = businessType === type.id;
+                  return (
+                    <Card
+                      key={type.id}
+                      className={`cursor-pointer hover-elevate transition-all ${
+                        isSelected ? "border-primary/50 bg-primary/5" : ""
+                      }`}
+                      onClick={() => setBusinessType(type.id)}
+                      data-testid={`card-business-type-${type.id}`}
                     >
-                      {isLoading ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Selecting...
-                        </>
-                      ) : isSelected ? (
-                        "Selected"
-                      ) : (
-                        "Select"
-                      )}
-                    </Button>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                      <CardHeader>
+                        <div className="flex items-start justify-between">
+                          <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
+                            <IconComponent className="h-5 w-5 text-primary" />
+                          </div>
+                          {isSelected && (
+                            <Badge className="gap-1">Selected</Badge>
+                          )}
+                        </div>
+                        <CardTitle className="text-base mt-3">{type.name}</CardTitle>
+                        <CardDescription className="text-sm">{type.description}</CardDescription>
+                      </CardHeader>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Business Stage */}
+            <div className="space-y-3">
+              <Label htmlFor="business-stage" className="text-base font-semibold">
+                What stage is your business in?
+              </Label>
+              <Select value={businessStage} onValueChange={setBusinessStage}>
+                <SelectTrigger id="business-stage" data-testid="select-business-stage">
+                  <SelectValue placeholder="Select business stage..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {BUSINESS_STAGES.map((stage) => (
+                    <SelectItem key={stage.value} value={stage.value}>
+                      {stage.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Primary Goal */}
+            <div className="space-y-3">
+              <Label htmlFor="primary-goal" className="text-base font-semibold">
+                What's your primary goal right now?
+              </Label>
+              <Select value={primaryGoal} onValueChange={setPrimaryGoal}>
+                <SelectTrigger id="primary-goal" data-testid="select-primary-goal">
+                  <SelectValue placeholder="Select your primary goal..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {PRIMARY_GOALS.map((goal) => (
+                    <SelectItem key={goal.value} value={goal.value}>
+                      {goal.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Team Size */}
+            <div className="space-y-3">
+              <Label htmlFor="team-size" className="text-base font-semibold">
+                How many people are on your team?
+              </Label>
+              <Select value={teamSize} onValueChange={setTeamSize}>
+                <SelectTrigger id="team-size" data-testid="select-team-size">
+                  <SelectValue placeholder="Select team size..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {TEAM_SIZES.map((size) => (
+                    <SelectItem key={size.value} value={size.value}>
+                      {size.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Monthly Revenue */}
+            <div className="space-y-3">
+              <Label htmlFor="monthly-revenue" className="text-base font-semibold">
+                What's your monthly revenue range?
+              </Label>
+              <Select value={monthlyRevenue} onValueChange={setMonthlyRevenue}>
+                <SelectTrigger id="monthly-revenue" data-testid="select-monthly-revenue">
+                  <SelectValue placeholder="Select revenue range..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {REVENUE_RANGES.map((range) => (
+                    <SelectItem key={range.value} value={range.value}>
+                      {range.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Submit Button */}
+            <div className="flex gap-3 pt-6">
+              <Button
+                size="lg"
+                onClick={handleSubmit}
+                disabled={updateQualificationsMutation.isPending || !isComplete}
+                className="flex-1 gap-2"
+                data-testid="button-submit-qualifications"
+              >
+                {updateQualificationsMutation.isPending ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Setting up...
+                  </>
+                ) : (
+                  <>
+                    Continue to Goals
+                    <ChevronRight className="h-4 w-4" />
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {/* Progress Indicator */}
+            <div className="pt-4 flex items-center justify-center gap-2">
+              <div className="text-sm text-muted-foreground">
+                {[businessType, businessStage, primaryGoal, teamSize, monthlyRevenue].filter(Boolean).length} of 5 fields completed
+              </div>
+            </div>
           </div>
         </section>
       </main>

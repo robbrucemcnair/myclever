@@ -19,6 +19,10 @@ export const workspaces = pgTable("workspaces", {
   name: text("name").notNull(),
   ownerId: integer("owner_id").notNull().references(() => users.id),
   businessType: text("business_type"), // agency, ecommerce, service, other
+  businessStage: text("business_stage"), // startup, growth, established, scaling
+  primaryGoal: text("primary_goal"), // revenue_growth, profitability, efficiency, market_expansion, team_expansion
+  teamSize: text("team_size"), // solo, 2-5, 5-10, 10-25, 25plus
+  monthlyRevenue: text("monthly_revenue"), // under_10k, 10-50k, 50-100k, 100-250k, 250k_plus
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
