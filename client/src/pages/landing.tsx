@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Target, Plug2, Rocket } from "lucide-react";
+import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
@@ -89,18 +90,12 @@ export default function Landing() {
               <p className="text-sm md:text-base text-muted-foreground">
                 Link Xero, Sage, HubSpot, Shopify, and more to get data-driven insights.
               </p>
-              <div className="flex justify-center gap-2 pt-2">
-                <div className="w-7 md:w-8 h-7 md:h-8 rounded bg-muted flex items-center justify-center text-xs font-semibold">
-                  X
-                </div>
-                <div className="w-7 md:w-8 h-7 md:h-8 rounded bg-muted flex items-center justify-center text-xs font-semibold">
-                  S
-                </div>
-                <div className="w-7 md:w-8 h-7 md:h-8 rounded bg-muted flex items-center justify-center text-xs font-semibold">
-                  H
-                </div>
-                <div className="w-7 md:w-8 h-7 md:h-8 rounded bg-muted flex items-center justify-center text-xs font-semibold">
-                  S
+              <div className="flex justify-center gap-3 pt-2">
+                <SiXero className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" title="Xero" />
+                <SiShopify className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" title="Shopify" />
+                <SiHubspot className="w-6 md:w-7 h-6 md:h-7 text-muted-foreground" title="HubSpot" />
+                <div className="w-6 md:w-7 h-6 md:h-7 rounded bg-muted flex items-center justify-center text-xs font-semibold text-muted-foreground">
+                  +
                 </div>
               </div>
             </div>
