@@ -56,6 +56,19 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Pricing CTA */}
+      <section className="py-16 px-6">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
+          <h2 className="text-3xl font-bold">Pricing built for growth</h2>
+          <p className="text-lg text-muted-foreground">Start free. Upgrade when you're ready.</p>
+          <Link href="/pricing">
+            <Button size="lg" variant="outline" data-testid="button-view-pricing">
+              View pricing plans
+            </Button>
+          </Link>
+        </div>
+      </section>
+
       {/* Features Section */}
       <section className="py-24 px-6 bg-card">
         <div className="max-w-6xl mx-auto">

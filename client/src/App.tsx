@@ -8,6 +8,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
+import Pricing from "@/pages/pricing";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import Goals from "@/pages/goals";
@@ -18,6 +19,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Landing} />
+      <Route path="/pricing" component={Pricing} />
       <Route path="/auth" component={AuthPage} />
       <ProtectedRoute path="/app" component={Dashboard} />
       <ProtectedRoute path="/app/goals" component={Goals} />
