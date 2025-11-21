@@ -67,6 +67,7 @@ export function registerRoutes(app: Express): Server {
       const goal = await storage.createGoal({
         ...req.body,
         workspaceId: req.workspace.id,
+        targetDate: req.body.targetDate ? new Date(req.body.targetDate) : null,
       });
       res.status(201).json(goal);
     } catch (error) {
@@ -77,7 +78,13 @@ export function registerRoutes(app: Express): Server {
   app.patch("/api/goals/:id", requireAuth, async (req: any, res, next) => {
     try {
       const goalId = parseInt(req.params.id);
-      const goal = await storage.updateGoal(goalId, req.body);
+      const updateData = {
+        ...req.body,
+        targetDate: req.body.targetDate !== undefined 
+          ? (req.body.targetDate ? new Date(req.body.targetDate) : null)
+          : undefined,
+      };
+      const goal = await storage.updateGoal(goalId, updateData);
       res.json(goal);
     } catch (error) {
       next(error);
