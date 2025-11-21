@@ -74,26 +74,17 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Features Section */}
+      {/* How It Works Section */}
       <section className="py-12 md:py-24 px-4 md:px-6 bg-card">
         <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">How it works</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-            {/* Feature 1 */}
-            <div className="text-center space-y-3 md:space-y-4">
-              <div className="inline-flex items-center justify-center w-14 md:w-16 h-14 md:h-16 rounded-lg bg-primary/10 mb-3 md:mb-4">
-                <Target className="h-7 md:h-8 w-7 md:w-8 text-primary" />
-              </div>
-              <h3 className="text-lg md:text-xl font-semibold">Set your goal</h3>
-              <p className="text-sm md:text-base text-muted-foreground">
-                Simply type your business goal in plain English. No complex setup required.
-              </p>
-            </div>
-
-            {/* Feature 2 */}
+            {/* Step 1 */}
             <div className="text-center space-y-3 md:space-y-4">
               <div className="inline-flex items-center justify-center w-14 md:w-16 h-14 md:h-16 rounded-lg bg-primary/10 mb-3 md:mb-4">
                 <Plug2 className="h-7 md:h-8 w-7 md:w-8 text-primary" />
               </div>
+              <div className="text-sm md:text-base font-semibold text-primary">Step 1</div>
               <h3 className="text-lg md:text-xl font-semibold">Connect your tools</h3>
               <p className="text-sm md:text-base text-muted-foreground">
                 Link Xero, Sage, HubSpot, Shopify, and more to get data-driven insights.
@@ -114,14 +105,27 @@ export default function Landing() {
               </div>
             </div>
 
-            {/* Feature 3 */}
+            {/* Step 2 */}
+            <div className="text-center space-y-3 md:space-y-4">
+              <div className="inline-flex items-center justify-center w-14 md:w-16 h-14 md:h-16 rounded-lg bg-primary/10 mb-3 md:mb-4">
+                <Target className="h-7 md:h-8 w-7 md:w-8 text-primary" />
+              </div>
+              <div className="text-sm md:text-base font-semibold text-primary">Step 2</div>
+              <h3 className="text-lg md:text-xl font-semibold">Set your goal</h3>
+              <p className="text-sm md:text-base text-muted-foreground">
+                Simply type your business goal in plain English. No complex setup required.
+              </p>
+            </div>
+
+            {/* Step 3 */}
             <div className="text-center space-y-3 md:space-y-4">
               <div className="inline-flex items-center justify-center w-14 md:w-16 h-14 md:h-16 rounded-lg bg-primary/10 mb-3 md:mb-4">
                 <ListChecks className="h-7 md:h-8 w-7 md:w-8 text-primary" />
               </div>
-              <h3 className="text-lg md:text-xl font-semibold">Get your next 3-5 actions</h3>
+              <div className="text-sm md:text-base font-semibold text-primary">Step 3</div>
+              <h3 className="text-lg md:text-xl font-semibold">Execute your best moves</h3>
               <p className="text-sm md:text-base text-muted-foreground">
-                AI analyzes your data and delivers prioritized actions, not just dashboards.
+                AI prioritizes actions that matter most. Focus on what drives real results.
               </p>
             </div>
           </div>
