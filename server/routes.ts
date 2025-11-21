@@ -203,12 +203,19 @@ export function registerRoutes(app: Express): Server {
         customerCount: 142,
       };
 
-      // Call OpenAI for analysis
+      // Call OpenAI for analysis with business context
       const analysis = await analyzeGoal({
         goalDescription: goal.title + (goal.description ? ` - ${goal.description}` : ""),
         goalTarget: `${goal.targetValue} ${goal.targetMetric}`,
         connectedProviders,
         mockKPIs,
+        businessContext: {
+          businessType: req.workspace.businessType,
+          businessStage: req.workspace.businessStage,
+          primaryGoal: req.workspace.primaryGoal,
+          teamSize: req.workspace.teamSize,
+          monthlyRevenue: req.workspace.monthlyRevenue,
+        },
       });
 
       // Save insight
@@ -254,6 +261,56 @@ export function registerRoutes(app: Express): Server {
   app.get("/api/mock-agency-data", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
       res.json(AGENCY_MOCK_DATA);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Export analysis data as JSON
+  app.get("/api/export-analysis", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const insights = await storage.getWorkspaceInsights(req.workspace.id);
+      const goals = await storage.getWorkspaceGoals(req.workspace.id);
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+
+      // Enrich insights with actions
+      const enrichedInsights = await Promise.all(
+        insights.map(async (insight) => {
+          const actions = await storage.getInsightActions(insight.id);
+          return { ...insight, actions };
+        })
+      );
+
+      const exportData = {
+        exportedAt: new Date().toISOString(),
+        workspace: {
+          id: req.workspace.id,
+          name: req.workspace.name,
+          businessType: req.workspace.businessType,
+          businessStage: req.workspace.businessStage,
+          primaryGoal: req.workspace.primaryGoal,
+          teamSize: req.workspace.teamSize,
+          monthlyRevenue: req.workspace.monthlyRevenue,
+        },
+        connectedTools: integrations.map((i) => ({
+          provider: i.provider,
+          status: i.status,
+          connectedAt: i.createdAt,
+        })),
+        goals,
+        insights: enrichedInsights,
+        mockKPIs: {
+          revenue: "$125,000",
+          margin: "18%",
+          overdueInvoices: 3,
+          pipelineValue: "$87,500",
+          customerCount: 142,
+        },
+      };
+
+      res.setHeader("Content-Type", "application/json");
+      res.setHeader("Content-Disposition", `attachment; filename="myclever-analysis-${new Date().toISOString().split('T')[0]}.json"`);
+      res.json(exportData);
     } catch (error) {
       next(error);
     }

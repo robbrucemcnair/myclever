@@ -4,7 +4,7 @@ import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Lightbulb, ArrowRight, Target } from "lucide-react";
+import { Loader2, Lightbulb, ArrowRight, Target, Download } from "lucide-react";
 import type { Insight, Goal, ActionItem } from "@shared/schema";
 
 type InsightWithDetails = Insight & {
@@ -16,6 +16,23 @@ export default function Insights() {
   const { data: insights, isLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
   });
+
+  const handleExportData = async () => {
+    try {
+      const response = await fetch("/api/export-analysis");
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `myclever-analysis-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error("Export failed:", error);
+    }
+  };
 
   const getImpactColor = (impact: string) => {
     switch (impact) {
@@ -39,11 +56,22 @@ export default function Insights() {
     <>
       <AppNav />
       <main className="max-w-7xl mx-auto p-4 md:p-8">
-        <div className="mb-6 md:mb-8">
-          <h1 className="text-2xl md:text-3xl font-semibold">Insights</h1>
-          <p className="text-xs md:text-sm text-muted-foreground mt-2">
-            AI-generated insights and action items for your goals
-          </p>
+        <div className="mb-6 md:mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-semibold">Insights</h1>
+            <p className="text-xs md:text-sm text-muted-foreground mt-2">
+              AI-generated insights and action items for your goals
+            </p>
+          </div>
+          <Button 
+            variant="outline" 
+            className="gap-2 w-full md:w-auto"
+            onClick={handleExportData}
+            data-testid="button-export-analysis"
+          >
+            <Download className="h-4 w-4" />
+            Export Analysis
+          </Button>
         </div>
 
         {isLoading ? (

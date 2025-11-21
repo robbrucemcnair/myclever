@@ -28,6 +28,13 @@ export interface AnalysisInput {
     pipelineValue: string;
     customerCount: number;
   };
+  businessContext?: {
+    businessType?: string;
+    businessStage?: string;
+    primaryGoal?: string;
+    teamSize?: string;
+    monthlyRevenue?: string;
+  };
 }
 
 export interface AnalysisOutput {
@@ -44,7 +51,9 @@ export interface AnalysisOutput {
 
 export async function analyzeGoal(input: AnalysisInput): Promise<AnalysisOutput> {
   const systemPrompt = `You are an expert SME (Small & Medium Enterprise) business advisor and decision engine. 
-Your role is to analyze business goals and data to provide clear, actionable insights.
+Your role is to analyze business goals and data to provide clear, actionable insights tailored to the specific business context.
+
+Consider the business type, stage, team capacity, and revenue level when recommending actions.
 
 You must return a strict JSON object with this exact structure:
 {
@@ -61,12 +70,23 @@ You must return a strict JSON object with this exact structure:
   ]
 }
 
-Provide 3-5 prioritized actions. Focus on practical, implementable steps that directly support the goal.`;
+Provide 3-5 prioritized actions. Focus on practical, implementable steps that directly support the goal and are feasible for the team size and business stage.`;
+
+  let businessContextStr = "";
+  if (input.businessContext) {
+    businessContextStr = `
+Business Context:
+- Type: ${input.businessContext.businessType || "Not specified"}
+- Stage: ${input.businessContext.businessStage || "Not specified"}
+- Primary Goal: ${input.businessContext.primaryGoal || "Not specified"}
+- Team Size: ${input.businessContext.teamSize || "Not specified"}
+- Monthly Revenue: ${input.businessContext.monthlyRevenue || "Not specified"}`;
+  }
 
   const userPrompt = `Analyze this business goal and data:
 
 Goal: ${input.goalDescription}
-Target: ${input.goalTarget}
+Target: ${input.goalTarget}${businessContextStr}
 
 Connected data sources: ${input.connectedProviders.join(", ") || "None"}
 
@@ -77,7 +97,7 @@ Current KPIs:
 - Sales Pipeline: ${input.mockKPIs.pipelineValue}
 - Customer Count: ${input.mockKPIs.customerCount}
 
-Provide actionable insights and 3-5 prioritized actions to achieve this goal.`;
+Provide actionable insights and 3-5 prioritized actions to achieve this goal. Consider the team size and business stage when recommending effort levels.`;
 
   try {
     const client = getOpenAIClient();
