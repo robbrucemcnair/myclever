@@ -37,7 +37,7 @@ export function AppNav() {
       <div className="flex h-16 items-center px-6 gap-8">
         <Link href="/app">
           <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md -ml-3">
-            <img src={brainLogo} alt="myclever" className="h-14" />
+            <img src={brainLogo} alt="myclever" className="h-24" />
           </div>
         </Link>
 
