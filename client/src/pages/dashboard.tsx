@@ -7,10 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar } from "lucide-react";
+import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar, Plug2, AlertCircle } from "lucide-react";
+import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { Goal, Insight, ActionItem } from "@shared/schema";
+import type { Goal, Insight, ActionItem, IntegrationConnection } from "@shared/schema";
 
 type GoalWithInsights = Goal & { latestInsight?: Insight & { actions: ActionItem[] } };
 
@@ -22,6 +23,12 @@ export default function Dashboard() {
   const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
     queryKey: ["/api/goals/current"],
   });
+
+  const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
+    queryKey: ["/api/integrations"],
+  });
+
+  const connectedIntegrations = integrations.filter((i) => i.status === "connected");
 
   const updateGoalMutation = useMutation({
     mutationFn: async (data: Partial<Goal>) => {
@@ -113,13 +120,45 @@ export default function Dashboard() {
     }
   };
 
-  if (goalLoading) {
+  if (goalLoading || integrationsLoading) {
     return (
       <>
         <AppNav />
         <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
+      </>
+    );
+  }
+
+  // Show onboarding state if no tools are connected
+  if (connectedIntegrations.length === 0) {
+    return (
+      <>
+        <AppNav />
+        <main className="max-w-7xl mx-auto p-4 md:p-8">
+          <Card className="border-2 border-primary/30">
+            <CardContent className="pt-12 pb-12">
+              <div className="flex flex-col items-center justify-center text-center space-y-6">
+                <div className="rounded-lg bg-primary/10 p-4">
+                  <Plug2 className="h-12 w-12 text-primary" />
+                </div>
+                <div className="space-y-2">
+                  <h2 className="text-2xl md:text-3xl font-semibold">Connect your tools first</h2>
+                  <p className="text-muted-foreground max-w-md">
+                    Connect your business tools (Xero, Sage, HubSpot, Shopify, etc.) to start getting AI-powered insights and recommendations.
+                  </p>
+                </div>
+                <Link href="/integrations">
+                  <Button size="lg" className="gap-2">
+                    <Plug2 className="h-4 w-4" />
+                    Connect your tools
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
       </>
     );
   }
