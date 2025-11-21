@@ -96,6 +96,23 @@ export default function Dashboard() {
     const updatedSubtasks = action.subtasks.map((st) =>
       st.id === subtaskId ? { ...st, completed: !st.completed } : st
     );
+    
+    // Optimistic update: update the UI immediately
+    const previousGoal = queryClient.getQueryData<GoalWithInsights>(["/api/goals/current"]);
+    if (previousGoal?.latestInsight) {
+      const optimisticGoal = {
+        ...previousGoal,
+        latestInsight: {
+          ...previousGoal.latestInsight,
+          actions: previousGoal.latestInsight.actions.map((act) =>
+            act.id === action.id ? { ...act, subtasks: updatedSubtasks } : act
+          ),
+        },
+      };
+      queryClient.setQueryData(["/api/goals/current"], optimisticGoal);
+    }
+    
+    // Make the server call
     updateSubtaskMutation.mutate({ actionId: action.id, subtasks: updatedSubtasks });
   };
 

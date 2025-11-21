@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { AppNav } from "@/components/app-nav";
@@ -45,6 +44,20 @@ export default function Insights() {
     const updatedSubtasks = action.subtasks.map((st) =>
       st.id === subtaskId ? { ...st, completed: !st.completed } : st
     );
+    
+    // Optimistic update: update the UI immediately
+    const previousInsights = queryClient.getQueryData<InsightWithDetails[]>(["/api/insights"]);
+    if (previousInsights) {
+      const optimisticInsights = previousInsights.map((insight) => ({
+        ...insight,
+        actions: insight.actions.map((act) =>
+          act.id === action.id ? { ...act, subtasks: updatedSubtasks } : act
+        ),
+      }));
+      queryClient.setQueryData(["/api/insights"], optimisticInsights);
+    }
+    
+    // Make the server call
     updateSubtaskMutation.mutate({ actionId: action.id, subtasks: updatedSubtasks });
   };
 
