@@ -46,11 +46,6 @@ export default function Landing() {
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="/auth?demo=true" className="w-full sm:w-auto">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto" data-testid="button-try-demo">
-                Try live demo
-              </Button>
-            </Link>
           </div>
         </div>
 
