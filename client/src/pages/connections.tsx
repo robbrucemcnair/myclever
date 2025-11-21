@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, Plug2 } from "lucide-react";
-import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp } from "react-icons/si";
+import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiPipedrive, SiZoho } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import sageLogoUrl from "@assets/generated_images/sage_green_s_logo.png";
@@ -47,7 +47,9 @@ const INTEGRATION_CATEGORIES = [
     name: "CRM & Sales",
     description: "Manage customer relationships and sales data",
     integrations: [
-      { provider: "hubspot", name: "HubSpot", description: "CRM and sales data", icon: SiHubspot, category: "CRM & Sales" },
+      { provider: "hubspot", name: "HubSpot CRM", description: "CRM and sales data", icon: SiHubspot, category: "CRM & Sales" },
+      { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", icon: SiPipedrive, category: "CRM & Sales" },
+      { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", icon: SiZoho, category: "CRM & Sales" },
     ],
   },
   {
