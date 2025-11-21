@@ -226,7 +226,7 @@ export function registerRoutes(app: Express): Server {
         priorityScore: analysis.priorityScore,
       });
 
-      // Save action items
+      // Save action items with subtasks
       const actions = await Promise.all(
         analysis.actions.map((action) =>
           storage.createActionItem({
@@ -236,6 +236,11 @@ export function registerRoutes(app: Express): Server {
             impact: action.impact,
             effort: action.effort,
             evidence: action.evidence,
+            subtasks: action.subtasks.map((st) => ({
+              id: st.id || `task-${Date.now()}-${Math.random()}`,
+              title: st.title,
+              completed: false,
+            })),
           })
         )
       );

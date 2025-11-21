@@ -1,21 +1,53 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Lightbulb, ArrowRight, Target, Download } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Loader2, Lightbulb, ArrowRight, Target, Download, ChevronDown, ChevronUp } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Link as WouterLink } from "wouter";
 import type { Insight, Goal, ActionItem } from "@shared/schema";
 
 type InsightWithDetails = Insight & {
   goal?: Goal;
-  actions: ActionItem[];
+  actions: (ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean}>})[];
 };
 
 export default function Insights() {
+  const [expandedActions, setExpandedActions] = useState<Set<number>>(new Set());
   const { data: insights, isLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
   });
+
+  const updateSubtaskMutation = useMutation({
+    mutationFn: async ({ actionId, subtasks }: { actionId: number; subtasks: Array<{id: string; title: string; completed: boolean}> }) => {
+      await apiRequest("PATCH", `/api/actions/${actionId}`, { subtasks });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
+    },
+  });
+
+  const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean}>}, subtaskId: string) => {
+    if (!action.subtasks) return;
+    const updatedSubtasks = action.subtasks.map((st) =>
+      st.id === subtaskId ? { ...st, completed: !st.completed } : st
+    );
+    updateSubtaskMutation.mutate({ actionId: action.id, subtasks: updatedSubtasks });
+  };
+
+  const toggleActionExpanded = (actionId: number) => {
+    const newExpanded = new Set(expandedActions);
+    if (newExpanded.has(actionId)) {
+      newExpanded.delete(actionId);
+    } else {
+      newExpanded.add(actionId);
+    }
+    setExpandedActions(newExpanded);
+  };
 
   const handleExportData = async () => {
     try {
@@ -110,37 +142,76 @@ export default function Insights() {
                   </div>
                   {insight.actions && insight.actions.length > 0 ? (
                     <div className="space-y-3">
-                      {insight.actions.map((action) => (
-                        <div
-                          key={action.id}
-                          className="p-4 rounded-lg border bg-card hover-elevate"
-                          data-testid={`action-item-${action.id}`}
-                        >
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="flex-1">
-                              <h5 className="font-medium mb-1">{action.title}</h5>
-                              <p className="text-sm text-muted-foreground">{action.description}</p>
+                      {insight.actions.map((action) => {
+                        const isExpanded = expandedActions.has(action.id);
+                        const subtasks = action.subtasks || [];
+                        const completedCount = subtasks.filter(st => st.completed).length;
+                        return (
+                          <div
+                            key={action.id}
+                            className="p-4 rounded-lg border bg-card hover-elevate"
+                            data-testid={`action-item-${action.id}`}
+                          >
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex-1">
+                                <h5 className="font-medium mb-1">{action.title}</h5>
+                                <p className="text-sm text-muted-foreground">{action.description}</p>
+                              </div>
+                              <Badge variant={action.status === "done" ? "default" : "secondary"}>
+                                {action.status}
+                              </Badge>
                             </div>
-                            <Badge variant={action.status === "done" ? "default" : "secondary"}>
-                              {action.status}
-                            </Badge>
-                          </div>
-                          <div className="flex gap-2 mt-3">
-                            <Badge className={getImpactColor(action.impact)} variant="outline">
-                              Impact: {action.impact}
-                            </Badge>
-                            <Badge className={getEffortColor(action.effort)} variant="outline">
-                              Effort: {action.effort}
-                            </Badge>
-                          </div>
-                          {action.evidence && (
-                            <div className="mt-3 p-3 rounded bg-muted text-xs">
-                              <p className="font-medium mb-1">Evidence:</p>
-                              <p className="text-muted-foreground">{action.evidence}</p>
+                            <div className="flex gap-2 mt-3">
+                              <Badge className={getImpactColor(action.impact)} variant="outline">
+                                Impact: {action.impact}
+                              </Badge>
+                              <Badge className={getEffortColor(action.effort)} variant="outline">
+                                Effort: {action.effort}
+                              </Badge>
                             </div>
-                          )}
-                        </div>
-                      ))}
+
+                            {subtasks.length > 0 && (
+                              <div className="mt-3 pt-3 border-t">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => toggleActionExpanded(action.id)}
+                                  className="gap-2 mb-2"
+                                  data-testid={`button-toggle-subtasks-${action.id}`}
+                                >
+                                  {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                                  Subtasks ({completedCount}/{subtasks.length})
+                                </Button>
+
+                                {isExpanded && (
+                                  <div className="space-y-2 mt-2 pl-4">
+                                    {subtasks.map((subtask) => (
+                                      <div key={subtask.id} className="flex items-start gap-3">
+                                        <Checkbox
+                                          checked={subtask.completed}
+                                          onCheckedChange={() => handleSubtaskToggle(action, subtask.id)}
+                                          className="mt-1"
+                                          data-testid={`checkbox-subtask-${subtask.id}`}
+                                        />
+                                        <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""}`}>
+                                          {subtask.title}
+                                        </label>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {action.evidence && (
+                              <div className="mt-3 p-3 rounded bg-muted text-xs">
+                                <p className="font-medium mb-1">Evidence:</p>
+                                <p className="text-muted-foreground">{action.evidence}</p>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   ) : (
                     <p className="text-sm text-muted-foreground">No action items for this insight</p>

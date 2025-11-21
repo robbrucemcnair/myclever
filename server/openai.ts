@@ -46,6 +46,10 @@ export interface AnalysisOutput {
     impact: "high" | "medium" | "low";
     effort: "high" | "medium" | "low";
     evidence: string;
+    subtasks: Array<{
+      id: string;
+      title: string;
+    }>;
   }>;
 }
 
@@ -65,11 +69,16 @@ You must return a strict JSON object with this exact structure:
       "description": "Specific description of what to do",
       "impact": "high" | "medium" | "low",
       "effort": "high" | "medium" | "low",
-      "evidence": "Data-backed reasoning for this action"
+      "evidence": "Data-backed reasoning for this action",
+      "subtasks": [
+        { "id": "unique-id", "title": "Specific micro-task" },
+        { "id": "unique-id-2", "title": "Another specific step" }
+      ]
     }
   ]
 }
 
+IMPORTANT: Each action MUST have 3-5 specific, actionable subtasks that break down the action into concrete steps.
 Provide 3-5 prioritized actions. Focus on practical, implementable steps that directly support the goal and are feasible for the team size and business stage.`;
 
   let businessContextStr = "";
@@ -97,7 +106,9 @@ Current KPIs:
 - Sales Pipeline: ${input.mockKPIs.pipelineValue}
 - Customer Count: ${input.mockKPIs.customerCount}
 
-Provide actionable insights and 3-5 prioritized actions to achieve this goal. Consider the team size and business stage when recommending effort levels.`;
+Provide actionable insights and 3-5 prioritized actions to achieve this goal. Consider the team size and business stage when recommending effort levels.
+
+For each action, break it down into 3-5 specific, executable subtasks that the team can check off as they progress. Make subtasks concrete and measurable.`;
 
   try {
     const client = getOpenAIClient();

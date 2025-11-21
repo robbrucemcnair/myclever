@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer, real } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, real, json } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -80,6 +80,7 @@ export const actionItems = pgTable("action_items", {
   effort: text("effort").notNull(), // high, medium, low
   evidence: text("evidence"),
   status: text("status").notNull().default("todo"), // todo, in_progress, done
+  subtasks: json("subtasks").$type<Array<{id: string; title: string; completed: boolean}>>().default([]),
 });
 
 // Relations
