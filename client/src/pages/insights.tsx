@@ -163,18 +163,19 @@ export default function Insights() {
                           }
                         }
                         const completedCount = subtasks.filter((st: any) => st.completed).length;
+                        const isDone = action.status === "done";
                         return (
                           <div
                             key={action.id}
-                            className="p-4 rounded-lg border bg-card hover-elevate"
+                            className={`p-4 rounded-lg border ${isDone ? "bg-muted/50 opacity-60" : "bg-card"} hover-elevate`}
                             data-testid={`action-item-${action.id}`}
                           >
                             <div className="flex items-start justify-between gap-4">
                               <div className="flex-1">
-                                <h5 className="font-medium mb-1">{action.title}</h5>
-                                <p className="text-sm text-muted-foreground">{action.description}</p>
+                                <h5 className={`font-medium mb-1 ${isDone ? "line-through text-muted-foreground" : ""}`}>{action.title}</h5>
+                                <p className={`text-sm ${isDone ? "text-muted-foreground/60" : "text-muted-foreground"}`}>{action.description}</p>
                               </div>
-                              {action.status !== "done" ? (
+                              {!isDone ? (
                                 <Button 
                                   size="sm" 
                                   variant="default"
@@ -185,7 +186,9 @@ export default function Insights() {
                                   Mark done
                                 </Button>
                               ) : (
-                                <Badge variant="default">Done</Badge>
+                                <Badge variant="secondary" className="bg-green-500/20 text-green-700 dark:text-green-400 border-green-500/30">
+                                  ✓ Done
+                                </Badge>
                               )}
                             </div>
                             <div className="flex gap-2 mt-3">
@@ -205,6 +208,7 @@ export default function Insights() {
                                   onClick={() => toggleActionExpanded(action.id)}
                                   className="gap-2 mb-2"
                                   data-testid={`button-toggle-subtasks-${action.id}`}
+                                  disabled={isDone}
                                 >
                                   {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                                   Subtasks ({completedCount}/{subtasks.length})
@@ -216,11 +220,12 @@ export default function Insights() {
                                       <div key={subtask.id} className="flex items-start gap-3">
                                         <Checkbox
                                           checked={subtask.completed}
-                                          onCheckedChange={() => handleSubtaskToggle(action, subtask.id)}
+                                          onCheckedChange={() => !isDone && handleSubtaskToggle(action, subtask.id)}
+                                          disabled={isDone}
                                           className="mt-1"
                                           data-testid={`checkbox-subtask-${subtask.id}`}
                                         />
-                                        <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""}`}>
+                                        <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""} ${isDone ? "opacity-50" : ""}`}>
                                           {subtask.title}
                                         </label>
                                       </div>
@@ -231,9 +236,9 @@ export default function Insights() {
                             )}
 
                             {action.evidence && (
-                              <div className="mt-3 p-3 rounded bg-muted text-xs">
+                              <div className={`mt-3 p-3 rounded text-xs ${isDone ? "bg-muted/30" : "bg-muted"}`}>
                                 <p className="font-medium mb-1">Evidence:</p>
-                                <p className="text-muted-foreground">{action.evidence}</p>
+                                <p className={isDone ? "text-muted-foreground/60" : "text-muted-foreground"}>{action.evidence}</p>
                               </div>
                             )}
                           </div>
