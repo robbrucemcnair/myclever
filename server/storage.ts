@@ -38,6 +38,8 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, data: Partial<User>): Promise<User>;
+  getUserByVerificationToken(token: string): Promise<User | undefined>;
 
   // Workspace methods
   getUserWorkspace(userId: number): Promise<Workspace | undefined>;
@@ -96,6 +98,29 @@ export class DatabaseStorage implements IStorage {
       .values(insertUser)
       .returning();
     return user;
+  }
+
+  async updateUser(id: number, data: Partial<User>): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set(data)
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async getUserByVerificationToken(token: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(
+        and(
+          eq(users.emailVerificationToken, token),
+          // Token must not be expired
+          sql`${users.emailVerificationTokenExpires} > NOW()`
+        )
+      );
+    return user || undefined;
   }
 
   // Workspace methods
