@@ -173,7 +173,7 @@ export default function Goals() {
   const [, navigate] = useLocation();
   const [editingGoalId, setEditingGoalId] = useState<number | null>(null);
   const [customizing, setCustomizing] = useState(false);
-  const [selectedGoalIndex, setSelectedGoalIndex] = useState<number>(0);
+  const [selectedGoalIndex, setSelectedGoalIndex] = useState<number>(-1);
   
   const [newGoal, setNewGoal] = useState({
     title: "",
@@ -304,7 +304,7 @@ export default function Goals() {
           <div>
             <h1 className="text-3xl md:text-4xl font-bold">Set Your Goal</h1>
             <p className="text-sm md:text-base text-muted-foreground mt-3">
-              We recommend goals based on what similar businesses are achieving. Customize or set your own.
+              Choose from proven benchmarks or create your own custom goal.
             </p>
           </div>
 
@@ -314,9 +314,20 @@ export default function Goals() {
               {/* AI Suggested Goals - Choose One */}
               {suggestedGoals.length > 0 && !customizing && (
                 <>
+                  {/* Banner: What other companies are achieving */}
+                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-950/40 dark:to-blue-900/40 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex gap-3">
+                    <div className="text-blue-600 dark:text-blue-400 text-lg flex-shrink-0 leading-none">📊</div>
+                    <div>
+                      <div className="font-semibold text-blue-900 dark:text-blue-100 mb-1">Top Goals From Similar Companies</div>
+                      <p className="text-sm text-blue-800 dark:text-blue-200">
+                        These are the most successful goals adopted by companies like yours using myclever.ai. View their success rates and benchmarks below.
+                      </p>
+                    </div>
+                  </div>
+
                   <div>
-                    <h2 className="text-2xl font-bold mb-2">Choose Your Starting Goal</h2>
-                    <p className="text-muted-foreground">Select one goal to begin. You can only select one.</p>
+                    <h2 className="text-2xl font-bold mb-2">Choose from Proven Benchmarks</h2>
+                    <p className="text-muted-foreground">Select one goal to begin, or skip to create your own custom goal.</p>
                   </div>
                   <div className="grid gap-4">
                     {suggestedGoals.map((goal, index) => (
@@ -363,29 +374,34 @@ export default function Goals() {
                     ))}
                   </div>
                   
-                  <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex gap-3">
-                    <AlertCircle className="h-5 w-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-                    <div className="text-sm text-blue-900 dark:text-blue-200">
-                      You must select exactly one goal to proceed. Choose the goal that aligns best with your business priorities.
+                  {selectedGoalIndex === -1 && (
+                    <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex gap-3">
+                      <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                      <div className="text-sm text-amber-900 dark:text-amber-200">
+                        No goal selected yet. Pick one from the options above or skip to create your own.
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div className="flex gap-3 pt-4">
                     <Button
-                      variant="outline"
                       onClick={() => setCustomizing(true)}
-                      className="flex-1"
+                      variant="outline"
+                      size="lg"
+                      className="flex-1 gap-2"
                       data-testid="button-skip-suggestions"
                     >
-                      Skip & Create Custom Goal
+                      <Edit2 className="h-4 w-4" />
+                      Create My Own Goal
                     </Button>
                     <Button
                       onClick={() => handleUseSuggestedGoal(selectedGoalIndex)}
-                      disabled={selectedGoalIndex === null}
+                      disabled={selectedGoalIndex === -1}
+                      size="lg"
                       className="flex-1 gap-2"
                       data-testid="button-use-selected-goal"
                     >
-                      Continue with Selected Goal
+                      Use Selected Goal
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
