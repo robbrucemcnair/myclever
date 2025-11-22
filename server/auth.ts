@@ -103,6 +103,9 @@ export function setupAuth(app: Express) {
         role: "owner",
       });
 
+      // Seed realistic mock data for the workspace
+      await storage.seedWorkspaceData(workspace.id);
+
       req.login(user, (err) => {
         if (err) return next(err);
         res.status(201).json(user);

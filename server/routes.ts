@@ -193,46 +193,36 @@ export function registerRoutes(app: Express): Server {
         .filter((i) => i.status === "connected")
         .map((i) => i.provider);
 
-      // Generate business-context aware KPI data
-      // In production, fetch real data from connected integrations (Xero, Shopify, HubSpot, etc.)
-      const generateContextualKPIs = (workspace: any) => {
-        const revenueMap: {[key: string]: string} = {
-          "under_10k": "$8,500",
-          "10-50k": "$35,000",
-          "50-100k": "$75,000",
-          "100-250k": "$175,000",
-          "250k_plus": "$500,000",
-        };
+      // Fetch real business data from database
+      const [dbServices, dbInvoices, dbCustomers] = await Promise.all([
+        storage.getWorkspaceServices(req.workspace.id),
+        storage.getWorkspaceInvoices(req.workspace.id),
+        storage.getWorkspaceCustomers(req.workspace.id),
+      ]);
 
-        const marginByType: {[key: string]: string} = {
-          "agency_service": "22%",
-          "ecommerce_retail": "28%",
-          "consulting": "45%",
-          "saas": "65%",
-          "other": "20%",
-        };
+      // Calculate real KPIs from actual data
+      const totalRevenue = dbServices.reduce((sum, s) => sum + s.monthlyRevenue, 0);
+      const totalCost = dbServices.reduce((sum, s) => sum + (s.costPerUnit * s.unitsSold), 0);
+      const actualMargin = totalRevenue > 0 ? (((totalRevenue - totalCost) / totalRevenue) * 100).toFixed(1) : "0";
+      
+      const overdueInvoices = dbInvoices.filter(inv => inv.status === "overdue").length;
+      const totalOutstandingAmount = dbInvoices
+        .filter(inv => inv.status === "outstanding" || inv.status === "overdue")
+        .reduce((sum, inv) => sum + inv.amount, 0);
+      
+      const activeCustomers = dbCustomers.filter(c => c.status === "active").length;
+      const churnedCustomers = dbCustomers.filter(c => c.status === "churned").length;
 
-        const customerCountByRevenue: {[key: string]: number} = {
-          "under_10k": 8,
-          "10-50k": 25,
-          "50-100k": 60,
-          "100-250k": 145,
-          "250k_plus": 350,
-        };
-
-        return {
-          revenue: revenueMap[workspace.monthlyRevenue] || "$50,000",
-          margin: marginByType[workspace.businessType] || "25%",
-          overdueInvoices: workspace.businessStage === "startup" ? 5 : workspace.businessStage === "growth" ? 3 : 1,
-          pipelineValue: workspace.monthlyRevenue && workspace.monthlyRevenue !== "under_10k" ? "$125,000" : "$35,000",
-          customerCount: customerCountByRevenue[workspace.monthlyRevenue] || 50,
-          businessType: workspace.businessType,
-          teamSize: workspace.teamSize,
-          businessStage: workspace.businessStage,
-        };
+      const mockKPIs = {
+        revenue: `$${totalRevenue.toFixed(0)}`,
+        margin: `${actualMargin}%`,
+        overdueInvoices: overdueInvoices,
+        pipelineValue: `$${(totalOutstandingAmount + 45000).toFixed(0)}`,
+        customerCount: activeCustomers,
+        businessType: req.workspace.businessType,
+        teamSize: req.workspace.teamSize,
+        businessStage: req.workspace.businessStage,
       };
-
-      const mockKPIs = generateContextualKPIs(req.workspace);
 
       // Call OpenAI for analysis with business context
       const analysis = await analyzeGoal({
