@@ -141,6 +141,11 @@ Business Context:
     }
   }
 
+  // Parse current revenue and calculate 20% target
+  const currentRevenueNum = parseInt(input.mockKPIs.revenue.replace(/[$,]/g, '')) || 100000;
+  const twentyPercentTarget = currentRevenueNum * 0.20;
+  const perActionTarget = twentyPercentTarget / 5; // Distribute across 5 actions (4% each)
+
   const userPrompt = `Analyze this business goal and data:
 
 Goal: ${input.goalDescription}
@@ -155,23 +160,43 @@ Current KPIs:
 - Sales Pipeline: ${input.mockKPIs.pipelineValue}
 - Customer Count: ${input.mockKPIs.customerCount}${detailedDataStr}
 
+=== GOAL BREAKDOWN: INCREASE REVENUE BY 20% ===
+- Current monthly revenue: $${currentRevenueNum.toLocaleString()}
+- Target 20% increase: +$${Math.round(twentyPercentTarget).toLocaleString()} per month
+- New total revenue target: $${Math.round(currentRevenueNum + twentyPercentTarget).toLocaleString()} per month
+
+IMPORTANT: Structure your response so that:
+1. Provide 3-5 PRIORITIZED ACTIONS
+2. EACH ACTION contributes approximately +4% toward the 20% goal (each is worth ~$${Math.round(perActionTarget).toLocaleString()})
+3. EACH ACTION has 3-5 subtasks that break down how to achieve that +4%
+4. EACH SUBTASK shows "(+X% toward 20% goal = +$Y revenue)" where percentages sum to 100% across all subtasks
+
 CONCRETE EXAMPLE SUBTASKS (YOU MUST FOLLOW THIS STYLE):
 
-✅ "Increase ${input.detailedData?.services?.[0]?.name || 'Service A'} price from $${input.detailedData?.services?.[0]?.price || '100'}/unit to $${Math.round((input.detailedData?.services?.[0]?.price || 100) * 1.15)}/unit (15% increase) within 1 week to add ~${((input.detailedData?.services?.[0]?.monthlyRevenue || 0) * 0.15).toFixed(0)}/month profit"
+✅ "Increase ${input.detailedData?.services?.[0]?.name || 'Service A'} price from $${input.detailedData?.services?.[0]?.price || '100'}/unit to $${Math.round((input.detailedData?.services?.[0]?.price || 100) * 1.15)}/unit (15% increase) within 1 week to add ~${((input.detailedData?.services?.[0]?.monthlyRevenue || 0) * 0.15).toFixed(0)}/month revenue (+2% toward 20% goal)"
 
-✅ "Sell 5 more units/month of ${input.detailedData?.services?.[0]?.name || 'Service A'} (from ${input.detailedData?.services?.[0]?.unitsSold || 50}/month to ${(input.detailedData?.services?.[0]?.unitsSold || 50) + 5}/month) = ${(5 * (input.detailedData?.services?.[0]?.price || 100)).toFixed(0)}/month additional revenue"
+✅ "Sell 5 more units/month of ${input.detailedData?.services?.[0]?.name || 'Service A'} (from ${input.detailedData?.services?.[0]?.unitsSold || 50}/month to ${(input.detailedData?.services?.[0]?.unitsSold || 50) + 5}/month) = ${(5 * (input.detailedData?.services?.[0]?.price || 100)).toFixed(0)}/month additional revenue (+1.5% toward 20% goal)"
 
-✅ "Collect $${(input.detailedData?.invoices?.filter((i: any) => i.status === 'overdue').reduce((s: number, i: any) => s + i.amount, 0) || 0) * 0.5} of the $${input.detailedData?.invoices?.filter((i: any) => i.status === 'overdue').reduce((s: number, i: any) => s + i.amount, 0) || 0} in overdue invoices within 7 days by calling top 3 delinquent customers"
+✅ "Collect $${(input.detailedData?.invoices?.filter((i: any) => i.status === 'overdue').reduce((s: number, i: any) => s + i.amount, 0) || 0) * 0.5} of the $${input.detailedData?.invoices?.filter((i: any) => i.status === 'overdue').reduce((s: number, i: any) => s + i.amount, 0) || 0} in overdue invoices within 7 days by calling top 3 delinquent customers (+0.5% toward 20% goal)"
 
-✅ "Upsell your top 3 customers (${input.detailedData?.customers?.slice(0, 3).map((c: any) => c.name).join(', ') || 'customers'}) an additional ${input.detailedData?.services?.[1]?.name || 'service'} at ${(input.detailedData?.services?.[1]?.price || 200)}/month to increase their spend by 25% (add ~${(input.detailedData?.customers?.[0]?.monthlySpend * 0.25 * 3).toFixed(0)}/month revenue)"
+✅ "Upsell your top 3 customers (${input.detailedData?.customers?.slice(0, 3).map((c: any) => c.name).join(', ') || 'customers'}) an additional ${input.detailedData?.services?.[1]?.name || 'service'} at ${(input.detailedData?.services?.[1]?.price || 200)}/month to increase their spend by 25% (add ~${(input.detailedData?.customers?.[0]?.monthlySpend * 0.25 * 3).toFixed(0)}/month revenue, +1% toward 20% goal)"
+
+RULES FOR YOUR RESPONSE:
+1. EVERY action's subtasks must sum to exactly +4% toward the 20% goal
+2. EVERY subtask MUST show: "(+X% toward 20% goal = +$Y revenue)" at the end
+3. Subtask percentages within each action should add up to 4%
+4. Each subtask title MUST include specific numbers, not generic language
+5. Assign goalAchievementImpact values: if each action = 20 impact points, then 5 actions × 20 = 100 total
+6. DO NOT generate generic subtask titles - EVERY title must include numbers and specifics
 
 FOR YOUR ANALYSIS:
 - Current revenue: ${input.mockKPIs.revenue}
 - Current margin: ${input.mockKPIs.margin}
 - Goal: ${input.goalDescription}
 - Target: ${input.goalTarget}
+- 20% goal breakdown: 5 actions × 4% each = 20% total
 
-GENERATE SUBTASKS WITH THE SAME LEVEL OF SPECIFICITY AS THE EXAMPLES ABOVE. NO GENERIC TITLES. EVERY NUMBER MUST BE CONCRETE AND CALCULATED FROM THEIR ACTUAL DATA.`;
+GENERATE SUBTASKS WITH THE SAME LEVEL OF SPECIFICITY AS THE EXAMPLES ABOVE. NO GENERIC TITLES.`;
 
   try {
     const client = getOpenAIClient();
