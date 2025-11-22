@@ -104,7 +104,12 @@ export function setupAuth(app: Express) {
       });
 
       // Seed realistic mock data for the workspace
-      await storage.seedWorkspaceData(workspace.id);
+      try {
+        await storage.seedWorkspaceData(workspace.id);
+      } catch (seedError) {
+        console.warn("Warning: Could not seed workspace data:", seedError);
+        // Continue registration even if seeding fails
+      }
 
       req.login(user, (err) => {
         if (err) return next(err);
