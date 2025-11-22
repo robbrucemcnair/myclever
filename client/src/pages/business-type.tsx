@@ -272,6 +272,15 @@ export default function BusinessType() {
             <div className="flex gap-3 pt-6">
               <Button
                 size="lg"
+                variant="outline"
+                onClick={() => navigate("/app/connections")}
+                className="gap-2"
+                data-testid="button-back-connections"
+              >
+                Back
+              </Button>
+              <Button
+                size="lg"
                 onClick={handleSubmit}
                 disabled={updateQualificationsMutation.isPending || !isComplete}
                 className="flex-1 gap-2"
