@@ -12,6 +12,15 @@ export interface LocaleConfig {
   revenueRanges: Array<{ value: string; label: string }>;
 }
 
+export interface BusinessTypeLabel {
+  agency: { name: string; description: string };
+  ecommerce: { name: string; description: string };
+  saas: { name: string; description: string };
+  local: { name: string; description: string };
+  coaching: { name: string; description: string };
+  other: { name: string; description: string };
+}
+
 export interface Translations {
   whereAreYouBased: string;
   selectYourCountry: string;
@@ -43,6 +52,7 @@ export interface Translations {
   likely: string;
   useThisGoal: string;
   customise: string;
+  businessTypes: BusinessTypeLabel;
 }
 
 const EN_TRANSLATIONS: Translations = {
@@ -76,6 +86,14 @@ const EN_TRANSLATIONS: Translations = {
   likely: "likely",
   useThisGoal: "Use This Goal",
   customise: "Customise",
+  businessTypes: {
+    agency: { name: "Agency & Service Business", description: "Digital agency, marketing agency, consulting firm, or professional services" },
+    ecommerce: { name: "E-commerce & Retail", description: "Online store, retail shop, or product-based business" },
+    saas: { name: "SaaS & Subscription", description: "Software, apps, or subscription-based business" },
+    local: { name: "Local & Brick-and-Mortar", description: "Restaurant, salon, fitness studio, or physical location" },
+    coaching: { name: "Coaching & Education", description: "Online courses, coaching, training, or educational services" },
+    other: { name: "Other", description: "Something else" },
+  },
 };
 
 const ES_TRANSLATIONS: Translations = {
@@ -109,6 +127,14 @@ const ES_TRANSLATIONS: Translations = {
   likely: "probable",
   useThisGoal: "Usar Este Objetivo",
   customise: "Personalizar",
+  businessTypes: {
+    agency: { name: "Agencia y Servicios Profesionales", description: "Agencia digital, agencia de marketing, consultoría o servicios profesionales" },
+    ecommerce: { name: "E-commerce y Retail", description: "Tienda en línea, tienda física o negocio de productos" },
+    saas: { name: "SaaS y Suscripción", description: "Software, aplicaciones o negocio basado en suscripción" },
+    local: { name: "Local y Punto de Venta", description: "Restaurante, salón, estudio de fitness o ubicación física" },
+    coaching: { name: "Coaching y Educación", description: "Cursos en línea, coaching, capacitación o servicios educativos" },
+    other: { name: "Otro", description: "Algo más" },
+  },
 };
 
 const FR_TRANSLATIONS: Translations = {
@@ -142,6 +168,14 @@ const FR_TRANSLATIONS: Translations = {
   likely: "probable",
   useThisGoal: "Utiliser Cet Objectif",
   customise: "Personnaliser",
+  businessTypes: {
+    agency: { name: "Agence et Services Professionnels", description: "Agence numérique, agence marketing, cabinet de conseil ou services professionnels" },
+    ecommerce: { name: "E-commerce et Vente au Détail", description: "Boutique en ligne, magasin de détail ou entreprise de produits" },
+    saas: { name: "SaaS et Abonnement", description: "Logiciel, applications ou entreprise basée sur l'abonnement" },
+    local: { name: "Commerce Local et Point de Vente", description: "Restaurant, salon, studio de fitness ou lieu physique" },
+    coaching: { name: "Coaching et Éducation", description: "Cours en ligne, coaching, formation ou services éducatifs" },
+    other: { name: "Autre", description: "Quelque chose d'autre" },
+  },
 };
 
 const DE_TRANSLATIONS: Translations = {
@@ -175,6 +209,14 @@ const DE_TRANSLATIONS: Translations = {
   likely: "wahrscheinlich",
   useThisGoal: "Dieses Ziel Verwenden",
   customise: "Anpassen",
+  businessTypes: {
+    agency: { name: "Agentur und Dienstleistungen", description: "Digitalagentur, Marketingagentur, Beratungsfirma oder professionelle Dienstleistungen" },
+    ecommerce: { name: "E-Commerce und Einzelhandel", description: "Online-Shop, Einzelhandelsgeschäft oder produktbasiertes Geschäft" },
+    saas: { name: "SaaS und Abonnement", description: "Software, Apps oder abonnementbasiertes Geschäft" },
+    local: { name: "Lokales Geschäft und Geschäftsstelle", description: "Restaurant, Salon, Fitnessstudio oder physischer Standort" },
+    coaching: { name: "Coaching und Bildung", description: "Online-Kurse, Coaching, Schulung oder Bildungsdienstleistungen" },
+    other: { name: "Andere", description: "Etwas anderes" },
+  },
 };
 
 const PT_TRANSLATIONS: Translations = {
