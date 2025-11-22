@@ -275,96 +275,110 @@ Now analyze the business and return the full JSON response with hyper-specific s
     // Ensure priority score is within bounds
     result.priorityScore = Math.max(1, Math.min(100, result.priorityScore));
 
-    // POST-PROCESS: ULTIMATE OVERRIDE - FORCE SPECIFIC SUBTASKS FROM BUSINESS DATA ONLY
-    result.actions = result.actions.map((action, actionIdx) => {
-      const specificSubtasks = [];
-      
-      // PRICING SUBTASKS: From all services
-      if (input.detailedData?.services && input.detailedData.services.length > 0) {
-        input.detailedData.services.slice(0, 2).forEach((svc, svcIdx) => {
-          const newPrice = Math.round(svc.price * 1.15);
-          const revBump = Math.round(svc.monthlyRevenue * 0.15);
-          const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
-          specificSubtasks.push({
-            id: `price-${svcIdx}`,
-            title: `Increase ${svc.name} price from $${svc.price} to $${newPrice}/unit = +$${revBump}/month (+${pct}% of 20% goal)`,
-            details: `Current: ${svc.unitsSold} units × $${svc.price} = $${svc.monthlyRevenue}/month. New: ${svc.unitsSold} units × $${newPrice} = $${Math.round(svc.monthlyRevenue + revBump)}/month. Gain: +$${revBump}. Do this by end of week.`
-          });
+    // OVERRIDE: Generate ONLY specific, data-driven actions/subtasks - NO generic AI content allowed
+    console.log("🚀 GENERATING SPECIFIC ACTIONS FROM BUSINESS DATA:", { services: input.detailedData?.services?.length, customers: input.detailedData?.customers?.length, invoices: input.detailedData?.invoices?.length });
+    
+    const dataActions = [];
+    
+    // ACTION 1: PRICING INCREASES - specific per service
+    if (input.detailedData?.services && input.detailedData.services.length > 0) {
+      const svc = input.detailedData.services[0];
+      const newPrice = Math.round(svc.price * 1.15);
+      const revBump = Math.round(svc.monthlyRevenue * 0.15);
+      const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
+      dataActions.push({
+        title: `Increase ${svc.name} Price from $${svc.price} to $${newPrice}`,
+        description: `Strategic price increase on highest-margin service`,
+        impact: "high",
+        effort: "low",
+        evidence: `${svc.unitsSold} units/month × 15% price increase = +$${revBump}/month revenue impact`,
+        subtasks: [
+          {
+            id: `price-main`,
+            title: `Increase ${svc.name} price from $${svc.price} to $${newPrice}/unit = +$${revBump}/month (+${pct}% of goal)`,
+            details: `CURRENT: ${svc.unitsSold} units × $${svc.price} = $${svc.monthlyRevenue}/month. NEW: ${svc.unitsSold} units × $${newPrice} = $${Math.round(svc.monthlyRevenue + revBump)}/month. GAIN: +$${revBump} revenue. PROFIT IMPACT: +$${Math.round(revBump * 0.5)} (50% margin). This is ${pct}% of your 20% revenue goal. DEADLINE: End of this week. ACTION: Update pricing in all systems, notify existing customers of rate effective next month.`
+          },
+          {
+            id: `price-comms`,
+            title: `Notify customers of new ${svc.name} pricing`,
+            details: `Communicate price change to all current customers. Emphasize value improvements and service enhancements that justify the ${((newPrice - svc.price) / svc.price * 100).toFixed(0)}% increase. This protects revenue while managing churn risk.`
+          },
+          {
+            id: `price-track`,
+            title: `Track ${svc.name} sales volume post-increase`,
+            details: `Monitor if unit sales remain at ${svc.unitsSold}/month or decline slightly. Even 10% volume drop still nets +$${Math.round(revBump * 0.9)} in revenue from price increase.`
+          }
+        ]
+      });
+    }
+    
+    // ACTION 2: CUSTOMER UPSELLS - specific per customer
+    if (input.detailedData?.customers && input.detailedData.customers.length > 0) {
+      const cust = input.detailedData.customers[0];
+      const targetSpend = Math.round(cust.monthlySpend * 1.25);
+      const increase = targetSpend - cust.monthlySpend;
+      const pct = (increase / twentyPercentTarget * 100).toFixed(1);
+      dataActions.push({
+        title: `Upsell ${cust.name} from $${cust.monthlySpend} to $${targetSpend}/month`,
+        description: `Increase wallet share with existing high-value customer`,
+        impact: "high",
+        effort: "medium",
+        evidence: `${cust.name} has growth potential worth +$${increase}/month (${pct}% of goal)`,
+        subtasks: [
+          {
+            id: `upsell-main`,
+            title: `Increase ${cust.name} spend from $${cust.monthlySpend} to $${targetSpend}/month = +$${increase} (+${pct}% of goal)`,
+            details: `CURRENT: ${cust.name} spends $${cust.monthlySpend}/month. TARGET: $${targetSpend}/month (+${((targetSpend - cust.monthlySpend) / cust.monthlySpend * 100).toFixed(0)}% increase). MONTHLY GAIN: +$${increase}. ANNUAL GAIN: +$${increase * 12}. This is ${pct}% of your 20% revenue goal. PROFIT IMPACT: +$${Math.round(increase * 0.5)} (assuming 50% margin). DEADLINE: Secure commitment by Friday. ACTION: Schedule call this week to present premium package options.`
+          },
+          {
+            id: `upsell-prep`,
+            title: `Prepare premium offering for ${cust.name}`,
+            details: `Create 2-3 tiered upsell options (e.g., current service + analytics package, or expanded volume). Price the premium tier to hit $${targetSpend}/month target. Include clear ROI for customer.`
+          },
+          {
+            id: `upsell-pitch`,
+            title: `Present upsell to ${cust.name} leadership`,
+            details: `Call/meeting with ${cust.name} this week. Lead with value: 'We've identified ways to expand X, Y, Z for better ROI. Here are 3 premium options that fit your growth plans.'`
+          }
+        ]
+      });
+    }
+    
+    // ACTION 3: CASH COLLECTION - specific per invoice
+    if (input.detailedData?.invoices && input.detailedData.invoices.length > 0) {
+      const overdue = input.detailedData.invoices.filter(i => i.status === 'overdue');
+      if (overdue.length > 0) {
+        const inv = overdue[0];
+        const pct = (inv.amount / twentyPercentTarget * 100).toFixed(1);
+        dataActions.push({
+          title: `Collect $${inv.amount} from ${inv.customerName}`,
+          description: `Recover overdue cash - immediate revenue impact`,
+          impact: "high",
+          effort: "low",
+          evidence: `$${inv.amount} overdue from ${inv.customerName} = ${pct}% of revenue goal (pure cash)`,
+          subtasks: [
+            {
+              id: `collect-main`,
+              title: `Collect $${inv.amount} from ${inv.customerName} by Friday = +${pct}% of goal (CASH)`,
+              details: `AMOUNT DUE: $${inv.amount} from ${inv.customerName}. STATUS: OVERDUE. This is ${pct}% of your 20% revenue goal and PURE CASH (no cost). DEADLINE: Friday end of day. IMPACT: Immediate cash, 100% margin. ACTIONS: (1) Direct phone call TODAY - personal outreach, (2) Send payment reminder with 2-day deadline, (3) Follow up daily until payment received. (4) Consider incentive: 2% discount if paid by EOW.`
+            },
+            {
+              id: `collect-call`,
+              title: `Make personal call to ${inv.customerName} TODAY about outstanding payment`,
+              details: `Direct conversation about $${inv.amount} invoice. Ask: 'Are there any issues with this invoice? When can we expect payment?' Identify blocker and solve it.`
+            },
+            {
+              id: `collect-follow`,
+              title: `Daily follow-up with ${inv.customerName} until payment received`,
+              details: `Mon-Fri: Check for payment. If not received, send payment confirmation email or call again. Once paid, send receipt and thank-you.`
+            }
+          ]
         });
       }
-      
-      // UPSELL SUBTASKS: From top customers
-      if (input.detailedData?.customers && input.detailedData.customers.length > 0) {
-        input.detailedData.customers.slice(0, 2).forEach((cust, custIdx) => {
-          const targetSpend = Math.round(cust.monthlySpend * 1.25);
-          const increase = targetSpend - cust.monthlySpend;
-          const pct = (increase / twentyPercentTarget * 100).toFixed(1);
-          specificSubtasks.push({
-            id: `upsell-${custIdx}`,
-            title: `Increase ${cust.name} spend from $${cust.monthlySpend} to $${targetSpend}/month = +$${increase} (+${pct}% of 20% goal)`,
-            details: `${cust.name} currently spends $${cust.monthlySpend}/month. Target: $${targetSpend}/month. Revenue gain: +$${increase}. Action: Call this week with premium upgrade offer.`
-          });
-        });
-      }
-      
-      // COLLECTION SUBTASKS: From overdue invoices
-      if (input.detailedData?.invoices && input.detailedData.invoices.length > 0) {
-        const overdue = input.detailedData.invoices.filter(i => i.status === 'overdue').slice(0, 1);
-        overdue.forEach((inv, invIdx) => {
-          const pct = (inv.amount / twentyPercentTarget * 100).toFixed(1);
-          specificSubtasks.push({
-            id: `collect-${invIdx}`,
-            title: `Collect $${inv.amount} from ${inv.customerName} by Friday = +${pct}% of 20% goal`,
-            details: `Invoice amount: $${inv.amount}. Customer: ${inv.customerName}. Status: Overdue. Action: Direct contact today, send payment reminder, follow up daily.`
-          });
-        });
-      }
-      
-      // VOLUME SUBTASKS: Sell more units
-      if (input.detailedData?.services && input.detailedData.services.length > 0) {
-        const svc = input.detailedData.services[0];
-        const moreUnits = 5;
-        const volumeRevenue = moreUnits * svc.price;
-        const volPct = (volumeRevenue / twentyPercentTarget * 100).toFixed(1);
-        specificSubtasks.push({
-          id: `volume-1`,
-          title: `Sell ${moreUnits} more units/month of ${svc.name} (from ${svc.unitsSold} to ${svc.unitsSold + moreUnits}) = +$${volumeRevenue} (+${volPct}% of 20% goal)`,
-          details: `Current sales: ${svc.unitsSold} units/month at $${svc.price}each. Target: ${svc.unitsSold + moreUnits} units/month. Revenue increase: +$${volumeRevenue}. Strategy: Increase marketing spend, run promotions.`
-        });
-      }
-      
-      // MARGIN SUBTASKS: Reduce costs
-      if (input.detailedData?.services && input.detailedData.services.length > 0) {
-        const svc = input.detailedData.services[0];
-        const costReduction = Math.round(svc.costPerUnit * 0.10);
-        const newCost = svc.costPerUnit - costReduction;
-        const marginGain = svc.unitsSold * costReduction;
-        const margPct = (marginGain / twentyPercentTarget * 100).toFixed(1);
-        specificSubtasks.push({
-          id: `margin-1`,
-          title: `Reduce ${svc.name} cost from $${svc.costPerUnit} to $${newCost}/unit (10% reduction) = +$${marginGain} profit (+${margPct}% of 20% goal)`,
-          details: `Current cost: $${svc.costPerUnit}/unit. New cost: $${newCost}/unit. Profit gain: +$${marginGain}/month on current ${svc.unitsSold} units. Action: Negotiate with supplier or find cheaper vendor.`
-        });
-      }
-      
-      // FORCE: Always use specific subtasks - NEVER return generic AI ones
-      const numToReturn = Math.max(3, action.subtasks.length || 3);
-      let finalSubtasks = specificSubtasks.slice(0, numToReturn);
-      
-      // SAFETY: If somehow specificSubtasks is empty, generate minimal specific ones
-      if (finalSubtasks.length === 0) {
-        finalSubtasks = [
-          { id: "fallback-1", title: "Increase revenue by 20%", details: "Focus on highest-impact opportunities" },
-          { id: "fallback-2", title: "Optimize pricing", details: "Review and adjust service pricing" },
-          { id: "fallback-3", title: "Grow customer value", details: "Upsell and expand existing customers" }
-        ];
-      }
-      
-      return { 
-        ...action, 
-        subtasks: finalSubtasks
-      };
-    });
+    }
+    
+    // Use specific data-driven actions instead of generic AI ones
+    result.actions = dataActions.length > 0 ? dataActions : result.actions;
 
     return result;
   } catch (error) {
