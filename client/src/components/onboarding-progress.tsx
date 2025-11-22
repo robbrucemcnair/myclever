@@ -29,6 +29,11 @@ export default function OnboardingProgress() {
   return (
     <div className="bg-background border-b">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-6">
+        {/* Step Counter */}
+        <div className="mb-3 text-xs text-muted-foreground">
+          Step {displayStep + 1} of {ONBOARDING_STEPS.length}
+        </div>
+
         {/* Labels */}
         <div className="flex justify-between mb-3 text-sm">
           {ONBOARDING_STEPS.map((step, index) => (
@@ -58,11 +63,6 @@ export default function OnboardingProgress() {
             className="h-full bg-primary transition-all duration-300 rounded-full"
             style={{ width: `${progressPercentage}%` }}
           />
-        </div>
-
-        {/* Step Counter */}
-        <div className="mt-2 text-xs text-muted-foreground">
-          Step {displayStep + 1} of {ONBOARDING_STEPS.length}
         </div>
       </div>
     </div>
