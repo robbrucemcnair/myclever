@@ -519,6 +519,7 @@ export default function Goals() {
                           title: `${value} Goal`,
                           targetMetric: value,
                           targetValue: template?.minImprovement || 0,
+                          months: 6,
                         });
                       }}>
                         <SelectTrigger id="metric-select" data-testid="select-metric">
@@ -534,6 +535,25 @@ export default function Goals() {
                       </Select>
                     </div>
 
+                    {/* Success Likelihood Display */}
+                    {currentTemplate && (
+                      <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="text-sm font-medium">Success Likelihood</div>
+                          <div className="text-3xl font-bold text-primary">{probability}%</div>
+                        </div>
+                        <div className="w-full bg-muted rounded-full h-2">
+                          <div 
+                            className="bg-primary h-2 rounded-full transition-all" 
+                            style={{ width: `${probability}%` }}
+                          />
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-2">
+                          {probability >= 80 ? "Excellent odds of success" : probability >= 70 ? "Very likely" : probability >= 60 ? "Good chance" : probability >= 50 ? "Moderate chance" : "Challenging goal"}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Improvement Slider */}
                     {currentTemplate && (
                       <div className="space-y-3">
@@ -543,11 +563,6 @@ export default function Goals() {
                             <div className="text-lg font-semibold font-mono">
                               {newGoal.targetValue.toFixed(1)}{currentTemplate.unit}
                             </div>
-                            {newGoal.targetDate && (
-                              <div className={`text-sm font-medium ${getProbabilityColor(probability)}`}>
-                                {probability}% likely
-                              </div>
-                            )}
                           </div>
                         </div>
                         <Slider
@@ -574,7 +589,7 @@ export default function Goals() {
                           <div className="flex gap-2 p-2 bg-yellow-500/10 rounded-md">
                             <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-500 flex-shrink-0 mt-0.5" />
                             <p className="text-xs text-yellow-700 dark:text-yellow-600">
-                              This target is ambitious. Consider starting smaller for a higher success rate.
+                              This target is ambitious. Consider increasing the timeline or reducing improvement for a higher success rate.
                             </p>
                           </div>
                         )}
