@@ -1,10 +1,50 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown, Star, RotateCcw } from "lucide-react";
+import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown, Star, RotateCcw, LogOut, Shield } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function AdminDashboard() {
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+
+  // Check if user is authenticated as admin
+  const { data: user } = useQuery({
+    queryKey: ["/api/user"],
+  });
+
+  useEffect(() => {
+    if (user === undefined) return; // Still loading
+    if (!user || user.email !== "rob.bruce.mcnair@gmail.com") {
+      navigate("/");
+    }
+  }, [user, navigate]);
+
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/logout", {});
+      return res.status === 200;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Logged out",
+        description: "You have been logged out successfully.",
+      });
+      navigate("/");
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to logout. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
   const { data: overview } = useQuery({
     queryKey: ["/api/admin/overview"],
   });
@@ -84,13 +124,38 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-3 md:p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-1">Admin Dashboard</h1>
-          <p className="text-sm text-muted-foreground">Real-time platform metrics & business intelligence</p>
+    <div className="min-h-screen bg-background">
+      {/* Admin Header */}
+      <div className="sticky top-0 z-50 border-b bg-background">
+        <div className="flex items-center justify-between px-4 md:px-6 h-16">
+          <div className="flex items-center gap-3">
+            <Shield className="h-6 w-6 text-primary" />
+            <div>
+              <h2 className="font-semibold text-sm">Admin Panel</h2>
+              <p className="text-xs text-muted-foreground">{user?.email}</p>
+            </div>
+          </div>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={() => logoutMutation.mutate()}
+            disabled={logoutMutation.isPending}
+            className="gap-2"
+            data-testid="button-admin-logout"
+          >
+            <LogOut className="h-4 w-4" />
+            {logoutMutation.isPending ? "Logging out..." : "Logout"}
+          </Button>
         </div>
+      </div>
+
+      <div className="p-3 md:p-6">
+        <div className="max-w-7xl mx-auto">
+          {/* Header */}
+          <div className="mb-8">
+            <h1 className="text-3xl md:text-4xl font-bold mb-1">Admin Dashboard</h1>
+            <p className="text-sm text-muted-foreground">Real-time platform metrics & business intelligence</p>
+          </div>
 
         {/* Primary KPI Cards - Hero Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
