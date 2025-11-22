@@ -53,6 +53,15 @@ export default function Dashboard() {
     }
   }, [workspace, navigate]);
 
+  const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
+    queryKey: ["/api/integrations"],
+  });
+
+  const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
+    queryKey: ["/api/goals/current"],
+    enabled: !workspaceLoading && !!workspace?.businessType,
+  });
+
   // Gate: Redirect to connections if no integrations connected
   useEffect(() => {
     if (workspace?.businessType && integrations.length > 0) {
@@ -62,15 +71,6 @@ export default function Dashboard() {
       }
     }
   }, [workspace?.businessType, integrations, currentGoal, navigate]);
-
-  const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
-    queryKey: ["/api/goals/current"],
-    enabled: !workspaceLoading && !!workspace?.businessType,
-  });
-
-  const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
-    queryKey: ["/api/integrations"],
-  });
 
   const { data: insights, isLoading: insightsLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],

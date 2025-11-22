@@ -124,9 +124,9 @@ export default function Connections() {
     queryKey: ["/api/integrations"],
   });
 
-  const onboardingComplete = !!workspace?.businessType && connectedCount > 0;
-
   const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
+
+  const onboardingComplete = !!workspace?.businessType && connectedCount > 0;
 
   const connectMutation = useMutation({
     mutationFn: async (provider: string) => {
