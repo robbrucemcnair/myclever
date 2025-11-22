@@ -72,6 +72,16 @@ export default function Dashboard() {
     }
   }, [workspace?.businessType, integrations, integrationsLoading, currentGoal, goalLoading, navigate]);
 
+  // Gate: Redirect to goals if integrations connected but no goal exists
+  useEffect(() => {
+    if (workspace?.businessType && !integrationsLoading && !goalLoading) {
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      if (connectedCount > 0 && !currentGoal) {
+        navigate("/app/goals");
+      }
+    }
+  }, [workspace?.businessType, integrations, integrationsLoading, currentGoal, goalLoading, navigate]);
+
   const { data: insights, isLoading: insightsLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
   });
