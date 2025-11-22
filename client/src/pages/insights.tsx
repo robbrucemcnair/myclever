@@ -313,19 +313,14 @@ export default function Insights() {
             {filteredInsights.map((insight) => (
               <Card key={insight.id} className="hover-elevate" data-testid={`insight-card-${insight.id}`}>
                 <CardHeader>
-                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 mb-2">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <Lightbulb className="h-5 w-5 text-primary flex-shrink-0" />
-                      {insight.goal && (
-                        <Badge variant="secondary" className="gap-1 text-xs md:text-sm">
-                          <Target className="h-3 w-3" />
-                          {insight.goal.title}
-                        </Badge>
-                      )}
-                    </div>
-                    <Badge variant="outline" className="text-xs md:text-base px-2 md:px-3 py-1 flex-shrink-0 w-fit">
-                      Priority: {insight.priorityScore}/100
-                    </Badge>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Lightbulb className="h-5 w-5 text-primary flex-shrink-0" />
+                    {insight.goal && (
+                      <Badge variant="secondary" className="gap-1 text-xs md:text-sm">
+                        <Target className="h-3 w-3" />
+                        {insight.goal.title}
+                      </Badge>
+                    )}
                   </div>
                   <CardDescription className="text-sm md:text-base leading-relaxed mt-4">
                     {insight.summary}
