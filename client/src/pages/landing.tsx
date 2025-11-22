@@ -248,7 +248,7 @@ export default function Landing() {
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Simple, transparent pricing</h2>
           <p className="text-base md:text-lg text-muted-foreground">Start free forever. Scale only when you're ready.</p>
-          <div className="pt-4 md:pt-6">
+          <div className="pt-2 md:pt-3">
             <Link href="/pricing">
               <Button size="lg" variant="outline" data-testid="button-view-pricing">
                 View pricing plans
