@@ -97,6 +97,22 @@ const KEY_KPI_OPTIONS = [
   { value: "engagement", label: "User Engagement" },
 ];
 
+const CURRENCIES = [
+  { value: "usd", label: "USD ($)" },
+  { value: "gbp", label: "GBP (£)" },
+  { value: "eur", label: "EUR (€)" },
+  { value: "aud", label: "AUD (A$)" },
+  { value: "cad", label: "CAD (C$)" },
+];
+
+const LOCALES = [
+  { value: "en-us", label: "English (US)" },
+  { value: "en-gb", label: "English (UK)" },
+  { value: "en-au", label: "English (Australia)" },
+  { value: "en-ca", label: "English (Canada)" },
+  { value: "en-nz", label: "English (New Zealand)" },
+];
+
 const AVAILABLE_TOOLS = [
   { provider: "quickbooks", name: "QuickBooks", description: "Track your finances and profit margins", category: "Finance", icon: SiQuickbooks },
   { provider: "xero", name: "Xero", description: "Cloud accounting for financial insights", category: "Finance", icon: SiXero },
