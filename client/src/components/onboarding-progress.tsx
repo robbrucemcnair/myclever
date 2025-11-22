@@ -19,8 +19,11 @@ export default function OnboardingProgress() {
   const [location, navigate] = useLocation();
 
   const currentStep = ONBOARDING_STEPS.findIndex(
-    (step) => step.path === location
+    (step) => location.startsWith(step.path)
   );
+
+  // Default to step 2 (goals) if not found, as that's the most common case
+  const displayStep = currentStep === -1 ? 2 : currentStep;
 
   return (
     <div className="bg-background border-b">
@@ -29,7 +32,7 @@ export default function OnboardingProgress() {
           {ONBOARDING_STEPS.map((step, index) => (
             <div key={step.id} className="flex items-center gap-1">
               <Button
-                variant={index <= currentStep ? "default" : "ghost"}
+                variant={index <= displayStep ? "default" : "ghost"}
                 size="sm"
                 onClick={() => navigate(step.path)}
                 className="px-3"
@@ -44,7 +47,7 @@ export default function OnboardingProgress() {
           ))}
         </div>
         <div className="mt-2 text-xs text-muted-foreground">
-          Step {currentStep + 1} of {ONBOARDING_STEPS.length}
+          Step {displayStep + 1} of {ONBOARDING_STEPS.length}
         </div>
       </div>
     </div>

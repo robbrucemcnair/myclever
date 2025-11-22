@@ -103,95 +103,97 @@ export default function Goals() {
       <AppNav />
       <OnboardingProgress />
       <main className="max-w-7xl mx-auto p-4 md:p-8">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 md:mb-8">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-semibold">Goals</h1>
-            <p className="text-xs md:text-sm text-muted-foreground mt-2">
-              Manage your business goals and track progress
-            </p>
-          </div>
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="w-full md:w-auto" data-testid="button-add-goal">
-                <Plus className="h-4 w-4 mr-2" />
-                Add Goal
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Create New Goal</DialogTitle>
-                <DialogDescription>
-                  Set a clear, measurable business goal to get AI-powered insights
-                </DialogDescription>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-                <div className="space-y-2">
-                  <Label htmlFor="new-title">Goal Title *</Label>
-                  <Input
-                    id="new-title"
-                    data-testid="input-new-goal-title"
-                    value={newGoal.title}
-                    onChange={(e) => setNewGoal({ ...newGoal, title: e.target.value })}
-                    placeholder="e.g., Increase profit by 15% by Q2"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="new-description">Description</Label>
-                  <Textarea
-                    id="new-description"
-                    data-testid="input-new-goal-description"
-                    value={newGoal.description}
-                    onChange={(e) => setNewGoal({ ...newGoal, description: e.target.value })}
-                    placeholder="Describe your goal in detail..."
-                    rows={3}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="new-metric">Target Metric</Label>
-                    <Input
-                      id="new-metric"
-                      data-testid="input-new-target-metric"
-                      value={newGoal.targetMetric}
-                      onChange={(e) => setNewGoal({ ...newGoal, targetMetric: e.target.value })}
-                      placeholder="e.g., profit"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="new-value">Target Value</Label>
-                    <Input
-                      id="new-value"
-                      data-testid="input-new-target-value"
-                      value={newGoal.targetValue}
-                      onChange={(e) => setNewGoal({ ...newGoal, targetValue: e.target.value })}
-                      placeholder="e.g., 15%"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="new-date">Target Date</Label>
-                  <Input
-                    id="new-date"
-                    data-testid="input-new-target-date"
-                    type="date"
-                    value={newGoal.targetDate}
-                    onChange={(e) => setNewGoal({ ...newGoal, targetDate: e.target.value })}
-                  />
-                </div>
-                <Button type="submit" className="w-full" disabled={createGoalMutation.isPending} data-testid="button-submit-goal">
-                  {createGoalMutation.isPending ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Creating...
-                    </>
-                  ) : (
-                    "Create Goal"
-                  )}
+        <div className="flex flex-col gap-6 md:gap-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold">Add Your Goal</h1>
+              <p className="text-sm md:text-base text-muted-foreground mt-3">
+                Define clear, measurable business goals to get personalized AI-powered insights and recommendations. Tell us what you want to achieve, and we'll break it down into actionable tasks.
+              </p>
+            </div>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="w-full md:w-auto" data-testid="button-add-goal">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Goal
                 </Button>
-              </form>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Create New Goal</DialogTitle>
+                  <DialogDescription>
+                    Set a clear, measurable business goal to get AI-powered insights
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="new-title">Goal Title *</Label>
+                    <Input
+                      id="new-title"
+                      data-testid="input-new-goal-title"
+                      value={newGoal.title}
+                      onChange={(e) => setNewGoal({ ...newGoal, title: e.target.value })}
+                      placeholder="e.g., Increase profit by 15% by Q2"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="new-description">Description</Label>
+                    <Textarea
+                      id="new-description"
+                      data-testid="input-new-goal-description"
+                      value={newGoal.description}
+                      onChange={(e) => setNewGoal({ ...newGoal, description: e.target.value })}
+                      placeholder="Describe your goal in detail..."
+                      rows={3}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="new-metric">Target Metric</Label>
+                      <Input
+                        id="new-metric"
+                        data-testid="input-new-target-metric"
+                        value={newGoal.targetMetric}
+                        onChange={(e) => setNewGoal({ ...newGoal, targetMetric: e.target.value })}
+                        placeholder="e.g., profit"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="new-value">Target Value</Label>
+                      <Input
+                        id="new-value"
+                        data-testid="input-new-target-value"
+                        value={newGoal.targetValue}
+                        onChange={(e) => setNewGoal({ ...newGoal, targetValue: e.target.value })}
+                        placeholder="e.g., 15%"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="new-date">Target Date</Label>
+                    <Input
+                      id="new-date"
+                      data-testid="input-new-target-date"
+                      type="date"
+                      value={newGoal.targetDate}
+                      onChange={(e) => setNewGoal({ ...newGoal, targetDate: e.target.value })}
+                    />
+                  </div>
+                  <Button type="submit" className="w-full" disabled={createGoalMutation.isPending} data-testid="button-submit-goal">
+                    {createGoalMutation.isPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Creating...
+                      </>
+                    ) : (
+                      "Create Goal"
+                    )}
+                  </Button>
+                </form>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         {isLoading ? (
