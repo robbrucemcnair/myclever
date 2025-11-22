@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Target, TrendingUp, Calendar, Sparkles, AlertCircle, ChevronRight, CheckCircle2, Edit2, X } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2, Target, TrendingUp, Calendar, Sparkles, AlertCircle, ChevronRight, CheckCircle2, Edit2, X, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -74,7 +75,6 @@ const GOAL_TEMPLATES: Record<string, Record<string, GoalTemplate>> = {
   },
 };
 
-// AI-suggested goals based on what similar businesses are achieving - 3 options per business type
 const SUGGESTED_GOALS: Record<string, SuggestedGoal[]> = {
   agency_service: [
     { metric: "Revenue", improvement: 20, months: 6, successProbability: 78, socialProof: "Other agencies similar to yours have achieved 15-25% revenue growth using myclever.ai. 78% succeeded in 6 months." },
@@ -171,9 +171,7 @@ const getProbabilityColor = (probability: number) => {
 export default function Goals() {
   const { toast } = useToast();
   const [, navigate] = useLocation();
-  const [editingGoalId, setEditingGoalId] = useState<number | null>(null);
-  const [customizing, setCustomizing] = useState(false);
-  const [selectedGoalIndex, setSelectedGoalIndex] = useState<number>(-1);
+  const [activeTab, setActiveTab] = useState("suggested");
   
   const [newGoal, setNewGoal] = useState({
     title: "",
@@ -205,7 +203,6 @@ export default function Goals() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
       setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
-      setCustomizing(false);
       toast({
         title: "Goal created",
         description: "Your new goal has been created successfully.",
@@ -215,30 +212,10 @@ export default function Goals() {
     },
   });
 
-  const completeGoalMutation = useMutation({
-    mutationFn: async (goalId: number) => {
-      const res = await apiRequest("PATCH", `/api/goals/${goalId}`, {
-        status: "completed",
-        completedDate: new Date().toISOString(),
-      });
-      return await res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
-      toast({
-        title: "Goal completed!",
-        description: "Great work! Your goal has been marked as achieved.",
-      });
-    },
-  });
-
   const businessType = workspace?.businessType || "agency_service";
   const templates = GOAL_TEMPLATES[businessType] || {};
   const suggestedGoals = SUGGESTED_GOALS[businessType] || [];
-  const suggestedGoal = suggestedGoals[selectedGoalIndex];
-  const currentTemplate = suggestedGoal ? templates[suggestedGoal.metric.toLowerCase().replace(/[- ]/g, '_')] : null;
 
-  // Calculate target date from months
   const calculateTargetDate = (months: number) => {
     const validMonths = Math.max(1, Math.min(12, Math.round(months) || 6));
     const date = new Date();
@@ -246,9 +223,8 @@ export default function Goals() {
     return date.toISOString().split('T')[0];
   };
 
-  const handleUseSuggestedGoal = (index: number) => {
-    const goal = suggestedGoals[index];
-    if (!goal) return;
+  const handleUseSuggestedGoal = (goal: SuggestedGoal) => {
+    const template = Object.values(templates).find(t => t.metric === goal.metric);
     setNewGoal({
       title: `${goal.metric} Goal`,
       targetMetric: goal.metric,
@@ -256,7 +232,7 @@ export default function Goals() {
       targetDate: calculateTargetDate(goal.months),
       months: goal.months,
     });
-    setCustomizing(true);
+    setActiveTab("custom");
   };
 
   const handleSubmit = () => {
@@ -271,20 +247,10 @@ export default function Goals() {
     createGoalMutation.mutate(newGoal);
   };
 
+  const currentTemplate = newGoal.targetMetric ? Object.values(templates).find(t => t.metric === newGoal.targetMetric) : null;
   const probability = currentTemplate && newGoal.targetDate && newGoal.months > 0
     ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate, workspace) 
-    : suggestedGoal?.successProbability || 0;
-
-  const isComplete = newGoal.title && newGoal.targetMetric && newGoal.targetValue > 0 && newGoal.months > 0;
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "active": return "bg-green-500/10 text-green-700 dark:text-green-400";
-      case "completed": return "bg-blue-500/10 text-blue-700 dark:text-blue-400";
-      case "archived": return "bg-gray-500/10 text-gray-700 dark:text-gray-400";
-      default: return "";
-    }
-  };
+    : 0;
 
   if (isLoading) {
     return (
@@ -298,487 +264,232 @@ export default function Goals() {
     <>
       <AppNav />
       <OnboardingProgress />
-      <main className="max-w-3xl mx-auto p-4 md:p-8">
-        <div className="space-y-8">
+      <main className="max-w-4xl mx-auto p-4 md:p-8">
+        <div className="space-y-6">
           {/* Header */}
           <div>
             <h1 className="text-3xl md:text-4xl font-bold">Set Your Goal</h1>
-            <p className="text-sm md:text-base text-muted-foreground mt-3">
-              Choose from proven benchmarks or create your own custom goal.
+            <p className="text-sm md:text-base text-muted-foreground mt-2">
+              Pick a proven goal or build your own. See your success odds based on your timeline and target.
             </p>
           </div>
 
-          {/* Only show form if no goals exist */}
+          {/* Only show if no goals exist */}
           {goals && goals.length === 0 && (
-            <div className="space-y-6">
-              {/* AI Suggested Goals - Choose One */}
-              {suggestedGoals.length > 0 && !customizing && (
-                <>
-                  {/* Banner: What other companies are achieving */}
-                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-950/40 dark:to-blue-900/40 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex gap-3">
-                    <div className="text-blue-600 dark:text-blue-400 text-lg flex-shrink-0 leading-none">📊</div>
-                    <div>
-                      <div className="font-semibold text-blue-900 dark:text-blue-100 mb-1">Top Goals From Similar Companies</div>
-                      <p className="text-sm text-blue-800 dark:text-blue-200">
-                        These are the most successful goals adopted by companies like yours using myclever.ai. View their success rates and benchmarks below.
-                      </p>
-                    </div>
-                  </div>
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="suggested" data-testid="tab-suggested-goals">
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  Suggested Goals
+                </TabsTrigger>
+                <TabsTrigger value="custom" data-testid="tab-custom-goal">
+                  <Edit2 className="h-4 w-4 mr-2" />
+                  Create Custom
+                </TabsTrigger>
+              </TabsList>
 
-                  <div>
-                    <h2 className="text-2xl font-bold mb-2">Choose from Proven Benchmarks</h2>
-                    <p className="text-muted-foreground">Select one goal to begin, or skip to create your own custom goal.</p>
-                  </div>
-                  <div className="grid gap-4">
-                    {suggestedGoals.map((goal, index) => (
-                      <Card
+              {/* Suggested Goals Tab */}
+              <TabsContent value="suggested" className="space-y-4 mt-6">
+                <div className="text-sm text-muted-foreground mb-4">
+                  These are the most successful goals adopted by companies like yours. Each shows the success rate based on our data.
+                </div>
+                <div className="space-y-3">
+                  {suggestedGoals.map((goal, index) => {
+                    const template = Object.values(templates).find(t => t.metric === goal.metric);
+                    return (
+                      <Card 
                         key={index}
-                        className={`cursor-pointer transition-all ${
-                          selectedGoalIndex === index
-                            ? "border-primary bg-primary/5 ring-2 ring-primary"
-                            : "border-border hover:border-primary/50"
-                        }`}
-                        onClick={() => setSelectedGoalIndex(index)}
+                        className="cursor-pointer hover-elevate transition-all"
+                        onClick={() => handleUseSuggestedGoal(goal)}
+                        data-testid={`card-suggested-goal-${index}`}
                       >
-                        <CardHeader>
-                          <div className="flex items-start justify-between gap-4">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
                             <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-2">
-                                {selectedGoalIndex === index && (
-                                  <Badge variant="default" className="gap-1">
-                                    <CheckCircle2 className="h-3 w-3" />
-                                    Selected
-                                  </Badge>
-                                )}
-                                {selectedGoalIndex !== index && (
-                                  <Badge variant="outline" className="gap-1">
-                                    Option {index + 1}
-                                  </Badge>
-                                )}
+                              <div className="font-semibold text-lg">{goal.metric}</div>
+                              <div className="text-sm text-muted-foreground mt-1">
+                                {goal.improvement}{template?.unit || "%"} improvement in {goal.months} months
                               </div>
-                              <CardTitle className="text-xl">{goal.metric} Growth</CardTitle>
-                              <CardDescription className="text-sm mt-1">
-                                {goal.improvement}{currentTemplate?.unit || "%"} improvement in {goal.months} months
-                              </CardDescription>
                             </div>
                             <div className="text-right">
-                              <div className="text-3xl font-bold text-primary">{goal.successProbability}%</div>
+                              <div className={`text-4xl font-bold ${getProbabilityColor(goal.successProbability)}`}>
+                                {goal.successProbability}%
+                              </div>
                               <div className="text-xs text-muted-foreground">success rate</div>
                             </div>
                           </div>
-                        </CardHeader>
-                        <CardContent>
-                          <p className="text-sm text-muted-foreground">{goal.socialProof}</p>
+                          <div className="text-xs text-muted-foreground mt-3 pt-3 border-t">
+                            {goal.socialProof}
+                          </div>
                         </CardContent>
                       </Card>
-                    ))}
-                  </div>
-                  
-                  {selectedGoalIndex === -1 && (
-                    <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex gap-3">
-                      <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                      <div className="text-sm text-amber-900 dark:text-amber-200">
-                        No goal selected yet. Pick one from the options above or skip to create your own.
-                      </div>
-                    </div>
-                  )}
+                    );
+                  })}
+                </div>
+              </TabsContent>
 
-                  <div className="flex gap-3 pt-4">
-                    <Button
-                      onClick={() => setCustomizing(true)}
-                      variant="outline"
-                      size="lg"
-                      className="flex-1 gap-2"
-                      data-testid="button-skip-suggestions"
-                    >
-                      <Edit2 className="h-4 w-4" />
-                      Create My Own Goal
-                    </Button>
-                    <Button
-                      onClick={() => handleUseSuggestedGoal(selectedGoalIndex)}
-                      disabled={selectedGoalIndex === -1}
-                      size="lg"
-                      className="flex-1 gap-2"
-                      data-testid="button-use-selected-goal"
-                    >
-                      Use Selected Goal
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </>
-              )}
-
-              {/* Legacy single goal card - shown if data structure is old */}
-              {suggestedGoals.length === 0 && suggestedGoal && !customizing && (
-                <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 opacity-10 text-primary">
-                    <Sparkles className="h-24 w-24" />
-                  </div>
-                  <CardHeader className="relative z-10">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Badge variant="default" className="gap-1">
-                            <Sparkles className="h-3 w-3" />
-                            AI Recommended
-                          </Badge>
-                        </div>
-                        <CardTitle className="text-2xl mb-2">Recommended Goal</CardTitle>
-                        <CardDescription className="text-base">
-                          Based on what {businessType.replace(/_/g, " ")} businesses like yours are achieving
-                        </CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="relative z-10 space-y-6">
-                    {/* Goal Details */}
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="space-y-1">
-                        <div className="text-sm text-muted-foreground">Target Metric</div>
-                        <div className="text-xl font-bold">{suggestedGoal.metric}</div>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="text-sm text-muted-foreground">Improvement</div>
-                        <div className="text-xl font-bold">{suggestedGoal.improvement}{currentTemplate?.unit || "%"}</div>
-                      </div>
-                      <div className="space-y-1">
-                        <div className="text-sm text-muted-foreground">Timeline</div>
-                        <div className="text-xl font-bold">{suggestedGoal.months} months</div>
-                      </div>
-                    </div>
-
-                    {/* Success Probability */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="text-sm font-medium">Success Probability</div>
-                        <div className={`text-lg font-bold ${getProbabilityColor(suggestedGoal.successProbability)}`}>
-                          {suggestedGoal.successProbability}% likely
-                        </div>
-                      </div>
-                      <div className="w-full bg-muted rounded-full h-2">
-                        <div 
-                          className="bg-green-500 h-2 rounded-full transition-all" 
-                          style={{ width: `${suggestedGoal.successProbability}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Social Proof */}
-                    <div className="p-4 bg-blue-500/5 rounded-lg border border-blue-200 dark:border-blue-800">
-                      <div className="flex gap-2">
-                        <div className="text-blue-600 dark:text-blue-400 text-lg font-bold leading-none">💡</div>
-                        <p className="text-sm font-medium text-foreground">{suggestedGoal.socialProof}</p>
-                      </div>
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex gap-3 pt-4">
-                      <Button
-                        size="lg"
-                        onClick={handleUseSuggestedGoal}
-                        className="flex-1 gap-2"
-                        data-testid="button-use-suggested-goal"
-                      >
-                        <CheckCircle2 className="h-4 w-4" />
-                        Use This Goal
-                      </Button>
-                      <Button
-                        size="lg"
-                        variant="outline"
-                        onClick={() => setCustomizing(true)}
-                        className="gap-2"
-                        data-testid="button-set-custom-goal"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                        Customize
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Customization Form */}
-              {(customizing || !suggestedGoal) && (
-                <Card className="border-primary/20 bg-primary/5">
+              {/* Custom Goal Tab */}
+              <TabsContent value="custom" className="space-y-6 mt-6">
+                <Card>
                   <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <CardTitle>
-                          {customizing ? "Customize Your Goal" : "Create Your Goal"}
-                        </CardTitle>
-                        <CardDescription>
-                          Personalized for your {businessType.replace(/_/g, " ")} business
-                        </CardDescription>
-                      </div>
-                      {customizing && (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => {
-                            setCustomizing(false);
-                            setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
-                          }}
-                          data-testid="button-close-customize"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
+                    <CardTitle>Create Your Goal</CardTitle>
+                    <CardDescription>
+                      Personalized for your {businessType.replace(/_/g, " ")} business
+                    </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    {/* Target Metric Select */}
+                    {/* Target Metric */}
                     <div className="space-y-2">
-                      <Label htmlFor="metric-select">Target Metric</Label>
+                      <Label htmlFor="metric-select">What do you want to improve?</Label>
                       <Select value={newGoal.targetMetric} onValueChange={(value) => {
                         const template = Object.values(templates).find(t => t.metric === value);
                         setNewGoal({
                           ...newGoal,
                           title: `${value} Goal`,
                           targetMetric: value,
-                          targetValue: template?.minImprovement || 0,
+                          targetValue: template?.minImprovement || 5,
                           months: 6,
                         });
                       }}>
-                        <SelectTrigger id="metric-select" data-testid="select-metric">
-                          <SelectValue placeholder="Select metric..." />
+                        <SelectTrigger data-testid="select-metric">
+                          <SelectValue placeholder="Choose a metric" />
                         </SelectTrigger>
                         <SelectContent>
                           {Object.values(templates).map((template) => (
                             <SelectItem key={template.metric} value={template.metric}>
-                              {template.metric} - {template.description}
+                              {template.metric}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </div>
 
-                    {/* Success Likelihood Display */}
-                    {currentTemplate && newGoal.targetDate && newGoal.months > 0 && (
-                      <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="text-sm font-medium">Success Likelihood</div>
-                          <div className="text-3xl font-bold text-primary">{probability}%</div>
-                        </div>
-                        <div className="w-full bg-muted rounded-full h-2">
-                          <div 
-                            className="bg-primary h-2 rounded-full transition-all" 
-                            style={{ width: `${probability}%` }}
+                    {currentTemplate && (
+                      <>
+                        {/* Target Value Slider */}
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <Label>Target improvement: {newGoal.targetValue}{currentTemplate.unit}</Label>
+                            <span className="text-xs text-muted-foreground">
+                              Max realistic: {currentTemplate.maxImprovement}{currentTemplate.unit}
+                            </span>
+                          </div>
+                          <Slider
+                            value={[newGoal.targetValue]}
+                            onValueChange={(value) => setNewGoal({ ...newGoal, targetValue: value[0] })}
+                            min={currentTemplate.minImprovement}
+                            max={currentTemplate.maxImprovement}
+                            step={currentTemplate.minImprovement}
+                            data-testid="slider-improvement"
                           />
                         </div>
-                        <div className="text-xs text-muted-foreground mt-2">
-                          {probability >= 80 ? "Excellent odds of success" : probability >= 70 ? "Very likely" : probability >= 60 ? "Good chance" : probability >= 50 ? "Moderate chance" : "Challenging goal"}
-                        </div>
-                      </div>
-                    )}
 
-                    {/* Improvement Slider */}
-                    {currentTemplate && (
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <Label>Target Improvement</Label>
+                        {/* Timeline Slider */}
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <Label>Timeline: {newGoal.months} months</Label>
+                            <span className="text-xs text-muted-foreground">1-12 months</span>
+                          </div>
+                          <Slider
+                            value={[newGoal.months]}
+                            onValueChange={(value) => {
+                              const months = Math.max(1, Math.min(12, Math.round(value[0])));
+                              setNewGoal({ 
+                                ...newGoal, 
+                                months,
+                                targetDate: calculateTargetDate(months)
+                              });
+                            }}
+                            min={1}
+                            max={12}
+                            step={1}
+                            data-testid="slider-timeline"
+                          />
+                        </div>
+
+                        {/* Success Probability Display */}
+                        <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-950/30 dark:to-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-6 flex items-center justify-between">
+                          <div>
+                            <div className="text-sm font-medium text-blue-900 dark:text-blue-100 mb-1">
+                              Your Success Odds
+                            </div>
+                            <div className="text-xs text-blue-800 dark:text-blue-200">
+                              Based on your target and timeline
+                            </div>
+                          </div>
                           <div className="text-right">
-                            <div className="text-lg font-semibold font-mono">
-                              {newGoal.targetValue.toFixed(1)}{currentTemplate.unit}
+                            <div className={`text-5xl font-bold ${getProbabilityColor(probability)}`}>
+                              {probability}%
+                            </div>
+                            <div className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                              {probability >= 80 ? "Very likely" : probability >= 60 ? "Likely" : probability >= 40 ? "Possible" : "Challenging"}
                             </div>
                           </div>
                         </div>
-                        <Slider
-                          min={currentTemplate.minImprovement}
-                          max={currentTemplate.maxImprovement}
-                          step={0.5}
-                          value={[newGoal.targetValue]}
-                          onValueChange={(value) => setNewGoal({ ...newGoal, targetValue: value[0] })}
-                          className="w-full"
-                          data-testid="slider-improvement"
-                        />
-                        <div className="flex justify-between text-xs text-muted-foreground">
-                          <span>{currentTemplate.minImprovement}{currentTemplate.unit}</span>
-                          <span>{currentTemplate.maxImprovement}{currentTemplate.unit}</span>
-                        </div>
-                        
-                        {newGoal.months && (
-                          <div className="text-xs text-muted-foreground">
-                            {newGoal.months} month{newGoal.months !== 1 ? 's' : ''} to achieve
-                          </div>
-                        )}
-                        
-                        {probability < 50 && (
-                          <div className="flex gap-2 p-2 bg-yellow-500/10 rounded-md">
-                            <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-500 flex-shrink-0 mt-0.5" />
-                            <p className="text-xs text-yellow-700 dark:text-yellow-600">
-                              This target is ambitious. Consider increasing the timeline or reducing improvement for a higher success rate.
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    )}
 
-                    {/* Target Timeline Slider */}
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <Label>Target Timeline *</Label>
-                        <div className="text-right">
-                          <div className="text-lg font-semibold font-mono">
-                            {newGoal.months} month{newGoal.months !== 1 ? 's' : ''}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {(() => {
-                              const date = new Date();
-                              date.setMonth(date.getMonth() + newGoal.months);
-                              return date.toLocaleDateString();
-                            })()}
-                          </div>
-                        </div>
-                      </div>
-                      <Slider
-                        min={1}
-                        max={12}
-                        step={1}
-                        value={[newGoal.months || 6]}
-                        onValueChange={(value) => setNewGoal({ ...newGoal, months: value[0], targetDate: calculateTargetDate(value[0]) })}
-                        className="w-full"
-                        data-testid="slider-timeline"
-                      />
-                      <div className="flex justify-between text-xs text-muted-foreground">
-                        <span>1 month</span>
-                        <span>12 months</span>
-                      </div>
-                      <div className="p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-200">
-                        Longer timelines increase your success rate. Set a realistic deadline that gives you time to implement recommendations.
-                      </div>
-                    </div>
-
-                    {/* Submit Button */}
-                    <Button
-                      onClick={handleSubmit}
-                      disabled={createGoalMutation.isPending || !isComplete}
-                      size="lg"
-                      className="w-full gap-2"
-                      data-testid="button-submit-goal"
-                    >
-                      {createGoalMutation.isPending ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          Creating...
-                        </>
-                      ) : (
-                        <>
-                          Create Goal
-                          <ChevronRight className="h-4 w-4" />
-                        </>
-                      )}
-                    </Button>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-          )}
-
-          {/* Existing Goals */}
-          {goals && goals.length > 0 && (
-            <div className="space-y-6">
-              <div className="grid gap-6">
-                {goals.map((goal) => (
-                  <Card key={goal.id} className={`hover-elevate ${goal.status === 'completed' ? 'opacity-75' : ''}`} data-testid={`goal-card-${goal.id}`}>
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
-                            <Target className="h-5 w-5 text-primary" />
-                            <CardTitle>{goal.title}</CardTitle>
-                          </div>
-                          {goal.description && (
-                            <CardDescription className="mt-2">{goal.description}</CardDescription>
-                          )}
-                        </div>
-                        <Badge className={getStatusColor(goal.status)}>
-                          {goal.status}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {goal.targetMetric && goal.targetValue && (
-                          <div className="space-y-1">
-                            <div className="text-sm text-muted-foreground flex items-center gap-2">
-                              <TrendingUp className="h-4 w-4" />
-                              Target
-                            </div>
-                            <div className="text-lg font-semibold font-mono">
-                              {goal.targetValue} {goal.targetMetric}
-                            </div>
-                          </div>
-                        )}
-                        {goal.targetDate && (
-                          <div className="space-y-1">
-                            <div className="text-sm text-muted-foreground flex items-center gap-2">
-                              <Calendar className="h-4 w-4" />
-                              Target Date
-                            </div>
-                            <div className="text-lg font-medium">
-                              {new Date(goal.targetDate).toLocaleDateString()}
-                            </div>
-                          </div>
-                        )}
-                        <div className="space-y-1">
-                          <div className="text-sm text-muted-foreground">Created</div>
-                          <div className="text-sm">
-                            {new Date(goal.createdAt).toLocaleDateString()}
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                    <div className="px-6 pb-6 flex gap-3">
-                      <Link href="/app/insights" className="flex-1">
-                        <Button variant="outline" className="w-full" data-testid={`button-view-insights-${goal.id}`}>
-                          View Insights
-                        </Button>
-                      </Link>
-                      {goal.status === 'active' && (
+                        {/* Submit Button */}
                         <Button
-                          size="default"
-                          onClick={() => completeGoalMutation.mutate(goal.id)}
-                          disabled={completeGoalMutation.isPending}
-                          className="gap-2 flex-1"
-                          data-testid={`button-complete-goal-${goal.id}`}
+                          onClick={handleSubmit}
+                          disabled={!newGoal.targetMetric || newGoal.targetValue <= 0 || createGoalMutation.isPending}
+                          size="lg"
+                          className="w-full gap-2"
+                          data-testid="button-create-goal"
                         >
-                          {completeGoalMutation.isPending ? (
+                          {createGoalMutation.isPending ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
-                              Marking...
+                              Creating...
                             </>
                           ) : (
                             <>
                               <CheckCircle2 className="h-4 w-4" />
-                              Mark as Achieved
+                              Create Goal
                             </>
                           )}
                         </Button>
-                      )}
-                    </div>
-                  </Card>
-                ))}
-              </div>
+                      </>
+                    )}
 
-              {/* Next Steps CTA */}
-              <Card className="border-primary/20 bg-primary/5">
-                <CardContent className="pt-8 pb-8">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                    <div>
-                      <h3 className="text-xl font-semibold mb-2">Ready for AI insights?</h3>
-                      <p className="text-muted-foreground">
-                        You've set up your goals. Now let's analyze your data and get personalized recommendations.
-                      </p>
+                    {!currentTemplate && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        Select a metric above to get started
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          )}
+
+          {/* Show existing goals */}
+          {goals && goals.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-bold">Your Active Goals</h2>
+              {goals.map((goal) => (
+                <Card key={goal.id} data-testid={`card-goal-${goal.id}`}>
+                  <CardHeader>
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <CardTitle>{goal.title}</CardTitle>
+                        <CardDescription>{goal.description}</CardDescription>
+                      </div>
+                      <Badge>{goal.status}</Badge>
                     </div>
-                    <Link href="/app/insights" className="md:flex-shrink-0" onClick={() => window.scrollTo(0, 0)}>
-                      <Button size="lg" className="w-full md:w-auto" data-testid="button-go-to-insights">
-                        <Sparkles className="h-4 w-4 mr-2" />
-                        Get AI Insights
-                      </Button>
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <div className="text-xs text-muted-foreground">Target</div>
+                        <div className="font-semibold">{goal.targetValue}</div>
+                      </div>
+                      <div>
+                        <div className="text-xs text-muted-foreground">Target Date</div>
+                        <div className="font-semibold">{new Date(goal.targetDate).toLocaleDateString()}</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           )}
         </div>
