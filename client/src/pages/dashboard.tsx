@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar, Plug2, AlertCircle, Info } from "lucide-react";
+import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar, Plug2, AlertCircle, Info, Download, Lightbulb, Check } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -19,12 +19,28 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Goal, Insight, ActionItem, IntegrationConnection, Workspace } from "@shared/schema";
 
 type GoalWithInsights = Goal & { latestInsight?: Insight & { actions: ActionItem[] } };
+type InsightWithDetails = Insight & {
+  goal?: Goal;
+  actions: (ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>; goalAchievementImpact?: number})[];
+};
+type FilterType = "all" | "quick-wins" | "high-impact" | "high-effort" | "in-progress" | "completed";
+
+const escapeCSV = (str: string | number | undefined) => {
+  if (str === undefined || str === null) return '';
+  const text = String(str);
+  if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+};
 
 export default function Dashboard() {
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [editedGoal, setEditedGoal] = useState<Partial<Goal>>({});
+  const [selectedFilter, setSelectedFilter] = useState<FilterType>("all");
+  const [autoTriggered, setAutoTriggered] = useState(false);
 
   const { data: workspace, isLoading: workspaceLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
@@ -42,12 +58,16 @@ export default function Dashboard() {
     enabled: !workspaceLoading && !!workspace?.businessType,
   });
 
-  // Show onboarding until all 4 steps are complete
-  const onboardingComplete = !!workspace?.businessType && !!currentGoal;
-
   const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
     queryKey: ["/api/integrations"],
   });
+
+  const { data: insights, isLoading: insightsLoading } = useQuery<InsightWithDetails[]>({
+    queryKey: ["/api/insights"],
+  });
+
+  // Show onboarding until all 4 steps are complete
+  const onboardingComplete = !!workspace?.businessType && !!currentGoal;
 
   const connectedIntegrations = integrations.filter((i) => i.status === "connected");
 
@@ -98,6 +118,7 @@ export default function Dashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
     },
   });
 
@@ -107,8 +128,58 @@ export default function Dashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
     },
   });
+
+  // Auto-trigger analysis if no insights exist and goal exists
+  useEffect(() => {
+    if (!autoTriggered && !insightsLoading && currentGoal && (!insights || insights.length === 0)) {
+      setAutoTriggered(true);
+      analysisMutation.mutate();
+    }
+  }, [autoTriggered, insightsLoading, insights, currentGoal]);
+
+  const filterOptions: { value: FilterType; label: string; description: string }[] = [
+    { value: "all", label: "All", description: "View all action items" },
+    { value: "quick-wins", label: "Quick Wins", description: "Low effort, high impact" },
+    { value: "high-impact", label: "High Impact", description: "Maximum business value" },
+    { value: "high-effort", label: "High Effort", description: "Complex tasks" },
+    { value: "in-progress", label: "In Progress", description: "Active tasks" },
+    { value: "completed", label: "Completed", description: "Finished tasks" },
+  ];
+
+  const shouldShowAction = (insight: InsightWithDetails, action: ActionItem): boolean => {
+    switch (selectedFilter) {
+      case "all":
+        return true;
+      case "quick-wins":
+        return action.impact === "high" && action.effort === "low" && action.status !== "done";
+      case "high-impact":
+        return action.impact === "high" && action.status !== "done";
+      case "high-effort":
+        return action.effort === "high" && action.status !== "done";
+      case "in-progress":
+        return action.status === "in_progress" || (action.status !== "done" && action.status !== "in_progress");
+      case "completed":
+        return action.status === "done";
+      default:
+        return true;
+    }
+  };
+
+  const getFilteredInsights = (): InsightWithDetails[] => {
+    if (!insights) return [];
+    
+    return insights
+      .map((insight) => ({
+        ...insight,
+        actions: (insight.actions?.filter((action) => shouldShowAction(insight, action)) || []),
+      }))
+      .filter((insight) => insight.actions.length > 0);
+  };
+
+  const filteredInsights = getFilteredInsights();
 
   const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>}, subtaskId: string) => {
     if (!action.subtasks) return;
@@ -130,13 +201,27 @@ export default function Dashboard() {
             act.id === action.id ? { 
               ...act, 
               subtasks: updatedSubtasks,
-              // Auto-mark as done if all subtasks are completed, otherwise mark as todo
               status: allCompleted ? "done" : "todo"
             } : act
           ),
         },
       };
       queryClient.setQueryData(["/api/goals/current"], optimisticGoal);
+    }
+    
+    const previousInsights = queryClient.getQueryData<InsightWithDetails[]>(["/api/insights"]);
+    if (previousInsights) {
+      const optimisticInsights = previousInsights.map((insight) => ({
+        ...insight,
+        actions: insight.actions.map((act) =>
+          act.id === action.id ? { 
+            ...act, 
+            subtasks: updatedSubtasks,
+            status: allCompleted ? "done" : "todo"
+          } : act
+        ),
+      }));
+      queryClient.setQueryData(["/api/insights"], optimisticInsights);
     }
     
     // Make the server call for subtasks
@@ -171,6 +256,126 @@ export default function Dashboard() {
   const handleCancelEdit = () => {
     setIsEditingGoal(false);
     setEditedGoal({});
+  };
+
+  const calculateGoalProgress = () => {
+    if (!insights || insights.length === 0) return 0;
+    const firstInsight = insights[0];
+    if (!firstInsight.actions || firstInsight.actions.length === 0) return 0;
+    
+    let totalSubtasks = 0;
+    let completedSubtasks = 0;
+    
+    firstInsight.actions.forEach((action) => {
+      let subtasks = action.subtasks || [];
+      if (typeof subtasks === 'string') {
+        try {
+          subtasks = JSON.parse(subtasks);
+        } catch (e) {
+          subtasks = [];
+        }
+      }
+      if (Array.isArray(subtasks)) {
+        totalSubtasks += subtasks.length;
+        completedSubtasks += subtasks.filter((st: any) => st.completed).length;
+      }
+    });
+    
+    if (totalSubtasks === 0) return 0;
+    return Math.min(100, Math.round((completedSubtasks / totalSubtasks) * 100));
+  };
+
+  const handleExportExcel = () => {
+    try {
+      if (!insights || insights.length === 0) {
+        alert("No insights to export");
+        return;
+      }
+
+      const allActions: Array<{ insight: InsightWithDetails; action: ActionItem; subtasks: any[] }> = [];
+      
+      insights.forEach((insight) => {
+        insight.actions?.forEach((action) => {
+          let subtasks = action.subtasks || [];
+          if (typeof subtasks === 'string') {
+            try {
+              subtasks = JSON.parse(subtasks);
+            } catch (e) {
+              subtasks = [];
+            }
+          }
+          allActions.push({ insight, action, subtasks });
+        });
+      });
+
+      allActions.sort((a, b) => (b.insight.priorityScore || 0) - (a.insight.priorityScore || 0));
+
+      const csvRows: string[] = [];
+      const headers = ['Done', 'Priority', 'Action Item', 'Description', 'Impact', 'Effort', 'Status', 'Evidence', 'Subtasks', 'Assigned To', 'Due Date', 'Notes'];
+      csvRows.push(headers.map(escapeCSV).join(','));
+      
+      allActions.forEach(({ insight, action, subtasks }) => {
+        const isDone = action.status === 'done';
+        const checkbox = isDone ? '☑' : '☐';
+        const titlePrefix = isDone ? '[✓] ' : '';
+        const actionTitle = `${titlePrefix}${action.title}`;
+
+        csvRows.push([
+          escapeCSV(checkbox),
+          escapeCSV(insight.priorityScore || ''),
+          escapeCSV(actionTitle),
+          escapeCSV(action.description),
+          escapeCSV(action.impact),
+          escapeCSV(action.effort),
+          escapeCSV(isDone ? '✓ Done' : 'To Do'),
+          escapeCSV(action.evidence || ''),
+          escapeCSV(subtasks.length > 0 ? `${subtasks.length} items` : 'None'),
+          escapeCSV(''),
+          escapeCSV(''),
+          escapeCSV(''),
+        ].join(','));
+
+        if (subtasks.length > 0) {
+          subtasks.forEach((subtask: any) => {
+            const subtaskDone = subtask.completed;
+            const subtaskCheckbox = subtaskDone ? '☑' : '☐';
+            const subtaskPrefix = subtaskDone ? '[✓] ' : '';
+            const subtaskTitle = `  └─ ${subtaskPrefix}${subtask.title}`;
+
+            csvRows.push([
+              escapeCSV(subtaskCheckbox),
+              escapeCSV(''),
+              escapeCSV(subtaskTitle),
+              escapeCSV(subtask.details || ''),
+              escapeCSV(''),
+              escapeCSV(''),
+              escapeCSV(subtaskDone ? '✓ Completed' : 'To Do'),
+              escapeCSV(''),
+              escapeCSV(''),
+              escapeCSV(''),
+              escapeCSV(''),
+              escapeCSV(''),
+            ].join(','));
+          });
+        }
+
+        csvRows.push('');
+      });
+
+      const csv = csvRows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `myclever-insights-${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Export failed:", error);
+      alert("Failed to export insights");
+    }
   };
 
   const getImpactColor = (impact: string) => {
@@ -233,6 +438,8 @@ export default function Dashboard() {
       </>
     );
   }
+
+  const isGenerating = analysisMutation.isPending;
 
   return (
     <>
@@ -367,130 +574,217 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* Latest Insight */}
-        {currentGoal?.latestInsight && (
+        {/* Insights Section */}
+        {insights && insights.length > 0 && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-semibold">Latest Insights</h2>
-              <Badge variant="secondary" className="text-base px-3 py-1">
-                Priority: {currentGoal.latestInsight.priorityScore}/100
-              </Badge>
+            {/* Header and Controls */}
+            <div className="space-y-6">
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                <h2 className="text-2xl font-semibold">Recommended Actions</h2>
+                <Button 
+                  variant="outline" 
+                  className="gap-2"
+                  onClick={handleExportExcel}
+                  data-testid="button-export-excel"
+                >
+                  <Download className="h-4 w-4" />
+                  Export
+                </Button>
+              </div>
+
+              {/* Goal Achievement Progress */}
+              <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+                <CardContent className="pt-6">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground">Goal Achievement Progress</p>
+                        <p className="text-xs text-muted-foreground mt-1">Complete actions to progress toward your goal</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-3xl font-bold text-primary">{calculateGoalProgress()}%</p>
+                      </div>
+                    </div>
+                    <Progress value={calculateGoalProgress()} className="h-2" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Filter Buttons */}
+              <div className="flex flex-wrap gap-2">
+                {filterOptions.map((option) => (
+                  <Button
+                    key={option.value}
+                    variant={selectedFilter === option.value ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedFilter(option.value)}
+                    data-testid={`filter-${option.value}`}
+                  >
+                    {option.label}
+                  </Button>
+                ))}
+              </div>
             </div>
 
-            <Card>
-              <CardHeader>
-                <CardDescription className="text-base leading-relaxed">
-                  {currentGoal.latestInsight.summary}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <h3 className="font-semibold text-lg">Recommended Actions</h3>
-                {currentGoal.latestInsight.actions?.map((action) => {
-                  const isDone = action.status === "done";
-                  let subtasks = action.subtasks || [];
-                  if (typeof subtasks === 'string') {
-                    try {
-                      subtasks = JSON.parse(subtasks);
-                    } catch (e) {
-                      subtasks = [];
-                    }
-                  }
-                  const completedCount = subtasks.filter((st: any) => st.completed).length;
-                  const progressPercent = subtasks.length > 0 ? (completedCount / subtasks.length) * 100 : 0;
-                  return (
-                    <Card key={action.id} className={`hover-elevate ${isDone ? "bg-muted/50 opacity-60" : ""}`}>
+            {/* Loading State */}
+            {isGenerating ? (
+              <div className="flex flex-col items-center justify-center min-h-[300px] gap-6">
+                <div className="relative w-20 h-20">
+                  <div className="absolute inset-0 rounded-full border-4 border-primary/20 animate-pulse" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Sparkles className="h-10 w-10 text-primary animate-spin" />
+                  </div>
+                </div>
+                <div className="text-center max-w-md">
+                  <h3 className="text-xl font-semibold mb-2">Analyzing Your Goal</h3>
+                  <p className="text-muted-foreground text-sm">
+                    Our AI is generating personalized recommendations based on your business data and goal. This typically takes 10-30 seconds.
+                  </p>
+                </div>
+              </div>
+            ) : filteredInsights.length > 0 ? (
+              <div className="space-y-6">
+                {filteredInsights.map((insight) => (
+                  <div key={insight.id} className="space-y-4">
+                    {/* Summary Card */}
+                    <Card className="border-primary/20 bg-card">
                       <CardHeader>
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1">
-                            <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>{action.title}</CardTitle>
-                            <CardDescription className={`mt-2 ${isDone ? "text-muted-foreground/60" : ""}`}>{action.description}</CardDescription>
-                          </div>
-                          <Button
-                            size="sm"
-                            variant={isDone ? "secondary" : "default"}
-                            onClick={() => updateActionMutation.mutate({
-                              id: action.id,
-                              status: isDone ? "todo" : "done"
-                            })}
-                            data-testid={`button-action-${action.id}`}
-                          >
-                            {isDone ? "✓ Done" : "Mark done"}
-                          </Button>
-                        </div>
-                        <div className="flex gap-2 mt-4">
-                          <Badge className={getImpactColor(action.impact)}>
-                            Impact: {action.impact}
-                          </Badge>
-                          <Badge className={getEffortColor(action.effort)}>
-                            Effort: {action.effort}
-                          </Badge>
-                        </div>
-                        {action.evidence && (
-                          <div className={`mt-4 p-4 rounded-md text-sm ${isDone ? "bg-muted/30" : "bg-muted"}`}>
-                            <p className="font-medium mb-1">Evidence:</p>
-                            <p className={isDone ? "text-muted-foreground/60" : "text-muted-foreground"}>{action.evidence}</p>
-                          </div>
-                        )}
-                        {subtasks.length > 0 && (
-                          <div className="mt-4 space-y-3">
-                            <div>
-                              <div className="flex items-center justify-between mb-2">
-                                <span className="text-sm font-medium">Subtasks</span>
-                                <span className="text-xs text-muted-foreground">{completedCount}/{subtasks.length}</span>
-                              </div>
-                              <Progress value={progressPercent} className="h-2" />
-                            </div>
-                            <div className="space-y-2 pl-2">
-                              {(subtasks as any[]).map((subtask: any) => (
-                                <div key={subtask.id} className="flex items-start gap-3">
-                                  <Checkbox
-                                    checked={subtask.completed}
-                                    onCheckedChange={() => !isDone && handleSubtaskToggle(action, subtask.id)}
-                                    disabled={isDone}
-                                    className="mt-1"
-                                    data-testid={`checkbox-subtask-${subtask.id}`}
-                                  />
-                                  <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""} ${isDone ? "opacity-50" : ""}`}>
-                                    {subtask.title}
-                                  </label>
-                                  <Popover>
-                                    <PopoverTrigger asChild>
-                                      <button
-                                        className="p-1 hover:bg-muted rounded transition-colors"
-                                        data-testid={`button-info-${subtask.id}`}
-                                        type="button"
-                                      >
-                                        <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                                      </button>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-64 p-3" side="right" align="start">
-                                      <div className="space-y-3">
-                                        <div>
-                                          <h4 className="font-semibold text-sm mb-1">{subtask.title}</h4>
-                                          {subtask.details ? (
-                                            <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap">
-                                              {subtask.details}
-                                            </p>
-                                          ) : (
-                                            <p className="text-xs text-muted-foreground italic">
-                                              No detailed information available. Run a new analysis to generate detailed guidance.
-                                            </p>
-                                          )}
-                                        </div>
-                                      </div>
-                                    </PopoverContent>
-                                  </Popover>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                          <Lightbulb className="h-5 w-5 text-primary" />
+                          Strategy Overview
+                        </CardTitle>
+                        <CardDescription className="text-sm md:text-base leading-relaxed mt-2">
+                          {insight.summary}
+                        </CardDescription>
                       </CardHeader>
                     </Card>
-                  );
-                })}
-              </CardContent>
-            </Card>
+
+                    {/* Actions */}
+                    <div className="space-y-3">
+                      {insight.actions && insight.actions.length > 0 ? (
+                        insight.actions.map((action, actionIndex) => {
+                          let subtasks = action.subtasks || [];
+                          if (typeof subtasks === 'string') {
+                            try {
+                              subtasks = JSON.parse(subtasks);
+                            } catch (e) {
+                              subtasks = [];
+                            }
+                          }
+                          const completedCount = subtasks.filter((st: any) => st.completed).length;
+                          const progressPercent = subtasks.length > 0 ? (completedCount / subtasks.length) * 100 : 0;
+                          const isDone = action.status === "done";
+                          
+                          return (
+                            <Card 
+                              key={action.id}
+                              className={`border-l-4 transition-all ${isDone ? "border-l-green-500 bg-muted/30 opacity-60" : "border-l-primary bg-card"} hover-elevate`}
+                              data-testid={`action-item-${action.id}`}
+                            >
+                              <CardHeader className="pb-3">
+                                <div className="flex items-start gap-4">
+                                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
+                                    {actionIndex + 1}
+                                  </div>
+                                  <div className="flex-1">
+                                    <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>
+                                      {action.title}
+                                    </CardTitle>
+                                    <CardDescription className={`text-sm ${isDone ? "text-muted-foreground/60" : ""}`}>
+                                      {action.description}
+                                    </CardDescription>
+                                  </div>
+                                </div>
+                              </CardHeader>
+                              
+                              <CardContent className="space-y-4">
+                                {/* Evidence Box */}
+                                {action.evidence && (
+                                  <div className={`p-3 rounded-md text-sm border ${isDone ? "bg-muted/20 border-muted text-muted-foreground/60" : "bg-muted/50 border-muted text-muted-foreground"}`}>
+                                    <p className="font-medium mb-1 text-xs uppercase tracking-wide opacity-75">Why this matters</p>
+                                    <p>{action.evidence}</p>
+                                  </div>
+                                )}
+
+                                {/* Subtasks Section */}
+                                {subtasks.length > 0 && (
+                                  <div className="space-y-3 border-t pt-4">
+                                    <div className="flex items-center justify-between">
+                                      <h5 className="font-semibold text-sm">Steps to Complete</h5>
+                                      <span className="text-xs text-muted-foreground">{completedCount}/{subtasks.length}</span>
+                                    </div>
+                                    {subtasks.length > 0 && <Progress value={progressPercent} className="h-1.5" />}
+                                    <ul className="space-y-2">
+                                      {subtasks.map((subtask: any, subtaskIndex: number) => (
+                                        <li
+                                          key={subtask.id}
+                                          className={`flex items-start gap-3 p-3 rounded-md transition-all ${
+                                            subtask.completed
+                                              ? "bg-green-500/10"
+                                              : isDone ? "bg-muted/20" : "bg-muted/40 hover-elevate"
+                                          }`}
+                                          data-testid={`subtask-item-${subtask.id}`}
+                                        >
+                                          <button
+                                            type="button"
+                                            onClick={() => handleSubtaskToggle(action, subtask.id)}
+                                            className="mt-1 flex-shrink-0 focus:outline-none"
+                                            data-testid={`checkbox-subtask-${subtask.id}`}
+                                          >
+                                            {subtask.completed ? (
+                                              <Check className="h-5 w-5 text-green-600 dark:text-green-400" />
+                                            ) : (
+                                              <div className="h-5 w-5 border-2 border-muted-foreground/30 rounded flex-shrink-0" />
+                                            )}
+                                          </button>
+                                          <div className="flex-1 min-w-0">
+                                            <div className="flex items-start justify-between gap-2">
+                                              <p className={`text-sm font-medium ${
+                                                subtask.completed 
+                                                  ? "line-through text-muted-foreground/60" 
+                                                  : isDone ? "text-muted-foreground/60" : "text-foreground"
+                                              }`}>
+                                                {subtask.title}
+                                              </p>
+                                              {subtask.details && (
+                                                <Popover>
+                                                  <PopoverTrigger asChild>
+                                                    <button
+                                                      className="flex-shrink-0 text-xs text-primary hover:underline"
+                                                      data-testid={`button-info-${subtask.id}`}
+                                                    >
+                                                      <Info className="h-4 w-4" />
+                                                    </button>
+                                                  </PopoverTrigger>
+                                                  <PopoverContent className="text-sm w-96 max-h-80 overflow-y-auto">
+                                                    <div className="space-y-3">
+                                                      <p className="font-semibold text-base">{subtask.title}</p>
+                                                      <div className="text-muted-foreground whitespace-pre-wrap text-sm leading-relaxed">
+                                                        {subtask.details}
+                                                      </div>
+                                                    </div>
+                                                  </PopoverContent>
+                                                </Popover>
+                                              )}
+                                            </div>
+                                          </div>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                )}
+                              </CardContent>
+                            </Card>
+                          );
+                        })
+                      ) : (
+                        <p className="text-sm text-muted-foreground">No action items for this insight</p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         )}
       </main>

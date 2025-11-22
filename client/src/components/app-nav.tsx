@@ -17,7 +17,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { LayoutDashboard, Lightbulb, LogOut, Menu, Settings } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Settings } from "lucide-react";
 import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export function AppNav() {
@@ -27,7 +27,6 @@ export function AppNav() {
 
   const navItems = [
     { href: "/app", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/app/insights", label: "Insights", icon: Lightbulb },
     { href: "/app/settings", label: "Settings", icon: Settings },
   ];
 
