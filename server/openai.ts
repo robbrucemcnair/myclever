@@ -212,7 +212,7 @@ RESPONSE REQUIREMENTS:
 7. goalAchievementImpact per action = 20 (5 actions × 20 = 100 total)
 8. FORBIDDEN: Any generic titles like "Develop Program", "Conduct Meeting", "Monitor Progress"
 
-Example action structure you must follow:
+Example action structure you must follow EXACTLY:
 {
   "title": "Increase Revenue Through Pricing Strategy",
   "description": "Optimize current service pricing to generate +$X in new revenue",
@@ -221,12 +221,23 @@ Example action structure you must follow:
   "evidence": "Current pricing for Service A is below market...",
   "goalAchievementImpact": 20,
   "subtasks": [
-    {"id": "price-1", "title": "Increase Service A price from $100 to $115/unit by end of week = +$1800/month (+1.8% of 20% goal)", "details": "Current: 60 units × $100 = $6k. Target: 60 units × $115 = $6.9k. Added profit: $900/month. Margins improve from 20% to 22%. This captures market-rate pricing for your service tier."},
-    {"id": "price-2", "title": "Increase Service B price from $50 to $56/unit by end of week = +$900/month (+0.9% of 20% goal)", "details": "..."}
+    {
+      "id": "price-1",
+      "title": "Increase Service A price from $100 to $115/unit by end of week = +$1800/month (+1.8% of 20% goal)",
+      "details": "CURRENT STATE: 60 units sold/month × $100/unit = $6,000/month revenue. Cost per unit is $80, so current margin is $20/unit × 60 = $1,200 profit/month (20% margin). SERVICE IMPACT: Raising price to $115 keeps demand at 60 units. Margin becomes $35/unit × 60 = $2,100 profit/month (30% margin). MONTHLY CHANGE: Revenue goes from $6,000 to $6,900 (+$900). GOAL IMPACT: This $900 increase = 1.8% of your $50k growth target. TIMELINE: Complete pricing change by end of week. ACTION: Update pricing system, notify sales team, send customer communication."
+    },
+    {
+      "id": "price-2",
+      "title": "Increase Service B price from $50 to $56/unit by end of week = +$900/month (+0.9% of 20% goal)",
+      "details": "CURRENT STATE: 45 units sold/month × $50/unit = $2,250/month revenue at 35% margin = $787.50 profit. SERVICE IMPACT: Raising price 12% to $56 maintains demand at 45 units. New revenue: 45 × $56 = $2,520/month. New profit at 35% margin: $882/month. MONTHLY CHANGE: +$270 profit, +$270 revenue impact. GOAL IMPACT: $270 = 0.9% toward your 20% goal. TIMELINE: By end of week. ACTION: Emphasize premium features to justify price increase."
+    }
   ]
 }
 
-Now analyze the business and return the full JSON response with hyper-specific subtask titles containing actual numbers.`;
+CRITICAL DETAILS FIELD FORMAT - EVERY subtask must have this exact structure:
+"details": "CURRENT STATE: [exact numbers]. SERVICE IMPACT: [what changes]. MONTHLY CHANGE: [revenue/profit delta]. GOAL IMPACT: [% of 20% goal and $amount]. TIMELINE: [specific deadline]. ACTION: [concrete steps to execute]."
+
+Now analyze the business and return the full JSON response with hyper-specific subtask titles and RICH DETAILS following the format above.`;
 
   try {
     const client = getOpenAIClient();
