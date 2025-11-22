@@ -64,13 +64,13 @@ export default function Dashboard() {
 
   // Gate: Redirect to connections if no integrations connected
   useEffect(() => {
-    if (workspace?.businessType && integrations.length > 0) {
+    if (workspace?.businessType && !integrationsLoading && !goalLoading) {
       const connectedCount = integrations.filter((i) => i.status === "connected").length;
       if (connectedCount === 0 && !currentGoal) {
         navigate("/app/connections");
       }
     }
-  }, [workspace?.businessType, integrations, currentGoal, navigate]);
+  }, [workspace?.businessType, integrations, integrationsLoading, currentGoal, goalLoading, navigate]);
 
   const { data: insights, isLoading: insightsLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
