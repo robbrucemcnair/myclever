@@ -101,6 +101,7 @@ export default function Goals() {
   return (
     <>
       <AppNav />
+      <OnboardingProgress />
       <main className="max-w-7xl mx-auto p-4 md:p-8">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 md:mb-8">
           <div>
