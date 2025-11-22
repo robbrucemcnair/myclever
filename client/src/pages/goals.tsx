@@ -543,7 +543,7 @@ export default function Goals() {
           {/* Show existing goals */}
           {goals && goals.length > 0 && !editingGoal && (
             <div className="space-y-4">
-              <h2 className="text-xl font-bold">Your Active Goals</h2>
+              <h2 className="text-xl font-bold">Your Goal</h2>
               {goals.map((goal) => (
                 <Card key={goal.id} data-testid={`card-goal-${goal.id}`}>
                   <CardHeader>
