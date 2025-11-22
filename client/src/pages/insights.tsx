@@ -95,10 +95,8 @@ export default function Insights() {
         return;
       }
 
-      // Prepare CSV data
-      const csvRows: string[] = [];
-      const headers = ['Goal', 'Priority', 'Action Item', 'Description', 'Impact', 'Effort', 'Status', 'Evidence', 'Subtasks', 'Assigned To', 'Due Date', 'Notes'];
-      csvRows.push(headers.map(escapeCSV).join(','));
+      // Flatten all actions with their insights and sort by priority (highest first)
+      const allActions: Array<{ insight: InsightWithDetails; action: ActionItem; subtasks: any[] }> = [];
       
       insights.forEach((insight) => {
         insight.actions?.forEach((action) => {
@@ -110,46 +108,67 @@ export default function Insights() {
               subtasks = [];
             }
           }
-
-          // Add main action row
-          csvRows.push([
-            escapeCSV(insight.goal?.title || 'N/A'),
-            escapeCSV(insight.priorityScore),
-            escapeCSV(action.title),
-            escapeCSV(action.description),
-            escapeCSV(action.impact),
-            escapeCSV(action.effort),
-            escapeCSV(action.status === 'done' ? '✓ Done' : 'To Do'),
-            escapeCSV(action.evidence),
-            escapeCSV(subtasks.length > 0 ? `${subtasks.length} items` : 'None'),
-            escapeCSV(''),
-            escapeCSV(''),
-            escapeCSV(''),
-          ].join(','));
-
-          // Add subtask rows
-          if (subtasks.length > 0) {
-            subtasks.forEach((subtask: any) => {
-              csvRows.push([
-                escapeCSV(''),
-                escapeCSV(''),
-                escapeCSV(`  └─ ${subtask.title}`),
-                escapeCSV(subtask.details || ''),
-                escapeCSV(''),
-                escapeCSV(''),
-                escapeCSV(subtask.completed ? '✓ Completed' : 'To Do'),
-                escapeCSV(''),
-                escapeCSV(''),
-                escapeCSV(''),
-                escapeCSV(''),
-                escapeCSV(''),
-              ].join(','));
-            });
-          }
-
-          // Add blank row between action items
-          csvRows.push('');
+          allActions.push({ insight, action, subtasks });
         });
+      });
+
+      // Sort by priority score descending (highest first)
+      allActions.sort((a, b) => (b.insight.priorityScore || 0) - (a.insight.priorityScore || 0));
+
+      // Prepare CSV data
+      const csvRows: string[] = [];
+      const headers = ['Done', 'Priority', 'Action Item', 'Description', 'Impact', 'Effort', 'Status', 'Evidence', 'Subtasks', 'Assigned To', 'Due Date', 'Notes'];
+      csvRows.push(headers.map(escapeCSV).join(','));
+      
+      allActions.forEach(({ insight, action, subtasks }) => {
+        const isDone = action.status === 'done';
+        const checkbox = isDone ? '☑' : '☐';
+        const titlePrefix = isDone ? '[✓] ' : '';
+        const actionTitle = `${titlePrefix}${action.title}`;
+
+        // Add main action row
+        csvRows.push([
+          escapeCSV(checkbox),
+          escapeCSV(insight.priorityScore),
+          escapeCSV(actionTitle),
+          escapeCSV(action.description),
+          escapeCSV(action.impact),
+          escapeCSV(action.effort),
+          escapeCSV(isDone ? '✓ Done' : 'To Do'),
+          escapeCSV(action.evidence),
+          escapeCSV(subtasks.length > 0 ? `${subtasks.length} items` : 'None'),
+          escapeCSV(''),
+          escapeCSV(''),
+          escapeCSV(''),
+        ].join(','));
+
+        // Add subtask rows
+        if (subtasks.length > 0) {
+          subtasks.forEach((subtask: any) => {
+            const subtaskDone = subtask.completed;
+            const subtaskCheckbox = subtaskDone ? '☑' : '☐';
+            const subtaskPrefix = subtaskDone ? '[✓] ' : '';
+            const subtaskTitle = `  └─ ${subtaskPrefix}${subtask.title}`;
+
+            csvRows.push([
+              escapeCSV(subtaskCheckbox),
+              escapeCSV(''),
+              escapeCSV(subtaskTitle),
+              escapeCSV(subtask.details || ''),
+              escapeCSV(''),
+              escapeCSV(''),
+              escapeCSV(subtaskDone ? '✓ Completed' : 'To Do'),
+              escapeCSV(''),
+              escapeCSV(''),
+              escapeCSV(''),
+              escapeCSV(''),
+              escapeCSV(''),
+            ].join(','));
+          });
+        }
+
+        // Add blank row between action items
+        csvRows.push('');
       });
 
       const csv = csvRows.join('\n');
