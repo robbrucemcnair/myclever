@@ -281,10 +281,10 @@ export default function Connections() {
                                       <Button
                                         className="w-full"
                                         onClick={() => connectMutation.mutate(integration.provider)}
-                                        disabled={connectMutation.isPending}
+                                        disabled={connectingProvider === integration.provider}
                                         data-testid={`button-connect-${integration.provider}`}
                                       >
-                                        {connectMutation.isPending ? (
+                                        {connectingProvider === integration.provider ? (
                                           <>
                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                             Connecting...
