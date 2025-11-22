@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Menu, Heart, Target, Zap } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/use-auth";
 import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export default function AboutUs() {
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -19,6 +21,31 @@ export default function AboutUs() {
             </div>
           </Link>
 
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-2">
+            {user ? (
+              <Link href="/app">
+                <Button size="sm" data-testid="button-dashboard">
+                  Dashboard
+                </Button>
+              </Link>
+            ) : (
+              <>
+                <Link href="/auth">
+                  <Button variant="outline" size="sm" data-testid="button-login-nav">
+                    Log In
+                  </Button>
+                </Link>
+                <Link href="/auth">
+                  <Button size="sm" data-testid="button-signup-nav">
+                    Sign Up
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Menu */}
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
               <Button variant="ghost" size="icon" data-testid="button-mobile-menu">
@@ -31,17 +58,64 @@ export default function AboutUs() {
               </SheetHeader>
               <nav className="flex flex-col gap-2">
                 <Link href="/pricing" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start">Pricing</Button>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-pricing">
+                    Pricing
+                  </Button>
                 </Link>
                 <Link href="/features" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start">Features</Button>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-features">
+                    Features
+                  </Button>
                 </Link>
                 <Link href="/faq" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start">FAQ</Button>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-faq">
+                    FAQ
+                  </Button>
                 </Link>
                 <Link href="/contact" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start">Contact</Button>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-contact">
+                    Contact
+                  </Button>
                 </Link>
+                <Link href="/partners" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-partners">
+                    Partners
+                  </Button>
+                </Link>
+                <div className="border-t my-2"></div>
+                <Link href="/about-us" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-about">
+                    About Us
+                  </Button>
+                </Link>
+                <a href="#" className="px-4 py-2 text-sm hover:bg-muted rounded-md" data-testid="link-terms">
+                  Terms & Conditions
+                </a>
+                <a href="#" className="px-4 py-2 text-sm hover:bg-muted rounded-md" data-testid="link-privacy">
+                  Data Security & Privacy
+                </a>
+                <div className="border-t my-2"></div>
+                {!user && (
+                  <>
+                    <Link href="/auth">
+                      <Button variant="outline" className="w-full justify-start" onClick={() => setMenuOpen(false)} data-testid="button-login-mobile">
+                        Log In
+                      </Button>
+                    </Link>
+                    <Link href="/auth">
+                      <Button className="w-full justify-start" onClick={() => setMenuOpen(false)} data-testid="button-signup-mobile">
+                        Sign Up
+                      </Button>
+                    </Link>
+                  </>
+                )}
+                {user && (
+                  <Link href="/app">
+                    <Button className="w-full justify-start" onClick={() => setMenuOpen(false)} data-testid="button-dashboard-mobile">
+                      Dashboard
+                    </Button>
+                  </Link>
+                )}
               </nav>
             </SheetContent>
           </Sheet>
