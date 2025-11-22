@@ -421,6 +421,7 @@ export default function Goals() {
                         const template = Object.values(templates).find(t => t.metric === value);
                         setNewGoal({
                           ...newGoal,
+                          title: `${value} Goal`,
                           targetMetric: value,
                           targetValue: template?.minImprovement || 0,
                         });
