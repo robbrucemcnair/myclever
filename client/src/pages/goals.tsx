@@ -408,20 +408,20 @@ export default function Goals() {
                         </div>
 
                         {/* Success Probability Display */}
-                        <div className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-950/30 dark:to-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg p-6 flex items-center justify-between">
+                        <div className="bg-primary/10 border border-primary/20 rounded-lg p-6 flex items-center justify-between">
                           <div>
-                            <div className="text-sm font-medium text-blue-900 dark:text-blue-100 mb-1">
+                            <div className="text-sm font-medium text-foreground mb-1">
                               Your Success Odds
                             </div>
-                            <div className="text-xs text-blue-800 dark:text-blue-200">
+                            <div className="text-xs text-muted-foreground">
                               Based on your target and timeline
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className={`text-5xl font-bold ${getProbabilityColor(probability)}`}>
+                            <div className={`text-5xl font-bold text-primary`}>
                               {probability}%
                             </div>
-                            <div className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                            <div className="text-xs text-muted-foreground mt-1">
                               {probability >= 80 ? "Very likely" : probability >= 60 ? "Likely" : probability >= 40 ? "Possible" : "Challenging"}
                             </div>
                           </div>
