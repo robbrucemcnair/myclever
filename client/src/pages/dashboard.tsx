@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { AppNav } from "@/components/app-nav";
 import OnboardingProgress from "@/components/onboarding-progress";
 import { Button } from "@/components/ui/button";
@@ -15,17 +16,30 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { Goal, Insight, ActionItem, IntegrationConnection } from "@shared/schema";
+import type { Goal, Insight, ActionItem, IntegrationConnection, Workspace } from "@shared/schema";
 
 type GoalWithInsights = Goal & { latestInsight?: Insight & { actions: ActionItem[] } };
 
 export default function Dashboard() {
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [editedGoal, setEditedGoal] = useState<Partial<Goal>>({});
 
+  const { data: workspace, isLoading: workspaceLoading } = useQuery<Workspace>({
+    queryKey: ["/api/workspace"],
+  });
+
+  // Gate: Redirect to business-type if not filled out
+  useEffect(() => {
+    if (workspace && !workspace.businessType) {
+      navigate("/app/business-type");
+    }
+  }, [workspace, navigate]);
+
   const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
     queryKey: ["/api/goals/current"],
+    enabled: !workspaceLoading && !!workspace?.businessType,
   });
 
   const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
