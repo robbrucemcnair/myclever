@@ -2,6 +2,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useState } from "react";
 import { AppNav } from "@/components/app-nav";
+import OnboardingProgress from "@/components/onboarding-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -171,6 +172,7 @@ export default function Connections() {
   return (
     <>
       <AppNav />
+      <OnboardingProgress />
       <main className="w-full">
         {/* Hero Section */}
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">

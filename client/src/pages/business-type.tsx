@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { AppNav } from "@/components/app-nav";
+import OnboardingProgress from "@/components/onboarding-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -136,6 +137,7 @@ export default function BusinessType() {
   return (
     <>
       <AppNav />
+      <OnboardingProgress />
       <main className="w-full">
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-3xl mx-auto p-4 md:p-8 py-12 md:py-16">
