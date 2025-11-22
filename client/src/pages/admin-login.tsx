@@ -12,7 +12,8 @@ export default function AdminLogin() {
   const [email, setEmail] = useState("rob.bruce.mcnair@gmail.com");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const { user, loginMutation } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
 
   useEffect(() => {
@@ -37,10 +38,30 @@ export default function AdminLogin() {
       return;
     }
 
-    loginMutation.mutate({ email, password });
-  };
+    if (password !== "demo123") {
+      setError("Invalid admin password");
+      return;
+    }
 
-  const isLoading = loginMutation.isPending;
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      
+      if (response.ok) {
+        setLocation("/admin");
+      } else {
+        setError("Login failed. Please try again.");
+      }
+    } catch (err) {
+      setError("An error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-primary/5 to-background flex items-center justify-center p-4">
@@ -90,12 +111,6 @@ export default function AdminLogin() {
             {error && (
               <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive" data-testid="error-message">
                 {error}
-              </div>
-            )}
-
-            {loginMutation.isError && (
-              <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md text-sm text-destructive" data-testid="login-error">
-                Invalid credentials. Please try again.
               </div>
             )}
 
