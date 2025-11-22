@@ -311,7 +311,7 @@ export default function Goals() {
                     You've set up your goals. Now let's analyze your data and get personalized recommendations to help you achieve them.
                   </p>
                 </div>
-                <Link href="/app/insights" className="md:flex-shrink-0">
+                <Link href="/app/insights" className="md:flex-shrink-0" onClick={() => window.scrollTo(0, 0)}>
                   <Button size="lg" className="w-full md:w-auto" data-testid="button-go-to-insights">
                     <Sparkles className="h-4 w-4 mr-2" />
                     Get AI Insights

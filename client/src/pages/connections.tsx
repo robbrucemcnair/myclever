@@ -419,7 +419,7 @@ export default function Connections() {
                     )}
                   </div>
                   {connections && connections.length > 0 ? (
-                    <Link href="/app/business-type" className="md:flex-shrink-0">
+                    <Link href="/app/business-type" className="md:flex-shrink-0" onClick={() => window.scrollTo(0, 0)}>
                       <Button size="lg" className="w-full md:w-auto gap-2" data-testid="button-go-to-business-type">
                         Next: Business Info
                         <ArrowRight className="h-4 w-4" />

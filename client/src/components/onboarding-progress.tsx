@@ -36,6 +36,7 @@ export default function OnboardingProgress() {
               key={step.id}
               onClick={() => {
                 if (index <= displayStep) {
+                  window.scrollTo(0, 0);
                   navigate(step.path);
                 }
               }}
