@@ -6,10 +6,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Check, Plug2, Edit2, Save, X, Settings as SettingsIcon } from "lucide-react";
+import { Loader2, Check, Plug2, Edit2, Save, X, Settings as SettingsIcon, Plus, ExternalLink } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup } from "react-icons/si";
+import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
+import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
+import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
+import zohoLogoUrl from "@assets/generated_images/zoho_crm_brand_logo_icon.png";
+import togglLogoUrl from "@assets/generated_images/toggl_track_brand_logo_icon.png";
+import harvestLogoUrl from "@assets/generated_images/harvest_time_tracking_logo_icon.png";
+import clockifyLogoUrl from "@assets/generated_images/clockify_time_tracking_logo_icon.png";
+import mondayLogoUrl from "@assets/generated_images/monday.com_brand_logo_icon.png";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { IntegrationConnection, Workspace } from "@shared/schema";
@@ -88,10 +97,27 @@ const KEY_KPI_OPTIONS = [
   { value: "engagement", label: "User Engagement" },
 ];
 
+const AVAILABLE_TOOLS = [
+  { provider: "quickbooks", name: "QuickBooks", description: "Track your finances and profit margins", category: "Finance", icon: SiQuickbooks },
+  { provider: "xero", name: "Xero", description: "Cloud accounting for financial insights", category: "Finance", icon: SiXero },
+  { provider: "sage", name: "Sage", description: "Complete business accounting platform", category: "Finance", logoImage: sageLogoUrl },
+  { provider: "hubspot", name: "HubSpot CRM", description: "Manage customer relationships and sales", category: "Sales", icon: SiHubspot },
+  { provider: "pipedrive", name: "Pipedrive", description: "Sales pipeline management and forecasting", category: "Sales", logoImage: pipedriveLogoUrl },
+  { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management system", category: "Sales", logoImage: zohoLogoUrl },
+  { provider: "shopify", name: "Shopify", description: "E-commerce sales and store performance", category: "E-commerce", icon: SiShopify },
+  { provider: "mailchimp", name: "Mailchimp", description: "Email campaigns and customer engagement", category: "Marketing", icon: SiMailchimp },
+  { provider: "ga4", name: "GA4", description: "Website analytics and user behavior", category: "Marketing", icon: SiGoogleanalytics },
+  { provider: "toggl", name: "Toggl Track", description: "Team time tracking and productivity", category: "Time", logoImage: togglLogoUrl },
+  { provider: "harvest", name: "Harvest", description: "Time tracking and project profitability", category: "Time", logoImage: harvestLogoUrl },
+  { provider: "asana", name: "Asana", description: "Team projects and task management", category: "Projects", icon: SiAsana },
+  { provider: "monday", name: "Monday.com", description: "Work management and team collaboration", category: "Projects", logoImage: mondayLogoUrl },
+];
+
 export default function Settings() {
   const { toast } = useToast();
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editedProfile, setEditedProfile] = useState<Partial<Workspace>>({});
+  const [connectingProviders, setConnectingProviders] = useState<Set<string>>(new Set());
 
   const { data: connections, isLoading: connectionsLoading } = useQuery<IntegrationConnection[]>({
     queryKey: ["/api/integrations"],
@@ -102,6 +128,42 @@ export default function Settings() {
   });
 
   const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
+  const connectedProviders = new Set(connections?.map((c) => c.provider) || []);
+  const unconnectedTools = AVAILABLE_TOOLS.filter((tool) => !connectedProviders.has(tool.provider));
+  const toolsByCategory = unconnectedTools.reduce(
+    (acc, tool) => {
+      if (!acc[tool.category]) acc[tool.category] = [];
+      acc[tool.category].push(tool);
+      return acc;
+    },
+    {} as Record<string, typeof AVAILABLE_TOOLS>
+  );
+
+  const connectMutation = useMutation({
+    mutationFn: async (provider: string) => {
+      const res = await apiRequest("POST", `/api/integrations/${provider}/connect`);
+      return await res.json();
+    },
+    onSuccess: (_, provider) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
+      setConnectingProviders((prev) => {
+        const next = new Set(prev);
+        next.delete(provider);
+        return next;
+      });
+      toast({
+        title: "Connected!",
+        description: `Successfully connected to ${provider}`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Connection failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
 
   const disconnectMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -546,13 +608,94 @@ export default function Settings() {
                   <CardContent className="flex flex-col items-center justify-center py-12">
                     <Plug2 className="h-12 w-12 text-muted-foreground mb-4" />
                     <h3 className="text-lg font-semibold mb-2">No tools connected yet</h3>
-                    <p className="text-muted-foreground text-center max-w-md">
-                      Go to the Connections page to connect your business tools
+                    <p className="text-muted-foreground text-center max-w-md mb-6">
+                      Connect your business tools to unlock AI-powered insights
                     </p>
                   </CardContent>
                 </Card>
               )}
             </div>
+
+            {/* Available Tools Section */}
+            {unconnectedTools.length > 0 && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-2xl font-semibold mb-1">Available Tools to Connect</h2>
+                  <p className="text-muted-foreground">Integrate more tools to improve your AI insights</p>
+                </div>
+
+                {Object.entries(toolsByCategory).map(([category, tools]) => (
+                  <div key={category}>
+                    <h3 className="text-lg font-semibold mb-3 text-muted-foreground">{category}</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {tools.map((tool) => {
+                        const Icon = tool.icon as any;
+                        const isConnecting = connectingProviders.has(tool.provider);
+                        return (
+                          <Card key={tool.provider} className="hover-elevate">
+                            <CardHeader className="pb-3">
+                              <div className="flex items-start gap-3">
+                                <div className="flex-shrink-0">
+                                  {tool.logoImage ? (
+                                    <img src={tool.logoImage} alt={tool.name} className="h-6 w-6 object-contain" />
+                                  ) : Icon ? (
+                                    <Icon className="h-6 w-6" />
+                                  ) : (
+                                    <Plug2 className="h-6 w-6 text-muted-foreground" />
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <CardTitle className="text-base">{tool.name}</CardTitle>
+                                  <p className="text-xs text-muted-foreground mt-1">{tool.description}</p>
+                                </div>
+                              </div>
+                            </CardHeader>
+                            <CardContent>
+                              <Button
+                                onClick={() => {
+                                  setConnectingProviders((prev) => new Set(prev).add(tool.provider));
+                                  connectMutation.mutate(tool.provider);
+                                }}
+                                disabled={isConnecting}
+                                size="sm"
+                                className="w-full gap-1"
+                                data-testid={`button-connect-${tool.provider}`}
+                              >
+                                {isConnecting ? (
+                                  <>
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    Connecting...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Plus className="h-3.5 w-3.5" />
+                                    Connect
+                                  </>
+                                )}
+                              </Button>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+
+                <Card className="bg-accent/5 border-accent/20">
+                  <CardContent className="pt-6">
+                    <div className="flex gap-4 items-start">
+                      <Plug2 className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
+                      <div className="flex-1">
+                        <h4 className="font-semibold mb-1">Why connect more tools?</h4>
+                        <p className="text-sm text-muted-foreground">
+                          The more business data we have access to, the better insights and recommendations our AI can generate. Each new tool unlocks deeper analysis of your business performance.
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </section>
         )}
       </main>
