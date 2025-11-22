@@ -286,16 +286,17 @@ Now analyze the business and return the full JSON response with hyper-specific s
       const newPrice = Math.round(svc.price * 1.15);
       const revBump = Math.round(svc.monthlyRevenue * 0.15);
       const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
+      const mainSubtaskTitle = `Increase ${svc.name} price from $${svc.price} to $${newPrice}/unit = +$${revBump}/month (+${pct}% of goal)`;
       dataActions.push({
-        title: `Increase ${svc.name} Price from $${svc.price} to $${newPrice}`,
-        description: `Strategic price increase on highest-margin service`,
+        title: `Increase ${svc.name} Pricing`,
+        description: `Strategic price increase to boost revenue`,
         impact: "high",
         effort: "low",
         evidence: `${svc.unitsSold} units/month × 15% price increase = +$${revBump}/month revenue impact`,
         subtasks: [
           {
             id: `price-main`,
-            title: `Increase ${svc.name} price from $${svc.price} to $${newPrice}/unit = +$${revBump}/month (+${pct}% of goal)`,
+            title: mainSubtaskTitle,
             details: `CURRENT: ${svc.unitsSold} units × $${svc.price} = $${svc.monthlyRevenue}/month. NEW: ${svc.unitsSold} units × $${newPrice} = $${Math.round(svc.monthlyRevenue + revBump)}/month. GAIN: +$${revBump} revenue. PROFIT IMPACT: +$${Math.round(revBump * 0.5)} (50% margin). This is ${pct}% of your 20% revenue goal. DEADLINE: End of this week. ACTION: Update pricing in all systems, notify existing customers of rate effective next month.`
           },
           {
@@ -318,16 +319,17 @@ Now analyze the business and return the full JSON response with hyper-specific s
       const targetSpend = Math.round(cust.monthlySpend * 1.25);
       const increase = targetSpend - cust.monthlySpend;
       const pct = (increase / twentyPercentTarget * 100).toFixed(1);
+      const mainSubtaskTitle = `Increase ${cust.name} spend from $${cust.monthlySpend} to $${targetSpend}/month = +$${increase} (+${pct}% of goal)`;
       dataActions.push({
-        title: `Upsell ${cust.name} from $${cust.monthlySpend} to $${targetSpend}/month`,
-        description: `Increase wallet share with existing high-value customer`,
+        title: `Upsell ${cust.name}`,
+        description: `Increase wallet share with existing customer`,
         impact: "high",
         effort: "medium",
         evidence: `${cust.name} has growth potential worth +$${increase}/month (${pct}% of goal)`,
         subtasks: [
           {
             id: `upsell-main`,
-            title: `Increase ${cust.name} spend from $${cust.monthlySpend} to $${targetSpend}/month = +$${increase} (+${pct}% of goal)`,
+            title: mainSubtaskTitle,
             details: `CURRENT: ${cust.name} spends $${cust.monthlySpend}/month. TARGET: $${targetSpend}/month (+${((targetSpend - cust.monthlySpend) / cust.monthlySpend * 100).toFixed(0)}% increase). MONTHLY GAIN: +$${increase}. ANNUAL GAIN: +$${increase * 12}. This is ${pct}% of your 20% revenue goal. PROFIT IMPACT: +$${Math.round(increase * 0.5)} (assuming 50% margin). DEADLINE: Secure commitment by Friday. ACTION: Schedule call this week to present premium package options.`
           },
           {
@@ -350,16 +352,17 @@ Now analyze the business and return the full JSON response with hyper-specific s
       if (overdue.length > 0) {
         const inv = overdue[0];
         const pct = (inv.amount / twentyPercentTarget * 100).toFixed(1);
+        const mainSubtaskTitle = `Collect $${inv.amount} from ${inv.customerName} by Friday = +${pct}% of goal (CASH)`;
         dataActions.push({
           title: `Collect $${inv.amount} from ${inv.customerName}`,
-          description: `Recover overdue cash - immediate revenue impact`,
+          description: `Recover overdue cash - immediate impact`,
           impact: "high",
           effort: "low",
           evidence: `$${inv.amount} overdue from ${inv.customerName} = ${pct}% of revenue goal (pure cash)`,
           subtasks: [
             {
               id: `collect-main`,
-              title: `Collect $${inv.amount} from ${inv.customerName} by Friday = +${pct}% of goal (CASH)`,
+              title: mainSubtaskTitle,
               details: `AMOUNT DUE: $${inv.amount} from ${inv.customerName}. STATUS: OVERDUE. This is ${pct}% of your 20% revenue goal and PURE CASH (no cost). DEADLINE: Friday end of day. IMPACT: Immediate cash, 100% margin. ACTIONS: (1) Direct phone call TODAY - personal outreach, (2) Send payment reminder with 2-day deadline, (3) Follow up daily until payment received. (4) Consider incentive: 2% discount if paid by EOW.`
             },
             {
