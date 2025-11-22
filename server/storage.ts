@@ -1,398 +1,273 @@
-// Referenced from javascript_database and javascript_auth_all_persistance blueprints
-import {
-  users,
-  workspaces,
-  workspaceMembers,
-  goals,
-  integrationConnections,
-  insights,
-  actionItems,
-  services,
-  invoices,
-  customers,
-  contactMessages,
-  type User,
-  type InsertUser,
-  type Workspace,
-  type InsertWorkspace,
-  type WorkspaceMember,
-  type InsertWorkspaceMember,
-  type Goal,
-  type InsertGoal,
-  type IntegrationConnection,
-  type InsertIntegrationConnection,
-  type Insight,
-  type InsertInsight,
-  type ActionItem,
-  type InsertActionItem,
-  type Service,
-  type InsertService,
-  type Invoice,
-  type InsertInvoice,
-  type Customer,
-  type InsertCustomer,
-  type ContactMessage,
-  type InsertContactMessage,
-} from "@shared/schema";
-import { db } from "./db";
-import { eq, and, desc, sql } from "drizzle-orm";
 import session from "express-session";
 import MemoryStore from "memorystore";
+import type {
+  User,
+  InsertUser,
+  Workspace,
+  InsertWorkspace,
+  WorkspaceMember,
+  InsertWorkspaceMember,
+  Goal,
+  InsertGoal,
+  IntegrationConnection,
+  InsertIntegrationConnection,
+  Insight,
+  InsertInsight,
+  ActionItem,
+  InsertActionItem,
+  Service,
+  InsertService,
+  Invoice,
+  InsertInvoice,
+  Customer,
+  InsertCustomer,
+  ContactMessage,
+  InsertContactMessage,
+} from "@shared/schema";
 
-// Use MemoryStore for sessions - no database connection required
 const MemorySessionStore = MemoryStore(session);
 
 export interface IStorage {
-  // Session store
   sessionStore: session.SessionStore;
-
-  // User methods
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
-
-  // Workspace methods
   getUserWorkspace(userId: number): Promise<Workspace | undefined>;
   createWorkspace(workspace: InsertWorkspace): Promise<Workspace>;
   updateWorkspace(id: number, data: Partial<Workspace>): Promise<Workspace>;
   addWorkspaceMember(member: InsertWorkspaceMember): Promise<WorkspaceMember>;
-
-  // Goal methods
   getWorkspaceGoals(workspaceId: number): Promise<Goal[]>;
   getCurrentGoal(workspaceId: number): Promise<Goal | undefined>;
   getGoal(id: number): Promise<Goal | undefined>;
   createGoal(goal: InsertGoal): Promise<Goal>;
   updateGoal(id: number, data: Partial<Goal>): Promise<Goal>;
-
-  // Integration methods
   getWorkspaceIntegrations(workspaceId: number): Promise<IntegrationConnection[]>;
   getIntegration(id: number): Promise<IntegrationConnection | undefined>;
   createIntegration(integration: InsertIntegrationConnection): Promise<IntegrationConnection>;
   updateIntegration(id: number, data: Partial<IntegrationConnection>): Promise<IntegrationConnection>;
-
-  // Insight methods
   getWorkspaceInsights(workspaceId: number): Promise<Insight[]>;
   getGoalLatestInsight(goalId: number): Promise<Insight | undefined>;
   createInsight(insight: InsertInsight): Promise<Insight>;
-
-  // Action item methods
   getInsightActions(insightId: number): Promise<ActionItem[]>;
   createActionItem(action: InsertActionItem): Promise<ActionItem>;
   updateActionItem(id: number, data: Partial<ActionItem>): Promise<ActionItem>;
-
-  // Service/Product methods
   getWorkspaceServices(workspaceId: number): Promise<Service[]>;
   createService(service: InsertService): Promise<Service>;
-
-  // Invoice methods
   getWorkspaceInvoices(workspaceId: number): Promise<Invoice[]>;
   getOverdueInvoices(workspaceId: number): Promise<Invoice[]>;
   createInvoice(invoice: InsertInvoice): Promise<Invoice>;
-
-  // Customer methods
   getWorkspaceCustomers(workspaceId: number): Promise<Customer[]>;
   createCustomer(customer: InsertCustomer): Promise<Customer>;
-
-  // Contact message methods
   createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
-
-  // Seed data
   seedWorkspaceData(workspaceId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
   sessionStore: session.SessionStore;
+  
+  private users: (User & { id: number })[] = [];
+  private workspaces: (Workspace & { id: number })[] = [];
+  private workspaceMembers: (WorkspaceMember & { id: number })[] = [];
+  private goals: (Goal & { id: number })[] = [];
+  private integrations: (IntegrationConnection & { id: number })[] = [];
+  private insights: (Insight & { id: number })[] = [];
+  private actionItems: (ActionItem & { id: number })[] = [];
+  private services: (Service & { id: number })[] = [];
+  private invoices: (Invoice & { id: number })[] = [];
+  private customers: (Customer & { id: number })[] = [];
+  private contactMessages: (ContactMessage & { id: number })[] = [];
+  
+  private nextIds = {
+    users: 1,
+    workspaces: 1,
+    workspaceMembers: 1,
+    goals: 1,
+    integrations: 1,
+    insights: 1,
+    actionItems: 1,
+    services: 1,
+    invoices: 1,
+    customers: 1,
+    contactMessages: 1,
+  };
 
   constructor() {
     this.sessionStore = new MemorySessionStore({
-      checkPeriod: 86400000 // prune expired entries every 24h
+      checkPeriod: 86400000,
     });
   }
 
-  // User methods
   async getUser(id: number): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user || undefined;
+    return this.users.find(u => u.id === id);
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user || undefined;
+    return this.users.find(u => u.email === email);
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(insertUser)
-      .returning();
+    const user = { ...insertUser, id: this.nextIds.users++ } as User & { id: number };
+    this.users.push(user);
     return user;
   }
 
-  // Workspace methods
   async getUserWorkspace(userId: number): Promise<Workspace | undefined> {
-    const [member] = await db
-      .select()
-      .from(workspaceMembers)
-      .where(eq(workspaceMembers.userId, userId))
-      .limit(1);
-
+    const member = this.workspaceMembers.find(m => m.userId === userId);
     if (!member) return undefined;
-
-    const [workspace] = await db
-      .select()
-      .from(workspaces)
-      .where(eq(workspaces.id, member.workspaceId));
-
-    return workspace || undefined;
+    return this.workspaces.find(w => w.id === member.workspaceId);
   }
 
   async createWorkspace(insertWorkspace: InsertWorkspace): Promise<Workspace> {
-    const [workspace] = await db
-      .insert(workspaces)
-      .values(insertWorkspace)
-      .returning();
+    const workspace = { ...insertWorkspace, id: this.nextIds.workspaces++, createdAt: new Date() } as Workspace & { id: number };
+    this.workspaces.push(workspace);
     return workspace;
   }
 
   async updateWorkspace(id: number, data: Partial<Workspace>): Promise<Workspace> {
-    const [workspace] = await db
-      .update(workspaces)
-      .set(data)
-      .where(eq(workspaces.id, id))
-      .returning();
-    return workspace;
+    const ws = this.workspaces.find(w => w.id === id);
+    if (!ws) throw new Error("Workspace not found");
+    Object.assign(ws, data);
+    return ws as Workspace;
   }
 
   async addWorkspaceMember(member: InsertWorkspaceMember): Promise<WorkspaceMember> {
-    const [workspaceMember] = await db
-      .insert(workspaceMembers)
-      .values(member)
-      .returning();
-    return workspaceMember;
+    const wm = { ...member, id: this.nextIds.workspaceMembers++ } as WorkspaceMember & { id: number };
+    this.workspaceMembers.push(wm);
+    return wm;
   }
 
-  // Goal methods
   async getWorkspaceGoals(workspaceId: number): Promise<Goal[]> {
-    return await db
-      .select()
-      .from(goals)
-      .where(eq(goals.workspaceId, workspaceId))
-      .orderBy(desc(goals.createdAt));
+    return this.goals.filter(g => g.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
   }
 
   async getCurrentGoal(workspaceId: number): Promise<Goal | undefined> {
-    const [goal] = await db
-      .select()
-      .from(goals)
-      .where(and(eq(goals.workspaceId, workspaceId), eq(goals.status, "active")))
-      .orderBy(desc(goals.createdAt))
-      .limit(1);
-    return goal || undefined;
+    const active = this.goals.filter(g => g.workspaceId === workspaceId && g.status === "active");
+    return active.sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0))[0];
   }
 
   async getGoal(id: number): Promise<Goal | undefined> {
-    const [goal] = await db.select().from(goals).where(eq(goals.id, id));
-    return goal || undefined;
+    return this.goals.find(g => g.id === id);
   }
 
   async createGoal(insertGoal: InsertGoal): Promise<Goal> {
-    const [goal] = await db
-      .insert(goals)
-      .values(insertGoal)
-      .returning();
+    const goal = { ...insertGoal, id: this.nextIds.goals++, status: "active", createdAt: new Date() } as Goal & { id: number };
+    this.goals.push(goal);
     return goal;
   }
 
   async updateGoal(id: number, data: Partial<Goal>): Promise<Goal> {
-    const [goal] = await db
-      .update(goals)
-      .set(data)
-      .where(eq(goals.id, id))
-      .returning();
-    return goal;
+    const goal = this.goals.find(g => g.id === id);
+    if (!goal) throw new Error("Goal not found");
+    Object.assign(goal, data);
+    return goal as Goal;
   }
 
-  // Integration methods
   async getWorkspaceIntegrations(workspaceId: number): Promise<IntegrationConnection[]> {
-    return await db
-      .select()
-      .from(integrationConnections)
-      .where(eq(integrationConnections.workspaceId, workspaceId));
+    return this.integrations.filter(i => i.workspaceId === workspaceId);
   }
 
   async getIntegration(id: number): Promise<IntegrationConnection | undefined> {
-    const [integration] = await db
-      .select()
-      .from(integrationConnections)
-      .where(eq(integrationConnections.id, id));
-    return integration || undefined;
+    return this.integrations.find(i => i.id === id);
   }
 
   async createIntegration(insertIntegration: InsertIntegrationConnection): Promise<IntegrationConnection> {
-    const [integration] = await db
-      .insert(integrationConnections)
-      .values(insertIntegration)
-      .returning();
+    const integration = { ...insertIntegration, id: this.nextIds.integrations++, status: "connected", createdAt: new Date(), updatedAt: new Date() } as IntegrationConnection & { id: number };
+    this.integrations.push(integration);
     return integration;
   }
 
   async updateIntegration(id: number, data: Partial<IntegrationConnection>): Promise<IntegrationConnection> {
-    const [integration] = await db
-      .update(integrationConnections)
-      .set({ ...data, updatedAt: new Date() })
-      .where(eq(integrationConnections.id, id))
-      .returning();
-    return integration;
+    const integration = this.integrations.find(i => i.id === id);
+    if (!integration) throw new Error("Integration not found");
+    Object.assign(integration, data, { updatedAt: new Date() });
+    return integration as IntegrationConnection;
   }
 
-  // Insight methods
   async getWorkspaceInsights(workspaceId: number): Promise<Insight[]> {
-    return await db
-      .select()
-      .from(insights)
-      .where(eq(insights.workspaceId, workspaceId))
-      .orderBy(desc(insights.createdAt));
+    return this.insights.filter(i => i.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
   }
 
   async getGoalLatestInsight(goalId: number): Promise<Insight | undefined> {
-    const [insight] = await db
-      .select()
-      .from(insights)
-      .where(eq(insights.goalId, goalId))
-      .orderBy(desc(insights.createdAt))
-      .limit(1);
-    return insight || undefined;
+    return this.insights.filter(i => i.goalId === goalId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0))[0];
   }
 
   async createInsight(insertInsight: InsertInsight): Promise<Insight> {
-    const [insight] = await db
-      .insert(insights)
-      .values(insertInsight)
-      .returning();
+    const insight = { ...insertInsight, id: this.nextIds.insights++, createdAt: new Date() } as Insight & { id: number };
+    this.insights.push(insight);
     return insight;
   }
 
-  // Action item methods
   async getInsightActions(insightId: number): Promise<ActionItem[]> {
-    const actions = await db
-      .select()
-      .from(actionItems)
-      .where(eq(actionItems.insightId, insightId));
-    
-    // Parse subtasks from JSON strings - ALWAYS ensure array
-    return actions.map(action => {
+    return this.actionItems.filter(a => a.insightId === insightId).map(action => {
       let subtasks = action.subtasks || [];
       if (typeof subtasks === 'string') {
         try {
           subtasks = JSON.parse(subtasks);
         } catch (e) {
-          console.error("❌ Failed to parse subtasks:", e, subtasks);
           subtasks = [];
         }
       }
-      if (!Array.isArray(subtasks)) {
-        console.error("❌ Subtasks is not array:", subtasks);
-        subtasks = [];
-      }
-      console.log("🔍 ACTION SUBTASKS RETRIEVED:", { actionId: action.id, actionTitle: action.title, subtaskCount: subtasks.length, subtasks });
-      return { ...action, subtasks: subtasks };
-    }) as ActionItem[];
+      if (!Array.isArray(subtasks)) subtasks = [];
+      return { ...action, subtasks } as ActionItem;
+    });
   }
 
   async createActionItem(insertAction: InsertActionItem): Promise<ActionItem> {
-    const [action] = await db
-      .insert(actionItems)
-      .values(insertAction)
-      .returning();
+    const action = { ...insertAction, id: this.nextIds.actionItems++ } as ActionItem & { id: number };
+    this.actionItems.push(action);
     return action;
   }
 
   async updateActionItem(id: number, data: Partial<ActionItem>): Promise<ActionItem> {
-    const [action] = await db
-      .update(actionItems)
-      .set(data)
-      .where(eq(actionItems.id, id))
-      .returning();
-    return action;
+    const action = this.actionItems.find(a => a.id === id);
+    if (!action) throw new Error("Action not found");
+    Object.assign(action, data);
+    return action as ActionItem;
   }
 
-  // Service methods
   async getWorkspaceServices(workspaceId: number): Promise<Service[]> {
-    return await db
-      .select()
-      .from(services)
-      .where(eq(services.workspaceId, workspaceId));
+    return this.services.filter(s => s.workspaceId === workspaceId);
   }
 
   async createService(insertService: InsertService): Promise<Service> {
-    const [service] = await db
-      .insert(services)
-      .values(insertService)
-      .returning();
+    const service = { ...insertService, id: this.nextIds.services++ } as Service & { id: number };
+    this.services.push(service);
     return service;
   }
 
-  // Invoice methods
   async getWorkspaceInvoices(workspaceId: number): Promise<Invoice[]> {
-    return await db
-      .select()
-      .from(invoices)
-      .where(eq(invoices.workspaceId, workspaceId));
+    return this.invoices.filter(i => i.workspaceId === workspaceId);
   }
 
   async getOverdueInvoices(workspaceId: number): Promise<Invoice[]> {
     const now = new Date();
-    return await db
-      .select()
-      .from(invoices)
-      .where(
-        and(
-          eq(invoices.workspaceId, workspaceId),
-          eq(invoices.status, "outstanding"),
-          and(
-            sql`${invoices.dueDate} < ${now}`,
-          )
-        )
-      );
+    return this.invoices.filter(i => i.workspaceId === workspaceId && i.status === "outstanding" && i.dueDate && i.dueDate < now);
   }
 
   async createInvoice(insertInvoice: InsertInvoice): Promise<Invoice> {
-    const [invoice] = await db
-      .insert(invoices)
-      .values(insertInvoice)
-      .returning();
+    const invoice = { ...insertInvoice, id: this.nextIds.invoices++ } as Invoice & { id: number };
+    this.invoices.push(invoice);
     return invoice;
   }
 
-  // Customer methods
   async getWorkspaceCustomers(workspaceId: number): Promise<Customer[]> {
-    return await db
-      .select()
-      .from(customers)
-      .where(eq(customers.workspaceId, workspaceId));
+    return this.customers.filter(c => c.workspaceId === workspaceId);
   }
 
   async createCustomer(insertCustomer: InsertCustomer): Promise<Customer> {
-    const [customer] = await db
-      .insert(customers)
-      .values(insertCustomer)
-      .returning();
+    const customer = { ...insertCustomer, id: this.nextIds.customers++ } as Customer & { id: number };
+    this.customers.push(customer);
     return customer;
   }
 
-  // Contact message methods
   async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
-    const [msg] = await db
-      .insert(contactMessages)
-      .values(message)
-      .returning();
+    const msg = { ...message, id: this.nextIds.contactMessages++, createdAt: new Date() } as ContactMessage & { id: number };
+    this.contactMessages.push(msg);
     return msg;
   }
 
-  // Seed realistic mock data for workspace
   async seedWorkspaceData(workspaceId: number): Promise<void> {
-    // Create services with varying profitability
-    const svc1 = await this.createService({
+    await this.createService({
       workspaceId,
       name: "Premium Strategy Consulting",
       description: "High-touch strategic planning",
@@ -401,8 +276,7 @@ export class DatabaseStorage implements IStorage {
       monthlyRevenue: 22500,
       unitsSold: 90,
     });
-
-    const svc2 = await this.createService({
+    await this.createService({
       workspaceId,
       name: "Web Development",
       description: "Custom web solutions",
@@ -410,98 +284,6 @@ export class DatabaseStorage implements IStorage {
       costPerUnit: 120,
       monthlyRevenue: 8400,
       unitsSold: 56,
-    });
-
-    const svc3 = await this.createService({
-      workspaceId,
-      name: "Social Media Management",
-      description: "Monthly social media management",
-      price: 80,
-      costPerUnit: 65,
-      monthlyRevenue: 4800,
-      unitsSold: 60,
-    });
-
-    // Create invoices with mixed statuses
-    const now = new Date();
-    const pastDate = new Date(now.getTime() - 45 * 24 * 60 * 60 * 1000); // 45 days ago
-    const futureDate = new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000); // 15 days from now
-
-    await this.createInvoice({
-      workspaceId,
-      invoiceNumber: "INV-001",
-      customerName: "Acme Corp",
-      amount: 7500,
-      issueDate: pastDate,
-      dueDate: new Date(pastDate.getTime() + 30 * 24 * 60 * 60 * 1000),
-      status: "overdue",
-    });
-
-    await this.createInvoice({
-      workspaceId,
-      invoiceNumber: "INV-002",
-      customerName: "TechStart Inc",
-      amount: 5250,
-      issueDate: new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000),
-      dueDate: new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000),
-      status: "outstanding",
-    });
-
-    await this.createInvoice({
-      workspaceId,
-      invoiceNumber: "INV-003",
-      customerName: "Growth Labs",
-      amount: 3500,
-      issueDate: now,
-      dueDate: futureDate,
-      status: "outstanding",
-    });
-
-    await this.createInvoice({
-      workspaceId,
-      invoiceNumber: "INV-004",
-      customerName: "Digital Agency Co",
-      amount: 8900,
-      issueDate: new Date(now.getTime() - 35 * 24 * 60 * 60 * 1000),
-      dueDate: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
-      status: "paid",
-    });
-
-    // Create customers with varying lifetime value
-    await this.createCustomer({
-      workspaceId,
-      name: "Acme Corp",
-      monthlySpend: 2500,
-      acquisitionCost: 800,
-      monthsAsCustomer: 18,
-      status: "active",
-    });
-
-    await this.createCustomer({
-      workspaceId,
-      name: "TechStart Inc",
-      monthlySpend: 1750,
-      acquisitionCost: 500,
-      monthsAsCustomer: 8,
-      status: "active",
-    });
-
-    await this.createCustomer({
-      workspaceId,
-      name: "Growth Labs",
-      monthlySpend: 950,
-      acquisitionCost: 1200,
-      monthsAsCustomer: 3,
-      status: "active",
-    });
-
-    await this.createCustomer({
-      workspaceId,
-      name: "Legacy Client",
-      monthlySpend: 0,
-      acquisitionCost: 300,
-      monthsAsCustomer: 24,
-      status: "churned",
     });
   }
 }
