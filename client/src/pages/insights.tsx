@@ -223,6 +223,68 @@ export default function Insights() {
                             )}
 
                             {subtasks.length > 0 && (
+                              <div className="mt-4 space-y-2">
+                                <h6 className="text-xs font-semibold uppercase text-muted-foreground">Subtasks</h6>
+                                <ul className="space-y-2">
+                                  {subtasks.map((subtask: any) => (
+                                    <li
+                                      key={subtask.id}
+                                      className="flex items-start gap-3 p-2 rounded hover-elevate transition-colors"
+                                      data-testid={`subtask-item-${subtask.id}`}
+                                    >
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSubtaskToggle(action, subtask.id)}
+                                        disabled={updateSubtaskMutation.isPending}
+                                        className="mt-0.5 flex-shrink-0 focus:outline-none"
+                                        data-testid={`checkbox-subtask-${subtask.id}`}
+                                      >
+                                        {subtask.completed ? (
+                                          <div className="flex items-center gap-2">
+                                            <Check className="h-5 w-5 text-green-600 dark:text-green-400 font-bold" />
+                                            <span className="text-sm text-green-600 dark:text-green-400 font-medium">
+                                              Completed
+                                            </span>
+                                          </div>
+                                        ) : (
+                                          <div className="h-5 w-5 border-2 border-muted rounded flex-shrink-0" />
+                                        )}
+                                      </button>
+                                      <div className="flex-1 min-w-0">
+                                        <p className={`text-sm ${
+                                          subtask.completed 
+                                            ? "line-through text-muted-foreground/60" 
+                                            : isDone ? "text-muted-foreground/60" : "text-foreground"
+                                        }`}>
+                                          {subtask.title}
+                                        </p>
+                                        {subtask.details && (
+                                          <Popover>
+                                            <PopoverTrigger asChild>
+                                              <button
+                                                className="mt-1 text-xs text-primary hover:underline"
+                                                data-testid={`button-info-${subtask.id}`}
+                                              >
+                                                <Info className="h-3 w-3 inline mr-1" />
+                                                View guidance
+                                              </button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className="text-sm w-80 max-h-80 overflow-y-auto">
+                                              <div className="space-y-2">
+                                                <p className="font-medium">{subtask.title}</p>
+                                                <p className="text-muted-foreground whitespace-pre-wrap">
+                                                  {subtask.details}
+                                                </p>
+                                              </div>
+                                            </PopoverContent>
+                                          </Popover>
+                                        )}
+                                      </div>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
                               <div className="mt-4 space-y-3">
                                 <div>
                                   <div className="flex items-center justify-between mb-2">
