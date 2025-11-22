@@ -35,15 +35,15 @@ export default function OnboardingProgress() {
             <button
               key={step.id}
               onClick={() => {
-                if (index <= displayStep) {
-                  window.scrollTo(0, 0);
-                  navigate(step.path);
-                }
+                window.scrollTo(0, 0);
+                navigate(step.path);
               }}
-              className={`text-xs md:text-sm font-medium transition-colors ${
-                index <= displayStep
-                  ? "text-foreground cursor-pointer hover:text-primary"
-                  : "text-muted-foreground cursor-default"
+              className={`text-xs md:text-sm font-medium transition-colors cursor-pointer ${
+                index === displayStep
+                  ? "text-foreground"
+                  : index < displayStep
+                  ? "text-foreground hover:text-primary"
+                  : "text-muted-foreground hover:text-muted-foreground/80"
               }`}
               data-testid={`label-step-${step.id}`}
             >
