@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Loader2, Lightbulb, ArrowRight, Target, Download, Info } from "lucide-react";
+import { Loader2, Lightbulb, ArrowRight, Target, Download, Info, Check } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Link as WouterLink } from "wouter";
 import type { Insight, Goal, ActionItem } from "@shared/schema";
