@@ -18,7 +18,6 @@ export const workspaces = pgTable("workspaces", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   name: text("name").notNull(),
   ownerId: integer("owner_id").notNull().references(() => users.id),
-  businessName: text("business_name"), // actual business name (e.g., "Acme Corp")
   businessType: text("business_type"), // agency, ecommerce, service, other
   businessStage: text("business_stage"), // startup, growth, established, scaling
   primaryGoal: text("primary_goal"), // revenue_growth, profitability, efficiency, market_expansion, team_expansion
