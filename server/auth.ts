@@ -23,10 +23,21 @@ async function hashPassword(password: string) {
 }
 
 async function comparePasswords(supplied: string, stored: string) {
-  const [hashed, salt] = stored.split(".");
-  const hashedBuf = Buffer.from(hashed, "hex");
-  const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-  return timingSafeEqual(hashedBuf, suppliedBuf);
+  try {
+    const parts = stored.split(".");
+    if (parts.length !== 2) {
+      console.error("Invalid password format - expected 2 parts, got", parts.length);
+      return false;
+    }
+    const [hashed, salt] = parts;
+    const hashedBuf = Buffer.from(hashed, "hex");
+    const suppliedBuf = (await scryptAsync(supplied, Buffer.from(salt, "hex"), 64)) as Buffer;
+    const result = timingSafeEqual(hashedBuf, suppliedBuf);
+    return result;
+  } catch (err) {
+    console.error("Password comparison error:", err);
+    return false;
+  }
 }
 
 export function setupAuth(app: Express) {
