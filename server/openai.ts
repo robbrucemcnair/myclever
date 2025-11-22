@@ -49,6 +49,7 @@ export interface AnalysisOutput {
     impact: "high" | "medium" | "low";
     effort: "high" | "medium" | "low";
     evidence: string;
+    goalAchievementImpact: number; // percentage contribution to goal achievement (0-100)
     subtasks: Array<{
       id: string;
       title: string;
@@ -74,6 +75,7 @@ You must return a strict JSON object with this exact structure:
       "impact": "high" | "medium" | "low",
       "effort": "high" | "medium" | "low",
       "evidence": "Data-backed reasoning for this action",
+      "goalAchievementImpact": <number between 1-100 representing % contribution to goal>,
       "subtasks": [
         { "id": "unique-id", "title": "Specific micro-task", "details": "Detailed explanation of what to do, specific metrics, and success criteria" },
         { "id": "unique-id-2", "title": "Another specific step", "details": "Detailed explanation of what to do, specific metrics, and success criteria" }
@@ -82,9 +84,15 @@ You must return a strict JSON object with this exact structure:
   ]
 }
 
-IMPORTANT: Each action MUST have 3-5 specific, actionable subtasks that break down the action into concrete steps.
-For each subtask, provide detailed explanation including specific metrics, numbers, success criteria, or tools to use.
-Provide 3-5 prioritized actions. Focus on practical, implementable steps that directly support the goal and are feasible for the team size and business stage.`;
+IMPORTANT: 
+1. Each action MUST have 3-5 specific, actionable subtasks that break down the action into concrete, measurable steps.
+2. For each subtask, include SPECIFIC, DATA-DRIVEN details:
+   - Concrete metrics (e.g., "increase from 12% to 18% margin")
+   - Actual numbers from their KPIs (e.g., "3 services generating $15k/month with 12% margin")
+   - Success criteria tied to their goal (e.g., "adding 5% to overall profit margin")
+   - Specific timeframes and actions
+3. Each action should have a goalAchievementImpact (1-100) representing how much completing this action moves them toward their goal. Distribute impacts across actions; they should sum to ~100%.
+4. Provide 3-5 prioritized actions. Focus on practical, implementable steps that directly support the goal and are feasible for the team size and business stage.`;
 
   let businessContextStr = "";
   if (input.businessContext) {
@@ -111,16 +119,22 @@ Current KPIs:
 - Sales Pipeline: ${input.mockKPIs.pipelineValue}
 - Customer Count: ${input.mockKPIs.customerCount}
 
-CRITICAL: For each subtask, include SPECIFIC, ACTIONABLE details that don't require further research:
-- Exact metrics or numbers (e.g., "review services with <15% margins" not just "review pricing")
-- Specific tools or data sources (e.g., "use Xero to pull invoice data")
-- Concrete success criteria (e.g., "identify 3 underperforming services with specific margins")
-- Specific timeframes (e.g., "by end of week")
-- Actual actions (not concepts) - the business owner should know exactly what to do
+CRITICAL FOR SUBTASKS - Be HYPER-SPECIFIC with actual numbers and data:
+- Use ACTUAL KPI DATA: "Your 4 services have margins of 12%, 14%, 18%, 22%. Focus on improving the 2 services below 15%"
+- Revenue impact: "Increasing margin from 12% to 18% on $15k/month service = +$900/month profit"
+- Customer data: "You have ${input.mockKPIs.customerCount} customers. Target retaining the top 5 highest-value ones by X action"
+- Specific thresholds: "Services with <15% margin need pricing review. You have 2 services in this bracket"
+- Concrete success: "Identify exactly which 3 services need optimization; document their current margins and target margins"
+- Timeframes: "Week 1: Audit, Week 2: Plan, Week 3: Implement"
 
-Provide actionable insights and 3-5 prioritized actions to achieve this goal. Consider the team size and business stage when recommending effort levels.
+For each action, assign goalAchievementImpact based on business reality:
+- High-impact actions (directly move the needle): 25-40%
+- Medium-impact actions (support main goal): 15-25%
+- Quick wins/foundational: 10-15%
 
-For each action, break it down into 3-5 specific, executable subtasks. Each subtask must be GRANULAR and CONCRETE - the team member should never need to wonder "what exactly do I do here?" or need to research the action themselves.`;
+Ensure impacts sum to approximately 100% across all actions.
+
+Provide actionable insights and 3-5 prioritized actions to achieve this goal. Consider the team size and business stage when recommending effort levels.`;
 
   try {
     const client = getOpenAIClient();

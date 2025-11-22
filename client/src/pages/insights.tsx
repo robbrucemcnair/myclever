@@ -14,7 +14,7 @@ import type { Insight, Goal, ActionItem } from "@shared/schema";
 
 type InsightWithDetails = Insight & {
   goal?: Goal;
-  actions: (ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>})[];
+  actions: (ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>; goalAchievementImpact?: number})[];
 };
 
 const escapeCSV = (str: string | number | undefined) => {
@@ -261,6 +261,20 @@ export default function Insights() {
     }
   };
 
+  const calculateGoalProgress = () => {
+    if (!insights || insights.length === 0) return 0;
+    const firstInsight = insights[0];
+    if (!firstInsight.actions || firstInsight.actions.length === 0) return 0;
+    
+    const totalImpact = firstInsight.actions.reduce((sum, action) => {
+      const completed = action.status === "done" ? 1 : 0;
+      const impact = (action as any).goalAchievementImpact || 0;
+      return sum + (completed * impact);
+    }, 0);
+    
+    return Math.min(100, Math.round(totalImpact));
+  };
+
   const isGenerating = analyzeGoalMutation.isPending;
 
   return (
@@ -269,13 +283,15 @@ export default function Insights() {
       <OnboardingProgress />
       <main className="max-w-7xl mx-auto p-4 md:p-8">
         {/* Header */}
-        <div className="mb-6 md:mb-8 space-y-4">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold">AI Insights</h1>
-              <p className="text-sm md:text-base text-muted-foreground mt-2">
-                {currentGoal ? `Actionable recommendations to help you achieve your goal` : "Your AI-powered strategy"}
-              </p>
+        <div className="mb-8 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div className="flex-1">
+              <h1 className="text-3xl md:text-4xl font-bold">Actions</h1>
+              {currentGoal && (
+                <p className="text-sm md:text-base text-muted-foreground mt-2">
+                  {currentGoal.title}
+                </p>
+              )}
             </div>
             {insights && insights.length > 0 && (
               <Button 
@@ -290,6 +306,25 @@ export default function Insights() {
             )}
           </div>
 
+          {/* Goal Achievement Progress */}
+          {insights && insights.length > 0 && currentGoal && (
+            <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+              <CardContent className="pt-6">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">Goal Achievement Progress</p>
+                      <p className="text-xs text-muted-foreground mt-1">Complete actions to progress toward your goal</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-3xl font-bold text-primary">{calculateGoalProgress()}%</p>
+                    </div>
+                  </div>
+                  <Progress value={calculateGoalProgress()} className="h-2" />
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Loading State */}
@@ -311,52 +346,57 @@ export default function Insights() {
         ) : insights && filteredInsights.length > 0 ? (
           <div className="space-y-6">
             {filteredInsights.map((insight) => (
-              <Card key={insight.id} className="hover-elevate" data-testid={`insight-card-${insight.id}`}>
-                <CardHeader>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Lightbulb className="h-5 w-5 text-primary flex-shrink-0" />
-                    {insight.goal && (
-                      <Badge variant="secondary" className="gap-1 text-xs md:text-sm">
-                        <Target className="h-3 w-3" />
-                        {insight.goal.title}
-                      </Badge>
-                    )}
-                  </div>
-                  <CardDescription className="text-sm md:text-base leading-relaxed mt-4">
-                    {insight.summary}
-                  </CardDescription>
-                  <div className="text-xs text-muted-foreground mt-4">
-                    Generated {new Date(insight.createdAt).toLocaleString()}
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-semibold">Action Items ({insight.actions?.length || 0})</h4>
-                  </div>
+              <div key={insight.id} className="space-y-4">
+                {/* Summary Card */}
+                <Card className="border-primary/20 bg-card">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <Lightbulb className="h-5 w-5 text-primary" />
+                      Strategy Overview
+                    </CardTitle>
+                    <CardDescription className="text-sm md:text-base leading-relaxed mt-2">
+                      {insight.summary}
+                    </CardDescription>
+                  </CardHeader>
+                </Card>
+
+                {/* Actions Grid */}
+                <div className="space-y-3">
                   {insight.actions && insight.actions.length > 0 ? (
-                    <div className="space-y-3">
-                      {insight.actions.map((action) => {
-                        let subtasks = action.subtasks || [];
-                        if (typeof subtasks === 'string') {
-                          try {
-                            subtasks = JSON.parse(subtasks);
-                          } catch (e) {
-                            subtasks = [];
-                          }
+                    insight.actions.map((action, actionIndex) => {
+                      let subtasks = action.subtasks || [];
+                      if (typeof subtasks === 'string') {
+                        try {
+                          subtasks = JSON.parse(subtasks);
+                        } catch (e) {
+                          subtasks = [];
                         }
-                        const completedCount = subtasks.filter((st: any) => st.completed).length;
-                        const progressPercent = subtasks.length > 0 ? (completedCount / subtasks.length) * 100 : 0;
-                        const isDone = action.status === "done";
-                        return (
-                          <div
-                            key={action.id}
-                            className={`p-4 rounded-lg border ${isDone ? "bg-muted/50 opacity-60" : "bg-card"} hover-elevate`}
-                            data-testid={`action-item-${action.id}`}
-                          >
+                      }
+                      const completedCount = subtasks.filter((st: any) => st.completed).length;
+                      const progressPercent = subtasks.length > 0 ? (completedCount / subtasks.length) * 100 : 0;
+                      const isDone = action.status === "done";
+                      const goalImpact = (action as any).goalAchievementImpact || 0;
+                      
+                      return (
+                        <Card 
+                          key={action.id}
+                          className={`border-l-4 transition-all ${isDone ? "border-l-green-500 bg-muted/30 opacity-60" : "border-l-primary bg-card"} hover-elevate`}
+                          data-testid={`action-item-${action.id}`}
+                        >
+                          <CardHeader className="pb-3">
                             <div className="flex items-start justify-between gap-4">
                               <div className="flex-1">
-                                <h5 className={`font-medium mb-1 ${isDone ? "line-through text-muted-foreground" : ""}`}>{action.title}</h5>
-                                <p className={`text-sm ${isDone ? "text-muted-foreground/60" : "text-muted-foreground"}`}>{action.description}</p>
+                                <div className="flex items-center gap-3 mb-1">
+                                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
+                                    {actionIndex + 1}
+                                  </div>
+                                  <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>
+                                    {action.title}
+                                  </CardTitle>
+                                </div>
+                                <CardDescription className={`text-sm ml-9 ${isDone ? "text-muted-foreground/60" : ""}`}>
+                                  {action.description}
+                                </CardDescription>
                               </div>
                               <Button 
                                 size="sm" 
@@ -364,11 +404,21 @@ export default function Insights() {
                                 onClick={() => updateActionStatusMutation.mutate({ actionId: action.id, status: isDone ? "todo" : "done" })}
                                 disabled={updateActionStatusMutation.isPending}
                                 data-testid={`button-mark-done-${action.id}`}
+                                className="flex-shrink-0"
                               >
-                                {isDone ? "✓ Done" : "Mark done"}
+                                {isDone ? "✓ Done" : "Start"}
                               </Button>
                             </div>
-                            <div className="flex gap-2 mt-3">
+                          </CardHeader>
+                          
+                          <CardContent className="space-y-4">
+                            {/* Metrics Row */}
+                            <div className="flex flex-wrap gap-2">
+                              {goalImpact > 0 && (
+                                <Badge className="bg-primary/20 text-primary border-primary/30">
+                                  +{goalImpact}% to goal
+                                </Badge>
+                              )}
                               <Badge className={getImpactColor(action.impact)} variant="outline">
                                 Impact: {action.impact}
                               </Badge>
@@ -377,85 +427,91 @@ export default function Insights() {
                               </Badge>
                             </div>
 
+                            {/* Evidence Box */}
                             {action.evidence && (
-                              <div className={`mt-3 p-3 rounded text-xs ${isDone ? "bg-muted/30" : "bg-muted"}`}>
-                                <p className="font-medium mb-1">Evidence:</p>
-                                <p className={isDone ? "text-muted-foreground/60" : "text-muted-foreground"}>{action.evidence}</p>
+                              <div className={`p-3 rounded-md text-sm border ${isDone ? "bg-muted/20 border-muted text-muted-foreground/60" : "bg-muted/50 border-muted text-muted-foreground"}`}>
+                                <p className="font-medium mb-1 text-xs uppercase tracking-wide opacity-75">Why this matters</p>
+                                <p>{action.evidence}</p>
                               </div>
                             )}
 
+                            {/* Subtasks Section */}
                             {subtasks.length > 0 && (
-                              <div className="mt-4 space-y-2">
-                                <h6 className="text-xs font-semibold uppercase text-muted-foreground">Subtasks</h6>
+                              <div className="space-y-3 border-t pt-4">
+                                <div className="flex items-center justify-between">
+                                  <h5 className="font-semibold text-sm">Steps to Complete</h5>
+                                  <span className="text-xs text-muted-foreground">{completedCount}/{subtasks.length}</span>
+                                </div>
+                                {subtasks.length > 0 && <Progress value={progressPercent} className="h-1.5" />}
                                 <ul className="space-y-2">
-                                  {subtasks.map((subtask: any) => (
+                                  {subtasks.map((subtask: any, subtaskIndex: number) => (
                                     <li
                                       key={subtask.id}
-                                      className="flex items-start gap-3 p-2 rounded hover-elevate transition-colors"
+                                      className={`flex items-start gap-3 p-3 rounded-md transition-all ${
+                                        subtask.completed
+                                          ? "bg-green-500/10"
+                                          : isDone ? "bg-muted/20" : "bg-muted/40 hover-elevate"
+                                      }`}
                                       data-testid={`subtask-item-${subtask.id}`}
                                     >
                                       <button
                                         type="button"
                                         onClick={() => handleSubtaskToggle(action, subtask.id)}
                                         disabled={updateSubtaskMutation.isPending}
-                                        className="mt-0.5 flex-shrink-0 focus:outline-none"
+                                        className="mt-1 flex-shrink-0 focus:outline-none"
                                         data-testid={`checkbox-subtask-${subtask.id}`}
                                       >
                                         {subtask.completed ? (
-                                          <div className="flex items-center gap-2">
-                                            <Check className="h-5 w-5 text-green-600 dark:text-green-400 font-bold" />
-                                            <span className="text-sm text-green-600 dark:text-green-400 font-medium">
-                                              Completed
-                                            </span>
-                                          </div>
+                                          <Check className="h-5 w-5 text-green-600 dark:text-green-400" />
                                         ) : (
-                                          <div className="h-5 w-5 border-2 border-muted rounded flex-shrink-0" />
+                                          <div className="h-5 w-5 border-2 border-muted-foreground/30 rounded flex-shrink-0" />
                                         )}
                                       </button>
                                       <div className="flex-1 min-w-0">
-                                        <p className={`text-sm ${
-                                          subtask.completed 
-                                            ? "line-through text-muted-foreground/60" 
-                                            : isDone ? "text-muted-foreground/60" : "text-foreground"
-                                        }`}>
-                                          {subtask.title}
-                                        </p>
-                                        {subtask.details && (
-                                          <Popover>
-                                            <PopoverTrigger asChild>
-                                              <button
-                                                className="mt-1 text-xs text-primary hover:underline"
-                                                data-testid={`button-info-${subtask.id}`}
-                                              >
-                                                <Info className="h-3 w-3 inline mr-1" />
-                                                View guidance
-                                              </button>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="text-sm w-80 max-h-80 overflow-y-auto">
-                                              <div className="space-y-2">
-                                                <p className="font-medium">{subtask.title}</p>
-                                                <p className="text-muted-foreground whitespace-pre-wrap">
-                                                  {subtask.details}
-                                                </p>
-                                              </div>
-                                            </PopoverContent>
-                                          </Popover>
-                                        )}
+                                        <div className="flex items-start justify-between gap-2">
+                                          <p className={`text-sm font-medium ${
+                                            subtask.completed 
+                                              ? "line-through text-muted-foreground/60" 
+                                              : isDone ? "text-muted-foreground/60" : "text-foreground"
+                                          }`}>
+                                            {subtask.title}
+                                          </p>
+                                          {subtask.details && (
+                                            <Popover>
+                                              <PopoverTrigger asChild>
+                                                <button
+                                                  className="flex-shrink-0 text-xs text-primary hover:underline"
+                                                  data-testid={`button-info-${subtask.id}`}
+                                                >
+                                                  <Info className="h-4 w-4" />
+                                                </button>
+                                              </PopoverTrigger>
+                                              <PopoverContent className="text-sm w-96 max-h-80 overflow-y-auto">
+                                                <div className="space-y-3">
+                                                  <p className="font-semibold text-base">{subtask.title}</p>
+                                                  <div className="text-muted-foreground whitespace-pre-wrap text-sm leading-relaxed">
+                                                    {subtask.details}
+                                                  </div>
+                                                </div>
+                                              </PopoverContent>
+                                            </Popover>
+                                          )}
+                                        </div>
                                       </div>
                                     </li>
                                   ))}
                                 </ul>
                               </div>
                             )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })
                   ) : (
                     <p className="text-sm text-muted-foreground">No action items for this insight</p>
                   )}
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             ))}
           </div>
         ) : insightsLoading ? (
