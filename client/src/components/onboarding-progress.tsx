@@ -7,10 +7,10 @@ interface Step {
 }
 
 const ONBOARDING_STEPS: Step[] = [
-  { id: "business", label: "Business Info", path: "/app/business-type" },
-  { id: "connect", label: "Connect Tools", path: "/app/connections" },
-  { id: "goals", label: "Set Goals", path: "/app/goals" },
-  { id: "insights", label: "Get Insights", path: "/app/insights" },
+  { id: "business", label: "Business", path: "/app/business-type" },
+  { id: "connect", label: "Connect", path: "/app/connections" },
+  { id: "goals", label: "Goal", path: "/app/goals" },
+  { id: "insights", label: "Action", path: "/app/insights" },
 ];
 
 export default function OnboardingProgress() {
