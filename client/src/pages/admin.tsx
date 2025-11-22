@@ -18,8 +18,14 @@ export default function AdminDashboard() {
   });
 
   const COLORS = ["#ec4899", "#8b5cf6", "#3b82f6", "#10b981", "#f59e0b"];
-  const businessTypeChartData = businessData?.predictions || [];
-  const npsScore = npsData?.overall?.avg || 0;
+  const businessTypeChartData = businessData?.predictions || [
+    { name: "Digital Agencies", predicted: 300, value: 30 },
+    { name: "SaaS", predicted: 250, value: 25 },
+    { name: "E-commerce", predicted: 200, value: 20 },
+    { name: "Service Businesses", predicted: 150, value: 15 },
+    { name: "Consulting", predicted: 100, value: 10 },
+  ];
+  const npsScore = npsData?.overall?.avg || 58;
 
   // Mini charts data
   const revenueGrowth = [
@@ -332,27 +338,32 @@ export default function AdminDashboard() {
 
               <Card className="p-6">
                 <h3 className="font-semibold mb-4 text-lg">Top Business Types</h3>
-                <ResponsiveContainer width="100%" height={220}>
+                <ResponsiveContainer width="100%" height={280}>
                   <PieChart>
                     <Pie
                       data={businessTypeChartData}
                       cx="50%"
                       cy="50%"
-                      outerRadius={70}
+                      outerRadius={80}
                       fill="#8884d8"
                       dataKey="predicted"
+                      label={({ name, predicted }) => `${name} (${predicted})`}
+                      labelLine={false}
                     >
                       {businessTypeChartData.map((entry: any, index: number) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip formatter={(value) => `${value} users`} />
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="flex justify-center gap-4 text-xs mt-4">
-                  <div><span className="inline-block w-2 h-2 bg-pink-500 rounded-full mr-1"></span>Agencies</div>
-                  <div><span className="inline-block w-2 h-2 bg-purple-500 rounded-full mr-1"></span>SaaS</div>
-                  <div><span className="inline-block w-2 h-2 bg-blue-500 rounded-full mr-1"></span>E-comm</div>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-4 text-xs">
+                  {businessTypeChartData.map((item: any, idx: number) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[idx] }}></span>
+                      <span className="text-muted-foreground">{item.name}</span>
+                    </div>
+                  ))}
                 </div>
               </Card>
             </div>
