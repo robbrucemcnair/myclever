@@ -18,6 +18,15 @@ type InsightWithDetails = Insight & {
   actions: (ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>})[];
 };
 
+const escapeCSV = (str: string | number | undefined) => {
+  if (str === undefined || str === null) return '';
+  const text = String(str);
+  if (text.includes(',') || text.includes('"') || text.includes('\n')) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+};
+
 export default function Insights() {
   const { data: insights, isLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
@@ -79,6 +88,86 @@ export default function Insights() {
     }
   };
 
+  const handleExportExcel = () => {
+    try {
+      if (!insights || insights.length === 0) {
+        alert("No insights to export");
+        return;
+      }
+
+      // Prepare CSV data
+      const csvRows: string[] = [];
+      const headers = ['Goal', 'Priority', 'Action Item', 'Description', 'Impact', 'Effort', 'Status', 'Evidence', 'Subtasks', 'Assigned To', 'Due Date', 'Notes'];
+      csvRows.push(headers.map(escapeCSV).join(','));
+      
+      insights.forEach((insight) => {
+        insight.actions?.forEach((action) => {
+          let subtasks = action.subtasks || [];
+          if (typeof subtasks === 'string') {
+            try {
+              subtasks = JSON.parse(subtasks);
+            } catch (e) {
+              subtasks = [];
+            }
+          }
+
+          // Add main action row
+          csvRows.push([
+            escapeCSV(insight.goal?.title || 'N/A'),
+            escapeCSV(insight.priorityScore),
+            escapeCSV(action.title),
+            escapeCSV(action.description),
+            escapeCSV(action.impact),
+            escapeCSV(action.effort),
+            escapeCSV(action.status === 'done' ? '✓ Done' : 'To Do'),
+            escapeCSV(action.evidence),
+            escapeCSV(subtasks.length > 0 ? `${subtasks.length} items` : 'None'),
+            escapeCSV(''),
+            escapeCSV(''),
+            escapeCSV(''),
+          ].join(','));
+
+          // Add subtask rows
+          if (subtasks.length > 0) {
+            subtasks.forEach((subtask: any) => {
+              csvRows.push([
+                escapeCSV(''),
+                escapeCSV(''),
+                escapeCSV(`  └─ ${subtask.title}`),
+                escapeCSV(subtask.details || ''),
+                escapeCSV(''),
+                escapeCSV(''),
+                escapeCSV(subtask.completed ? '✓ Completed' : 'To Do'),
+                escapeCSV(''),
+                escapeCSV(''),
+                escapeCSV(''),
+                escapeCSV(''),
+                escapeCSV(''),
+              ].join(','));
+            });
+          }
+
+          // Add blank row between action items
+          csvRows.push('');
+        });
+      });
+
+      const csv = csvRows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `myclever-insights-${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Export failed:", error);
+      alert("Failed to export insights");
+    }
+  };
+
   const handleExportData = async () => {
     try {
       const response = await fetch("/api/export-analysis");
@@ -128,11 +217,11 @@ export default function Insights() {
           <Button 
             variant="outline" 
             className="gap-2 w-full md:w-auto"
-            onClick={handleExportData}
-            data-testid="button-export-analysis"
+            onClick={handleExportExcel}
+            data-testid="button-export-excel"
           >
             <Download className="h-4 w-4" />
-            Export Analysis
+            Export to Excel
           </Button>
         </div>
 
