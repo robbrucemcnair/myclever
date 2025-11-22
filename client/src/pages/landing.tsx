@@ -56,6 +56,27 @@ export default function Landing() {
                 <h2 className="text-lg font-semibold">Menu</h2>
               </SheetHeader>
               <nav className="flex flex-col gap-2">
+                <Link href="/pricing" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-pricing">
+                    Pricing
+                  </Button>
+                </Link>
+                <Link href="/features" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-features">
+                    Features
+                  </Button>
+                </Link>
+                <Link href="/faq" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-faq">
+                    FAQ
+                  </Button>
+                </Link>
+                <Link href="/contact" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-contact">
+                    Contact
+                  </Button>
+                </Link>
+                <div className="border-t my-2"></div>
                 <a href="#" className="px-4 py-2 text-sm hover:bg-muted rounded-md" data-testid="link-about">
                   About Us
                 </a>

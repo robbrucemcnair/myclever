@@ -9,6 +9,10 @@ import { ProtectedRoute } from "@/lib/protected-route";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Pricing from "@/pages/pricing";
+import FAQ from "@/pages/faq";
+import Contact from "@/pages/contact";
+import Features from "@/pages/features";
+import Blog from "@/pages/blog";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import Goals from "@/pages/goals";
@@ -23,6 +27,10 @@ function Router() {
     <Switch>
       <Route path="/" component={Landing} />
       <Route path="/pricing" component={Pricing} />
+      <Route path="/faq" component={FAQ} />
+      <Route path="/contact" component={Contact} />
+      <Route path="/features" component={Features} />
+      <Route path="/blog" component={Blog} />
       <Route path="/auth" component={AuthPage} />
       <ProtectedRoute path="/app" component={Dashboard} />
       <ProtectedRoute path="/app/goals" component={Goals} />
