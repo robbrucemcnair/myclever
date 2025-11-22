@@ -23,6 +23,11 @@ export const workspaces = pgTable("workspaces", {
   primaryGoal: text("primary_goal"), // revenue_growth, profitability, efficiency, market_expansion, team_expansion
   teamSize: text("team_size"), // solo, 2-5, 5-10, 10-25, 25plus
   monthlyRevenue: text("monthly_revenue"), // under_10k, 10-50k, 50-100k, 100-250k, 250k_plus
+  industry: text("industry"), // saas, digital_agency, ecommerce_retail, consulting, etc
+  customerType: text("customer_type"), // smb, enterprise, consumer, b2b, b2c
+  timeinBusiness: text("time_in_business"), // under_1yr, 1-3yrs, 3-5yrs, 5plus_yrs
+  topPainPoints: text("top_pain_points"), // free text - user's top challenges
+  keyKpis: json("key_kpis").$type<string[]>().default([]), // conversion_rate, cac, ltv, retention, growth_rate, etc
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

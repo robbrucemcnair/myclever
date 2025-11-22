@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Check, Plug2, Edit2, Save, X, Settings as SettingsIcon } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { IntegrationConnection, Workspace } from "@shared/schema";
@@ -48,6 +50,42 @@ const REVENUE_RANGES = [
   { value: "50-100k", label: "$50k - $100k/month" },
   { value: "100-250k", label: "$100k - $250k/month" },
   { value: "250k_plus", label: "$250k+/month" },
+];
+
+const INDUSTRIES = [
+  { value: "saas", label: "SaaS" },
+  { value: "digital_agency", label: "Digital Agency" },
+  { value: "ecommerce_retail", label: "E-commerce/Retail" },
+  { value: "consulting", label: "Consulting" },
+  { value: "services", label: "Services" },
+  { value: "manufacturing", label: "Manufacturing" },
+  { value: "other", label: "Other" },
+];
+
+const CUSTOMER_TYPES = [
+  { value: "smb", label: "Small & Medium Businesses" },
+  { value: "enterprise", label: "Enterprise" },
+  { value: "consumer", label: "Consumers (B2C)" },
+  { value: "mixed", label: "Mixed (B2B & B2C)" },
+];
+
+const TIME_IN_BUSINESS = [
+  { value: "under_1yr", label: "Under 1 year" },
+  { value: "1-3yrs", label: "1-3 years" },
+  { value: "3-5yrs", label: "3-5 years" },
+  { value: "5plus_yrs", label: "5+ years" },
+];
+
+const KEY_KPI_OPTIONS = [
+  { value: "conversion_rate", label: "Conversion Rate" },
+  { value: "cac", label: "Customer Acquisition Cost (CAC)" },
+  { value: "ltv", label: "Lifetime Value (LTV)" },
+  { value: "retention", label: "Retention/Churn Rate" },
+  { value: "growth_rate", label: "Revenue Growth Rate" },
+  { value: "gross_margin", label: "Gross Margin" },
+  { value: "customer_count", label: "Customer Count" },
+  { value: "avg_order_value", label: "Avg Order Value" },
+  { value: "engagement", label: "User Engagement" },
 ];
 
 export default function Settings() {
@@ -261,6 +299,111 @@ export default function Settings() {
                             ))}
                           </SelectContent>
                         </Select>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="industry">Industry</Label>
+                        <Select
+                          value={editedProfile.industry || ""}
+                          onValueChange={(value) =>
+                            setEditedProfile({ ...editedProfile, industry: value })
+                          }
+                        >
+                          <SelectTrigger id="industry" data-testid="select-industry">
+                            <SelectValue placeholder="Select industry" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {INDUSTRIES.map((ind) => (
+                              <SelectItem key={ind.value} value={ind.value}>
+                                {ind.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="customerType">Customer Type</Label>
+                        <Select
+                          value={editedProfile.customerType || ""}
+                          onValueChange={(value) =>
+                            setEditedProfile({ ...editedProfile, customerType: value })
+                          }
+                        >
+                          <SelectTrigger id="customerType" data-testid="select-customer-type">
+                            <SelectValue placeholder="Select customer type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {CUSTOMER_TYPES.map((ct) => (
+                              <SelectItem key={ct.value} value={ct.value}>
+                                {ct.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="timeInBusiness">Time in Business</Label>
+                        <Select
+                          value={editedProfile.timeinBusiness || ""}
+                          onValueChange={(value) =>
+                            setEditedProfile({ ...editedProfile, timeinBusiness: value })
+                          }
+                        >
+                          <SelectTrigger id="timeInBusiness" data-testid="select-time-in-business">
+                            <SelectValue placeholder="Select time in business" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TIME_IN_BUSINESS.map((tib) => (
+                              <SelectItem key={tib.value} value={tib.value}>
+                                {tib.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <Label htmlFor="topPainPoints">Top 3 Pain Points</Label>
+                        <Textarea
+                          id="topPainPoints"
+                          placeholder="What are your biggest challenges right now? (e.g., Low conversion rate, High customer acquisition cost, Team scaling issues)"
+                          value={editedProfile.topPainPoints || ""}
+                          onChange={(e) =>
+                            setEditedProfile({ ...editedProfile, topPainPoints: e.target.value })
+                          }
+                          className="min-h-20"
+                          data-testid="textarea-pain-points"
+                        />
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <Label>Key Performance Indicators (KPIs)</Label>
+                        <p className="text-sm text-muted-foreground mb-3">Select the metrics you track and care about</p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {KEY_KPI_OPTIONS.map((kpi) => (
+                            <div key={kpi.value} className="flex items-center gap-2">
+                              <Checkbox
+                                id={`kpi-${kpi.value}`}
+                                checked={((editedProfile.keyKpis as any) || []).includes(kpi.value)}
+                                onCheckedChange={(checked) => {
+                                  const currentKpis = ((editedProfile.keyKpis as any) || []) as string[];
+                                  setEditedProfile({
+                                    ...editedProfile,
+                                    keyKpis: checked
+                                      ? [...currentKpis, kpi.value]
+                                      : currentKpis.filter((k) => k !== kpi.value),
+                                  });
+                                }}
+                                data-testid={`checkbox-kpi-${kpi.value}`}
+                              />
+                              <Label htmlFor={`kpi-${kpi.value}`} className="font-normal cursor-pointer">
+                                {kpi.label}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
 
