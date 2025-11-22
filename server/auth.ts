@@ -103,13 +103,12 @@ export function setupAuth(app: Express) {
         role: "owner",
       });
 
-      // Seed realistic mock data for the workspace
-      try {
-        await storage.seedWorkspaceData(workspace.id);
-      } catch (seedError) {
-        console.warn("Warning: Could not seed workspace data:", seedError);
-        // Continue registration even if seeding fails
-      }
+      // Note: Seed data disabled - can be added later after onboarding
+      // try {
+      //   await storage.seedWorkspaceData(workspace.id);
+      // } catch (seedError) {
+      //   console.warn("Warning: Could not seed workspace data:", seedError);
+      // }
 
       req.login(user, (err) => {
         if (err) return next(err);
