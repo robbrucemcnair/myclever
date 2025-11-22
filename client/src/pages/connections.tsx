@@ -396,23 +396,29 @@ export default function Connections() {
             </>
           )}
 
-          {/* Getting Started Card */}
-          <Card className="mt-12 bg-primary/5 border-primary/20">
-            <CardHeader>
-              <CardTitle>Getting Started</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <p>
-                <span className="font-semibold">What happens next:</span> Once you connect at least one tool, you'll be able to create goals and get AI-powered insights tailored to your business data.
-              </p>
-              <p>
-                <span className="font-semibold">Your data is secure:</span> All connections use secure OAuth authentication. Your credentials are encrypted and never shared.
-              </p>
-              <p>
-                <span className="font-semibold">Need help?</span> Check our documentation or contact support if you have any questions about connecting your tools.
-              </p>
-            </CardContent>
-          </Card>
+          {/* Next Step CTA */}
+          {connections && connections.length > 0 && (
+            <div className="mt-12">
+              <Card className="bg-primary/5 border-primary/20">
+                <CardContent className="pt-8 pb-8">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                    <div>
+                      <h3 className="text-xl font-semibold mb-2">Tools connected!</h3>
+                      <p className="text-muted-foreground">
+                        Now let's learn about your business so we can provide personalized insights.
+                      </p>
+                    </div>
+                    <Link href="/app/business-type" className="md:flex-shrink-0">
+                      <Button size="lg" className="w-full md:w-auto gap-2" data-testid="button-go-to-business-type">
+                        Next: Business Info
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </section>
 
       </main>
