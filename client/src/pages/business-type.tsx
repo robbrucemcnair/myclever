@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { AppNav } from "@/components/app-nav";
@@ -95,6 +95,17 @@ export default function BusinessType() {
   const { data: workspace, isLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
   });
+
+  // Populate form with existing workspace data when it loads
+  useEffect(() => {
+    if (workspace) {
+      if (workspace.businessType) setBusinessType(workspace.businessType);
+      if (workspace.businessStage) setBusinessStage(workspace.businessStage);
+      if (workspace.primaryGoal) setPrimaryGoal(workspace.primaryGoal);
+      if (workspace.teamSize) setTeamSize(workspace.teamSize);
+      if (workspace.monthlyRevenue) setMonthlyRevenue(workspace.monthlyRevenue);
+    }
+  }, [workspace]);
 
   const updateQualificationsMutation = useMutation({
     mutationFn: async () => {
