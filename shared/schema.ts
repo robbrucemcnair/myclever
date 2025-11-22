@@ -90,6 +90,44 @@ export const actionItems = pgTable("action_items", {
   subtasks: json("subtasks").$type<Array<{id: string; title: string; completed: boolean; details?: string}>>().default([]),
 });
 
+// Services/Products table - for business intelligence
+export const services = pgTable("services", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  name: text("name").notNull(),
+  description: text("description"),
+  price: real("price").notNull(), // price per unit/hour
+  costPerUnit: real("cost_per_unit").notNull(), // cost to deliver
+  monthlyRevenue: real("monthly_revenue").notNull().default(0), // last month's revenue
+  unitsSold: integer("units_sold").notNull().default(0), // units sold last month
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Invoices table - for cash flow analytics
+export const invoices = pgTable("invoices", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  invoiceNumber: text("invoice_number").notNull(),
+  customerName: text("customer_name").notNull(),
+  amount: real("amount").notNull(),
+  dueDate: timestamp("due_date"),
+  issueDate: timestamp("issue_date").notNull().defaultNow(),
+  status: text("status").notNull().default("outstanding"), // outstanding, paid, overdue
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Customers table - for growth analytics
+export const customers = pgTable("customers", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  name: text("name").notNull(),
+  monthlySpend: real("monthly_spend").notNull(), // average monthly spend
+  acquisitionCost: real("acquisition_cost").notNull(),
+  monthsAsCustomer: integer("months_as_customer").notNull(),
+  status: text("status").notNull().default("active"), // active, churned, inactive
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   workspaces: many(workspaces),
@@ -105,6 +143,9 @@ export const workspacesRelations = relations(workspaces, ({ one, many }) => ({
   goals: many(goals),
   integrations: many(integrationConnections),
   insights: many(insights),
+  services: many(services),
+  invoices: many(invoices),
+  customers: many(customers),
 }));
 
 export const workspaceMembersRelations = relations(workspaceMembers, ({ one }) => ({
@@ -152,6 +193,27 @@ export const actionItemsRelations = relations(actionItems, ({ one }) => ({
   }),
 }));
 
+export const servicesRelations = relations(services, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [services.workspaceId],
+    references: [workspaces.id],
+  }),
+}));
+
+export const invoicesRelations = relations(invoices, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [invoices.workspaceId],
+    references: [workspaces.id],
+  }),
+}));
+
+export const customersRelations = relations(customers, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [customers.workspaceId],
+    references: [workspaces.id],
+  }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -187,6 +249,21 @@ export const insertActionItemSchema = createInsertSchema(actionItems).omit({
   id: true,
 });
 
+export const insertServiceSchema = createInsertSchema(services).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertInvoiceSchema = createInsertSchema(invoices).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertCustomerSchema = createInsertSchema(customers).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -208,3 +285,12 @@ export type InsertInsight = z.infer<typeof insertInsightSchema>;
 
 export type ActionItem = typeof actionItems.$inferSelect;
 export type InsertActionItem = z.infer<typeof insertActionItemSchema>;
+
+export type Service = typeof services.$inferSelect;
+export type InsertService = z.infer<typeof insertServiceSchema>;
+
+export type Invoice = typeof invoices.$inferSelect;
+export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
+
+export type Customer = typeof customers.$inferSelect;
+export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
