@@ -7,8 +7,8 @@ interface Step {
 }
 
 const ONBOARDING_STEPS: Step[] = [
-  { id: "connect", label: "Connect Tools", path: "/app/connections" },
   { id: "business", label: "Business Info", path: "/app/business-type" },
+  { id: "connect", label: "Connect Tools", path: "/app/connections" },
   { id: "goals", label: "Set Goals", path: "/app/goals" },
   { id: "insights", label: "Get Insights", path: "/app/insights" },
 ];
