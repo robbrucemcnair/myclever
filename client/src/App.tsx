@@ -13,6 +13,8 @@ import FAQ from "@/pages/faq";
 import Contact from "@/pages/contact";
 import Features from "@/pages/features";
 import Blog from "@/pages/blog";
+import AboutUs from "@/pages/about-us";
+import Partners from "@/pages/partners";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import Goals from "@/pages/goals";
@@ -31,6 +33,8 @@ function Router() {
       <Route path="/contact" component={Contact} />
       <Route path="/features" component={Features} />
       <Route path="/blog" component={Blog} />
+      <Route path="/about-us" component={AboutUs} />
+      <Route path="/partners" component={Partners} />
       <Route path="/auth" component={AuthPage} />
       <ProtectedRoute path="/app" component={Dashboard} />
       <ProtectedRoute path="/app/goals" component={Goals} />
