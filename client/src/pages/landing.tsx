@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, ThumbsUp, Clock, AlertCircle, Menu } from "lucide-react";
+import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, ThumbsUp, Clock, AlertCircle, Menu, Lightbulb, CheckCircle2, Timer } from "lucide-react";
 import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
@@ -98,7 +98,7 @@ export default function Landing() {
           </h1>
           
           <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
-            Combine your data and achieve your goals.
+            Get smart, actionable priorities from your business data. In minutes, not months.
           </p>
           
           <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center pt-4">
@@ -119,11 +119,98 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Why myclever.ai Section */}
+      <section className="py-16 md:py-24 px-4 md:px-6">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Why myclever.ai?</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Benefit 1 */}
+            <div className="space-y-3">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
+                <Lightbulb className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="font-semibold">Stop Guessing</h3>
+              <p className="text-sm text-muted-foreground">AI analyzes all your data to find real opportunities you're missing.</p>
+            </div>
+            
+            {/* Benefit 2 */}
+            <div className="space-y-3">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
+                <CheckCircle2 className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="font-semibold">Clear Priorities</h3>
+              <p className="text-sm text-muted-foreground">Know exactly what to do next with ranked, actionable recommendations.</p>
+            </div>
+            
+            {/* Benefit 3 */}
+            <div className="space-y-3">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
+                <Timer className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="font-semibold">Save Hours Weekly</h3>
+              <p className="text-sm text-muted-foreground">No more manual analysis—get insights in minutes instead of hours.</p>
+            </div>
+            
+            {/* Benefit 4 */}
+            <div className="space-y-3">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
+                <TrendingUp className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="font-semibold">Grow Faster</h3>
+              <p className="text-sm text-muted-foreground">Make smarter decisions that compound into real business growth.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Get Started Easy Section */}
+      <section className="py-16 md:py-24 px-4 md:px-6 bg-card">
+        <div className="max-w-4xl mx-auto">
+          <div className="space-y-8 md:space-y-12">
+            <div className="text-center space-y-4">
+              <h2 className="text-2xl md:text-3xl font-bold">Get started in 5 minutes</h2>
+              <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
+                No credit card. No complicated setup. No BS. Just connect your data and get insights.
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+              <div className="text-center">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground font-bold mb-4">1</div>
+                <h3 className="font-semibold mb-2">Sign Up</h3>
+                <p className="text-sm text-muted-foreground">Create your account in seconds</p>
+              </div>
+              
+              <div className="text-center">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground font-bold mb-4">2</div>
+                <h3 className="font-semibold mb-2">Connect Tools</h3>
+                <p className="text-sm text-muted-foreground">Link Xero, Shopify, CRM, time tracking, and more</p>
+              </div>
+              
+              <div className="text-center">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground font-bold mb-4">3</div>
+                <h3 className="font-semibold mb-2">Get Insights</h3>
+                <p className="text-sm text-muted-foreground">AI generates your priorities and action plan</p>
+              </div>
+            </div>
+
+            <div className="flex justify-center">
+              <Link href="/auth" className="w-full sm:w-auto">
+                <Button size="lg" className="gap-2 w-full sm:w-auto" data-testid="button-get-started">
+                  Get Started Free
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Pricing CTA */}
       <section className="py-16 md:py-24 px-4 md:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-6 md:space-y-8">
-          <h2 className="text-2xl md:text-3xl font-bold">Pricing built for growth</h2>
-          <p className="text-base md:text-lg text-muted-foreground">Start free. Upgrade when you're ready.</p>
+          <h2 className="text-2xl md:text-3xl font-bold">Simple, transparent pricing</h2>
+          <p className="text-base md:text-lg text-muted-foreground">Start free forever. Scale only when you're ready.</p>
           <Link href="/pricing">
             <Button size="lg" variant="outline" data-testid="button-view-pricing">
               View pricing plans
