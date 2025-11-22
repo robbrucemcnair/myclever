@@ -10,6 +10,12 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
 import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
+import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
+import zohoLogoUrl from "@assets/generated_images/zoho_crm_brand_logo_icon.png";
+import togglLogoUrl from "@assets/generated_images/toggl_track_brand_logo_icon.png";
+import harvestLogoUrl from "@assets/generated_images/harvest_time_tracking_logo_icon.png";
+import clockifyLogoUrl from "@assets/generated_images/clockify_time_tracking_logo_icon.png";
+import mondayLogoUrl from "@assets/generated_images/monday.com_brand_logo_icon.png";
 import type { IntegrationConnection } from "@shared/schema";
 
 interface IntegrationConfig {
@@ -49,8 +55,8 @@ const INTEGRATION_CATEGORIES = [
     description: "Manage customer relationships and sales data",
     integrations: [
       { provider: "hubspot", name: "HubSpot CRM", description: "CRM and sales data", icon: SiHubspot, category: "CRM & Sales" },
-      { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", icon: Zap, category: "CRM & Sales" },
-      { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", icon: Zap, category: "CRM & Sales" },
+      { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", logoImage: pipedriveLogoUrl, category: "CRM & Sales" },
+      { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", logoImage: zohoLogoUrl, category: "CRM & Sales" },
     ],
   },
   {
@@ -84,9 +90,9 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Time Tracking",
         integrations: [
-          { provider: "toggl", name: "Toggl Track", description: "Time tracking and productivity monitoring", icon: Timer, category: "Time Tracking" },
-          { provider: "harvest", name: "Harvest", description: "Time tracking and project management", icon: Clock, category: "Time Tracking" },
-          { provider: "clockify", name: "Clockify", description: "Time tracking and reports", icon: Timer, category: "Time Tracking" },
+          { provider: "toggl", name: "Toggl Track", description: "Time tracking and productivity monitoring", logoImage: togglLogoUrl, category: "Time Tracking" },
+          { provider: "harvest", name: "Harvest", description: "Time tracking and project management", logoImage: harvestLogoUrl, category: "Time Tracking" },
+          { provider: "clockify", name: "Clockify", description: "Time tracking and reports", logoImage: clockifyLogoUrl, category: "Time Tracking" },
         ],
       },
       {
@@ -94,7 +100,7 @@ const INTEGRATION_CATEGORIES = [
         integrations: [
           { provider: "asana", name: "Asana", description: "Team project management and collaboration", icon: SiAsana, category: "Project Management" },
           { provider: "trello", name: "Trello", description: "Kanban-style task and project management", icon: SiTrello, category: "Project Management" },
-          { provider: "monday", name: "Monday.com", description: "Work operating system and project tracking", icon: Clock, category: "Project Management" },
+          { provider: "monday", name: "Monday.com", description: "Work operating system and project tracking", logoImage: mondayLogoUrl, category: "Project Management" },
           { provider: "clickup", name: "ClickUp", description: "All-in-one project and productivity platform", icon: SiClickup, category: "Project Management" },
         ],
       },
