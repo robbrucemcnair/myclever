@@ -8,35 +8,47 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Building2, ShoppingCart, Briefcase, Zap, ChevronRight } from "lucide-react";
+import { Loader2, Building2, ShoppingCart, Briefcase, Zap, ChevronRight, Laptop, Users } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Workspace } from "@shared/schema";
 
 const BUSINESS_TYPES = [
   {
-    id: "agency",
-    name: "Agency",
-    description: "Digital agency, marketing agency, or service firm",
+    id: "agency_service",
+    name: "Agency & Service Business",
+    description: "Digital agency, marketing agency, consulting firm, or professional services",
     icon: Briefcase,
   },
   {
     id: "ecommerce",
-    name: "E-commerce",
-    description: "Online store or retail business",
+    name: "E-commerce & Retail",
+    description: "Online store, retail shop, or product-based business",
     icon: ShoppingCart,
   },
   {
-    id: "service",
-    name: "Service Business",
-    description: "Professional services or consulting",
-    icon: Zap,
+    id: "saas",
+    name: "SaaS & Subscription",
+    description: "Software, apps, or subscription-based business",
+    icon: Laptop,
+  },
+  {
+    id: "local",
+    name: "Local & Brick-and-Mortar",
+    description: "Restaurant, salon, fitness studio, or physical location",
+    icon: Building2,
+  },
+  {
+    id: "coaching",
+    name: "Coaching & Education",
+    description: "Online courses, coaching, training, or educational services",
+    icon: Users,
   },
   {
     id: "other",
     name: "Other",
     description: "Something else",
-    icon: Building2,
+    icon: Zap,
   },
 ];
 
@@ -163,7 +175,7 @@ export default function BusinessType() {
                 <Label className="text-lg font-semibold">What type of business are you?</Label>
                 <p className="text-sm text-muted-foreground mt-1">Select the option that best describes your business</p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {BUSINESS_TYPES.map((type) => {
                   const IconComponent = type.icon;
                   const isSelected = businessType === type.id;
