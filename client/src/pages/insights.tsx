@@ -86,13 +86,34 @@ export default function Insights() {
     }
   };
 
+  // Extract revenue impact from action title (e.g., "+$625" or "+$3,375/month")
+  const extractRevenueImpact = (title: string): { amount: string; percentage: string } | null => {
+    const match = title.match(/\+\$[\d,]+/);
+    const percMatch = title.match(/\+(\d+(?:\.\d+)?(?:%|% of goal))/);
+    if (match) {
+      return {
+        amount: match[0],
+        percentage: percMatch ? percMatch[1].replace(' of goal', '') : ''
+      };
+    }
+    return null;
+  };
+
+  // Determine action priority for sorting
+  const getActionPriority = (action: ActionItem): number => {
+    if (action.title.includes('Collect')) return 0; // Collections first (URGENT)
+    if (action.title.includes('Price') || action.title.includes('Pricing')) return 1; // Pricing second
+    return 2; // Upsells last
+  };
+
   const getFilteredInsights = (): InsightWithDetails[] => {
     if (!insights) return [];
     
     return insights
       .map((insight) => ({
         ...insight,
-        actions: insight.actions?.filter((action) => shouldShowAction(insight, action)) || [],
+        actions: (insight.actions?.filter((action) => shouldShowAction(insight, action)) || [])
+          .sort((a, b) => getActionPriority(a) - getActionPriority(b)),
       }))
       .filter((insight) => insight.actions.length > 0);
   };
