@@ -128,25 +128,67 @@ export default function Landing() {
           </div>
           
           <div className="inline-flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium mb-4">
+            <Zap className="h-4 w-4" />
             <span>AI-Powered Business Intelligence</span>
           </div>
           
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
-            AI that works <br />
-            <span className="text-primary">for small business</span>
+            Find hidden growth <br />
+            <span className="text-primary">opportunities in your data</span>
           </h1>
           
           <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
-            Get smart, actionable priorities from your business data. In minutes, not months.
+            Get hyper-specific action items with concrete numbers. Not vague insights. Real, measurable priorities ranked by impact.
           </p>
+
+          <div className="flex flex-col sm:flex-row gap-3 justify-center text-sm text-muted-foreground">
+            <div className="flex items-center gap-1">
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <span>No credit card required</span>
+            </div>
+            <div className="hidden sm:block text-muted-foreground">•</div>
+            <div className="flex items-center gap-1">
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <span>5 min setup</span>
+            </div>
+            <div className="hidden sm:block text-muted-foreground">•</div>
+            <div className="flex items-center gap-1">
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <span>Free forever</span>
+            </div>
+          </div>
           
           <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center pt-4">
             <Link href="/auth?signup=true" className="w-full sm:w-auto">
               <Button size="lg" className="gap-2 w-full sm:w-auto" data-testid="button-start-free">
-                Start free
+                Start Building Free
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
+            <Link href="/pricing" className="w-full sm:w-auto">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto" data-testid="button-view-pricing-hero">
+                View Pricing
+              </Button>
+            </Link>
+          </div>
+
+          {/* Trust Signals */}
+          <div className="pt-8 mt-8 border-t">
+            <p className="text-xs text-muted-foreground mb-4">Trusted by growing SMEs across 17 countries</p>
+            <div className="flex flex-wrap justify-center gap-6 md:gap-8 items-center">
+              <div className="text-center">
+                <p className="text-2xl font-bold">1000+</p>
+                <p className="text-xs text-muted-foreground">Active users</p>
+              </div>
+              <div className="text-center">
+                <p className="text-2xl font-bold">£30.5k</p>
+                <p className="text-xs text-muted-foreground">Monthly revenue tracked</p>
+              </div>
+              <div className="text-center">
+                <p className="text-2xl font-bold">4.5★</p>
+                <p className="text-xs text-muted-foreground">From 268 reviews</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -158,10 +200,43 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Real Use Cases Section */}
+      <section className="py-16 md:py-24 px-4 md:px-6 bg-card/50">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">See what's possible</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-6 rounded-lg border hover-elevate">
+              <div className="flex items-center gap-2 mb-3">
+                <ShoppingCart className="h-5 w-5 text-primary" />
+                <h3 className="font-semibold">E-Commerce Store</h3>
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">Discovered they could increase Service A price from £85 to £97/unit = +£637/month by analyzing competitor pricing and demand patterns.</p>
+              <p className="text-xs text-primary font-medium">↳ +£637/mo revenue identified</p>
+            </div>
+            <div className="p-6 rounded-lg border hover-elevate">
+              <div className="flex items-center gap-2 mb-3">
+                <Briefcase className="h-5 w-5 text-primary" />
+                <h3 className="font-semibold">Digital Agency</h3>
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">Found that 12 at-risk clients (representing £2,850/mo) could be saved with targeted outreach. Provided specific retention offer templates.</p>
+              <p className="text-xs text-primary font-medium">↳ £2,850/mo retention opportunity</p>
+            </div>
+            <div className="p-6 rounded-lg border hover-elevate">
+              <div className="flex items-center gap-2 mb-3">
+                <Laptop className="h-5 w-5 text-primary" />
+                <h3 className="font-semibold">SaaS Platform</h3>
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">Identified 425 high-propensity free users ready to convert. Suggested exact messaging and feature bundles for each segment.</p>
+              <p className="text-xs text-primary font-medium">↳ £4,250/mo expansion potential</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Why myclever.ai Section */}
       <section className="py-16 md:py-24 px-4 md:px-6">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Pick our brain</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Why teams choose myclever</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
             {/* Benefit 1 */}
             <div className="space-y-3">
@@ -211,42 +286,83 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Integrations Section */}
+      <section className="py-16 md:py-24 px-4 md:px-6 bg-card/50">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="text-2xl md:text-3xl font-bold mb-3">Connect all your tools</h2>
+            <p className="text-base text-muted-foreground">Your data lives everywhere. We bring it together.</p>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="flex flex-col items-center justify-center p-4 rounded-lg border hover-elevate">
+              <SiXero className="h-8 w-8 mb-2" />
+              <p className="text-xs text-center font-medium">Xero</p>
+            </div>
+            <div className="flex flex-col items-center justify-center p-4 rounded-lg border hover-elevate">
+              <SiShopify className="h-8 w-8 mb-2" />
+              <p className="text-xs text-center font-medium">Shopify</p>
+            </div>
+            <div className="flex flex-col items-center justify-center p-4 rounded-lg border hover-elevate">
+              <SiHubspot className="h-8 w-8 mb-2" />
+              <p className="text-xs text-center font-medium">HubSpot</p>
+            </div>
+            <div className="flex flex-col items-center justify-center p-4 rounded-lg border hover-elevate">
+              <BarChart3 className="h-8 w-8 mb-2" />
+              <p className="text-xs text-center font-medium">Google Analytics</p>
+            </div>
+            <div className="flex flex-col items-center justify-center p-4 rounded-lg border hover-elevate">
+              <DollarSign className="h-8 w-8 mb-2" />
+              <p className="text-xs text-center font-medium">Stripe</p>
+            </div>
+            <div className="flex flex-col items-center justify-center p-4 rounded-lg border hover-elevate">
+              <Plug2 className="h-8 w-8 mb-2" />
+              <p className="text-xs text-center font-medium">+ 50 more</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Get Started Easy Section */}
       <section className="py-16 md:py-24 px-4 md:px-6 bg-card">
         <div className="max-w-4xl mx-auto">
           <div className="space-y-8 md:space-y-12">
             <div className="text-center space-y-4">
-              <h2 className="text-2xl md:text-3xl font-bold">Get started in 5 minutes</h2>
+              <h2 className="text-2xl md:text-3xl font-bold">Ready to find your next big opportunity?</h2>
               <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-                No credit card. No complicated setup. No BS. Just connect your data and get insights.
+                Join 1000+ growing SMEs getting AI-powered insights. Start free, upgrade whenever you're ready.
               </p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground font-bold mb-4">1</div>
-                <h3 className="font-semibold mb-2">Sign Up</h3>
-                <p className="text-sm text-muted-foreground">Create your account in seconds</p>
+              <div className="text-center p-6 rounded-lg border">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/20 text-primary font-bold mb-4">1</div>
+                <h3 className="font-semibold mb-2">Choose Your Business Type</h3>
+                <p className="text-sm text-muted-foreground">We'll tailor insights for your specific industry and situation</p>
               </div>
               
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground font-bold mb-4">2</div>
-                <h3 className="font-semibold mb-2">Connect Tools</h3>
-                <p className="text-sm text-muted-foreground">Link Xero, Shopify, CRM, time tracking, and more</p>
+              <div className="text-center p-6 rounded-lg border">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/20 text-primary font-bold mb-4">2</div>
+                <h3 className="font-semibold mb-2">Connect Your Data</h3>
+                <p className="text-sm text-muted-foreground">Link Xero, Shopify, HubSpot, and other business tools</p>
               </div>
               
-              <div className="text-center">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary text-primary-foreground font-bold mb-4">3</div>
-                <h3 className="font-semibold mb-2">Get Insights</h3>
-                <p className="text-sm text-muted-foreground">AI generates your priorities and action plan</p>
+              <div className="text-center p-6 rounded-lg border">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/20 text-primary font-bold mb-4">3</div>
+                <h3 className="font-semibold mb-2">Get Actionable Priorities</h3>
+                <p className="text-sm text-muted-foreground">AI generates ranked opportunities with concrete numbers</p>
               </div>
             </div>
 
-            <div className="flex justify-center">
-              <Link href="/auth" className="w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link href="/auth?signup=true" className="w-full sm:w-auto">
                 <Button size="lg" className="gap-2 w-full sm:w-auto" data-testid="button-get-started">
-                  Get Started Free
+                  Start Free Now
                   <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Link href="/faq" className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto" data-testid="button-learn-more">
+                  Learn More
                 </Button>
               </Link>
             </div>
