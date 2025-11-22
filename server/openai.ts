@@ -303,8 +303,8 @@ Now analyze the business and return the full JSON response with hyper-specific s
         }
         
         if (subtask.title.toLowerCase().includes('price') || subtask.title.toLowerCase().includes('pricing')) {
-          const svc = input.detailedData?.services?.[actionIdx % input.detailedData?.services?.length];
-          if (svc) {
+          if (input.detailedData?.services && input.detailedData.services.length > 0) {
+            const svc = input.detailedData.services[actionIdx % input.detailedData.services.length];
             const newPrice = Math.round(svc.price * 1.15);
             const revBump = Math.round(svc.monthlyRevenue * 0.15);
             const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
