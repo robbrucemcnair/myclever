@@ -193,15 +193,46 @@ export function registerRoutes(app: Express): Server {
         .filter((i) => i.status === "connected")
         .map((i) => i.provider);
 
-      // TODO: In production, fetch real KPI data from connected integrations
-      // For now, use mock data
-      const mockKPIs = {
-        revenue: "$125,000",
-        margin: "18%",
-        overdueInvoices: 3,
-        pipelineValue: "$87,500",
-        customerCount: 142,
+      // Generate business-context aware KPI data
+      // In production, fetch real data from connected integrations (Xero, Shopify, HubSpot, etc.)
+      const generateContextualKPIs = (workspace: any) => {
+        const revenueMap: {[key: string]: string} = {
+          "under_10k": "$8,500",
+          "10-50k": "$35,000",
+          "50-100k": "$75,000",
+          "100-250k": "$175,000",
+          "250k_plus": "$500,000",
+        };
+
+        const marginByType: {[key: string]: string} = {
+          "agency_service": "22%",
+          "ecommerce_retail": "28%",
+          "consulting": "45%",
+          "saas": "65%",
+          "other": "20%",
+        };
+
+        const customerCountByRevenue: {[key: string]: number} = {
+          "under_10k": 8,
+          "10-50k": 25,
+          "50-100k": 60,
+          "100-250k": 145,
+          "250k_plus": 350,
+        };
+
+        return {
+          revenue: revenueMap[workspace.monthlyRevenue] || "$50,000",
+          margin: marginByType[workspace.businessType] || "25%",
+          overdueInvoices: workspace.businessStage === "startup" ? 5 : workspace.businessStage === "growth" ? 3 : 1,
+          pipelineValue: workspace.monthlyRevenue && workspace.monthlyRevenue !== "under_10k" ? "$125,000" : "$35,000",
+          customerCount: customerCountByRevenue[workspace.monthlyRevenue] || 50,
+          businessType: workspace.businessType,
+          teamSize: workspace.teamSize,
+          businessStage: workspace.businessStage,
+        };
       };
+
+      const mockKPIs = generateContextualKPIs(req.workspace);
 
       // Call OpenAI for analysis with business context
       const analysis = await analyzeGoal({

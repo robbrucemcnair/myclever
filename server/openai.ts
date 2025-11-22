@@ -27,6 +27,9 @@ export interface AnalysisInput {
     overdueInvoices: number;
     pipelineValue: string;
     customerCount: number;
+    businessType?: string;
+    teamSize?: string;
+    businessStage?: string;
   };
   businessContext?: {
     businessType?: string;
@@ -108,9 +111,16 @@ Current KPIs:
 - Sales Pipeline: ${input.mockKPIs.pipelineValue}
 - Customer Count: ${input.mockKPIs.customerCount}
 
+CRITICAL: For each subtask, include SPECIFIC, ACTIONABLE details that don't require further research:
+- Exact metrics or numbers (e.g., "review services with <15% margins" not just "review pricing")
+- Specific tools or data sources (e.g., "use Xero to pull invoice data")
+- Concrete success criteria (e.g., "identify 3 underperforming services with specific margins")
+- Specific timeframes (e.g., "by end of week")
+- Actual actions (not concepts) - the business owner should know exactly what to do
+
 Provide actionable insights and 3-5 prioritized actions to achieve this goal. Consider the team size and business stage when recommending effort levels.
 
-For each action, break it down into 3-5 specific, executable subtasks that the team can check off as they progress. Make subtasks concrete and measurable. Include details for each subtask explaining exactly what needs to be done, with specific metrics or numbers where relevant.`;
+For each action, break it down into 3-5 specific, executable subtasks. Each subtask must be GRANULAR and CONCRETE - the team member should never need to wonder "what exactly do I do here?" or need to research the action themselves.`;
 
   try {
     const client = getOpenAIClient();
