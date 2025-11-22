@@ -180,6 +180,7 @@ export default function Goals() {
     targetMetric: "",
     targetValue: 0,
     targetDate: "",
+    months: 6,
   });
 
   const { data: goals, isLoading } = useQuery<Goal[]>({
@@ -251,12 +252,13 @@ export default function Goals() {
       targetMetric: goal.metric,
       targetValue: goal.improvement,
       targetDate: calculateTargetDate(goal.months),
+      months: goal.months,
     });
     setCustomizing(true);
   };
 
   const handleSubmit = () => {
-    if (!newGoal.title || !newGoal.targetMetric || !newGoal.targetDate) {
+    if (!newGoal.title || !newGoal.targetMetric || !newGoal.months) {
       toast({
         title: "Missing fields",
         description: "Please fill all fields to create a goal",
@@ -264,14 +266,15 @@ export default function Goals() {
       });
       return;
     }
-    createGoalMutation.mutate(newGoal);
+    createGoalMutation.mutate({ ...newGoal, targetDate: newGoal.targetDate || calculateTargetDate(newGoal.months) });
   };
 
-  const probability = currentTemplate && newGoal.targetDate 
-    ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate, workspace) 
+  const calculatedTargetDate = newGoal.targetDate || calculateTargetDate(newGoal.months);
+  const probability = currentTemplate && calculatedTargetDate
+    ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, calculatedTargetDate, workspace) 
     : suggestedGoal?.successProbability || 0;
 
-  const isComplete = newGoal.title && newGoal.targetMetric && newGoal.targetValue > 0 && newGoal.targetDate;
+  const isComplete = newGoal.title && newGoal.targetMetric && newGoal.targetValue > 0 && newGoal.months > 0;
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -496,7 +499,7 @@ export default function Goals() {
                           variant="ghost"
                           onClick={() => {
                             setCustomizing(false);
-                            setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "" });
+                            setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
                           }}
                           data-testid="button-close-customize"
                         >
@@ -561,14 +564,9 @@ export default function Goals() {
                           <span>{currentTemplate.maxImprovement}{currentTemplate.unit}</span>
                         </div>
                         
-                        {newGoal.targetDate && (
+                        {newGoal.months && (
                           <div className="text-xs text-muted-foreground">
-                            {(() => {
-                              const today = new Date();
-                              const target = new Date(newGoal.targetDate);
-                              const monthsUntil = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24 * 30));
-                              return `${monthsUntil} month${monthsUntil !== 1 ? 's' : ''} to achieve`;
-                            })()}
+                            {newGoal.months} month{newGoal.months !== 1 ? 's' : ''} to achieve
                           </div>
                         )}
                         
@@ -583,17 +581,39 @@ export default function Goals() {
                       </div>
                     )}
 
-                    {/* Target Date */}
-                    <div className="space-y-2">
-                      <Label htmlFor="target-date">Target Date *</Label>
-                      <input
-                        id="target-date"
-                        type="date"
-                        value={newGoal.targetDate}
-                        onChange={(e) => setNewGoal({ ...newGoal, targetDate: e.target.value })}
-                        className="w-full px-3 py-2 border border-input rounded-md bg-background text-sm"
-                        data-testid="input-target-date"
+                    {/* Target Timeline Slider */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <Label>Target Timeline *</Label>
+                        <div className="text-right">
+                          <div className="text-lg font-semibold font-mono">
+                            {newGoal.months} month{newGoal.months !== 1 ? 's' : ''}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {(() => {
+                              const date = new Date();
+                              date.setMonth(date.getMonth() + newGoal.months);
+                              return date.toLocaleDateString();
+                            })()}
+                          </div>
+                        </div>
+                      </div>
+                      <Slider
+                        min={1}
+                        max={12}
+                        step={1}
+                        value={[newGoal.months]}
+                        onValueChange={(value) => setNewGoal({ ...newGoal, months: value[0] })}
+                        className="w-full"
+                        data-testid="slider-timeline"
                       />
+                      <div className="flex justify-between text-xs text-muted-foreground">
+                        <span>1 month</span>
+                        <span>12 months</span>
+                      </div>
+                      <div className="p-3 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-200">
+                        Longer timelines increase your success rate. Set a realistic deadline that gives you time to implement recommendations.
+                      </div>
                     </div>
 
                     {/* Submit Button */}
