@@ -5,7 +5,7 @@ import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
+import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export default function Landing() {
   const { user } = useAuth();

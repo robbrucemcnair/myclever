@@ -19,7 +19,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LayoutDashboard, Lightbulb, LogOut, Menu, Settings } from "lucide-react";
-import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
+import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export function AppNav() {
   const { user, logoutMutation } = useAuth();
