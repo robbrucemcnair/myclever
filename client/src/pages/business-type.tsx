@@ -8,7 +8,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Building2, ShoppingCart, Briefcase, Zap, ChevronRight, Laptop, Users, Globe } from "lucide-react";
+import { Loader2, Building2, ShoppingCart, Briefcase, Zap, ChevronRight, Laptop, Users, Globe, Input as InputIcon } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { COUNTRIES, getLocale } from "@/lib/locales";
@@ -84,13 +85,28 @@ const REVENUE_RANGES = [
   { value: "250k_plus", label: "$250k+/month" },
 ];
 
+const SECTORS = [
+  { value: "saas", label: "SaaS" },
+  { value: "digital_agency", label: "Digital Agency" },
+  { value: "ecommerce_retail", label: "E-commerce/Retail" },
+  { value: "consulting", label: "Consulting" },
+  { value: "services", label: "Services" },
+  { value: "manufacturing", label: "Manufacturing" },
+  { value: "education", label: "Education" },
+  { value: "healthcare", label: "Healthcare" },
+  { value: "finance", label: "Finance" },
+  { value: "other", label: "Other" },
+];
+
 export default function BusinessType() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const [businessName, setBusinessName] = useState<string>("");
   const [businessType, setBusinessType] = useState<string>("");
   const [businessStage, setBusinessStage] = useState<string>("");
   const [teamSize, setTeamSize] = useState<string>("");
   const [monthlyRevenue, setMonthlyRevenue] = useState<string>("");
+  const [sector, setSector] = useState<string>("");
 
   const { data: workspace, isLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
@@ -99,20 +115,24 @@ export default function BusinessType() {
   // Populate form with existing workspace data when it loads
   useEffect(() => {
     if (workspace) {
+      if (workspace.businessName) setBusinessName(workspace.businessName);
       if (workspace.businessType) setBusinessType(workspace.businessType);
       if (workspace.businessStage) setBusinessStage(workspace.businessStage);
       if (workspace.teamSize) setTeamSize(workspace.teamSize);
       if (workspace.monthlyRevenue) setMonthlyRevenue(workspace.monthlyRevenue);
+      if ((workspace as any).industry) setSector((workspace as any).industry);
     }
   }, [workspace]);
 
   const updateQualificationsMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("PATCH", "/api/workspace", {
+        businessName,
         businessType,
         businessStage,
         teamSize,
         monthlyRevenue,
+        industry: sector,
       });
       return await res.json();
     },
@@ -133,7 +153,7 @@ export default function BusinessType() {
     },
   });
 
-  const isComplete = businessType && businessStage && teamSize && monthlyRevenue;
+  const isComplete = businessName && businessType && businessStage && teamSize && monthlyRevenue && sector;
 
   const handleSubmit = () => {
     if (!isComplete) {
@@ -181,6 +201,39 @@ export default function BusinessType() {
 
         <section className="max-w-3xl mx-auto p-4 md:p-8 py-12 md:py-16">
           <div className="space-y-8">
+            {/* Business Name */}
+            <div className="space-y-3">
+              <Label htmlFor="business-name" className="text-base font-semibold">
+                What's your business name?
+              </Label>
+              <Input
+                id="business-name"
+                placeholder="e.g., Acme Corp, Smith Creative, etc."
+                value={businessName}
+                onChange={(e) => setBusinessName(e.target.value)}
+                data-testid="input-business-name"
+              />
+            </div>
+
+            {/* Sector */}
+            <div className="space-y-3">
+              <Label htmlFor="sector" className="text-base font-semibold">
+                What sector is your business in?
+              </Label>
+              <Select value={sector} onValueChange={setSector}>
+                <SelectTrigger id="sector" data-testid="select-sector">
+                  <SelectValue placeholder="Select your sector" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SECTORS.map((s) => (
+                    <SelectItem key={s.value} value={s.value}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             {/* Business Type - Card Selection */}
             <div className="space-y-4">
               <div>

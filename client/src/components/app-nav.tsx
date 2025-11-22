@@ -27,7 +27,7 @@ export function AppNav() {
 
   const navItems = [
     { href: "/app", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/app/settings", label: "Settings", icon: Settings },
+    { href: "/app/settings", label: "Profile", icon: Settings },
   ];
 
   const isActive = (href: string) => {
