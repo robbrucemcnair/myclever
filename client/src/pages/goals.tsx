@@ -164,12 +164,31 @@ const GOAL_TEMPLATES: Record<string, Record<string, GoalTemplate>> = {
   },
 };
 
-const getSuccessProbability = (improvement: number, maxImprovement: number) => {
+const getSuccessProbability = (improvement: number, maxImprovement: number, targetDate: string) => {
+  // Calculate days until target
+  const today = new Date();
+  const target = new Date(targetDate);
+  const daysUntil = Math.max(1, Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
+  const monthsUntil = Math.max(1, Math.ceil(daysUntil / 30));
+  
+  // Base probability from improvement size
   const percentage = (improvement / maxImprovement) * 100;
-  if (percentage <= 25) return 90;
-  if (percentage <= 50) return 70;
-  if (percentage <= 75) return 45;
-  return 25;
+  let baseProbability = 90;
+  if (percentage > 25) baseProbability = 70;
+  if (percentage > 50) baseProbability = 45;
+  if (percentage > 75) baseProbability = 25;
+  
+  // Time factor: more time = higher success probability
+  let timeFactor = 1;
+  if (monthsUntil >= 12) timeFactor = 1.3; // 12+ months: +30%
+  else if (monthsUntil >= 9) timeFactor = 1.2; // 9-12 months: +20%
+  else if (monthsUntil >= 6) timeFactor = 1.1; // 6-9 months: +10%
+  else if (monthsUntil >= 3) timeFactor = 1.0; // 3-6 months: baseline
+  else if (monthsUntil >= 1) timeFactor = 0.7; // 1-3 months: -30%
+  else timeFactor = 0.4; // Less than 1 month: -60%
+  
+  const finalProbability = Math.min(95, Math.max(5, Math.round(baseProbability * timeFactor)));
+  return finalProbability;
 };
 
 const getProbabilityColor = (probability: number) => {
@@ -276,7 +295,7 @@ export default function Goals() {
     createGoalMutation.mutate(newGoal);
   };
 
-  const probability = currentTemplate ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement) : 0;
+  const probability = currentTemplate && newGoal.targetDate ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate) : 0;
   const isComplete = newGoal.title && newGoal.targetMetric && newGoal.targetValue > 0 && newGoal.targetDate;
 
   const getStatusColor = (status: string) => {
@@ -384,6 +403,18 @@ export default function Goals() {
                         className="w-full"
                         data-testid="slider-improvement"
                       />
+                      <div className="text-xs text-muted-foreground mt-1">
+                        {newGoal.targetDate && (
+                          <span>
+                            {(() => {
+                              const today = new Date();
+                              const target = new Date(newGoal.targetDate);
+                              const monthsUntil = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24 * 30));
+                              return `${monthsUntil} month${monthsUntil !== 1 ? 's' : ''} to achieve`;
+                            })()}
+                          </span>
+                        )}
+                      </div>
                       <div className="flex justify-between text-xs text-muted-foreground">
                         <span>{currentTemplate.minImprovement}{currentTemplate.unit}</span>
                         <span>{currentTemplate.maxImprovement}{currentTemplate.unit}</span>
