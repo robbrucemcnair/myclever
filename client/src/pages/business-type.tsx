@@ -8,9 +8,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Building2, ShoppingCart, Briefcase, Zap, ChevronRight, Laptop, Users } from "lucide-react";
+import { Loader2, Building2, ShoppingCart, Briefcase, Zap, ChevronRight, Laptop, Users, Globe } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { COUNTRIES, getLocale } from "@/lib/locales";
 import type { Workspace } from "@shared/schema";
 
 const BUSINESS_TYPES = [
@@ -86,10 +87,12 @@ const REVENUE_RANGES = [
 export default function BusinessType() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const [country, setCountry] = useState<string>("");
   const [businessType, setBusinessType] = useState<string>("");
   const [businessStage, setBusinessStage] = useState<string>("");
   const [teamSize, setTeamSize] = useState<string>("");
   const [monthlyRevenue, setMonthlyRevenue] = useState<string>("");
+  const locale = getLocale(country);
 
   const { data: workspace, isLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
@@ -98,6 +101,7 @@ export default function BusinessType() {
   // Populate form with existing workspace data when it loads
   useEffect(() => {
     if (workspace) {
+      if (workspace.country) setCountry(workspace.country);
       if (workspace.businessType) setBusinessType(workspace.businessType);
       if (workspace.businessStage) setBusinessStage(workspace.businessStage);
       if (workspace.teamSize) setTeamSize(workspace.teamSize);
@@ -108,6 +112,7 @@ export default function BusinessType() {
   const updateQualificationsMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("PATCH", "/api/workspace", {
+        country,
         businessType,
         businessStage,
         teamSize,
@@ -132,7 +137,7 @@ export default function BusinessType() {
     },
   });
 
-  const isComplete = businessType && businessStage && teamSize && monthlyRevenue;
+  const isComplete = country && businessType && businessStage && teamSize && monthlyRevenue;
 
   const handleSubmit = () => {
     if (!isComplete) {
@@ -177,6 +182,25 @@ export default function BusinessType() {
 
         <section className="max-w-3xl mx-auto p-4 md:p-8 py-12 md:py-16">
           <div className="space-y-8">
+            {/* Country Selection */}
+            <div className="space-y-3">
+              <Label htmlFor="country" className="text-base font-semibold">
+                Where are you based?
+              </Label>
+              <Select value={country} onValueChange={setCountry}>
+                <SelectTrigger id="country" data-testid="select-country">
+                  <SelectValue placeholder="Select your country..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {COUNTRIES.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>
+                      {c.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             {/* Business Type - Card Selection */}
             <div className="space-y-4">
               <div>
@@ -262,7 +286,7 @@ export default function BusinessType() {
                   <SelectValue placeholder="Select revenue range..." />
                 </SelectTrigger>
                 <SelectContent>
-                  {REVENUE_RANGES.map((range) => (
+                  {locale.revenueRanges.map((range) => (
                     <SelectItem key={range.value} value={range.value}>
                       {range.label}
                     </SelectItem>
@@ -306,7 +330,7 @@ export default function BusinessType() {
             {/* Progress Indicator */}
             <div className="pt-4 flex items-center justify-center gap-2">
               <div className="text-sm text-muted-foreground">
-                {[businessType, businessStage, teamSize, monthlyRevenue].filter(Boolean).length} of 4 fields completed
+                {[country, businessType, businessStage, teamSize, monthlyRevenue].filter(Boolean).length} of 5 fields completed
               </div>
             </div>
           </div>
