@@ -7,6 +7,9 @@ import {
   integrationConnections,
   insights,
   actionItems,
+  services,
+  invoices,
+  customers,
   type User,
   type InsertUser,
   type Workspace,
@@ -21,6 +24,12 @@ import {
   type InsertInsight,
   type ActionItem,
   type InsertActionItem,
+  type Service,
+  type InsertService,
+  type Invoice,
+  type InsertInvoice,
+  type Customer,
+  type InsertCustomer,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -67,6 +76,22 @@ export interface IStorage {
   getInsightActions(insightId: number): Promise<ActionItem[]>;
   createActionItem(action: InsertActionItem): Promise<ActionItem>;
   updateActionItem(id: number, data: Partial<ActionItem>): Promise<ActionItem>;
+
+  // Service/Product methods
+  getWorkspaceServices(workspaceId: number): Promise<Service[]>;
+  createService(service: InsertService): Promise<Service>;
+
+  // Invoice methods
+  getWorkspaceInvoices(workspaceId: number): Promise<Invoice[]>;
+  getOverdueInvoices(workspaceId: number): Promise<Invoice[]>;
+  createInvoice(invoice: InsertInvoice): Promise<Invoice>;
+
+  // Customer methods
+  getWorkspaceCustomers(workspaceId: number): Promise<Customer[]>;
+  createCustomer(customer: InsertCustomer): Promise<Customer>;
+  
+  // Seed data
+  seedWorkspaceData(workspaceId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -278,6 +303,186 @@ export class DatabaseStorage implements IStorage {
       .where(eq(actionItems.id, id))
       .returning();
     return action;
+  }
+
+  // Service methods
+  async getWorkspaceServices(workspaceId: number): Promise<Service[]> {
+    return await db
+      .select()
+      .from(services)
+      .where(eq(services.workspaceId, workspaceId));
+  }
+
+  async createService(insertService: InsertService): Promise<Service> {
+    const [service] = await db
+      .insert(services)
+      .values(insertService)
+      .returning();
+    return service;
+  }
+
+  // Invoice methods
+  async getWorkspaceInvoices(workspaceId: number): Promise<Invoice[]> {
+    return await db
+      .select()
+      .from(invoices)
+      .where(eq(invoices.workspaceId, workspaceId));
+  }
+
+  async getOverdueInvoices(workspaceId: number): Promise<Invoice[]> {
+    const now = new Date();
+    return await db
+      .select()
+      .from(invoices)
+      .where(
+        and(
+          eq(invoices.workspaceId, workspaceId),
+          eq(invoices.status, "outstanding"),
+          and(
+            sql`${invoices.dueDate} < ${now}`,
+          )
+        )
+      );
+  }
+
+  async createInvoice(insertInvoice: InsertInvoice): Promise<Invoice> {
+    const [invoice] = await db
+      .insert(invoices)
+      .values(insertInvoice)
+      .returning();
+    return invoice;
+  }
+
+  // Customer methods
+  async getWorkspaceCustomers(workspaceId: number): Promise<Customer[]> {
+    return await db
+      .select()
+      .from(customers)
+      .where(eq(customers.workspaceId, workspaceId));
+  }
+
+  async createCustomer(insertCustomer: InsertCustomer): Promise<Customer> {
+    const [customer] = await db
+      .insert(customers)
+      .values(insertCustomer)
+      .returning();
+    return customer;
+  }
+
+  // Seed realistic mock data for workspace
+  async seedWorkspaceData(workspaceId: number): Promise<void> {
+    // Create services with varying profitability
+    const svc1 = await this.createService({
+      workspaceId,
+      name: "Premium Strategy Consulting",
+      description: "High-touch strategic planning",
+      price: 250,
+      costPerUnit: 75,
+      monthlyRevenue: 22500,
+      unitsSold: 90,
+    });
+
+    const svc2 = await this.createService({
+      workspaceId,
+      name: "Web Development",
+      description: "Custom web solutions",
+      price: 150,
+      costPerUnit: 120,
+      monthlyRevenue: 8400,
+      unitsSold: 56,
+    });
+
+    const svc3 = await this.createService({
+      workspaceId,
+      name: "Social Media Management",
+      description: "Monthly social media management",
+      price: 80,
+      costPerUnit: 65,
+      monthlyRevenue: 4800,
+      unitsSold: 60,
+    });
+
+    // Create invoices with mixed statuses
+    const now = new Date();
+    const pastDate = new Date(now.getTime() - 45 * 24 * 60 * 60 * 1000); // 45 days ago
+    const futureDate = new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000); // 15 days from now
+
+    await this.createInvoice({
+      workspaceId,
+      invoiceNumber: "INV-001",
+      customerName: "Acme Corp",
+      amount: 7500,
+      issueDate: pastDate,
+      dueDate: new Date(pastDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      status: "overdue",
+    });
+
+    await this.createInvoice({
+      workspaceId,
+      invoiceNumber: "INV-002",
+      customerName: "TechStart Inc",
+      amount: 5250,
+      issueDate: new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000),
+      dueDate: new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000),
+      status: "outstanding",
+    });
+
+    await this.createInvoice({
+      workspaceId,
+      invoiceNumber: "INV-003",
+      customerName: "Growth Labs",
+      amount: 3500,
+      issueDate: now,
+      dueDate: futureDate,
+      status: "outstanding",
+    });
+
+    await this.createInvoice({
+      workspaceId,
+      invoiceNumber: "INV-004",
+      customerName: "Digital Agency Co",
+      amount: 8900,
+      issueDate: new Date(now.getTime() - 35 * 24 * 60 * 60 * 1000),
+      dueDate: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
+      status: "paid",
+    });
+
+    // Create customers with varying lifetime value
+    await this.createCustomer({
+      workspaceId,
+      name: "Acme Corp",
+      monthlySpend: 2500,
+      acquisitionCost: 800,
+      monthsAsCustomer: 18,
+      status: "active",
+    });
+
+    await this.createCustomer({
+      workspaceId,
+      name: "TechStart Inc",
+      monthlySpend: 1750,
+      acquisitionCost: 500,
+      monthsAsCustomer: 8,
+      status: "active",
+    });
+
+    await this.createCustomer({
+      workspaceId,
+      name: "Growth Labs",
+      monthlySpend: 950,
+      acquisitionCost: 1200,
+      monthsAsCustomer: 3,
+      status: "active",
+    });
+
+    await this.createCustomer({
+      workspaceId,
+      name: "Legacy Client",
+      monthlySpend: 0,
+      acquisitionCost: 300,
+      monthsAsCustomer: 24,
+      status: "churned",
+    });
   }
 }
 
