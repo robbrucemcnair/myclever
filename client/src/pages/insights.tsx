@@ -125,7 +125,7 @@ export default function Insights() {
       await apiRequest("PATCH", `/api/actions/${actionId}`, { subtasks, status });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
+      // Don't invalidate - optimistic update already applied
     },
   });
 
@@ -455,7 +455,6 @@ export default function Insights() {
                                       <button
                                         type="button"
                                         onClick={() => handleSubtaskToggle(action, subtask.id)}
-                                        disabled={updateActionMutation.isPending}
                                         className="mt-1 flex-shrink-0 focus:outline-none"
                                         data-testid={`checkbox-subtask-${subtask.id}`}
                                       >
