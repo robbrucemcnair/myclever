@@ -299,6 +299,28 @@ export default function Goals() {
             </CardContent>
           </Card>
         )}
+
+        {/* Next Steps CTA */}
+        {goals && goals.length > 0 && (
+          <Card className="border-primary/20 bg-primary/5 mt-8">
+            <CardContent className="pt-8 pb-8">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                  <h3 className="text-xl font-semibold mb-2">Ready for AI insights?</h3>
+                  <p className="text-muted-foreground">
+                    You've set up your goals. Now let's analyze your data and get personalized recommendations to help you achieve them.
+                  </p>
+                </div>
+                <Link href="/app/insights" className="md:flex-shrink-0">
+                  <Button size="lg" className="w-full md:w-auto" data-testid="button-go-to-insights">
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Get AI Insights
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </main>
     </>
   );
