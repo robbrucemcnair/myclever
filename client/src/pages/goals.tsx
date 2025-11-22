@@ -5,9 +5,9 @@ import OnboardingProgress from "@/components/onboarding-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Slider } from "@/components/ui/slider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Dialog,
   DialogContent,
@@ -16,21 +16,178 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Loader2, Plus, Target, TrendingUp, Calendar, Sparkles } from "lucide-react";
+import { Loader2, Plus, Target, TrendingUp, Calendar, Sparkles, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { Goal } from "@shared/schema";
+import type { Goal, Workspace } from "@shared/schema";
+
+interface GoalTemplate {
+  metric: string;
+  minImprovement: number;
+  maxImprovement: number;
+  defaultImprovement: number;
+  unit: string;
+  description: string;
+}
+
+const GOAL_TEMPLATES: Record<string, Record<string, GoalTemplate>> = {
+  agency_service: {
+    revenue_growth: {
+      metric: "Revenue",
+      minImprovement: 5,
+      maxImprovement: 100,
+      defaultImprovement: 20,
+      unit: "%",
+      description: "Increase total revenue",
+    },
+    profitability: {
+      metric: "Profit Margin",
+      minImprovement: 2,
+      maxImprovement: 30,
+      defaultImprovement: 10,
+      unit: "%",
+      description: "Increase profit margin percentage",
+    },
+    efficiency: {
+      metric: "Utilization Rate",
+      minImprovement: 5,
+      maxImprovement: 50,
+      defaultImprovement: 15,
+      unit: "%",
+      description: "Increase team utilization",
+    },
+  },
+  ecommerce: {
+    revenue_growth: {
+      metric: "Revenue",
+      minImprovement: 10,
+      maxImprovement: 200,
+      defaultImprovement: 30,
+      unit: "%",
+      description: "Increase total revenue",
+    },
+    profitability: {
+      metric: "AOV",
+      minImprovement: 5,
+      maxImprovement: 50,
+      defaultImprovement: 15,
+      unit: "%",
+      description: "Increase average order value",
+    },
+    efficiency: {
+      metric: "Conversion Rate",
+      minImprovement: 0.5,
+      maxImprovement: 5,
+      defaultImprovement: 1.5,
+      unit: "%",
+      description: "Improve conversion rate",
+    },
+  },
+  saas: {
+    revenue_growth: {
+      metric: "MRR",
+      minImprovement: 5,
+      maxImprovement: 150,
+      defaultImprovement: 25,
+      unit: "%",
+      description: "Increase monthly recurring revenue",
+    },
+    profitability: {
+      metric: "CAC Payback",
+      minImprovement: 1,
+      maxImprovement: 12,
+      defaultImprovement: 3,
+      unit: "months",
+      description: "Reduce customer acquisition cost payback period",
+    },
+    efficiency: {
+      metric: "Churn Rate",
+      minImprovement: 0.5,
+      maxImprovement: 5,
+      defaultImprovement: 1,
+      unit: "%",
+      description: "Reduce monthly churn rate",
+    },
+  },
+  local: {
+    revenue_growth: {
+      metric: "Revenue",
+      minImprovement: 10,
+      maxImprovement: 100,
+      defaultImprovement: 20,
+      unit: "%",
+      description: "Increase total revenue",
+    },
+    profitability: {
+      metric: "Profit Margin",
+      minImprovement: 3,
+      maxImprovement: 25,
+      defaultImprovement: 10,
+      unit: "%",
+      description: "Improve profit margins",
+    },
+    efficiency: {
+      metric: "Customer Base",
+      minImprovement: 5,
+      maxImprovement: 100,
+      defaultImprovement: 20,
+      unit: "%",
+      description: "Grow customer base",
+    },
+  },
+  coaching: {
+    revenue_growth: {
+      metric: "Revenue",
+      minImprovement: 10,
+      maxImprovement: 200,
+      defaultImprovement: 50,
+      unit: "%",
+      description: "Increase total revenue",
+    },
+    profitability: {
+      metric: "Course Sales",
+      minImprovement: 5,
+      maxImprovement: 100,
+      defaultImprovement: 25,
+      unit: "%",
+      description: "Increase course/coaching sales",
+    },
+    efficiency: {
+      metric: "Student Retention",
+      minImprovement: 5,
+      maxImprovement: 50,
+      defaultImprovement: 15,
+      unit: "%",
+      description: "Improve student retention rate",
+    },
+  },
+};
+
+const getSuccessProbability = (improvement: number, maxImprovement: number) => {
+  const percentage = (improvement / maxImprovement) * 100;
+  if (percentage <= 25) return 90;
+  if (percentage <= 50) return 70;
+  if (percentage <= 75) return 45;
+  return 25;
+};
+
+const getProbabilityColor = (probability: number) => {
+  if (probability >= 80) return "text-green-600 dark:text-green-400";
+  if (probability >= 60) return "text-yellow-600 dark:text-yellow-400";
+  if (probability >= 40) return "text-orange-600 dark:text-orange-400";
+  return "text-red-600 dark:text-red-400";
+};
 
 export default function Goals() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedGoalId, setSelectedGoalId] = useState<number | null>(null);
+  
   const [newGoal, setNewGoal] = useState({
     title: "",
-    description: "",
     targetMetric: "",
-    targetValue: "",
+    targetValue: 0,
     targetDate: "",
   });
 
@@ -38,11 +195,17 @@ export default function Goals() {
     queryKey: ["/api/goals"],
   });
 
+  const { data: workspace } = useQuery<Workspace>({
+    queryKey: ["/api/workspace"],
+  });
+
   const createGoalMutation = useMutation({
     mutationFn: async (data: typeof newGoal) => {
       const res = await apiRequest("POST", "/api/goals", {
         ...data,
+        targetValue: `${data.targetValue}%`,
         targetDate: data.targetDate ? new Date(data.targetDate).toISOString() : null,
+        description: `Target: Increase ${data.targetMetric} by ${data.targetValue}%`,
       });
       return await res.json();
     },
@@ -50,7 +213,7 @@ export default function Goals() {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
       setIsDialogOpen(false);
-      setNewGoal({ title: "", description: "", targetMetric: "", targetValue: "", targetDate: "" });
+      setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "" });
       toast({
         title: "Goal created",
         description: "Your new goal has been created successfully.",
@@ -84,10 +247,37 @@ export default function Goals() {
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const businessType = workspace?.businessType || "other";
+  const primaryGoal = workspace?.primaryGoal || "revenue_growth";
+  const templates = GOAL_TEMPLATES[businessType] || {};
+  const currentTemplate = templates[primaryGoal];
+  
+  const handleQuickSelect = (metric: string) => {
+    const template = templates[primaryGoal];
+    if (template && template.metric === metric) {
+      setNewGoal({
+        ...newGoal,
+        targetMetric: metric,
+        targetValue: template.defaultImprovement,
+        title: `${metric} Goal`,
+      });
+    }
+  };
+
+  const handleSubmit = () => {
+    if (!newGoal.title || !newGoal.targetMetric || !newGoal.targetDate) {
+      toast({
+        title: "Missing fields",
+        description: "Please fill all fields to create a goal",
+        variant: "destructive",
+      });
+      return;
+    }
     createGoalMutation.mutate(newGoal);
   };
+
+  const probability = currentTemplate ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement) : 0;
+  const isComplete = newGoal.title && newGoal.targetMetric && newGoal.targetValue > 0 && newGoal.targetDate;
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -108,7 +298,7 @@ export default function Goals() {
             <div>
               <h1 className="text-3xl md:text-4xl font-bold">Add Your Goal</h1>
               <p className="text-sm md:text-base text-muted-foreground mt-3">
-                Define clear, measurable business goals to get personalized AI-powered insights and recommendations. Tell us what you want to achieve, and we'll break it down into actionable tasks.
+                Define clear, measurable business goals to get personalized AI-powered insights and recommendations.
               </p>
             </div>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -118,69 +308,118 @@ export default function Goals() {
                   Add Goal
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="max-w-lg">
                 <DialogHeader>
                   <DialogTitle>Create New Goal</DialogTitle>
                   <DialogDescription>
-                    Set a clear, measurable business goal to get AI-powered insights
+                    Personalized for your {businessType.replace(/_/g, " ")} business
                   </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="new-title">Goal Title *</Label>
-                    <Input
-                      id="new-title"
-                      data-testid="input-new-goal-title"
-                      value={newGoal.title}
-                      onChange={(e) => setNewGoal({ ...newGoal, title: e.target.value })}
-                      placeholder="e.g., Increase profit by 15% by Q2"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="new-description">Description</Label>
-                    <Textarea
-                      id="new-description"
-                      data-testid="input-new-goal-description"
-                      value={newGoal.description}
-                      onChange={(e) => setNewGoal({ ...newGoal, description: e.target.value })}
-                      placeholder="Describe your goal in detail..."
-                      rows={3}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-6 mt-4">
+                  {/* Quick Suggestions */}
+                  {Object.entries(templates).length > 0 && (
                     <div className="space-y-2">
-                      <Label htmlFor="new-metric">Target Metric</Label>
-                      <Input
-                        id="new-metric"
-                        data-testid="input-new-target-metric"
-                        value={newGoal.targetMetric}
-                        onChange={(e) => setNewGoal({ ...newGoal, targetMetric: e.target.value })}
-                        placeholder="e.g., profit"
-                      />
+                      <Label className="text-sm font-semibold">Suggested Goals</Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {Object.values(templates).map((template) => (
+                          <Button
+                            key={template.metric}
+                            variant={newGoal.targetMetric === template.metric ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => handleQuickSelect(template.metric)}
+                            className="text-xs"
+                            data-testid={`button-quick-goal-${template.metric}`}
+                          >
+                            {template.metric}
+                          </Button>
+                        ))}
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="new-value">Target Value</Label>
-                      <Input
-                        id="new-value"
-                        data-testid="input-new-target-value"
-                        value={newGoal.targetValue}
-                        onChange={(e) => setNewGoal({ ...newGoal, targetValue: e.target.value })}
-                        placeholder="e.g., 15%"
-                      />
-                    </div>
-                  </div>
+                  )}
+
+                  {/* Target Metric Select */}
                   <div className="space-y-2">
-                    <Label htmlFor="new-date">Target Date</Label>
-                    <Input
-                      id="new-date"
-                      data-testid="input-new-target-date"
+                    <Label htmlFor="metric-select">Target Metric</Label>
+                    <Select value={newGoal.targetMetric} onValueChange={(value) => {
+                      const template = Object.values(templates).find(t => t.metric === value);
+                      setNewGoal({
+                        ...newGoal,
+                        targetMetric: value,
+                        targetValue: template?.defaultImprovement || 0,
+                      });
+                    }}>
+                      <SelectTrigger id="metric-select" data-testid="select-metric">
+                        <SelectValue placeholder="Select metric..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {Object.values(templates).map((template) => (
+                          <SelectItem key={template.metric} value={template.metric}>
+                            {template.metric} - {template.description}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Improvement Slider */}
+                  {currentTemplate && (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <Label>Target Improvement</Label>
+                        <div className="text-right">
+                          <div className="text-lg font-semibold font-mono">
+                            {newGoal.targetValue.toFixed(1)}{currentTemplate.unit}
+                          </div>
+                          <div className={`text-sm font-medium ${getProbabilityColor(probability)}`}>
+                            {probability}% likely
+                          </div>
+                        </div>
+                      </div>
+                      <Slider
+                        min={[currentTemplate.minImprovement]}
+                        max={[currentTemplate.maxImprovement]}
+                        step={[0.5]}
+                        value={[newGoal.targetValue]}
+                        onValueChange={(value) => setNewGoal({ ...newGoal, targetValue: value[0] })}
+                        className="w-full"
+                        data-testid="slider-improvement"
+                      />
+                      <div className="flex justify-between text-xs text-muted-foreground">
+                        <span>{currentTemplate.minImprovement}{currentTemplate.unit}</span>
+                        <span>{currentTemplate.maxImprovement}{currentTemplate.unit}</span>
+                      </div>
+                      
+                      {probability < 50 && (
+                        <div className="flex gap-2 p-2 bg-yellow-500/10 rounded-md">
+                          <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-500 flex-shrink-0 mt-0.5" />
+                          <p className="text-xs text-yellow-700 dark:text-yellow-600">
+                            This target is ambitious. Consider starting smaller for a higher success rate.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Target Date */}
+                  <div className="space-y-2">
+                    <Label htmlFor="target-date">Target Date *</Label>
+                    <input
+                      id="target-date"
                       type="date"
                       value={newGoal.targetDate}
                       onChange={(e) => setNewGoal({ ...newGoal, targetDate: e.target.value })}
+                      className="w-full px-3 py-2 border border-input rounded-md bg-background text-sm"
+                      data-testid="input-target-date"
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={createGoalMutation.isPending} data-testid="button-submit-goal">
+
+                  {/* Submit Button */}
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={createGoalMutation.isPending || !isComplete}
+                    className="w-full"
+                    data-testid="button-submit-goal"
+                  >
                     {createGoalMutation.isPending ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -190,7 +429,7 @@ export default function Goals() {
                       "Create Goal"
                     )}
                   </Button>
-                </form>
+                </div>
               </DialogContent>
             </Dialog>
           </div>
@@ -300,7 +539,6 @@ export default function Goals() {
           </Card>
         )}
 
-        {/* Next Steps CTA */}
         {goals && goals.length > 0 && (
           <Card className="border-primary/20 bg-primary/5 mt-8">
             <CardContent className="pt-8 pb-8">
