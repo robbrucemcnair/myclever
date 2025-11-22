@@ -32,6 +32,11 @@ export default function Landing() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-2">
+            <Link href="/">
+              <Button variant="ghost" size="sm" data-testid="button-admin-link">
+                Admin
+              </Button>
+            </Link>
             <Link href="/auth">
               <Button variant="outline" size="sm" data-testid="button-login-nav">
                 Log In
@@ -56,6 +61,12 @@ export default function Landing() {
                 <h2 className="text-lg font-semibold">Menu</h2>
               </SheetHeader>
               <nav className="flex flex-col gap-2">
+                <Link href="/" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-admin">
+                    Admin Dashboard
+                  </Button>
+                </Link>
+                <div className="border-t my-1"></div>
                 <Link href="/pricing" onClick={() => setMenuOpen(false)}>
                   <Button variant="ghost" className="w-full justify-start" data-testid="link-pricing">
                     Pricing

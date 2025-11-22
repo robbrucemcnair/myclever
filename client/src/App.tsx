@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/lib/theme-provider";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 import NotFound from "@/pages/not-found";
+import AdminLogin from "@/pages/admin-login";
 import Landing from "@/pages/landing";
 import Pricing from "@/pages/pricing";
 import FAQ from "@/pages/faq";
@@ -28,7 +29,8 @@ import AdminDashboard from "@/pages/admin";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Landing} />
+      <Route path="/" component={AdminLogin} />
+      <Route path="/home" component={Landing} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/faq" component={FAQ} />
       <Route path="/contact" component={Contact} />
