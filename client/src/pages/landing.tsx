@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, ThumbsUp, Clock, AlertCircle, Menu, Lightbulb, CheckCircle2, Timer } from "lucide-react";
+import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, ThumbsUp, Clock, AlertCircle, Menu, Lightbulb, CheckCircle2, Timer, Link2 } from "lucide-react";
 import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
@@ -151,7 +151,7 @@ export default function Landing() {
       <section className="py-16 md:py-24 px-4 md:px-6">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Why myclever.ai?</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
             {/* Benefit 1 */}
             <div className="space-y-3">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
@@ -180,6 +180,15 @@ export default function Landing() {
             </div>
             
             {/* Benefit 4 */}
+            <div className="space-y-3">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
+                <Link2 className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="font-semibold">No Siloed Data</h3>
+              <p className="text-sm text-muted-foreground">Most tools have AI. We use all your data together for insights that actually matter.</p>
+            </div>
+            
+            {/* Benefit 5 */}
             <div className="space-y-3">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
                 <TrendingUp className="h-6 w-6 text-primary" />
