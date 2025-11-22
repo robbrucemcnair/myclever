@@ -159,6 +159,8 @@ export default function BusinessType() {
     );
   }
 
+  const t = locale.translations;
+
   return (
     <>
       <AppNav />
@@ -171,9 +173,9 @@ export default function BusinessType() {
                 <Building2 className="h-8 w-8 text-primary" />
               </div>
               <div className="space-y-2">
-                <h1 className="text-3xl md:text-4xl font-bold">Tell us about your business</h1>
+                <h1 className="text-3xl md:text-4xl font-bold">{t.tellUsAboutBusiness}</h1>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  Help us personalize your AI insights with better context about your business
+                  {t.helpPersonalise}
                 </p>
               </div>
             </div>
@@ -185,11 +187,11 @@ export default function BusinessType() {
             {/* Country Selection */}
             <div className="space-y-3">
               <Label htmlFor="country" className="text-base font-semibold">
-                Where are you based?
+                {t.whereAreYouBased}
               </Label>
               <Select value={country} onValueChange={setCountry}>
                 <SelectTrigger id="country" data-testid="select-country">
-                  <SelectValue placeholder="Select your country..." />
+                  <SelectValue placeholder={t.selectYourCountry} />
                 </SelectTrigger>
                 <SelectContent>
                   {COUNTRIES.map((c) => (
@@ -204,8 +206,8 @@ export default function BusinessType() {
             {/* Business Type - Card Selection */}
             <div className="space-y-4">
               <div>
-                <Label className="text-lg font-semibold">What type of business are you?</Label>
-                <p className="text-sm text-muted-foreground mt-1">Select the option that best describes your business</p>
+                <Label className="text-lg font-semibold">{t.whatTypeOfBusiness}</Label>
+                <p className="text-sm text-muted-foreground mt-1">{t.selectBusinessType}</p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {BUSINESS_TYPES.map((type) => {
@@ -241,11 +243,11 @@ export default function BusinessType() {
             {/* Business Stage */}
             <div className="space-y-3">
               <Label htmlFor="business-stage" className="text-base font-semibold">
-                What stage is your business in?
+                {t.whatStageIsYourBusiness}
               </Label>
               <Select value={businessStage} onValueChange={setBusinessStage}>
                 <SelectTrigger id="business-stage" data-testid="select-business-stage">
-                  <SelectValue placeholder="Select business stage..." />
+                  <SelectValue placeholder={t.selectBusinessStage} />
                 </SelectTrigger>
                 <SelectContent>
                   {BUSINESS_STAGES.map((stage) => (
@@ -260,11 +262,11 @@ export default function BusinessType() {
             {/* Team Size */}
             <div className="space-y-3">
               <Label htmlFor="team-size" className="text-base font-semibold">
-                How many people are on your team?
+                {t.howManyPeople}
               </Label>
               <Select value={teamSize} onValueChange={setTeamSize}>
                 <SelectTrigger id="team-size" data-testid="select-team-size">
-                  <SelectValue placeholder="Select team size..." />
+                  <SelectValue placeholder={t.selectTeamSize} />
                 </SelectTrigger>
                 <SelectContent>
                   {TEAM_SIZES.map((size) => (
@@ -279,11 +281,11 @@ export default function BusinessType() {
             {/* Monthly Revenue */}
             <div className="space-y-3">
               <Label htmlFor="monthly-revenue" className="text-base font-semibold">
-                What's your monthly revenue range?
+                {t.monthlyRevenueRange}
               </Label>
               <Select value={monthlyRevenue} onValueChange={setMonthlyRevenue}>
                 <SelectTrigger id="monthly-revenue" data-testid="select-monthly-revenue">
-                  <SelectValue placeholder="Select revenue range..." />
+                  <SelectValue placeholder={t.selectRevenueRange} />
                 </SelectTrigger>
                 <SelectContent>
                   {locale.revenueRanges.map((range) => (
@@ -304,7 +306,7 @@ export default function BusinessType() {
                 className="gap-2"
                 data-testid="button-back-connections"
               >
-                Back
+                {t.back}
               </Button>
               <Button
                 size="lg"
@@ -320,7 +322,7 @@ export default function BusinessType() {
                   </>
                 ) : (
                   <>
-                    Continue to Goals
+                    {t.continueToGoals}
                     <ChevronRight className="h-4 w-4" />
                   </>
                 )}
@@ -330,7 +332,7 @@ export default function BusinessType() {
             {/* Progress Indicator */}
             <div className="pt-4 flex items-center justify-center gap-2">
               <div className="text-sm text-muted-foreground">
-                {[country, businessType, businessStage, teamSize, monthlyRevenue].filter(Boolean).length} of 5 fields completed
+                {[country, businessType, businessStage, teamSize, monthlyRevenue].filter(Boolean).length} of 5 {t.fieldsCompleted}
               </div>
             </div>
           </div>
