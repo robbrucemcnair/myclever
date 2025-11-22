@@ -37,13 +37,13 @@ export default function Dashboard() {
     }
   }, [workspace, navigate]);
 
-  // Show onboarding until all 4 steps are complete
-  const onboardingComplete = !!workspace?.businessType && !!currentGoal;
-
   const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
     queryKey: ["/api/goals/current"],
     enabled: !workspaceLoading && !!workspace?.businessType,
   });
+
+  // Show onboarding until all 4 steps are complete
+  const onboardingComplete = !!workspace?.businessType && !!currentGoal;
 
   const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
     queryKey: ["/api/integrations"],
