@@ -1,15 +1,17 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, ThumbsUp, Clock, AlertCircle } from "lucide-react";
+import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, ThumbsUp, Clock, AlertCircle, Menu } from "lucide-react";
 import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
+import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export default function Landing() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -19,6 +21,66 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 w-full border-b bg-background">
+        <div className="flex h-16 items-center px-4 md:px-6 justify-between">
+          <Link href="/">
+            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md">
+              <img src={logoImage} alt="myclever" className="h-8" />
+            </div>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex items-center gap-2">
+            <Link href="/auth">
+              <Button variant="outline" size="sm" data-testid="button-login-nav">
+                Log In
+              </Button>
+            </Link>
+            <Link href="/auth">
+              <Button size="sm" data-testid="button-signup-nav">
+                Sign Up
+              </Button>
+            </Link>
+          </div>
+
+          {/* Mobile Menu */}
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild className="md:hidden">
+              <Button variant="ghost" size="icon" data-testid="button-mobile-menu">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-64">
+              <SheetHeader className="mb-6">
+                <h2 className="text-lg font-semibold">Menu</h2>
+              </SheetHeader>
+              <nav className="flex flex-col gap-2">
+                <a href="#" className="px-4 py-2 text-sm hover:bg-muted rounded-md" data-testid="link-about">
+                  About Us
+                </a>
+                <a href="#" className="px-4 py-2 text-sm hover:bg-muted rounded-md" data-testid="link-terms">
+                  Terms & Conditions
+                </a>
+                <a href="#" className="px-4 py-2 text-sm hover:bg-muted rounded-md" data-testid="link-privacy">
+                  Data Security & Privacy
+                </a>
+                <div className="border-t my-2"></div>
+                <Link href="/auth">
+                  <Button variant="outline" className="w-full justify-start" onClick={() => setMenuOpen(false)} data-testid="button-login-mobile">
+                    Log In
+                  </Button>
+                </Link>
+                <Link href="/auth">
+                  <Button className="w-full justify-start" onClick={() => setMenuOpen(false)} data-testid="button-signup-mobile">
+                    Sign Up
+                  </Button>
+                </Link>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </header>
       {/* Hero Section */}
       <section className="relative min-h-screen flex flex-col items-center justify-center px-4 md:px-6 py-12 md:py-24">
         <div className="max-w-4xl mx-auto text-center space-y-6 md:space-y-8">
