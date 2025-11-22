@@ -116,9 +116,15 @@ export default function Connections() {
   const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
   const [disconnectingId, setDisconnectingId] = useState<number | null>(null);
 
+  const { data: workspace } = useQuery<any>({
+    queryKey: ["/api/workspace"],
+  });
+
   const { data: connections, isLoading } = useQuery<IntegrationConnection[]>({
     queryKey: ["/api/integrations"],
   });
+
+  const onboardingComplete = !!workspace?.businessType;
 
   const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
 
@@ -172,7 +178,7 @@ export default function Connections() {
   return (
     <>
       <AppNav />
-      <OnboardingProgress />
+      {!onboardingComplete && <OnboardingProgress />}
       <main className="w-full">
         {/* Hero Section */}
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">

@@ -37,6 +37,9 @@ export default function Dashboard() {
     }
   }, [workspace, navigate]);
 
+  // Show onboarding until all 4 steps are complete
+  const onboardingComplete = !!workspace?.businessType && !!currentGoal;
+
   const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
     queryKey: ["/api/goals/current"],
     enabled: !workspaceLoading && !!workspace?.businessType,
@@ -234,7 +237,7 @@ export default function Dashboard() {
   return (
     <>
       <AppNav />
-      <OnboardingProgress />
+      {!onboardingComplete && <OnboardingProgress />}
       <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8">
         {/* Current Goal Panel */}
         <Card>

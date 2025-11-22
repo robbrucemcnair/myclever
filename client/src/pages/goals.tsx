@@ -303,6 +303,9 @@ export default function Goals() {
     ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate, workspace) 
     : 0;
 
+  // Show onboarding until both workspace businessType and at least one goal exist
+  const onboardingComplete = !!workspace?.businessType && !!goals?.length;
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -314,7 +317,7 @@ export default function Goals() {
   return (
     <>
       <AppNav />
-      <OnboardingProgress />
+      {!onboardingComplete && <OnboardingProgress />}
       <main className="max-w-4xl mx-auto p-4 md:p-8">
         <div className="space-y-6">
           {/* Header */}

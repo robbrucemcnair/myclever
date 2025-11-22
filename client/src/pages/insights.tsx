@@ -40,6 +40,12 @@ export default function Insights() {
     queryKey: ["/api/goals/current"],
   });
 
+  const { data: workspace } = useQuery<any>({
+    queryKey: ["/api/workspace"],
+  });
+
+  const onboardingComplete = !!workspace?.businessType && !!currentGoal;
+
   const analyzeGoalMutation = useMutation({
     mutationFn: async (goalId: number) => {
       const res = await apiRequest("POST", "/api/analyse", { goalId });
@@ -305,7 +311,7 @@ export default function Insights() {
   return (
     <>
       <AppNav />
-      <OnboardingProgress />
+      {!onboardingComplete && <OnboardingProgress />}
       <main className="max-w-7xl mx-auto p-4 md:p-8">
         {/* Header */}
         <div className="mb-8 space-y-6">
