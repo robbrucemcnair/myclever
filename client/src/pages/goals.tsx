@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { AppNav } from "@/components/app-nav";
 import OnboardingProgress from "@/components/onboarding-progress";
 import { Button } from "@/components/ui/button";
@@ -164,6 +165,7 @@ const getProbabilityColor = (probability: number) => {
 
 export default function Goals() {
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [editingGoalId, setEditingGoalId] = useState<number | null>(null);
   const [customizing, setCustomizing] = useState(false);
   
@@ -200,6 +202,8 @@ export default function Goals() {
         title: "Goal created",
         description: "Your new goal has been created successfully.",
       });
+      window.scrollTo(0, 0);
+      navigate("/app/goals");
     },
   });
 
