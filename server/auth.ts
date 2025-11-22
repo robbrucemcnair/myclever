@@ -76,7 +76,7 @@ export function setupAuth(app: Express) {
 
   app.post("/api/register", async (req, res, next) => {
     try {
-      const { name, email, password } = req.body;
+      const { name, email, password, country } = req.body;
 
       const existingUser = await storage.getUserByEmail(email);
       if (existingUser) {
@@ -89,10 +89,11 @@ export function setupAuth(app: Express) {
         password: await hashPassword(password),
       });
 
-      // Create default workspace for the user
+      // Create default workspace for the user with country
       const workspace = await storage.createWorkspace({
         name: `${name}'s Workspace`,
         ownerId: user.id,
+        country: country || "us",
       });
 
       // Add user as workspace member

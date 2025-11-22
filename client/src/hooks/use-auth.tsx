@@ -26,6 +26,7 @@ type RegisterData = {
   name: string;
   email: string;
   password: string;
+  country: string;
 };
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -65,7 +66,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const registerMutation = useMutation({
     mutationFn: async (credentials: RegisterData) => {
       const res = await apiRequest("POST", "/api/register", credentials);
-      return await res.json();
+      const data = await res.json();
+      // Store country in localStorage for locale purposes
+      if (credentials.country) {
+        localStorage.setItem("user-country", credentials.country);
+      }
+      return data;
     },
     onSuccess: (user: User) => {
       queryClient.setQueryData(["/api/user"], user);

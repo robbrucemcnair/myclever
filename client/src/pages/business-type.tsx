@@ -87,12 +87,10 @@ const REVENUE_RANGES = [
 export default function BusinessType() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const [country, setCountry] = useState<string>("");
   const [businessType, setBusinessType] = useState<string>("");
   const [businessStage, setBusinessStage] = useState<string>("");
   const [teamSize, setTeamSize] = useState<string>("");
   const [monthlyRevenue, setMonthlyRevenue] = useState<string>("");
-  const locale = getLocale(country);
 
   const { data: workspace, isLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
@@ -101,7 +99,6 @@ export default function BusinessType() {
   // Populate form with existing workspace data when it loads
   useEffect(() => {
     if (workspace) {
-      if (workspace.country) setCountry(workspace.country);
       if (workspace.businessType) setBusinessType(workspace.businessType);
       if (workspace.businessStage) setBusinessStage(workspace.businessStage);
       if (workspace.teamSize) setTeamSize(workspace.teamSize);
@@ -112,7 +109,6 @@ export default function BusinessType() {
   const updateQualificationsMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("PATCH", "/api/workspace", {
-        country,
         businessType,
         businessStage,
         teamSize,
@@ -137,7 +133,7 @@ export default function BusinessType() {
     },
   });
 
-  const isComplete = country && businessType && businessStage && teamSize && monthlyRevenue;
+  const isComplete = businessType && businessStage && teamSize && monthlyRevenue;
 
   const handleSubmit = () => {
     if (!isComplete) {
@@ -151,7 +147,7 @@ export default function BusinessType() {
     updateQualificationsMutation.mutate();
   };
 
-  if (isLoading) {
+  if (isLoading || !workspace?.country) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -159,6 +155,7 @@ export default function BusinessType() {
     );
   }
 
+  const locale = getLocale(workspace.country);
   const t = locale.translations;
 
   return (
@@ -184,25 +181,6 @@ export default function BusinessType() {
 
         <section className="max-w-3xl mx-auto p-4 md:p-8 py-12 md:py-16">
           <div className="space-y-8">
-            {/* Country Selection */}
-            <div className="space-y-3">
-              <Label htmlFor="country" className="text-base font-semibold">
-                {t.whereAreYouBased}
-              </Label>
-              <Select value={country} onValueChange={setCountry}>
-                <SelectTrigger id="country" data-testid="select-country">
-                  <SelectValue placeholder={t.selectYourCountry} />
-                </SelectTrigger>
-                <SelectContent>
-                  {COUNTRIES.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
             {/* Business Type - Card Selection */}
             <div className="space-y-4">
               <div>
