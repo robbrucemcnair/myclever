@@ -147,7 +147,7 @@ export default function BusinessType() {
     updateQualificationsMutation.mutate();
   };
 
-  if (isLoading || !workspace?.country) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -155,7 +155,7 @@ export default function BusinessType() {
     );
   }
 
-  const locale = getLocale(workspace.country);
+  const locale = getLocale(workspace?.country || "us");
   const t = locale.translations;
 
   return (
@@ -310,7 +310,7 @@ export default function BusinessType() {
             {/* Progress Indicator */}
             <div className="pt-4 flex items-center justify-center gap-2">
               <div className="text-sm text-muted-foreground">
-                {[country, businessType, businessStage, teamSize, monthlyRevenue].filter(Boolean).length} of 5 {t.fieldsCompleted}
+                {[workspace?.country, businessType, businessStage, teamSize, monthlyRevenue].filter(Boolean).length} of 5 {t.fieldsCompleted}
               </div>
             </div>
           </div>
