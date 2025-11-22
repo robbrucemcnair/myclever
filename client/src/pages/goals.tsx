@@ -455,9 +455,9 @@ export default function Goals() {
                           </div>
                         </div>
                         <Slider
-                          min={[currentTemplate.minImprovement]}
-                          max={[currentTemplate.maxImprovement]}
-                          step={[0.5]}
+                          min={currentTemplate.minImprovement}
+                          max={currentTemplate.maxImprovement}
+                          step={0.5}
                           value={[newGoal.targetValue]}
                           onValueChange={(value) => setNewGoal({ ...newGoal, targetValue: value[0] })}
                           className="w-full"
