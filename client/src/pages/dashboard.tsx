@@ -53,6 +53,16 @@ export default function Dashboard() {
     }
   }, [workspace, navigate]);
 
+  // Gate: Redirect to connections if no integrations connected
+  useEffect(() => {
+    if (workspace?.businessType && integrations.length > 0) {
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      if (connectedCount === 0 && !currentGoal) {
+        navigate("/app/connections");
+      }
+    }
+  }, [workspace?.businessType, integrations, currentGoal, navigate]);
+
   const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
     queryKey: ["/api/goals/current"],
     enabled: !workspaceLoading && !!workspace?.businessType,
@@ -66,8 +76,9 @@ export default function Dashboard() {
     queryKey: ["/api/insights"],
   });
 
-  // Show onboarding until all 4 steps are complete
-  const onboardingComplete = !!workspace?.businessType && !!currentGoal;
+  // Show onboarding until all 4 steps are complete: BusinessType → Connections → Goal → Insights
+  const connectedIntegrationCount = integrations.filter((i) => i.status === "connected").length;
+  const onboardingComplete = !!workspace?.businessType && connectedIntegrationCount > 0 && !!currentGoal;
 
   const connectedIntegrations = integrations.filter((i) => i.status === "connected");
 
