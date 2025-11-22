@@ -359,13 +359,14 @@ export default function AdminDashboard() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="predictions">
-            <Card className="p-6">
-              <h3 className="text-lg font-semibold mb-4">12-Month Growth Predictions</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="p-4 bg-muted rounded">
+          <TabsContent value="predictions" className="space-y-6">
+            {/* 12-Month Growth Predictions */}
+            <Card className="p-4 md:p-6">
+              <h3 className="text-base md:text-lg font-semibold mb-4">12-Month Growth Predictions</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                <div className="p-4 bg-muted rounded text-sm md:text-base">
                   <p className="font-semibold mb-3">User Growth</p>
-                  <div className="space-y-2 text-sm">
+                  <div className="space-y-2 text-xs md:text-sm">
                     <div className="flex justify-between">
                       <span>Projected Users:</span>
                       <span className="font-bold">1,850</span>
@@ -380,16 +381,16 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 </div>
-                <div className="p-4 bg-muted rounded">
+                <div className="p-4 bg-muted rounded text-sm md:text-base">
                   <p className="font-semibold mb-3">Revenue Projection</p>
-                  <div className="space-y-2 text-sm">
+                  <div className="space-y-2 text-xs md:text-sm">
                     <div className="flex justify-between">
                       <span>Projected MRR:</span>
-                      <span className="font-bold text-green-600">$56.5k</span>
+                      <span className="font-bold text-green-600">£56.5k</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Annual Revenue:</span>
-                      <span className="font-bold text-green-600">$678k</span>
+                      <span className="font-bold text-green-600">£678k</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Growth:</span>
@@ -397,9 +398,9 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 </div>
-                <div className="p-4 bg-muted rounded">
+                <div className="p-4 bg-muted rounded text-sm md:text-base">
                   <p className="font-semibold mb-3">Churn & Retention</p>
-                  <div className="space-y-2 text-sm">
+                  <div className="space-y-2 text-xs md:text-sm">
                     <div className="flex justify-between">
                       <span>Projected Paid Churn:</span>
                       <span className="font-bold text-green-600">9%</span>
@@ -414,6 +415,170 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 </div>
+              </div>
+            </Card>
+
+            {/* Cancellation Risk Prediction */}
+            <Card className="p-4 md:p-6 border-red-200 dark:border-red-900/30">
+              <h3 className="text-base md:text-lg font-semibold mb-4 text-red-600">Cancellation Risk Prediction</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                <div className="p-4 bg-red-50 dark:bg-red-950/20 rounded border border-red-200 dark:border-red-900/50">
+                  <p className="font-semibold mb-3 text-sm">High Risk (Likely to Cancel)</p>
+                  <div className="space-y-2 text-xs md:text-sm">
+                    <div className="flex justify-between">
+                      <span>Customers at Risk:</span>
+                      <span className="font-bold text-red-600">28 users</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Risk Score:</span>
+                      <span className="font-bold text-red-600">8.2/10</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Predicted Loss:</span>
+                      <span className="font-bold text-red-600">£2,450/mo</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Key Signal:</span>
+                      <span className="text-xs">Low engagement</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-4 bg-yellow-50 dark:bg-yellow-950/20 rounded border border-yellow-200 dark:border-yellow-900/50">
+                  <p className="font-semibold mb-3 text-sm">Medium Risk (Churn Warning)</p>
+                  <div className="space-y-2 text-xs md:text-sm">
+                    <div className="flex justify-between">
+                      <span>Customers at Risk:</span>
+                      <span className="font-bold text-yellow-600">52 users</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Risk Score:</span>
+                      <span className="font-bold text-yellow-600">5.1/10</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Predicted Loss:</span>
+                      <span className="font-bold text-yellow-600">£3,800/mo</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Key Signal:</span>
+                      <span className="text-xs">Declining usage</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* Retention & Acquisition Forecast */}
+            <Card className="p-4 md:p-6">
+              <h3 className="text-base md:text-lg font-semibold mb-4">Retention & New Customer Forecast</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                <div className="p-4 bg-blue-50 dark:bg-blue-950/20 rounded border border-blue-200 dark:border-blue-900/50">
+                  <p className="font-semibold mb-3 text-sm">Retention Prediction (12mo)</p>
+                  <div className="space-y-2 text-xs md:text-sm">
+                    <div className="flex justify-between">
+                      <span>Paid Retention:</span>
+                      <span className="font-bold text-blue-600">72%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Free Retention:</span>
+                      <span className="font-bold text-blue-600">28%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Blended Retention:</span>
+                      <span className="font-bold text-blue-600">45%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>vs Last Year:</span>
+                      <span className="font-bold text-green-600">+8%</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded border border-green-200 dark:border-green-900/50">
+                  <p className="font-semibold mb-3 text-sm">New Customer Acquisition</p>
+                  <div className="space-y-2 text-xs md:text-sm">
+                    <div className="flex justify-between">
+                      <span>Projected New Users:</span>
+                      <span className="font-bold text-green-600">425 new</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Expected Conversions:</span>
+                      <span className="font-bold text-green-600">149 paid</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Conversion Rate:</span>
+                      <span className="font-bold">35%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Est. New MRR:</span>
+                      <span className="font-bold text-green-600">£4,350/mo</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-4 bg-purple-50 dark:bg-purple-950/20 rounded border border-purple-200 dark:border-purple-900/50">
+                  <p className="font-semibold mb-3 text-sm">Expansion & Upsell</p>
+                  <div className="space-y-2 text-xs md:text-sm">
+                    <div className="flex justify-between">
+                      <span>Pro → Growth Rate:</span>
+                      <span className="font-bold text-purple-600">18%</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Projected Upsells:</span>
+                      <span className="font-bold text-purple-600">63 users</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>ARR from Upsell:</span>
+                      <span className="font-bold text-purple-600">£29.5k</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>New Cohort Health:</span>
+                      <span className="font-bold">84/100</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* High-Risk Customers Alert */}
+            <Card className="p-4 md:p-6 border-orange-200 dark:border-orange-900/30">
+              <h3 className="text-base md:text-lg font-semibold mb-4 text-orange-600">High-Risk Customers for Intervention</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs md:text-sm">
+                  <thead className="border-b">
+                    <tr>
+                      <th className="text-left py-2 px-2">Customer</th>
+                      <th className="text-left py-2 px-2">Status</th>
+                      <th className="text-left py-2 px-2">Risk Level</th>
+                      <th className="text-left py-2 px-2">MRR at Risk</th>
+                      <th className="text-left py-2 px-2">Last Active</th>
+                      <th className="text-left py-2 px-2">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-b hover:bg-muted/50">
+                      <td className="py-2 px-2 font-medium">TechStart Inc</td>
+                      <td className="py-2 px-2">Pro Plan</td>
+                      <td className="py-2 px-2"><span className="text-xs font-semibold bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 px-2 py-1 rounded">Critical</span></td>
+                      <td className="py-2 px-2 font-bold text-red-600">£290</td>
+                      <td className="py-2 px-2 text-muted-foreground">18 days ago</td>
+                      <td className="py-2 px-2"><button className="text-xs text-blue-600 hover:underline">Reach out</button></td>
+                    </tr>
+                    <tr className="border-b hover:bg-muted/50">
+                      <td className="py-2 px-2 font-medium">Creative Hub Co</td>
+                      <td className="py-2 px-2">Growth Plan</td>
+                      <td className="py-2 px-2"><span className="text-xs font-semibold bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 px-2 py-1 rounded">High</span></td>
+                      <td className="py-2 px-2 font-bold text-orange-600">£790</td>
+                      <td className="py-2 px-2 text-muted-foreground">12 days ago</td>
+                      <td className="py-2 px-2"><button className="text-xs text-blue-600 hover:underline">Reach out</button></td>
+                    </tr>
+                    <tr className="border-b hover:bg-muted/50">
+                      <td className="py-2 px-2 font-medium">Digital Solutions Ltd</td>
+                      <td className="py-2 px-2">Pro Plan</td>
+                      <td className="py-2 px-2"><span className="text-xs font-semibold bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 px-2 py-1 rounded">Medium</span></td>
+                      <td className="py-2 px-2 font-bold text-yellow-600">£290</td>
+                      <td className="py-2 px-2 text-muted-foreground">8 days ago</td>
+                      <td className="py-2 px-2"><button className="text-xs text-blue-600 hover:underline">Engage</button></td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </Card>
           </TabsContent>
