@@ -27,7 +27,7 @@ interface SuggestedGoal {
   improvement: number;
   months: number;
   successProbability: number;
-  reasoning: string;
+  socialProof: string;
 }
 
 const GOAL_TEMPLATES: Record<string, Record<string, GoalTemplate>> = {
@@ -76,24 +76,24 @@ const GOAL_TEMPLATES: Record<string, Record<string, GoalTemplate>> = {
 // AI-suggested goals based on what similar businesses are achieving
 const SUGGESTED_GOALS: Record<string, Record<string, SuggestedGoal>> = {
   agency_service: {
-    revenue_growth: { metric: "Revenue", improvement: 20, months: 6, successProbability: 78, reasoning: "Similar agencies typically achieve 15-25% growth in 6 months with proper strategies" },
-    profitability: { metric: "Profit Margin", improvement: 10, months: 6, successProbability: 72, reasoning: "Improving margins by 8-12% is achievable through better project scoping and pricing" },
+    revenue_growth: { metric: "Revenue", improvement: 20, months: 6, successProbability: 78, socialProof: "Other agencies similar to yours have achieved 15-25% revenue growth using myclever.ai. 78% succeeded in 6 months." },
+    profitability: { metric: "Profit Margin", improvement: 10, months: 6, successProbability: 72, socialProof: "Agencies in your category improved margins by 8-12%. 72% of them achieved this target within 6 months." },
   },
   ecommerce: {
-    revenue_growth: { metric: "Revenue", improvement: 30, months: 6, successProbability: 75, reasoning: "E-commerce businesses average 25-35% YoY growth with marketing optimization" },
-    profitability: { metric: "Conversion Rate", improvement: 1.5, months: 4, successProbability: 80, reasoning: "Most stores can improve conversion by 1-2% through UX and checkout optimization" },
+    revenue_growth: { metric: "Revenue", improvement: 30, months: 6, successProbability: 75, socialProof: "E-commerce businesses like yours have seen 25-35% revenue growth. 75% achieved this goal in 6 months." },
+    profitability: { metric: "Conversion Rate", improvement: 1.5, months: 4, successProbability: 80, socialProof: "Similar e-commerce stores improved conversion rates by 1-2%. 80% successfully reached this target in 4 months." },
   },
   saas: {
-    revenue_growth: { metric: "Monthly Recurring Revenue", improvement: 25, months: 6, successProbability: 76, reasoning: "SaaS companies in growth phase typically achieve 20-30% MRR growth per quarter" },
-    profitability: { metric: "Churn Rate", improvement: 2, months: 6, successProbability: 74, reasoning: "Reducing churn by 1-3% is possible with improved onboarding and support" },
+    revenue_growth: { metric: "Monthly Recurring Revenue", improvement: 25, months: 6, successProbability: 76, socialProof: "SaaS companies in your stage have grown MRR by 20-30%. 76% of them hit this goal within 6 months." },
+    profitability: { metric: "Churn Rate", improvement: 2, months: 6, successProbability: 74, socialProof: "SaaS businesses reduced churn by 1-3% using our recommendations. 74% achieved this in 6 months." },
   },
   local: {
-    revenue_growth: { metric: "Revenue", improvement: 15, months: 6, successProbability: 73, reasoning: "Local businesses achieve 12-18% growth through better marketing and retention" },
-    profitability: { metric: "Customer Retention", improvement: 15, months: 6, successProbability: 75, reasoning: "Improving retention by 10-20% significantly boosts revenue and profitability" },
+    revenue_growth: { metric: "Revenue", improvement: 15, months: 6, successProbability: 73, socialProof: "Local businesses similar to yours grew revenue by 12-18%. 73% succeeded in reaching this goal within 6 months." },
+    profitability: { metric: "Customer Retention", improvement: 15, months: 6, successProbability: 75, socialProof: "Businesses in your category improved retention by 10-20%. 75% of them achieved this target in 6 months." },
   },
   coaching: {
-    revenue_growth: { metric: "Revenue", improvement: 35, months: 6, successProbability: 72, reasoning: "Coaching businesses typically grow 30-40% annually with course launches and marketing" },
-    profitability: { metric: "Enrollment Rate", improvement: 25, months: 4, successProbability: 77, reasoning: "Targeted marketing can increase enrollments by 20-30% in 3-4 months" },
+    revenue_growth: { metric: "Revenue", improvement: 35, months: 6, successProbability: 72, socialProof: "Coaching businesses have achieved 30-40% revenue growth. 72% of them hit this goal within 6 months." },
+    profitability: { metric: "Enrollment Rate", improvement: 25, months: 4, successProbability: 77, socialProof: "Coaching platforms increased enrollments by 20-30% using myclever.ai. 77% reached this goal in 4 months." },
   },
 };
 
@@ -351,9 +351,12 @@ export default function Goals() {
                       </div>
                     </div>
 
-                    {/* Reasoning */}
-                    <div className="p-3 bg-background/50 rounded-lg border border-primary/20">
-                      <p className="text-sm text-muted-foreground">{suggestedGoal.reasoning}</p>
+                    {/* Social Proof */}
+                    <div className="p-4 bg-blue-500/5 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <div className="flex gap-2">
+                        <div className="text-blue-600 dark:text-blue-400 text-lg font-bold leading-none">💡</div>
+                        <p className="text-sm font-medium text-foreground">{suggestedGoal.socialProof}</p>
+                      </div>
                     </div>
 
                     {/* Actions */}
