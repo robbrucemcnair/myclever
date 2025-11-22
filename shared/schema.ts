@@ -139,6 +139,39 @@ export const contactMessages = pgTable("contact_messages", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// NPS Scores table - for customer satisfaction tracking
+export const npsScores = pgTable("nps_scores", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  score: integer("score").notNull(), // 0-10
+  feedback: text("feedback"),
+  category: text("category"), // product, support, onboarding, features, pricing, general
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Referral Program table - for tracking referrals
+export const referrals = pgTable("referrals", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  referralCode: text("referral_code").notNull().unique(),
+  referredByEmail: text("referred_by_email"),
+  status: text("status").notNull().default("pending"), // pending, qualified, converted
+  reward: text("reward"), // description of reward
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Customer Health Scoring table - for churn prediction
+export const customerHealth = pgTable("customer_health", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  healthScore: integer("health_score").notNull(), // 0-100
+  lastActivityDate: timestamp("last_activity_date"),
+  logins30Days: integer("logins_30_days").notNull().default(0),
+  featureUsage: text("feature_usage"), // high, medium, low
+  supportTickets: integer("support_tickets").notNull().default(0),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   workspaces: many(workspaces),

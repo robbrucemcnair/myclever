@@ -6,7 +6,7 @@ import { analyzeGoal } from "./openai";
 import { AGENCY_MOCK_DATA } from "./mockAgencyData";
 import { Resend } from "resend";
 import { db } from "./db";
-import { users, workspaces, goals } from "@shared/schema";
+import { users, workspaces, goals, contactMessages, npsScores, referrals, customerHealth } from "@shared/schema";
 import { eq, desc, sql } from "drizzle-orm";
 
 // Middleware to check authentication
@@ -507,6 +507,86 @@ export function registerRoutes(app: Express): Server {
       }).from(workspaces).groupBy(workspaces.monthlyRevenue).orderBy(desc(sql`count`));
 
       res.json(breakdown);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/admin/contact-messages", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const messages = await db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt)).limit(20);
+      res.json(messages);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/admin/nps-scores", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const scores = await db.select({
+        avg: sql`avg(score)::integer as avg`,
+        count: sql`count(*) as count`,
+        promoters: sql`count(*) filter (where score >= 9) as promoters`,
+        detractors: sql`count(*) filter (where score <= 6) as detractors`,
+      }).from(npsScores);
+
+      const byCategory = await db.select({
+        category: npsScores.category,
+        avg: sql`avg(score)::integer as avg`,
+        count: sql`count(*) as count`,
+      }).from(npsScores).groupBy(npsScores.category);
+
+      res.json({
+        overall: scores[0],
+        byCategory,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/admin/referrals", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const stats = await db.select({
+        total: sql`count(*) as total`,
+        converted: sql`count(*) filter (where status = 'converted') as converted`,
+        qualified: sql`count(*) filter (where status = 'qualified') as qualified`,
+        pending: sql`count(*) filter (where status = 'pending') as pending`,
+      }).from(referrals);
+
+      const byStatus = await db.select({
+        status: referrals.status,
+        count: sql`count(*) as count`,
+      }).from(referrals).groupBy(referrals.status);
+
+      res.json({
+        stats: stats[0],
+        byStatus,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/admin/customer-health", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const health = await db.select({
+        avgScore: sql`avg(health_score)::integer as avg`,
+        atRisk: sql`count(*) filter (where health_score < 50) as count`,
+        healthy: sql`count(*) filter (where health_score >= 80) as count`,
+        avgLogins: sql`avg(logins_30_days)::integer as avg`,
+      }).from(customerHealth);
+
+      const byUsage = await db.select({
+        usage: customerHealth.featureUsage,
+        count: sql`count(*) as count`,
+        avgScore: sql`avg(health_score)::integer as avg`,
+      }).from(customerHealth).groupBy(customerHealth.featureUsage);
+
+      res.json({
+        overall: health[0],
+        byUsage,
+      });
     } catch (error) {
       next(error);
     }
