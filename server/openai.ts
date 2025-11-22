@@ -146,39 +146,48 @@ Business Context:
   const twentyPercentTarget = currentRevenueNum * 0.20;
   const perActionTarget = twentyPercentTarget / 5;
 
-  // Build concrete examples from actual data
-  let concreteExamples = `CONCRETE EXAMPLE SUBTASKS YOU MUST EMULATE (exact format required):`;
+  // Build SPECIFIC ACTION PLAN with ACTUAL service numbers
+  let specificActionPlan = `YOUR ACTUAL BUSINESS SERVICES & PRICING STRATEGY:\n`;
   
   if (input.detailedData?.services && input.detailedData.services.length > 0) {
-    const svc = input.detailedData.services[0];
-    const newPrice = Math.round(svc.price * 1.15);
-    const revBump = (svc.monthlyRevenue * 0.15);
-    const pctContrib = (revBump / twentyPercentTarget * 100).toFixed(1);
-    concreteExamples += `\n✅ Subtask format for PRICING: "Increase ${svc.name} price from $${svc.price}/unit to $${newPrice}/unit (15% increase) by end of week to add $${Math.round(revBump)}/month revenue (+${pctContrib}% of 20% goal)"`;
-    
-    const moreUnits = 5;
-    const unitRevenue = (moreUnits * svc.price);
-    const unitPct = (unitRevenue / twentyPercentTarget * 100).toFixed(1);
-    concreteExamples += `\n✅ Subtask format for VOLUME: "Sell ${moreUnits} more units/month of ${svc.name} (from ${svc.unitsSold} to ${svc.unitsSold + moreUnits}/month) = $${unitRevenue}/month additional revenue (+${unitPct}% of 20% goal)"`;
-  }
-
-  if (input.detailedData?.invoices && input.detailedData.invoices.length > 0) {
-    const overdueTotal = input.detailedData.invoices.filter(i => i.status === 'overdue').reduce((s: number, i: any) => s + i.amount, 0);
-    if (overdueTotal > 0) {
-      const collectAmount = Math.round(overdueTotal * 0.5);
-      const colPct = (collectAmount / twentyPercentTarget * 100).toFixed(1);
-      concreteExamples += `\n✅ Subtask format for CASH FLOW: "Collect $${collectAmount} of $${overdueTotal} overdue invoices within 7 days from top 3 delinquent customers = ${colPct}% of 20% goal"`;
-    }
+    specificActionPlan += `\nPRICING ACTION - Increase prices on all services:\n`;
+    input.detailedData.services.forEach((svc, idx) => {
+      const newPrice = Math.round(svc.price * 1.15);
+      const revBump = (svc.monthlyRevenue * 0.15);
+      const pctContrib = (revBump / twentyPercentTarget * 100).toFixed(1);
+      specificActionPlan += `${idx + 1}. ${svc.name}: Raise price from $${svc.price} → $${newPrice}/unit. Current volume: ${svc.unitsSold} units/month = $${svc.monthlyRevenue}/month. After increase: $${Math.round(svc.monthlyRevenue + revBump)}/month (+$${Math.round(revBump)}, +${pctContrib}% of goal)\n`;
+    });
+    specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [SERVICE NAME] price from $[OLD] to $[NEW]/unit by end of week = +$[DELTA]/month (+X% of 20% goal)"`;
   }
 
   if (input.detailedData?.customers && input.detailedData.customers.length > 0) {
-    const topCust = input.detailedData.customers[0];
-    const upsellRevenue = Math.round(topCust.monthlySpend * 0.25);
-    const uspct = (upsellRevenue / twentyPercentTarget * 100).toFixed(1);
-    concreteExamples += `\n✅ Subtask format for UPSELL: "Upsell ${topCust.name} an additional service for +$${upsellRevenue}/month (25% increase from $${topCust.monthlySpend} to $${topCust.monthlySpend + upsellRevenue}) within 2 weeks = +${uspct}% of 20% goal"`;
+    specificActionPlan += `\n\nUPSELL ACTION - Increase revenue from top customers:\n`;
+    const topCusts = [...input.detailedData.customers].sort((a, b) => b.monthlySpend - a.monthlySpend).slice(0, 3);
+    topCusts.forEach((cust, idx) => {
+      const targetSpend = Math.round(cust.monthlySpend * 1.25);
+      const upsellAmount = targetSpend - cust.monthlySpend;
+      const pct = (upsellAmount / twentyPercentTarget * 100).toFixed(1);
+      specificActionPlan += `${idx + 1}. ${cust.name}: Increase from $${cust.monthlySpend}/month → $${targetSpend}/month (+$${upsellAmount}, +${pct}% of goal)\n`;
+    });
+    specificActionPlan += `SUBTASK FORMAT for upsell: "Increase [CUSTOMER NAME] spend from $[OLD] to $[NEW]/month by [DATE] = +$[DELTA] (+X% of 20% goal)"`;
   }
 
-  concreteExamples += `\n\nIMPORTANT: Every subtask title MUST include actual numbers from the business. NEVER write "Develop a Program" or "Conduct Meetings".`;
+  if (input.detailedData?.invoices && input.detailedData.invoices.length > 0) {
+    const overdue = input.detailedData.invoices.filter(i => i.status === 'overdue');
+    if (overdue.length > 0) {
+      const overdueTotal = overdue.reduce((s: number, i: any) => s + i.amount, 0);
+      const collectAmount = Math.round(overdueTotal * 0.75);
+      const pct = (collectAmount / twentyPercentTarget * 100).toFixed(1);
+      specificActionPlan += `\n\nCASH FLOW ACTION - Collect overdue invoices:\n`;
+      specificActionPlan += `Total overdue: $${overdueTotal}. Target collection: $${collectAmount} (+${pct}% of goal)\n`;
+      overdue.slice(0, 3).forEach((inv, idx) => {
+        specificActionPlan += `${idx + 1}. ${inv.customerName}: $${inv.amount}\n`;
+      });
+      specificActionPlan += `SUBTASK FORMAT for collections: "Collect $[AMOUNT] from [CUSTOMER] by [DATE] to recover $[TOTAL] in overdue invoices = +X% of 20% goal"`;
+    }
+  }
+
+  specificActionPlan += `\n\nIMPORTANT RULE: EVERY subtask title MUST include the EXACT numbers from above (service names, prices, customer names, amounts). NO generic titles like "Develop Program" or "Monitor Progress".`;
 
   const userPrompt = `BUSINESS GOAL ANALYSIS - GENERATE SUBTASKS THAT DRIVE 20% REVENUE INCREASE
 
@@ -200,7 +209,7 @@ Current Business Metrics:
 - Target: $${Math.round(currentRevenueNum + twentyPercentTarget)}/month
 - Per action: ~$${Math.round(perActionTarget)}/month (4% each across 5 actions)
 
-${concreteExamples}
+${specificActionPlan}
 
 RESPONSE REQUIREMENTS:
 1. Return exactly 3-5 actions that sum to 20% revenue growth
