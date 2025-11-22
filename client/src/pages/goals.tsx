@@ -312,7 +312,7 @@ export default function Goals() {
                               </div>
                             </div>
                             <div className="text-right">
-                              <div className={`text-4xl font-bold ${getProbabilityColor(goal.successProbability)}`}>
+                              <div className="text-4xl font-bold text-primary">
                                 {goal.successProbability}%
                               </div>
                               <div className="text-xs text-muted-foreground">success rate</div>
