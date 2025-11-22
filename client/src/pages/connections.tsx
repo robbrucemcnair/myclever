@@ -4,7 +4,7 @@ import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Check, Plug2, ArrowRight } from "lucide-react";
+import { Loader2, Check, Plug2, ArrowRight, Clock, Timer, Zap, Briefcase, Square } from "lucide-react";
 import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -49,8 +49,8 @@ const INTEGRATION_CATEGORIES = [
     description: "Manage customer relationships and sales data",
     integrations: [
       { provider: "hubspot", name: "HubSpot CRM", description: "CRM and sales data", icon: SiHubspot, category: "CRM & Sales" },
-      { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", category: "CRM & Sales" },
-      { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", category: "CRM & Sales" },
+      { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", icon: Zap, category: "CRM & Sales" },
+      { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", icon: Zap, category: "CRM & Sales" },
     ],
   },
   {
@@ -84,9 +84,9 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Time Tracking",
         integrations: [
-          { provider: "toggl", name: "Toggl Track", description: "Time tracking and productivity monitoring", category: "Time Tracking" },
-          { provider: "harvest", name: "Harvest", description: "Time tracking and project management", category: "Time Tracking" },
-          { provider: "clockify", name: "Clockify", description: "Time tracking and reports", category: "Time Tracking" },
+          { provider: "toggl", name: "Toggl Track", description: "Time tracking and productivity monitoring", icon: Timer, category: "Time Tracking" },
+          { provider: "harvest", name: "Harvest", description: "Time tracking and project management", icon: Clock, category: "Time Tracking" },
+          { provider: "clockify", name: "Clockify", description: "Time tracking and reports", icon: Timer, category: "Time Tracking" },
         ],
       },
       {
@@ -94,7 +94,7 @@ const INTEGRATION_CATEGORIES = [
         integrations: [
           { provider: "asana", name: "Asana", description: "Team project management and collaboration", icon: SiAsana, category: "Project Management" },
           { provider: "trello", name: "Trello", description: "Kanban-style task and project management", icon: SiTrello, category: "Project Management" },
-          { provider: "monday", name: "Monday.com", description: "Work operating system and project tracking", category: "Project Management" },
+          { provider: "monday", name: "Monday.com", description: "Work operating system and project tracking", icon: Clock, category: "Project Management" },
           { provider: "clickup", name: "ClickUp", description: "All-in-one project and productivity platform", icon: SiClickup, category: "Project Management" },
         ],
       },
