@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
-import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
+import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
