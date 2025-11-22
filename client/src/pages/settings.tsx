@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Check, Plug2, Edit2, Save, X, Settings as SettingsIcon } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { IntegrationConnection, Workspace } from "@shared/schema";
@@ -323,6 +324,26 @@ export default function Settings() {
                   </CardContent>
                 </Card>
               )}
+            </div>
+
+            {/* Display Settings Section */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-semibold mb-1">Display Settings</h2>
+                <p className="text-muted-foreground">Customize your experience</p>
+              </div>
+
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-base font-medium">Theme</Label>
+                      <p className="text-sm text-muted-foreground mt-1">Choose light or dark mode</p>
+                    </div>
+                    <ThemeToggle />
+                  </div>
+                </CardContent>
+              </Card>
             </div>
 
             {/* Connected Tools Section */}
