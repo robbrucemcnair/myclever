@@ -280,7 +280,7 @@ export default function Insights() {
             {insights && insights.length > 0 && (
               <Button 
                 variant="outline" 
-                className="gap-2 w-full md:w-auto"
+                className="gap-2 hidden md:inline-flex"
                 onClick={handleExportExcel}
                 data-testid="button-export-excel"
               >
@@ -290,26 +290,6 @@ export default function Insights() {
             )}
           </div>
 
-          {/* Filter Buttons */}
-          {insights && insights.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {filterOptions.map((option) => (
-                <button
-                  key={option.value}
-                  onClick={() => setSelectedFilter(option.value)}
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    selectedFilter === option.value
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover-elevate"
-                  }`}
-                  data-testid={`filter-${option.value}`}
-                  title={option.description}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {/* Loading State */}
