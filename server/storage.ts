@@ -381,6 +381,15 @@ export class DatabaseStorage implements IStorage {
     return customer;
   }
 
+  // Contact message methods
+  async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
+    const [msg] = await db
+      .insert(contactMessages)
+      .values(message)
+      .returning();
+    return msg;
+  }
+
   // Seed realistic mock data for workspace
   async seedWorkspaceData(workspaceId: number): Promise<void> {
     // Create services with varying profitability

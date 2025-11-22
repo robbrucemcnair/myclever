@@ -384,6 +384,28 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Contact form endpoint
+  app.post("/api/contact", async (req: any, res, next) => {
+    try {
+      const { name, email, subject, message } = req.body;
+      
+      if (!name || !email || !subject || !message) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      const contactMsg = await storage.createContactMessage({
+        name,
+        email,
+        subject,
+        message,
+      });
+
+      res.status(201).json(contactMsg);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
