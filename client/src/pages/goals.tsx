@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Plus, Target, TrendingUp, Calendar, Sparkles, AlertCircle, ChevronRight } from "lucide-react";
+import { Loader2, Target, TrendingUp, Calendar, Sparkles, AlertCircle, ChevronRight, CheckCircle2, Edit2, X } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -18,273 +18,92 @@ interface GoalTemplate {
   metric: string;
   minImprovement: number;
   maxImprovement: number;
-  defaultImprovement: number;
   unit: string;
   description: string;
 }
 
+interface SuggestedGoal {
+  metric: string;
+  improvement: number;
+  months: number;
+  successProbability: number;
+  reasoning: string;
+}
+
 const GOAL_TEMPLATES: Record<string, Record<string, GoalTemplate>> = {
   agency_service: {
-    revenue_growth: {
-      metric: "Revenue",
-      minImprovement: 5,
-      maxImprovement: 100,
-      defaultImprovement: 20,
-      unit: "%",
-      description: "Increase total revenue",
-    },
-    profitability: {
-      metric: "Profit Margin",
-      minImprovement: 2,
-      maxImprovement: 30,
-      defaultImprovement: 10,
-      unit: "%",
-      description: "Increase profit margin percentage",
-    },
-    efficiency: {
-      metric: "Utilization Rate",
-      minImprovement: 5,
-      maxImprovement: 50,
-      defaultImprovement: 15,
-      unit: "%",
-      description: "Increase team utilization",
-    },
-    client_retention: {
-      metric: "Client Retention",
-      minImprovement: 5,
-      maxImprovement: 40,
-      defaultImprovement: 15,
-      unit: "%",
-      description: "Improve client retention rate",
-    },
-    project_delivery: {
-      metric: "On-Time Delivery",
-      minImprovement: 5,
-      maxImprovement: 30,
-      defaultImprovement: 10,
-      unit: "%",
-      description: "Increase on-time project delivery rate",
-    },
-    team_growth: {
-      metric: "Team Size",
-      minImprovement: 1,
-      maxImprovement: 50,
-      defaultImprovement: 20,
-      unit: "%",
-      description: "Grow team headcount",
-    },
+    revenue: { metric: "Revenue", minImprovement: 5, maxImprovement: 100, unit: "%", description: "Increase total revenue" },
+    profit_margin: { metric: "Profit Margin", minImprovement: 2, maxImprovement: 30, unit: "%", description: "Increase profit margin percentage" },
+    utilization_rate: { metric: "Utilization Rate", minImprovement: 5, maxImprovement: 50, unit: "%", description: "Increase team utilization" },
+    client_retention: { metric: "Client Retention", minImprovement: 5, maxImprovement: 40, unit: "%", description: "Improve client retention rate" },
+    on_time_delivery: { metric: "On-Time Delivery", minImprovement: 5, maxImprovement: 30, unit: "%", description: "Increase on-time project delivery rate" },
+    team_size: { metric: "Team Size", minImprovement: 1, maxImprovement: 50, unit: "%", description: "Grow team headcount" },
   },
   ecommerce: {
-    revenue_growth: {
-      metric: "Revenue",
-      minImprovement: 10,
-      maxImprovement: 200,
-      defaultImprovement: 30,
-      unit: "%",
-      description: "Increase total revenue",
-    },
-    profitability: {
-      metric: "AOV",
-      minImprovement: 5,
-      maxImprovement: 50,
-      defaultImprovement: 15,
-      unit: "%",
-      description: "Increase average order value",
-    },
-    efficiency: {
-      metric: "Conversion Rate",
-      minImprovement: 0.5,
-      maxImprovement: 5,
-      defaultImprovement: 1.5,
-      unit: "%",
-      description: "Improve conversion rate",
-    },
-    repeat_customers: {
-      metric: "Repeat Customer Rate",
-      minImprovement: 5,
-      maxImprovement: 50,
-      defaultImprovement: 20,
-      unit: "%",
-      description: "Increase repeat customer purchases",
-    },
-    cart_recovery: {
-      metric: "Cart Recovery Rate",
-      minImprovement: 5,
-      maxImprovement: 40,
-      defaultImprovement: 15,
-      unit: "%",
-      description: "Recover abandoned carts",
-    },
-    customer_satisfaction: {
-      metric: "Customer Satisfaction",
-      minImprovement: 5,
-      maxImprovement: 30,
-      defaultImprovement: 10,
-      unit: "%",
-      description: "Improve customer satisfaction scores",
-    },
+    revenue: { metric: "Revenue", minImprovement: 10, maxImprovement: 200, unit: "%", description: "Increase total revenue" },
+    aov: { metric: "Average Order Value", minImprovement: 5, maxImprovement: 50, unit: "%", description: "Increase average order value" },
+    conversion_rate: { metric: "Conversion Rate", minImprovement: 0.5, maxImprovement: 5, unit: "%", description: "Improve conversion rate" },
+    repeat_customers: { metric: "Repeat Customer Rate", minImprovement: 5, maxImprovement: 50, unit: "%", description: "Increase repeat customer purchases" },
+    cart_recovery: { metric: "Cart Recovery Rate", minImprovement: 5, maxImprovement: 40, unit: "%", description: "Recover abandoned carts" },
+    customer_satisfaction: { metric: "Customer Satisfaction", minImprovement: 5, maxImprovement: 30, unit: "%", description: "Improve customer satisfaction scores" },
   },
   saas: {
-    revenue_growth: {
-      metric: "MRR",
-      minImprovement: 5,
-      maxImprovement: 150,
-      defaultImprovement: 25,
-      unit: "%",
-      description: "Increase monthly recurring revenue",
-    },
-    profitability: {
-      metric: "CAC Payback",
-      minImprovement: 1,
-      maxImprovement: 12,
-      defaultImprovement: 3,
-      unit: "months",
-      description: "Reduce customer acquisition cost payback period",
-    },
-    efficiency: {
-      metric: "Churn Rate",
-      minImprovement: 0.5,
-      maxImprovement: 5,
-      defaultImprovement: 1,
-      unit: "%",
-      description: "Reduce monthly churn rate",
-    },
-    user_adoption: {
-      metric: "User Adoption",
-      minImprovement: 10,
-      maxImprovement: 100,
-      defaultImprovement: 30,
-      unit: "%",
-      description: "Increase user adoption rate",
-    },
-    feature_usage: {
-      metric: "Feature Usage",
-      minImprovement: 5,
-      maxImprovement: 80,
-      defaultImprovement: 20,
-      unit: "%",
-      description: "Increase feature adoption among users",
-    },
-    expansion_revenue: {
-      metric: "Expansion Revenue",
-      minImprovement: 5,
-      maxImprovement: 100,
-      defaultImprovement: 25,
-      unit: "%",
-      description: "Increase revenue from existing customers",
-    },
+    mrr: { metric: "Monthly Recurring Revenue", minImprovement: 5, maxImprovement: 150, unit: "%", description: "Increase monthly recurring revenue" },
+    cac_payback: { metric: "CAC Payback", minImprovement: 1, maxImprovement: 12, unit: "months", description: "Reduce customer acquisition cost payback period" },
+    churn_rate: { metric: "Churn Rate", minImprovement: 0.5, maxImprovement: 5, unit: "%", description: "Reduce monthly churn rate" },
+    user_adoption: { metric: "User Adoption", minImprovement: 10, maxImprovement: 100, unit: "%", description: "Increase user adoption rate" },
+    feature_usage: { metric: "Feature Usage", minImprovement: 5, maxImprovement: 80, unit: "%", description: "Increase feature adoption among users" },
+    expansion_revenue: { metric: "Expansion Revenue", minImprovement: 5, maxImprovement: 100, unit: "%", description: "Increase revenue from existing customers" },
   },
   local: {
-    revenue_growth: {
-      metric: "Revenue",
-      minImprovement: 10,
-      maxImprovement: 100,
-      defaultImprovement: 20,
-      unit: "%",
-      description: "Increase total revenue",
-    },
-    profitability: {
-      metric: "Profit Margin",
-      minImprovement: 3,
-      maxImprovement: 25,
-      defaultImprovement: 10,
-      unit: "%",
-      description: "Improve profit margins",
-    },
-    efficiency: {
-      metric: "Customer Base",
-      minImprovement: 5,
-      maxImprovement: 100,
-      defaultImprovement: 20,
-      unit: "%",
-      description: "Grow customer base",
-    },
-    customer_retention: {
-      metric: "Customer Retention",
-      minImprovement: 5,
-      maxImprovement: 40,
-      defaultImprovement: 15,
-      unit: "%",
-      description: "Increase customer retention rate",
-    },
-    average_transaction: {
-      metric: "Average Transaction Value",
-      minImprovement: 5,
-      maxImprovement: 50,
-      defaultImprovement: 15,
-      unit: "%",
-      description: "Increase average transaction value",
-    },
-    weekly_visitors: {
-      metric: "Weekly Visitors",
-      minImprovement: 10,
-      maxImprovement: 100,
-      defaultImprovement: 25,
-      unit: "%",
-      description: "Increase foot traffic and visitors",
-    },
+    revenue: { metric: "Revenue", minImprovement: 10, maxImprovement: 100, unit: "%", description: "Increase total revenue" },
+    profit_margin: { metric: "Profit Margin", minImprovement: 3, maxImprovement: 25, unit: "%", description: "Improve profit margins" },
+    customer_base: { metric: "Customer Base", minImprovement: 5, maxImprovement: 100, unit: "%", description: "Grow customer base" },
+    customer_retention: { metric: "Customer Retention", minImprovement: 5, maxImprovement: 40, unit: "%", description: "Increase customer retention rate" },
+    transaction_value: { metric: "Average Transaction Value", minImprovement: 5, maxImprovement: 50, unit: "%", description: "Increase average transaction value" },
+    weekly_visitors: { metric: "Weekly Visitors", minImprovement: 10, maxImprovement: 100, unit: "%", description: "Increase foot traffic and visitors" },
   },
   coaching: {
-    revenue_growth: {
-      metric: "Revenue",
-      minImprovement: 10,
-      maxImprovement: 200,
-      defaultImprovement: 50,
-      unit: "%",
-      description: "Increase total revenue",
-    },
-    profitability: {
-      metric: "Course Sales",
-      minImprovement: 5,
-      maxImprovement: 100,
-      defaultImprovement: 25,
-      unit: "%",
-      description: "Increase course/coaching sales",
-    },
-    efficiency: {
-      metric: "Student Retention",
-      minImprovement: 5,
-      maxImprovement: 50,
-      defaultImprovement: 15,
-      unit: "%",
-      description: "Improve student retention rate",
-    },
-    enrollment: {
-      metric: "Enrollment Rate",
-      minImprovement: 10,
-      maxImprovement: 100,
-      defaultImprovement: 30,
-      unit: "%",
-      description: "Increase course/program enrollments",
-    },
-    student_satisfaction: {
-      metric: "Student Satisfaction",
-      minImprovement: 5,
-      maxImprovement: 40,
-      defaultImprovement: 15,
-      unit: "%",
-      description: "Improve student satisfaction scores",
-    },
-    completion_rate: {
-      metric: "Completion Rate",
-      minImprovement: 5,
-      maxImprovement: 50,
-      defaultImprovement: 20,
-      unit: "%",
-      description: "Increase course completion rate",
-    },
+    revenue: { metric: "Revenue", minImprovement: 10, maxImprovement: 200, unit: "%", description: "Increase total revenue" },
+    course_sales: { metric: "Course Sales", minImprovement: 5, maxImprovement: 100, unit: "%", description: "Increase course/coaching sales" },
+    student_retention: { metric: "Student Retention", minImprovement: 5, maxImprovement: 50, unit: "%", description: "Improve student retention rate" },
+    enrollment: { metric: "Enrollment Rate", minImprovement: 10, maxImprovement: 100, unit: "%", description: "Increase course/program enrollments" },
+    student_satisfaction: { metric: "Student Satisfaction", minImprovement: 5, maxImprovement: 40, unit: "%", description: "Improve student satisfaction scores" },
+    completion_rate: { metric: "Completion Rate", minImprovement: 5, maxImprovement: 50, unit: "%", description: "Increase course completion rate" },
+  },
+};
+
+// AI-suggested goals based on what similar businesses are achieving
+const SUGGESTED_GOALS: Record<string, Record<string, SuggestedGoal>> = {
+  agency_service: {
+    revenue_growth: { metric: "Revenue", improvement: 20, months: 6, successProbability: 78, reasoning: "Similar agencies typically achieve 15-25% growth in 6 months with proper strategies" },
+    profitability: { metric: "Profit Margin", improvement: 10, months: 6, successProbability: 72, reasoning: "Improving margins by 8-12% is achievable through better project scoping and pricing" },
+  },
+  ecommerce: {
+    revenue_growth: { metric: "Revenue", improvement: 30, months: 6, successProbability: 75, reasoning: "E-commerce businesses average 25-35% YoY growth with marketing optimization" },
+    profitability: { metric: "Conversion Rate", improvement: 1.5, months: 4, successProbability: 80, reasoning: "Most stores can improve conversion by 1-2% through UX and checkout optimization" },
+  },
+  saas: {
+    revenue_growth: { metric: "Monthly Recurring Revenue", improvement: 25, months: 6, successProbability: 76, reasoning: "SaaS companies in growth phase typically achieve 20-30% MRR growth per quarter" },
+    profitability: { metric: "Churn Rate", improvement: 2, months: 6, successProbability: 74, reasoning: "Reducing churn by 1-3% is possible with improved onboarding and support" },
+  },
+  local: {
+    revenue_growth: { metric: "Revenue", improvement: 15, months: 6, successProbability: 73, reasoning: "Local businesses achieve 12-18% growth through better marketing and retention" },
+    profitability: { metric: "Customer Retention", improvement: 15, months: 6, successProbability: 75, reasoning: "Improving retention by 10-20% significantly boosts revenue and profitability" },
+  },
+  coaching: {
+    revenue_growth: { metric: "Revenue", improvement: 35, months: 6, successProbability: 72, reasoning: "Coaching businesses typically grow 30-40% annually with course launches and marketing" },
+    profitability: { metric: "Enrollment Rate", improvement: 25, months: 4, successProbability: 77, reasoning: "Targeted marketing can increase enrollments by 20-30% in 3-4 months" },
   },
 };
 
 const getSuccessProbability = (improvement: number, maxImprovement: number, targetDate: string, workspace?: any) => {
-  // Base: improvement size factor
   const percentage = (improvement / maxImprovement) * 100;
   let baseProbability = 90;
   if (percentage > 25) baseProbability = 70;
   if (percentage > 50) baseProbability = 45;
   if (percentage > 75) baseProbability = 25;
   
-  // Time factor: months until target date
   const today = new Date();
   const target = new Date(targetDate);
   const daysUntil = Math.max(1, Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
@@ -298,7 +117,6 @@ const getSuccessProbability = (improvement: number, maxImprovement: number, targ
   else if (monthsUntil >= 1) timeFactor = 0.7;
   else timeFactor = 0.4;
   
-  // Business maturity factor: longer established = more likely
   let maturityFactor = 1;
   if (workspace?.timeinBusiness) {
     if (workspace.timeinBusiness === "5plus_yrs") maturityFactor = 1.25;
@@ -307,7 +125,6 @@ const getSuccessProbability = (improvement: number, maxImprovement: number, targ
     else if (workspace.timeinBusiness === "under_1yr") maturityFactor = 0.8;
   }
   
-  // Team size factor: larger teams can execute better
   let teamFactor = 1;
   if (workspace?.teamSize) {
     if (workspace.teamSize === "25plus") teamFactor = 1.2;
@@ -317,7 +134,6 @@ const getSuccessProbability = (improvement: number, maxImprovement: number, targ
     else if (workspace.teamSize === "solo") teamFactor = 0.85;
   }
   
-  // Business stage factor: established/scaling more likely, startups need more help
   let stageFactor = 1;
   if (workspace?.businessStage) {
     if (workspace.businessStage === "scaling") stageFactor = 1.15;
@@ -326,7 +142,6 @@ const getSuccessProbability = (improvement: number, maxImprovement: number, targ
     else if (workspace.businessStage === "startup") stageFactor = 0.9;
   }
   
-  // Revenue factor: higher revenue = more resources/stability
   let revenueFactor = 1;
   if (workspace?.monthlyRevenue) {
     if (workspace.monthlyRevenue === "250k_plus") revenueFactor = 1.15;
@@ -336,9 +151,7 @@ const getSuccessProbability = (improvement: number, maxImprovement: number, targ
     else if (workspace.monthlyRevenue === "under_10k") revenueFactor = 0.9;
   }
   
-  // Combine all factors
   const finalProbability = baseProbability * timeFactor * maturityFactor * teamFactor * stageFactor * revenueFactor;
-  
   return Math.min(95, Math.max(5, Math.round(finalProbability)));
 };
 
@@ -351,7 +164,8 @@ const getProbabilityColor = (probability: number) => {
 
 export default function Goals() {
   const { toast } = useToast();
-  const [selectedGoalId, setSelectedGoalId] = useState<number | null>(null);
+  const [editingGoalId, setEditingGoalId] = useState<number | null>(null);
+  const [customizing, setCustomizing] = useState(false);
   
   const [newGoal, setNewGoal] = useState({
     title: "",
@@ -380,8 +194,8 @@ export default function Goals() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
       setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "" });
+      setCustomizing(false);
       toast({
         title: "Goal created",
         description: "Your new goal has been created successfully.",
@@ -389,47 +203,45 @@ export default function Goals() {
     },
   });
 
-  const analysisMutation = useMutation({
+  const completeGoalMutation = useMutation({
     mutationFn: async (goalId: number) => {
-      const res = await apiRequest("POST", "/api/analyse", { goalId });
+      const res = await apiRequest("PATCH", `/api/goals/${goalId}`, {
+        status: "completed",
+        completedDate: new Date().toISOString(),
+      });
       return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
       toast({
-        title: "Analysis complete!",
-        description: "Your AI-powered insights are ready.",
-      });
-      setTimeout(() => {
-        setSelectedGoalId(null);
-      }, 1000);
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Analysis failed",
-        description: error.message,
-        variant: "destructive",
+        title: "Goal completed!",
+        description: "Great work! Your goal has been marked as achieved.",
       });
     },
   });
 
-  const businessType = workspace?.businessType || "other";
+  const businessType = workspace?.businessType || "agency_service";
   const primaryGoal = workspace?.primaryGoal || "revenue_growth";
   const templates = GOAL_TEMPLATES[businessType] || {};
-  const currentTemplate = templates[primaryGoal];
-  
-  const handleQuickSelect = (metric: string) => {
-    const template = templates[primaryGoal];
-    if (template && template.metric === metric) {
-      setNewGoal({
-        ...newGoal,
-        targetMetric: metric,
-        targetValue: template.defaultImprovement,
-        title: `${metric} Goal`,
-      });
-    }
+  const suggestedGoal = SUGGESTED_GOALS[businessType]?.[primaryGoal];
+  const currentTemplate = suggestedGoal ? templates[suggestedGoal.metric.toLowerCase().replace(/[- ]/g, '_')] : null;
+
+  // Calculate target date from months
+  const calculateTargetDate = (months: number) => {
+    const date = new Date();
+    date.setMonth(date.getMonth() + months);
+    return date.toISOString().split('T')[0];
+  };
+
+  const handleUseSuggestedGoal = () => {
+    if (!suggestedGoal) return;
+    setNewGoal({
+      title: `${suggestedGoal.metric} Goal`,
+      targetMetric: suggestedGoal.metric,
+      targetValue: suggestedGoal.improvement,
+      targetDate: calculateTargetDate(suggestedGoal.months),
+    });
+    setCustomizing(true);
   };
 
   const handleSubmit = () => {
@@ -444,7 +256,10 @@ export default function Goals() {
     createGoalMutation.mutate(newGoal);
   };
 
-  const probability = currentTemplate && newGoal.targetDate ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate, workspace) : 0;
+  const probability = currentTemplate && newGoal.targetDate 
+    ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate, workspace) 
+    : suggestedGoal?.successProbability || 0;
+
   const isComplete = newGoal.title && newGoal.targetMetric && newGoal.targetValue > 0 && newGoal.targetDate;
 
   const getStatusColor = (status: string) => {
@@ -472,154 +287,243 @@ export default function Goals() {
         <div className="space-y-8">
           {/* Header */}
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold">Add Your Goal</h1>
+            <h1 className="text-3xl md:text-4xl font-bold">Set Your Goal</h1>
             <p className="text-sm md:text-base text-muted-foreground mt-3">
-              Define a clear, measurable business goal to get personalized AI-powered insights and recommendations.
+              We recommend goals based on what similar businesses are achieving. Customize or set your own.
             </p>
           </div>
 
           {/* Only show form if no goals exist */}
           {goals && goals.length === 0 && (
-            <Card className="border-primary/20 bg-primary/5">
-              <CardHeader>
-                <CardTitle>Create Your First Goal</CardTitle>
-                <CardDescription>
-                  Personalized for your {businessType.replace(/_/g, " ")} business
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Quick Suggestions */}
-                {Object.entries(templates).length > 0 && (
-                  <div className="space-y-2">
-                    <Label className="text-sm font-semibold">Suggested Goals</Label>
-                    <div className="grid grid-cols-2 gap-2">
-                      {Object.values(templates).map((template) => (
-                        <Button
-                          key={template.metric}
-                          variant={newGoal.targetMetric === template.metric ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => handleQuickSelect(template.metric)}
-                          className="text-xs"
-                          data-testid={`button-quick-goal-${template.metric}`}
-                        >
-                          {template.metric}
-                        </Button>
-                      ))}
-                    </div>
+            <div className="space-y-6">
+              {/* AI Suggested Goal Card */}
+              {suggestedGoal && !customizing && (
+                <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 relative overflow-hidden">
+                  <div className="absolute top-0 right-0 opacity-10 text-primary">
+                    <Sparkles className="h-24 w-24" />
                   </div>
-                )}
-
-                {/* Target Metric Select */}
-                <div className="space-y-2">
-                  <Label htmlFor="metric-select">Target Metric</Label>
-                  <Select value={newGoal.targetMetric} onValueChange={(value) => {
-                    const template = Object.values(templates).find(t => t.metric === value);
-                    setNewGoal({
-                      ...newGoal,
-                      targetMetric: value,
-                      targetValue: template?.defaultImprovement || 0,
-                    });
-                  }}>
-                    <SelectTrigger id="metric-select" data-testid="select-metric">
-                      <SelectValue placeholder="Select metric..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.values(templates).map((template) => (
-                        <SelectItem key={template.metric} value={template.metric}>
-                          {template.metric} - {template.description}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Improvement Slider */}
-                {currentTemplate && (
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <Label>Target Improvement</Label>
-                      <div className="text-right">
-                        <div className="text-lg font-semibold font-mono">
-                          {newGoal.targetValue.toFixed(1)}{currentTemplate.unit}
+                  <CardHeader className="relative z-10">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Badge variant="default" className="gap-1">
+                            <Sparkles className="h-3 w-3" />
+                            AI Recommended
+                          </Badge>
                         </div>
+                        <CardTitle className="text-2xl mb-2">Recommended Goal</CardTitle>
+                        <CardDescription className="text-base">
+                          Based on what {businessType.replace(/_/g, " ")} businesses like yours are achieving
+                        </CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="relative z-10 space-y-6">
+                    {/* Goal Details */}
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="space-y-1">
+                        <div className="text-sm text-muted-foreground">Target Metric</div>
+                        <div className="text-xl font-bold">{suggestedGoal.metric}</div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-sm text-muted-foreground">Improvement</div>
+                        <div className="text-xl font-bold">{suggestedGoal.improvement}{currentTemplate?.unit || "%"}</div>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="text-sm text-muted-foreground">Timeline</div>
+                        <div className="text-xl font-bold">{suggestedGoal.months} months</div>
+                      </div>
+                    </div>
+
+                    {/* Success Probability */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="text-sm font-medium">Success Probability</div>
+                        <div className={`text-lg font-bold ${getProbabilityColor(suggestedGoal.successProbability)}`}>
+                          {suggestedGoal.successProbability}% likely
+                        </div>
+                      </div>
+                      <div className="w-full bg-muted rounded-full h-2">
+                        <div 
+                          className="bg-green-500 h-2 rounded-full transition-all" 
+                          style={{ width: `${suggestedGoal.successProbability}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Reasoning */}
+                    <div className="p-3 bg-background/50 rounded-lg border border-primary/20">
+                      <p className="text-sm text-muted-foreground">{suggestedGoal.reasoning}</p>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex gap-3 pt-4">
+                      <Button
+                        size="lg"
+                        onClick={handleUseSuggestedGoal}
+                        className="flex-1 gap-2"
+                        data-testid="button-use-suggested-goal"
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                        Use This Goal
+                      </Button>
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        onClick={() => setCustomizing(true)}
+                        className="gap-2"
+                        data-testid="button-set-custom-goal"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                        Customize
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Customization Form */}
+              {(customizing || !suggestedGoal) && (
+                <Card className="border-primary/20 bg-primary/5">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle>
+                          {customizing ? "Customize Your Goal" : "Create Your Goal"}
+                        </CardTitle>
+                        <CardDescription>
+                          Personalized for your {businessType.replace(/_/g, " ")} business
+                        </CardDescription>
+                      </div>
+                      {customizing && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => {
+                            setCustomizing(false);
+                            setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "" });
+                          }}
+                          data-testid="button-close-customize"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Target Metric Select */}
+                    <div className="space-y-2">
+                      <Label htmlFor="metric-select">Target Metric</Label>
+                      <Select value={newGoal.targetMetric} onValueChange={(value) => {
+                        const template = Object.values(templates).find(t => t.metric === value);
+                        setNewGoal({
+                          ...newGoal,
+                          targetMetric: value,
+                          targetValue: template?.minImprovement || 0,
+                        });
+                      }}>
+                        <SelectTrigger id="metric-select" data-testid="select-metric">
+                          <SelectValue placeholder="Select metric..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.values(templates).map((template) => (
+                            <SelectItem key={template.metric} value={template.metric}>
+                              {template.metric} - {template.description}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Improvement Slider */}
+                    {currentTemplate && (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <Label>Target Improvement</Label>
+                          <div className="text-right">
+                            <div className="text-lg font-semibold font-mono">
+                              {newGoal.targetValue.toFixed(1)}{currentTemplate.unit}
+                            </div>
+                            {newGoal.targetDate && (
+                              <div className={`text-sm font-medium ${getProbabilityColor(probability)}`}>
+                                {probability}% likely
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <Slider
+                          min={[currentTemplate.minImprovement]}
+                          max={[currentTemplate.maxImprovement]}
+                          step={[0.5]}
+                          value={[newGoal.targetValue]}
+                          onValueChange={(value) => setNewGoal({ ...newGoal, targetValue: value[0] })}
+                          className="w-full"
+                          data-testid="slider-improvement"
+                        />
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                          <span>{currentTemplate.minImprovement}{currentTemplate.unit}</span>
+                          <span>{currentTemplate.maxImprovement}{currentTemplate.unit}</span>
+                        </div>
+                        
                         {newGoal.targetDate && (
-                          <div className={`text-sm font-medium ${getProbabilityColor(probability)}`}>
-                            {probability}% likely
+                          <div className="text-xs text-muted-foreground">
+                            {(() => {
+                              const today = new Date();
+                              const target = new Date(newGoal.targetDate);
+                              const monthsUntil = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24 * 30));
+                              return `${monthsUntil} month${monthsUntil !== 1 ? 's' : ''} to achieve`;
+                            })()}
+                          </div>
+                        )}
+                        
+                        {probability < 50 && (
+                          <div className="flex gap-2 p-2 bg-yellow-500/10 rounded-md">
+                            <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-500 flex-shrink-0 mt-0.5" />
+                            <p className="text-xs text-yellow-700 dark:text-yellow-600">
+                              This target is ambitious. Consider starting smaller for a higher success rate.
+                            </p>
                           </div>
                         )}
                       </div>
-                    </div>
-                    <Slider
-                      min={[currentTemplate.minImprovement]}
-                      max={[currentTemplate.maxImprovement]}
-                      step={[0.5]}
-                      value={[newGoal.targetValue]}
-                      onValueChange={(value) => setNewGoal({ ...newGoal, targetValue: value[0] })}
-                      className="w-full"
-                      data-testid="slider-improvement"
-                    />
-                    <div className="flex justify-between text-xs text-muted-foreground">
-                      <span>{currentTemplate.minImprovement}{currentTemplate.unit}</span>
-                      <span>{currentTemplate.maxImprovement}{currentTemplate.unit}</span>
-                    </div>
-                    
-                    {newGoal.targetDate && (
-                      <div className="text-xs text-muted-foreground">
-                        {(() => {
-                          const today = new Date();
-                          const target = new Date(newGoal.targetDate);
-                          const monthsUntil = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24 * 30));
-                          return `${monthsUntil} month${monthsUntil !== 1 ? 's' : ''} to achieve`;
-                        })()}
-                      </div>
                     )}
-                    
-                    {probability < 50 && (
-                      <div className="flex gap-2 p-2 bg-yellow-500/10 rounded-md">
-                        <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-500 flex-shrink-0 mt-0.5" />
-                        <p className="text-xs text-yellow-700 dark:text-yellow-600">
-                          This target is ambitious. Consider starting smaller for a higher success rate.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
 
-                {/* Target Date */}
-                <div className="space-y-2">
-                  <Label htmlFor="target-date">Target Date *</Label>
-                  <input
-                    id="target-date"
-                    type="date"
-                    value={newGoal.targetDate}
-                    onChange={(e) => setNewGoal({ ...newGoal, targetDate: e.target.value })}
-                    className="w-full px-3 py-2 border border-input rounded-md bg-background text-sm"
-                    data-testid="input-target-date"
-                  />
-                </div>
+                    {/* Target Date */}
+                    <div className="space-y-2">
+                      <Label htmlFor="target-date">Target Date *</Label>
+                      <input
+                        id="target-date"
+                        type="date"
+                        value={newGoal.targetDate}
+                        onChange={(e) => setNewGoal({ ...newGoal, targetDate: e.target.value })}
+                        className="w-full px-3 py-2 border border-input rounded-md bg-background text-sm"
+                        data-testid="input-target-date"
+                      />
+                    </div>
 
-                {/* Submit Button */}
-                <Button
-                  onClick={handleSubmit}
-                  disabled={createGoalMutation.isPending || !isComplete}
-                  size="lg"
-                  className="w-full gap-2"
-                  data-testid="button-submit-goal"
-                >
-                  {createGoalMutation.isPending ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Creating...
-                    </>
-                  ) : (
-                    <>
-                      Create Goal
-                      <ChevronRight className="h-4 w-4" />
-                    </>
-                  )}
-                </Button>
-              </CardContent>
-            </Card>
+                    {/* Submit Button */}
+                    <Button
+                      onClick={handleSubmit}
+                      disabled={createGoalMutation.isPending || !isComplete}
+                      size="lg"
+                      className="w-full gap-2"
+                      data-testid="button-submit-goal"
+                    >
+                      {createGoalMutation.isPending ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Creating...
+                        </>
+                      ) : (
+                        <>
+                          Create Goal
+                          <ChevronRight className="h-4 w-4" />
+                        </>
+                      )}
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           )}
 
           {/* Existing Goals */}
@@ -627,7 +531,7 @@ export default function Goals() {
             <div className="space-y-6">
               <div className="grid gap-6">
                 {goals.map((goal) => (
-                  <Card key={goal.id} className="hover-elevate" data-testid={`goal-card-${goal.id}`}>
+                  <Card key={goal.id} className={`hover-elevate ${goal.status === 'completed' ? 'opacity-75' : ''}`} data-testid={`goal-card-${goal.id}`}>
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
@@ -682,28 +586,27 @@ export default function Goals() {
                           View Insights
                         </Button>
                       </Link>
-                      <Button
-                        size="default"
-                        onClick={() => {
-                          setSelectedGoalId(goal.id);
-                          analysisMutation.mutate(goal.id);
-                        }}
-                        disabled={analysisMutation.isPending && selectedGoalId === goal.id}
-                        className="gap-2 flex-1"
-                        data-testid={`button-analyze-${goal.id}`}
-                      >
-                        {analysisMutation.isPending && selectedGoalId === goal.id ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            Analyzing...
-                          </>
-                        ) : (
-                          <>
-                            <Sparkles className="h-4 w-4" />
-                            Get Insights
-                          </>
-                        )}
-                      </Button>
+                      {goal.status === 'active' && (
+                        <Button
+                          size="default"
+                          onClick={() => completeGoalMutation.mutate(goal.id)}
+                          disabled={completeGoalMutation.isPending}
+                          className="gap-2 flex-1"
+                          data-testid={`button-complete-goal-${goal.id}`}
+                        >
+                          {completeGoalMutation.isPending ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              Marking...
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle2 className="h-4 w-4" />
+                              Mark as Achieved
+                            </>
+                          )}
+                        </Button>
+                      )}
                     </div>
                   </Card>
                 ))}
@@ -716,7 +619,7 @@ export default function Goals() {
                     <div>
                       <h3 className="text-xl font-semibold mb-2">Ready for AI insights?</h3>
                       <p className="text-muted-foreground">
-                        You've set up your goals. Now let's analyze your data and get personalized recommendations to help you achieve them.
+                        You've set up your goals. Now let's analyze your data and get personalized recommendations.
                       </p>
                     </div>
                     <Link href="/app/insights" className="md:flex-shrink-0" onClick={() => window.scrollTo(0, 0)}>

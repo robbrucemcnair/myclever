@@ -48,6 +48,7 @@ export const goals = pgTable("goals", {
   targetMetric: text("target_metric"), // e.g., "profit", "revenue", "customers"
   targetValue: text("target_value"), // e.g., "15%", "$100k"
   targetDate: timestamp("target_date"),
+  completedDate: timestamp("completed_date"), // When user marked it as achieved
   status: text("status").notNull().default("active"), // active, completed, archived
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
