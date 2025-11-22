@@ -156,17 +156,19 @@ const GOAL_TEMPLATES: Record<string, Record<string, GoalTemplate>> = {
   },
 };
 
-const getSuccessProbability = (improvement: number, maxImprovement: number, targetDate: string) => {
-  const today = new Date();
-  const target = new Date(targetDate);
-  const daysUntil = Math.max(1, Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
-  const monthsUntil = Math.max(1, Math.ceil(daysUntil / 30));
-  
+const getSuccessProbability = (improvement: number, maxImprovement: number, targetDate: string, workspace?: any) => {
+  // Base: improvement size factor
   const percentage = (improvement / maxImprovement) * 100;
   let baseProbability = 90;
   if (percentage > 25) baseProbability = 70;
   if (percentage > 50) baseProbability = 45;
   if (percentage > 75) baseProbability = 25;
+  
+  // Time factor: months until target date
+  const today = new Date();
+  const target = new Date(targetDate);
+  const daysUntil = Math.max(1, Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
+  const monthsUntil = Math.max(1, Math.ceil(daysUntil / 30));
   
   let timeFactor = 1;
   if (monthsUntil >= 12) timeFactor = 1.3;
@@ -176,7 +178,48 @@ const getSuccessProbability = (improvement: number, maxImprovement: number, targ
   else if (monthsUntil >= 1) timeFactor = 0.7;
   else timeFactor = 0.4;
   
-  return Math.min(95, Math.max(5, Math.round(baseProbability * timeFactor)));
+  // Business maturity factor: longer established = more likely
+  let maturityFactor = 1;
+  if (workspace?.timeinBusiness) {
+    if (workspace.timeinBusiness === "5plus_yrs") maturityFactor = 1.25;
+    else if (workspace.timeinBusiness === "3-5yrs") maturityFactor = 1.15;
+    else if (workspace.timeinBusiness === "1-3yrs") maturityFactor = 1.0;
+    else if (workspace.timeinBusiness === "under_1yr") maturityFactor = 0.8;
+  }
+  
+  // Team size factor: larger teams can execute better
+  let teamFactor = 1;
+  if (workspace?.teamSize) {
+    if (workspace.teamSize === "25plus") teamFactor = 1.2;
+    else if (workspace.teamSize === "10-25") teamFactor = 1.15;
+    else if (workspace.teamSize === "5-10") teamFactor = 1.05;
+    else if (workspace.teamSize === "2-5") teamFactor = 1.0;
+    else if (workspace.teamSize === "solo") teamFactor = 0.85;
+  }
+  
+  // Business stage factor: established/scaling more likely, startups need more help
+  let stageFactor = 1;
+  if (workspace?.businessStage) {
+    if (workspace.businessStage === "scaling") stageFactor = 1.15;
+    else if (workspace.businessStage === "established") stageFactor = 1.1;
+    else if (workspace.businessStage === "growth") stageFactor = 1.0;
+    else if (workspace.businessStage === "startup") stageFactor = 0.9;
+  }
+  
+  // Revenue factor: higher revenue = more resources/stability
+  let revenueFactor = 1;
+  if (workspace?.monthlyRevenue) {
+    if (workspace.monthlyRevenue === "250k_plus") revenueFactor = 1.15;
+    else if (workspace.monthlyRevenue === "100-250k") revenueFactor = 1.1;
+    else if (workspace.monthlyRevenue === "50-100k") revenueFactor = 1.05;
+    else if (workspace.monthlyRevenue === "10-50k") revenueFactor = 1.0;
+    else if (workspace.monthlyRevenue === "under_10k") revenueFactor = 0.9;
+  }
+  
+  // Combine all factors
+  const finalProbability = baseProbability * timeFactor * maturityFactor * teamFactor * stageFactor * revenueFactor;
+  
+  return Math.min(95, Math.max(5, Math.round(finalProbability)));
 };
 
 const getProbabilityColor = (probability: number) => {
@@ -281,7 +324,7 @@ export default function Goals() {
     createGoalMutation.mutate(newGoal);
   };
 
-  const probability = currentTemplate && newGoal.targetDate ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate) : 0;
+  const probability = currentTemplate && newGoal.targetDate ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate, workspace) : 0;
   const isComplete = newGoal.title && newGoal.targetMetric && newGoal.targetValue > 0 && newGoal.targetDate;
 
   const getStatusColor = (status: string) => {
