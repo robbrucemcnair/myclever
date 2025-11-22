@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useState } from "react";
 import { AppNav } from "@/components/app-nav";
 import OnboardingProgress from "@/components/onboarding-progress";
