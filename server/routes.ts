@@ -4,6 +4,7 @@ import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { analyzeGoal } from "./openai";
 import { AGENCY_MOCK_DATA } from "./mockAgencyData";
+import { Resend } from "resend";
 
 // Middleware to check authentication
 function requireAuth(req: any, res: any, next: any) {
@@ -30,6 +31,10 @@ async function attachWorkspace(req: any, res: any, next: any) {
 export function registerRoutes(app: Express): Server {
   // Setup authentication routes
   setupAuth(app);
+
+  // Initialize Resend for email
+  const resendApiKey = process.env.RESEND_API_KEY;
+  const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
   // Goals endpoints
   app.get("/api/goals/current", requireAuth, attachWorkspace, async (req: any, res, next) => {
@@ -399,6 +404,29 @@ export function registerRoutes(app: Express): Server {
         subject,
         message,
       });
+
+      // Send email notification if Resend is configured
+      if (resend) {
+        try {
+          await resend.emails.send({
+            from: "noreply@myclever.ai",
+            to: "rob.bruce.mcnair@gmail.com",
+            subject: `New Contact Form Submission: ${subject}`,
+            html: `
+              <h2>New Contact Form Submission</h2>
+              <p><strong>Name:</strong> ${name}</p>
+              <p><strong>Email:</strong> ${email}</p>
+              <p><strong>Subject:</strong> ${subject}</p>
+              <p><strong>Message:</strong></p>
+              <p>${message.replace(/\n/g, '<br>')}</p>
+            `,
+          });
+          console.log("Email sent successfully for contact message:", contactMsg.id);
+        } catch (emailError) {
+          console.error("Failed to send email notification:", emailError);
+          // Don't fail the request if email fails - message is still saved
+        }
+      }
 
       console.log("Contact message created:", contactMsg);
       res.status(201).json(contactMsg);
