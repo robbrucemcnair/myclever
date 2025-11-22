@@ -338,33 +338,19 @@ export default function AdminDashboard() {
 
               <Card className="p-6">
                 <h3 className="font-semibold mb-4 text-lg">Top Business Types</h3>
-                <ResponsiveContainer width="100%" height={280}>
-                  <PieChart>
-                    <Pie
-                      data={businessTypeChartData}
-                      cx="50%"
-                      cy="50%"
-                      outerRadius={80}
-                      fill="#8884d8"
-                      dataKey="predicted"
-                      label={({ name, predicted }) => `${name} (${predicted})`}
-                      labelLine={false}
-                    >
+                <ResponsiveContainer width="100%" height={300}>
+                  <BarChart data={businessTypeChartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--muted-foreground)" />
+                    <XAxis dataKey="name" stroke="var(--muted-foreground)" angle={-45} textAnchor="end" height={80} interval={0} tick={{ fontSize: 12 }} />
+                    <YAxis stroke="var(--muted-foreground)" />
+                    <Tooltip formatter={(value) => `${value} users`} />
+                    <Bar dataKey="predicted" fill="#ec4899">
                       {businessTypeChartData.map((entry: any, index: number) => (
                         <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                       ))}
-                    </Pie>
-                    <Tooltip formatter={(value) => `${value} users`} />
-                  </PieChart>
+                    </Bar>
+                  </BarChart>
                 </ResponsiveContainer>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-4 text-xs">
-                  {businessTypeChartData.map((item: any, idx: number) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[idx] }}></span>
-                      <span className="text-muted-foreground">{item.name}</span>
-                    </div>
-                  ))}
-                </div>
               </Card>
             </div>
 
