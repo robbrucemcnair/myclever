@@ -275,79 +275,86 @@ Now analyze the business and return the full JSON response with hyper-specific s
     // Ensure priority score is within bounds
     result.priorityScore = Math.max(1, Math.min(100, result.priorityScore));
 
-    // POST-PROCESS: NUCLEAR OPTION - Replace ALL generic subtasks with specific business numbers
+    // POST-PROCESS: ULTIMATE OVERRIDE - FORCE SPECIFIC SUBTASKS FROM BUSINESS DATA ONLY
     result.actions = result.actions.map((action, actionIdx) => {
-      // Build replacement subtasks from actual business data
-      const replacementSubtasks = [];
+      const specificSubtasks = [];
       
-      // Generate pricing subtasks from services
+      // PRICING SUBTASKS: From all services
       if (input.detailedData?.services && input.detailedData.services.length > 0) {
-        input.detailedData.services.forEach((svc, svcIdx) => {
+        input.detailedData.services.slice(0, 2).forEach((svc, svcIdx) => {
           const newPrice = Math.round(svc.price * 1.15);
           const revBump = Math.round(svc.monthlyRevenue * 0.15);
           const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
-          replacementSubtasks.push({
+          specificSubtasks.push({
             id: `price-${svcIdx}`,
             title: `Increase ${svc.name} price from $${svc.price} to $${newPrice}/unit = +$${revBump}/month (+${pct}% of 20% goal)`,
-            details: `Current: ${svc.unitsSold} units × $${svc.price} = $${svc.monthlyRevenue}/month. Target: ${svc.unitsSold} units × $${newPrice} = $${Math.round(svc.monthlyRevenue + revBump)}/month. Profit increase: +$${revBump}. Timeline: This week.`
+            details: `Current: ${svc.unitsSold} units × $${svc.price} = $${svc.monthlyRevenue}/month. New: ${svc.unitsSold} units × $${newPrice} = $${Math.round(svc.monthlyRevenue + revBump)}/month. Gain: +$${revBump}. Do this by end of week.`
           });
         });
       }
       
-      // Generate upsell subtasks from customers
+      // UPSELL SUBTASKS: From top customers
       if (input.detailedData?.customers && input.detailedData.customers.length > 0) {
-        input.detailedData.customers.forEach((cust, custIdx) => {
+        input.detailedData.customers.slice(0, 2).forEach((cust, custIdx) => {
           const targetSpend = Math.round(cust.monthlySpend * 1.25);
           const increase = targetSpend - cust.monthlySpend;
           const pct = (increase / twentyPercentTarget * 100).toFixed(1);
-          replacementSubtasks.push({
+          specificSubtasks.push({
             id: `upsell-${custIdx}`,
             title: `Increase ${cust.name} spend from $${cust.monthlySpend} to $${targetSpend}/month = +$${increase} (+${pct}% of 20% goal)`,
-            details: `Current customer value: $${cust.monthlySpend}/month. Target: $${targetSpend}/month (+25% growth). Revenue impact: +$${increase}/month. Strategy: Upsell premium features.`
+            details: `${cust.name} currently spends $${cust.monthlySpend}/month. Target: $${targetSpend}/month. Revenue gain: +$${increase}. Action: Call this week with premium upgrade offer.`
           });
         });
       }
       
-      // Generate collection subtasks from overdue invoices
+      // COLLECTION SUBTASKS: From overdue invoices
       if (input.detailedData?.invoices && input.detailedData.invoices.length > 0) {
-        const overdue = input.detailedData.invoices.filter(i => i.status === 'overdue');
+        const overdue = input.detailedData.invoices.filter(i => i.status === 'overdue').slice(0, 1);
         overdue.forEach((inv, invIdx) => {
           const pct = (inv.amount / twentyPercentTarget * 100).toFixed(1);
-          replacementSubtasks.push({
+          specificSubtasks.push({
             id: `collect-${invIdx}`,
-            title: `Collect $${inv.amount} from ${inv.customerName} within 7 days = +${pct}% of 20% goal`,
-            details: `Outstanding invoice: $${inv.amount}. Customer: ${inv.customerName}. Deadline: Within 1 week. Action: Direct contact + payment reminder.`
+            title: `Collect $${inv.amount} from ${inv.customerName} by Friday = +${pct}% of 20% goal`,
+            details: `Invoice amount: $${inv.amount}. Customer: ${inv.customerName}. Status: Overdue. Action: Direct contact today, send payment reminder, follow up daily.`
           });
         });
       }
       
-      // If we have replacement subtasks, use them; otherwise enhance existing ones
-      const subtasks = replacementSubtasks.length > 0 
-        ? replacementSubtasks.slice(0, action.subtasks.length || 3)
-        : action.subtasks.map((subtask, idx) => {
-            // Fallback: check if title is generic (no $ or numbers) and replace
-            const hasNumbers = /\$|\d+/.test(subtask.title);
-            if (!hasNumbers) {
-              // It's generic - assign a specific one from our list
-              if (replacementSubtasks[idx]) {
-                return replacementSubtasks[idx];
-              }
-              // Last resort: create one dynamically
-              if (input.detailedData?.services?.[(idx) % input.detailedData.services.length]) {
-                const svc = input.detailedData.services[idx % input.detailedData.services.length];
-                const newPrice = Math.round(svc.price * 1.15);
-                const revBump = Math.round(svc.monthlyRevenue * 0.15);
-                const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
-                return {
-                  ...subtask,
-                  title: `Increase ${svc.name} price from $${svc.price} to $${newPrice}/unit = +$${revBump}/month (+${pct}% of 20% goal)`
-                };
-              }
-            }
-            return subtask;
-          });
+      // VOLUME SUBTASKS: Sell more units
+      if (input.detailedData?.services && input.detailedData.services.length > 0) {
+        const svc = input.detailedData.services[0];
+        const moreUnits = 5;
+        const volumeRevenue = moreUnits * svc.price;
+        const volPct = (volumeRevenue / twentyPercentTarget * 100).toFixed(1);
+        specificSubtasks.push({
+          id: `volume-1`,
+          title: `Sell ${moreUnits} more units/month of ${svc.name} (from ${svc.unitsSold} to ${svc.unitsSold + moreUnits}) = +$${volumeRevenue} (+${volPct}% of 20% goal)`,
+          details: `Current sales: ${svc.unitsSold} units/month at $${svc.price}each. Target: ${svc.unitsSold + moreUnits} units/month. Revenue increase: +$${volumeRevenue}. Strategy: Increase marketing spend, run promotions.`
+        });
+      }
       
-      return { ...action, subtasks };
+      // MARGIN SUBTASKS: Reduce costs
+      if (input.detailedData?.services && input.detailedData.services.length > 0) {
+        const svc = input.detailedData.services[0];
+        const costReduction = Math.round(svc.costPerUnit * 0.10);
+        const newCost = svc.costPerUnit - costReduction;
+        const marginGain = svc.unitsSold * costReduction;
+        const margPct = (marginGain / twentyPercentTarget * 100).toFixed(1);
+        specificSubtasks.push({
+          id: `margin-1`,
+          title: `Reduce ${svc.name} cost from $${svc.costPerUnit} to $${newCost}/unit (10% reduction) = +$${marginGain} profit (+${margPct}% of 20% goal)`,
+          details: `Current cost: $${svc.costPerUnit}/unit. New cost: $${newCost}/unit. Profit gain: +$${marginGain}/month on current ${svc.unitsSold} units. Action: Negotiate with supplier or find cheaper vendor.`
+        });
+      }
+      
+      // Return ONLY specific subtasks (never the generic AI ones)
+      const numToReturn = Math.max(3, action.subtasks.length || 3);
+      const finalSubtasks = specificSubtasks.slice(0, numToReturn);
+      
+      return { 
+        ...action, 
+        subtasks: finalSubtasks.length > 0 ? finalSubtasks : action.subtasks
+      };
     });
 
     return result;
