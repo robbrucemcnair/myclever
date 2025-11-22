@@ -7,9 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar, Plug2, AlertCircle } from "lucide-react";
+import { useState } from "react";
+import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar, Plug2, AlertCircle, Info } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -21,6 +23,7 @@ export default function Dashboard() {
   const { toast } = useToast();
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [editedGoal, setEditedGoal] = useState<Partial<Goal>>({});
+  const [selectedSubtask, setSelectedSubtask] = useState<{id: string; title: string; details?: string} | null>(null);
 
   const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
     queryKey: ["/api/goals/current"],
@@ -91,7 +94,7 @@ export default function Dashboard() {
     },
   });
 
-  const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean}>}, subtaskId: string) => {
+  const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>}, subtaskId: string) => {
     if (!action.subtasks) return;
     const updatedSubtasks = action.subtasks.map((st) =>
       st.id === subtaskId ? { ...st, completed: !st.completed } : st
@@ -183,6 +186,22 @@ export default function Dashboard() {
     );
   }
 
+  // Subtask Info Modal
+  const SubtaskModal = () => (
+    <Dialog open={!!selectedSubtask} onOpenChange={() => setSelectedSubtask(null)}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{selectedSubtask?.title}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
+            {selectedSubtask?.details}
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+
   // Show onboarding state if no tools are connected
   if (connectedIntegrations.length === 0) {
     return (
@@ -217,6 +236,7 @@ export default function Dashboard() {
 
   return (
     <>
+      <SubtaskModal />
       <AppNav />
       <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8">
         {/* Current Goal Panel */}
@@ -427,6 +447,16 @@ export default function Dashboard() {
                                   <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""} ${isDone ? "opacity-50" : ""}`}>
                                     {subtask.title}
                                   </label>
+                                  {subtask.details && (
+                                    <button
+                                      onClick={() => setSelectedSubtask(subtask)}
+                                      className="p-1 hover:bg-muted rounded transition-colors"
+                                      data-testid={`button-info-${subtask.id}`}
+                                      type="button"
+                                    >
+                                      <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                                    </button>
+                                  )}
                                 </div>
                               ))}
                             </div>

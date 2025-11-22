@@ -80,7 +80,7 @@ export const actionItems = pgTable("action_items", {
   effort: text("effort").notNull(), // high, medium, low
   evidence: text("evidence"),
   status: text("status").notNull().default("todo"), // todo, in_progress, done
-  subtasks: json("subtasks").$type<Array<{id: string; title: string; completed: boolean}>>().default([]),
+  subtasks: json("subtasks").$type<Array<{id: string; title: string; completed: boolean; details?: string}>>().default([]),
 });
 
 // Relations

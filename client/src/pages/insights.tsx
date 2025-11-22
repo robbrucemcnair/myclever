@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { AppNav } from "@/components/app-nav";
@@ -6,17 +7,19 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, Lightbulb, ArrowRight, Target, Download } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Loader2, Lightbulb, ArrowRight, Target, Download, Info } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Link as WouterLink } from "wouter";
 import type { Insight, Goal, ActionItem } from "@shared/schema";
 
 type InsightWithDetails = Insight & {
   goal?: Goal;
-  actions: (ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean}>})[];
+  actions: (ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>})[];
 };
 
 export default function Insights() {
+  const [selectedSubtask, setSelectedSubtask] = useState<{id: string; title: string; details?: string} | null>(null);
   const { data: insights, isLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
   });
@@ -39,7 +42,7 @@ export default function Insights() {
     },
   });
 
-  const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean}>}, subtaskId: string) => {
+  const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>}, subtaskId: string) => {
     if (!action.subtasks) return;
     const updatedSubtasks = action.subtasks.map((st) =>
       st.id === subtaskId ? { ...st, completed: !st.completed } : st
@@ -115,6 +118,21 @@ export default function Insights() {
   return (
     <>
       <AppNav />
+      
+      {/* Subtask Info Modal */}
+      <Dialog open={!!selectedSubtask} onOpenChange={() => setSelectedSubtask(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedSubtask?.title}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
+              {selectedSubtask?.details}
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+      
       <main className="max-w-7xl mx-auto p-4 md:p-8">
         <div className="mb-6 md:mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
@@ -235,6 +253,16 @@ export default function Insights() {
                                       <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""} ${isDone ? "opacity-50" : ""}`}>
                                         {subtask.title}
                                       </label>
+                                      {subtask.details && (
+                                        <button
+                                          onClick={() => setSelectedSubtask(subtask)}
+                                          className="p-1 hover:bg-muted rounded transition-colors"
+                                          data-testid={`button-info-${subtask.id}`}
+                                          type="button"
+                                        >
+                                          <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                                        </button>
+                                      )}
                                     </div>
                                   ))}
                                 </div>
