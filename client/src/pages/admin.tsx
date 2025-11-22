@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown } from "lucide-react";
+import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown, Star, RotateCcw } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function AdminDashboard() {
@@ -38,6 +38,28 @@ export default function AdminDashboard() {
     { month: "Apr", paid: 71, free: 28 },
     { month: "May", paid: 72, free: 28 },
     { month: "Jun", paid: 72, free: 28 },
+  ];
+
+  const npsTrend = [
+    { month: "Jan", score: 42, respondents: 185 },
+    { month: "Feb", score: 45, respondents: 198 },
+    { month: "Mar", score: 48, respondents: 215 },
+    { month: "Apr", score: 52, respondents: 225 },
+    { month: "May", score: 55, respondents: 240 },
+    { month: "Jun", score: 58, respondents: 268 },
+  ];
+
+  const winBackCustomers = [
+    { name: "TechFlow Solutions", originalMRR: 290, discountPercent: 20, newMRR: 232, savings: 58, monthsSaved: 3 },
+    { name: "Bright Analytics", originalMRR: 150, discountPercent: 15, newMRR: 127.50, savings: 22.50, monthsSaved: 4 },
+    { name: "GrowthVentures Inc", originalMRR: 580, discountPercent: 25, newMRR: 435, savings: 145, monthsSaved: 6 },
+  ];
+
+  const customerReviews = [
+    { name: "Sarah Chen", company: "TechFlow Solutions", rating: 5, review: "Transformed how we track ROI. The AI insights are spot-on.", verified: true },
+    { name: "Marcus Rivera", company: "BrightHub Agency", rating: 4, review: "Great tool for understanding customer data patterns.", verified: true },
+    { name: "Elena Kowalski", company: "E-shop Collective", rating: 5, review: "Best investment we made this year. Customer support is excellent.", verified: true },
+    { name: "James Park", company: "SaaS Metrics", rating: 4, review: "Solid analytics platform. Could use more integrations.", verified: true },
   ];
 
   const riskCustomers = [
@@ -157,6 +179,54 @@ export default function AdminDashboard() {
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
+            {/* Win-Back Customers - Revenue Recovery */}
+            <Card className="p-6 border-l-4 border-green-500">
+              <div className="flex items-center gap-2 mb-4">
+                <RotateCcw className="w-5 h-5 text-green-600" />
+                <h3 className="font-semibold text-lg">Saved Customers (Win-Back)</h3>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b">
+                      <th className="text-left py-2 px-2 font-semibold">Customer</th>
+                      <th className="text-left py-2 px-2 font-semibold">Original MRR</th>
+                      <th className="text-left py-2 px-2 font-semibold">Discount</th>
+                      <th className="text-left py-2 px-2 font-semibold">Recovered MRR</th>
+                      <th className="text-left py-2 px-2 font-semibold">Monthly Savings</th>
+                      <th className="text-left py-2 px-2 font-semibold">Lock-in Period</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {winBackCustomers.map((customer, idx) => (
+                      <tr key={idx} className="border-b hover:bg-muted/50">
+                        <td className="py-2 px-2 font-medium">{customer.name}</td>
+                        <td className="py-2 px-2 text-red-600 line-through">£{customer.originalMRR.toFixed(2)}</td>
+                        <td className="py-2 px-2 text-yellow-600 font-medium">{customer.discountPercent}%</td>
+                        <td className="py-2 px-2 text-green-600 font-bold">£{customer.newMRR.toFixed(2)}</td>
+                        <td className="py-2 px-2 text-sm text-muted-foreground">-£{customer.savings.toFixed(2)}</td>
+                        <td className="py-2 px-2 text-xs font-medium">{customer.monthsSaved} months</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t">
+                <div>
+                  <p className="text-xs text-muted-foreground">Total Recovered MRR</p>
+                  <p className="text-2xl font-bold text-green-600">£794.50</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Total Monthly Discount</p>
+                  <p className="text-2xl font-bold text-yellow-600">-£225.50</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Net Recovery</p>
+                  <p className="text-2xl font-bold">£569/mo</p>
+                </div>
+              </div>
+            </Card>
+
             {/* Revenue & Retention Charts */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card className="p-6">
@@ -173,6 +243,23 @@ export default function AdminDashboard() {
               </Card>
 
               <Card className="p-6">
+                <h3 className="font-semibold mb-4 text-lg">NPS Score Trend (Monthly)</h3>
+                <ResponsiveContainer width="100%" height={280}>
+                  <LineChart data={npsTrend}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--muted-foreground)" />
+                    <XAxis dataKey="month" stroke="var(--muted-foreground)" />
+                    <YAxis stroke="var(--muted-foreground)" domain={[0, 100]} />
+                    <Tooltip />
+                    <Legend />
+                    <Line type="monotone" dataKey="score" stroke="#8b5cf6" strokeWidth={2} name="NPS Score" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </Card>
+            </div>
+
+            {/* Retention & Customer Reviews */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="p-6">
                 <h3 className="font-semibold mb-4 text-lg">Retention Rate Trend</h3>
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={retentionTrend}>
@@ -184,6 +271,34 @@ export default function AdminDashboard() {
                     <Bar dataKey="free" fill="#8b5cf6" name="Free Retention" />
                   </BarChart>
                 </ResponsiveContainer>
+              </Card>
+
+              <Card className="p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Star className="w-5 h-5 text-yellow-500" />
+                  <h3 className="font-semibold text-lg">Customer Reviews (Recent)</h3>
+                </div>
+                <div className="space-y-3">
+                  {customerReviews.map((review, idx) => (
+                    <div key={idx} className="p-3 bg-muted rounded border border-muted-foreground/10">
+                      <div className="flex justify-between items-start mb-1">
+                        <div>
+                          <p className="text-sm font-semibold">{review.name}</p>
+                          <p className="text-xs text-muted-foreground">{review.company}</p>
+                        </div>
+                        <div className="flex gap-1">
+                          {[...Array(review.rating)].map((_, i) => (
+                            <Star key={i} className="w-3 h-3 fill-yellow-500 text-yellow-500" />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-xs text-muted-foreground italic">"{review.review}"</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-4 pt-4 border-t">
+                  <p className="text-xs text-muted-foreground">Avg Rating: <span className="font-bold text-sm">4.5/5</span> • 268 verified reviews</p>
+                </div>
               </Card>
             </div>
 
