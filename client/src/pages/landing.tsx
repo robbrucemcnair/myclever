@@ -150,7 +150,7 @@ export default function Landing() {
       {/* Why myclever.ai Section */}
       <section className="py-16 md:py-24 px-4 md:px-6">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Why myclever.ai?</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Why not pick our brain?</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
             {/* Benefit 1 */}
             <div className="space-y-3">
