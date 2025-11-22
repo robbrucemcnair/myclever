@@ -1,18 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { Link } from "wouter";
 import { AppNav } from "@/components/app-nav";
 import OnboardingProgress from "@/components/onboarding-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Loader2, Lightbulb, ArrowRight, Target, Download, Info, Check } from "lucide-react";
+import { Loader2, Lightbulb, Target, Download, Info, Check, Sparkles } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Link as WouterLink } from "wouter";
 import type { Insight, Goal, ActionItem } from "@shared/schema";
 
 type InsightWithDetails = Insight & {
@@ -33,9 +30,33 @@ type FilterType = "all" | "quick-wins" | "high-impact" | "high-effort" | "in-pro
 
 export default function Insights() {
   const [selectedFilter, setSelectedFilter] = useState<FilterType>("all");
-  const { data: insights, isLoading } = useQuery<InsightWithDetails[]>({
+  const [autoTriggered, setAutoTriggered] = useState(false);
+
+  const { data: insights, isLoading: insightsLoading, refetch } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
   });
+
+  const { data: currentGoal } = useQuery<any>({
+    queryKey: ["/api/goals/current"],
+  });
+
+  const analyzeGoalMutation = useMutation({
+    mutationFn: async (goalId: number) => {
+      const res = await apiRequest("POST", "/api/analyse", { goalId });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
+    },
+  });
+
+  // Auto-trigger analysis if no insights exist and goal exists
+  useEffect(() => {
+    if (!autoTriggered && !insightsLoading && currentGoal && (!insights || insights.length === 0)) {
+      setAutoTriggered(true);
+      analyzeGoalMutation.mutate(currentGoal.id);
+    }
+  }, [autoTriggered, insightsLoading, insights, currentGoal]);
 
   const filterOptions: { value: FilterType; label: string; description: string }[] = [
     { value: "all", label: "All", description: "View all action items" },
@@ -102,10 +123,8 @@ export default function Insights() {
       st.id === subtaskId ? { ...st, completed: !st.completed } : st
     );
     
-    // Check if all subtasks are now completed
     const allCompleted = updatedSubtasks.every((st) => st.completed);
     
-    // Optimistic update: update the UI immediately
     const previousInsights = queryClient.getQueryData<InsightWithDetails[]>(["/api/insights"]);
     if (previousInsights) {
       const optimisticInsights = previousInsights.map((insight) => ({
@@ -114,7 +133,6 @@ export default function Insights() {
           act.id === action.id ? { 
             ...act, 
             subtasks: updatedSubtasks,
-            // Auto-mark as done if all subtasks are completed, otherwise mark as todo
             status: allCompleted ? "done" : "todo"
           } : act
         ),
@@ -122,10 +140,8 @@ export default function Insights() {
       queryClient.setQueryData(["/api/insights"], optimisticInsights);
     }
     
-    // Make the server call for subtasks
     updateSubtaskMutation.mutate({ actionId: action.id, subtasks: updatedSubtasks });
     
-    // If all subtasks are completed or uncompleted, also update the action status
     if (allCompleted || !updatedSubtasks.some((st) => st.completed)) {
       updateActionStatusMutation.mutate({ 
         actionId: action.id, 
@@ -141,7 +157,6 @@ export default function Insights() {
         return;
       }
 
-      // Flatten all actions with their insights and sort by priority (highest first)
       const allActions: Array<{ insight: InsightWithDetails; action: ActionItem; subtasks: any[] }> = [];
       
       insights.forEach((insight) => {
@@ -158,10 +173,8 @@ export default function Insights() {
         });
       });
 
-      // Sort by priority score descending (highest first)
       allActions.sort((a, b) => (b.insight.priorityScore || 0) - (a.insight.priorityScore || 0));
 
-      // Prepare CSV data
       const csvRows: string[] = [];
       const headers = ['Done', 'Priority', 'Action Item', 'Description', 'Impact', 'Effort', 'Status', 'Evidence', 'Subtasks', 'Assigned To', 'Due Date', 'Notes'];
       csvRows.push(headers.map(escapeCSV).join(','));
@@ -172,7 +185,6 @@ export default function Insights() {
         const titlePrefix = isDone ? '[✓] ' : '';
         const actionTitle = `${titlePrefix}${action.title}`;
 
-        // Add main action row
         csvRows.push([
           escapeCSV(checkbox),
           escapeCSV(insight.priorityScore),
@@ -188,7 +200,6 @@ export default function Insights() {
           escapeCSV(''),
         ].join(','));
 
-        // Add subtask rows
         if (subtasks.length > 0) {
           subtasks.forEach((subtask: any) => {
             const subtaskDone = subtask.completed;
@@ -213,7 +224,6 @@ export default function Insights() {
           });
         }
 
-        // Add blank row between action items
         csvRows.push('');
       });
 
@@ -230,23 +240,6 @@ export default function Insights() {
     } catch (error) {
       console.error("Export failed:", error);
       alert("Failed to export insights");
-    }
-  };
-
-  const handleExportData = async () => {
-    try {
-      const response = await fetch("/api/export-analysis");
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `myclever-analysis-${new Date().toISOString().split('T')[0]}.json`;
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-    } catch (error) {
-      console.error("Export failed:", error);
     }
   };
 
@@ -268,55 +261,74 @@ export default function Insights() {
     }
   };
 
+  const isGenerating = analyzeGoalMutation.isPending;
+
   return (
     <>
       <AppNav />
       <OnboardingProgress />
       <main className="max-w-7xl mx-auto p-4 md:p-8">
+        {/* Header */}
         <div className="mb-6 md:mb-8 space-y-4">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
-              <h1 className="text-2xl md:text-3xl font-semibold">Insights</h1>
-              <p className="text-xs md:text-sm text-muted-foreground mt-2">
-                AI-generated insights and action items for your goals
+              <h1 className="text-3xl md:text-4xl font-bold">AI Insights</h1>
+              <p className="text-sm md:text-base text-muted-foreground mt-2">
+                {currentGoal ? `Actionable recommendations to help you achieve your goal` : "Your AI-powered strategy"}
               </p>
             </div>
-            <Button 
-              variant="outline" 
-              className="gap-2 w-full md:w-auto"
-              onClick={handleExportExcel}
-              data-testid="button-export-excel"
-            >
-              <Download className="h-4 w-4" />
-              Export
-            </Button>
+            {insights && insights.length > 0 && (
+              <Button 
+                variant="outline" 
+                className="gap-2 w-full md:w-auto"
+                onClick={handleExportExcel}
+                data-testid="button-export-excel"
+              >
+                <Download className="h-4 w-4" />
+                Export
+              </Button>
+            )}
           </div>
 
           {/* Filter Buttons */}
-          <div className="flex flex-wrap gap-2">
-            {filterOptions.map((option) => (
-              <button
-                key={option.value}
-                onClick={() => setSelectedFilter(option.value)}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  selectedFilter === option.value
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover-elevate"
-                }`}
-                data-testid={`filter-${option.value}`}
-                title={option.description}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
+          {insights && insights.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {filterOptions.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => setSelectedFilter(option.value)}
+                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                    selectedFilter === option.value
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground hover-elevate"
+                  }`}
+                  data-testid={`filter-${option.value}`}
+                  title={option.description}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center min-h-[400px]">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        {/* Loading State */}
+        {isGenerating ? (
+          <div className="flex flex-col items-center justify-center min-h-[500px] gap-6">
+            <div className="relative w-20 h-20">
+              <div className="absolute inset-0 rounded-full border-4 border-primary/20 animate-pulse" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Sparkles className="h-10 w-10 text-primary animate-spin" />
+              </div>
+            </div>
+            <div className="text-center max-w-md">
+              <h3 className="text-xl font-semibold mb-2">Analyzing Your Goal</h3>
+              <p className="text-muted-foreground text-sm">
+                Our AI is generating personalized recommendations based on your business data and goal. This typically takes 10-30 seconds.
+              </p>
+            </div>
           </div>
-        ) : filteredInsights && filteredInsights.length > 0 ? (
+        ) : insights && filteredInsights.length > 0 ? (
           <div className="space-y-6">
             {filteredInsights.map((insight) => (
               <Card key={insight.id} className="hover-elevate" data-testid={`insight-card-${insight.id}`}>
@@ -350,7 +362,6 @@ export default function Insights() {
                     <div className="space-y-3">
                       {insight.actions.map((action) => {
                         let subtasks = action.subtasks || [];
-                        // Handle if subtasks come back as a JSON string
                         if (typeof subtasks === 'string') {
                           try {
                             subtasks = JSON.parse(subtasks);
@@ -472,23 +483,11 @@ export default function Insights() {
               </Card>
             ))}
           </div>
-        ) : (
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Lightbulb className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">No insights yet</h3>
-              <p className="text-muted-foreground text-center mb-6 max-w-md">
-                Create a goal and run an AI analysis to generate insights and action items
-              </p>
-              <Link href="/app">
-                <Button>
-                  Go to Dashboard
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        )}
+        ) : insightsLoading ? (
+          <div className="flex items-center justify-center min-h-[400px]">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : null}
       </main>
     </>
   );
