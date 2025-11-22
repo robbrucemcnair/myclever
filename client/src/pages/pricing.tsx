@@ -244,41 +244,6 @@ export default function Pricing() {
               </Card>
             ))}
           </div>
-
-          {/* FAQ Section */}
-          <div className="mt-12 md:mt-24 max-w-3xl mx-auto space-y-6 md:space-y-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-center mb-8 md:mb-12">Common questions</h2>
-
-            <div className="space-y-4 md:space-y-6">
-              <div className="space-y-2 md:space-y-3">
-                <h3 className="text-base md:text-lg font-semibold">Can I switch plans?</h3>
-                <p className="text-sm md:text-base text-muted-foreground">
-                  Yes, you can upgrade or downgrade your plan at any time. Changes take effect on your next billing cycle.
-                </p>
-              </div>
-
-              <div className="space-y-2 md:space-y-3">
-                <h3 className="text-base md:text-lg font-semibold">Is there a free trial?</h3>
-                <p className="text-sm md:text-base text-muted-foreground">
-                  Yes! The Free plan is available forever. Pro and Growth plans include 14-day trials at no cost.
-                </p>
-              </div>
-
-              <div className="space-y-2 md:space-y-3">
-                <h3 className="text-base md:text-lg font-semibold">Do you offer refunds?</h3>
-                <p className="text-sm md:text-base text-muted-foreground">
-                  If you're not satisfied within 14 days, we'll refund your payment in full. No questions asked.
-                </p>
-              </div>
-
-              <div className="space-y-2 md:space-y-3">
-                <h3 className="text-base md:text-lg font-semibold">What data integrations are available?</h3>
-                <p className="text-sm md:text-base text-muted-foreground">
-                  Pro plans unlock connections to Xero, Shopify, HubSpot, Sage, and more. Custom integrations available on Enterprise.
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
