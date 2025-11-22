@@ -240,6 +240,7 @@ export function registerRoutes(app: Express): Server {
               id: st.id || `task-${Date.now()}-${Math.random()}`,
               title: st.title,
               completed: false,
+              details: st.details,
             })),
           })
         )
