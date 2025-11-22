@@ -1,6 +1,4 @@
-import { ChevronRight } from "lucide-react";
 import { useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
 
 interface Step {
   id: string;
@@ -24,28 +22,44 @@ export default function OnboardingProgress() {
 
   // Default to step 2 (goals) if not found, as that's the most common case
   const displayStep = currentStep === -1 ? 2 : currentStep;
+  
+  // Calculate the percentage of the bar that should be filled
+  const progressPercentage = ((displayStep + 1) / ONBOARDING_STEPS.length) * 100;
 
   return (
     <div className="bg-background border-b">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-4">
-        <div className="flex items-center justify-between md:justify-start md:gap-1 flex-wrap">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-6">
+        {/* Labels */}
+        <div className="flex justify-between mb-3 text-sm">
           {ONBOARDING_STEPS.map((step, index) => (
-            <div key={step.id} className="flex items-center gap-1">
-              <Button
-                variant={index <= displayStep ? "default" : "ghost"}
-                size="sm"
-                onClick={() => navigate(step.path)}
-                className="px-3"
-                data-testid={`button-step-${step.id}`}
-              >
-                <span className="text-xs md:text-sm">{step.label}</span>
-              </Button>
-              {index < ONBOARDING_STEPS.length - 1 && (
-                <ChevronRight className="h-4 w-4 text-muted-foreground hidden md:inline" />
-              )}
-            </div>
+            <button
+              key={step.id}
+              onClick={() => {
+                if (index <= displayStep) {
+                  navigate(step.path);
+                }
+              }}
+              className={`text-xs md:text-sm font-medium transition-colors ${
+                index <= displayStep
+                  ? "text-foreground cursor-pointer hover:text-primary"
+                  : "text-muted-foreground cursor-default"
+              }`}
+              data-testid={`label-step-${step.id}`}
+            >
+              {step.label}
+            </button>
           ))}
         </div>
+
+        {/* Progress Bar */}
+        <div className="relative h-2 bg-muted rounded-full overflow-hidden">
+          <div
+            className="h-full bg-primary transition-all duration-300 rounded-full"
+            style={{ width: `${progressPercentage}%` }}
+          />
+        </div>
+
+        {/* Step Counter */}
         <div className="mt-2 text-xs text-muted-foreground">
           Step {displayStep + 1} of {ONBOARDING_STEPS.length}
         </div>
