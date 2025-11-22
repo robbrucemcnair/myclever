@@ -1,0 +1,519 @@
+{
+  "clients": [
+    {
+      "id": "client-1",
+      "name": "Acme Retail",
+      "industry": "Retail",
+      "website": "acme-retail.com",
+      "annualBudget": 50000
+    },
+    {
+      "id": "client-2",
+      "name": "BrightHealth",
+      "industry": "Healthcare",
+      "website": "brightHealth.co.uk",
+      "annualBudget": 75000
+    },
+    {
+      "id": "client-3",
+      "name": "Urban Eats",
+      "industry": "Food & Drink",
+      "website": "urbaneats.co.uk",
+      "annualBudget": 35000
+    },
+    {
+      "id": "client-4",
+      "name": "FinWise",
+      "industry": "Finance",
+      "website": "finwise.co.uk",
+      "annualBudget": 100000
+    },
+    {
+      "id": "client-5",
+      "name": "TravelGo",
+      "industry": "Travel",
+      "website": "travelgo.co.uk",
+      "annualBudget": 60000
+    },
+    {
+      "id": "client-6",
+      "name": "HomeStyle",
+      "industry": "Home & Garden",
+      "website": "homestyle.co.uk",
+      "annualBudget": 40000
+    }
+  ],
+  "contacts": [
+    {
+      "id": "contact-1",
+      "firstName": "Sarah",
+      "lastName": "Johnson",
+      "email": "sarah@acme-retail.com",
+      "clientId": "client-1",
+      "role": "Marketing Manager",
+      "phone": "+44-123-456-789"
+    },
+    {
+      "id": "contact-2",
+      "firstName": "Mike",
+      "lastName": "Chen",
+      "email": "mike@brightHealth.co.uk",
+      "clientId": "client-2",
+      "role": "CEO",
+      "phone": "+44-987-654-321"
+    },
+    {
+      "id": "contact-3",
+      "firstName": "Lisa",
+      "lastName": "Garcia",
+      "email": "lisa@urbaneats.co.uk",
+      "clientId": "client-3",
+      "role": "Growth Lead",
+      "phone": "+44-456-789-012"
+    }
+  ],
+  "deals": [
+    {
+      "id": "deal-1",
+      "clientId": "client-1",
+      "title": "Q1 2024 Campaign",
+      "amount": 15000,
+      "stage": "Closed Won",
+      "closeDate": "2024-03-31",
+      "products": [
+        "Social Media",
+        "Paid Ads"
+      ]
+    },
+    {
+      "id": "deal-2",
+      "clientId": "client-2",
+      "title": "Annual Retainer",
+      "amount": 75000,
+      "stage": "Closed Won",
+      "closeDate": "2024-01-15",
+      "products": [
+        "SEO",
+        "Content",
+        "Email"
+      ]
+    },
+    {
+      "id": "deal-3",
+      "clientId": "client-3",
+      "title": "Growth Campaign",
+      "amount": 35000,
+      "stage": "Negotiation",
+      "closeDate": "2024-05-30",
+      "products": [
+        "Paid Ads",
+        "Analytics"
+      ]
+    },
+    {
+      "id": "deal-4",
+      "clientId": "client-1",
+      "title": "Brand Refresh",
+      "amount": 8000,
+      "stage": "Closed Won",
+      "closeDate": "2024-02-28",
+      "products": [
+        "Design",
+        "Brand Strategy"
+      ]
+    }
+  ],
+  "invoices": [
+    {
+      "id": "inv-1",
+      "clientId": "client-1",
+      "date": "2024-01-15",
+      "amount": 5000,
+      "status": "Paid",
+      "description": "Social Media Management - January"
+    },
+    {
+      "id": "inv-2",
+      "clientId": "client-2",
+      "date": "2024-01-01",
+      "amount": 6250,
+      "status": "Paid",
+      "description": "Monthly Retainer - January"
+    },
+    {
+      "id": "inv-3",
+      "clientId": "client-1",
+      "date": "2024-02-15",
+      "amount": 5000,
+      "status": "Paid",
+      "description": "Social Media Management - February"
+    },
+    {
+      "id": "inv-4",
+      "clientId": "client-3",
+      "date": "2024-02-10",
+      "amount": 8750,
+      "status": "Paid",
+      "description": "Campaign Management - February"
+    },
+    {
+      "id": "inv-5",
+      "clientId": "client-2",
+      "date": "2024-02-01",
+      "amount": 6250,
+      "status": "Paid",
+      "description": "Monthly Retainer - February"
+    },
+    {
+      "id": "inv-6",
+      "clientId": "client-1",
+      "date": "2024-03-15",
+      "amount": 5000,
+      "status": "Sent",
+      "description": "Social Media Management - March"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "exp-1",
+      "date": "2024-01-05",
+      "category": "Ad Spend",
+      "amount": 2500,
+      "clientId": "client-1",
+      "description": "Google Ads - January"
+    },
+    {
+      "id": "exp-2",
+      "date": "2024-01-10",
+      "category": "Ad Spend",
+      "amount": 3000,
+      "clientId": "client-2",
+      "description": "Facebook Ads - January"
+    },
+    {
+      "id": "exp-3",
+      "date": "2024-01-12",
+      "category": "Tools & Software",
+      "amount": 150,
+      "description": "HubSpot subscription"
+    },
+    {
+      "id": "exp-4",
+      "date": "2024-02-05",
+      "category": "Ad Spend",
+      "amount": 2200,
+      "clientId": "client-1",
+      "description": "LinkedIn Ads - February"
+    },
+    {
+      "id": "exp-5",
+      "date": "2024-02-08",
+      "category": "Contractors",
+      "amount": 1500,
+      "description": "Designer contract"
+    }
+  ],
+  "timeEntries": [
+    {
+      "id": "time-1",
+      "date": "2024-01-08",
+      "hours": 4,
+      "clientId": "client-1",
+      "taskType": "Social Media Management",
+      "billable": true,
+      "rate": 75
+    },
+    {
+      "id": "time-2",
+      "date": "2024-01-08",
+      "hours": 6,
+      "clientId": "client-2",
+      "taskType": "Strategy & Consultation",
+      "billable": true,
+      "rate": 100
+    },
+    {
+      "id": "time-3",
+      "date": "2024-01-09",
+      "hours": 3,
+      "clientId": "client-3",
+      "taskType": "Analytics & Reporting",
+      "billable": true,
+      "rate": 85
+    },
+    {
+      "id": "time-4",
+      "date": "2024-01-09",
+      "hours": 2,
+      "taskType": "Internal Team Meeting",
+      "billable": false
+    },
+    {
+      "id": "time-5",
+      "date": "2024-01-10",
+      "hours": 5,
+      "clientId": "client-1",
+      "taskType": "Campaign Setup",
+      "billable": true,
+      "rate": 90
+    },
+    {
+      "id": "time-6",
+      "date": "2024-02-01",
+      "hours": 4,
+      "clientId": "client-2",
+      "taskType": "Content Creation",
+      "billable": true,
+      "rate": 80
+    },
+    {
+      "id": "time-7",
+      "date": "2024-02-02",
+      "hours": 6,
+      "clientId": "client-1",
+      "taskType": "Social Media Management",
+      "billable": true,
+      "rate": 75
+    },
+    {
+      "id": "time-8",
+      "date": "2024-02-05",
+      "hours": 3,
+      "clientId": "client-3",
+      "taskType": "Paid Ads Management",
+      "billable": true,
+      "rate": 95
+    }
+  ],
+  "googleAdsCampaigns": [
+    {
+      "id": "gads-1",
+      "clientId": "client-1",
+      "campaignName": "Acme Winter Sale",
+      "month": "2024-01",
+      "spend": 2500,
+      "impressions": 125000,
+      "clicks": 3250,
+      "conversions": 145,
+      "revenue": 18500
+    },
+    {
+      "id": "gads-2",
+      "clientId": "client-2",
+      "campaignName": "Healthcare Leads",
+      "month": "2024-01",
+      "spend": 3000,
+      "impressions": 185000,
+      "clicks": 4200,
+      "conversions": 168,
+      "revenue": 25200
+    },
+    {
+      "id": "gads-3",
+      "clientId": "client-3",
+      "campaignName": "Urban Eats Promo",
+      "month": "2024-02",
+      "spend": 2200,
+      "impressions": 98000,
+      "clicks": 2850,
+      "conversions": 128,
+      "revenue": 12800
+    }
+  ],
+  "socialAds": [
+    {
+      "id": "fb-1",
+      "clientId": "client-1",
+      "platform": "Facebook",
+      "month": "2024-01",
+      "spend": 1500,
+      "impressions": 85000,
+      "clicks": 2100,
+      "engagement": 4200,
+      "conversions": 89
+    },
+    {
+      "id": "fb-2",
+      "clientId": "client-2",
+      "platform": "LinkedIn",
+      "month": "2024-01",
+      "spend": 2000,
+      "impressions": 45000,
+      "clicks": 1200,
+      "engagement": 2400,
+      "conversions": 67
+    },
+    {
+      "id": "fb-3",
+      "clientId": "client-3",
+      "platform": "Facebook",
+      "month": "2024-02",
+      "spend": 1200,
+      "impressions": 72000,
+      "clicks": 1950,
+      "engagement": 3100,
+      "conversions": 58
+    }
+  ],
+  "analytics": [
+    {
+      "id": "ga4-1",
+      "clientId": "client-1",
+      "month": "2024-01",
+      "sessions": 28450,
+      "users": 15200,
+      "pageViews": 42100,
+      "bounceRate": 0.45,
+      "conversionRate": 0.062,
+      "revenue": 18500
+    },
+    {
+      "id": "ga4-2",
+      "clientId": "client-2",
+      "month": "2024-01",
+      "sessions": 42100,
+      "users": 24500,
+      "pageViews": 68900,
+      "bounceRate": 0.38,
+      "conversionRate": 0.073,
+      "revenue": 35600
+    },
+    {
+      "id": "ga4-3",
+      "clientId": "client-3",
+      "month": "2024-02",
+      "sessions": 19200,
+      "users": 11500,
+      "pageViews": 28400,
+      "bounceRate": 0.52,
+      "conversionRate": 0.058,
+      "revenue": 12800
+    }
+  ],
+  "emailCampaigns": [
+    {
+      "id": "email-1",
+      "clientId": "client-1",
+      "campaignName": "January Newsletter",
+      "date": "2024-01-15",
+      "sent": 8500,
+      "opened": 3060,
+      "clicked": 612,
+      "revenue": 4300
+    },
+    {
+      "id": "email-2",
+      "clientId": "client-2",
+      "campaignName": "Health Tips Weekly",
+      "date": "2024-01-22",
+      "sent": 12000,
+      "opened": 4800,
+      "clicked": 960,
+      "revenue": 7200
+    },
+    {
+      "id": "email-3",
+      "clientId": "client-3",
+      "campaignName": "Weekly Specials",
+      "date": "2024-02-05",
+      "sent": 6500,
+      "opened": 2210,
+      "clicked": 442,
+      "revenue": 2800
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-1",
+      "clientId": "client-1",
+      "name": "Q1 Campaign Strategy",
+      "status": "In Progress",
+      "dueDate": "2024-03-31",
+      "priority": "High"
+    },
+    {
+      "id": "proj-2",
+      "clientId": "client-2",
+      "name": "Website Redesign",
+      "status": "In Progress",
+      "dueDate": "2024-04-15",
+      "priority": "High"
+    },
+    {
+      "id": "proj-3",
+      "clientId": "client-3",
+      "name": "Content Calendar 2024",
+      "status": "Completed",
+      "dueDate": "2024-01-31",
+      "priority": "Medium"
+    },
+    {
+      "id": "proj-4",
+      "clientId": "client-1",
+      "name": "Brand Audit",
+      "status": "Planning",
+      "dueDate": "2024-05-15",
+      "priority": "Medium"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-1",
+      "projectId": "proj-1",
+      "title": "Create ad creative",
+      "status": "Done",
+      "dueDate": "2024-01-20",
+      "priority": "High",
+      "assignee": "Sarah"
+    },
+    {
+      "id": "task-2",
+      "projectId": "proj-1",
+      "title": "Set up tracking",
+      "status": "In Progress",
+      "dueDate": "2024-01-25",
+      "priority": "High",
+      "assignee": "Mike"
+    },
+    {
+      "id": "task-3",
+      "projectId": "proj-2",
+      "title": "Design mockups",
+      "status": "In Progress",
+      "dueDate": "2024-02-28",
+      "priority": "High",
+      "assignee": "Lisa"
+    },
+    {
+      "id": "task-4",
+      "projectId": "proj-3",
+      "title": "Content topics",
+      "status": "Done",
+      "dueDate": "2024-01-15",
+      "priority": "Medium",
+      "assignee": "John"
+    }
+  ],
+  "financialSummary": {
+    "2024-01": {
+      "totalRevenue": 87050,
+      "totalExpenses": 11150,
+      "profit": 75900,
+      "margin": 0.872
+    },
+    "2024-02": {
+      "totalRevenue": 76850,
+      "totalExpenses": 9800,
+      "profit": 67050,
+      "margin": 0.873
+    },
+    "2024-03": {
+      "totalRevenue": 85000,
+      "totalExpenses": 10500,
+      "profit": 74500,
+      "margin": 0.876
+    }
+  },
+  "generatedAt": "2025-11-22T13:59:01.710Z",
+  "description": "Comprehensive realistic marketing agency data from integrated tools"
+}
