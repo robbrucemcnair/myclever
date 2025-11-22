@@ -11,7 +11,9 @@ import { COUNTRIES } from "@/lib/locales";
 import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(true);
+  // Default to login mode unless explicitly told to signup
+  const isSignupMode = window.location.search.includes("signup=true");
+  const [isLogin, setIsLogin] = useState(!isSignupMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,7 +25,6 @@ export default function AuthPage() {
 
   // Get demo mode from URL
   const isDemoMode = window.location.search.includes("demo=true");
-  const isSignupMode = window.location.search.includes("signup=true");
 
   useEffect(() => {
     if (user) {
