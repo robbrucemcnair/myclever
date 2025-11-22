@@ -285,59 +285,6 @@ export default function Insights() {
                                 </ul>
                               </div>
                             )}
-                              <div className="mt-4 space-y-3">
-                                <div>
-                                  <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium">Subtasks</span>
-                                    <span className="text-xs text-muted-foreground">{completedCount}/{subtasks.length}</span>
-                                  </div>
-                                  <Progress value={progressPercent} className="h-2" />
-                                </div>
-                                <div className="space-y-2 pl-2">
-                                  {(subtasks as any[]).map((subtask: any) => (
-                                    <div key={subtask.id} className="flex items-start gap-3">
-                                      <Checkbox
-                                        checked={subtask.completed}
-                                        onCheckedChange={() => !isDone && handleSubtaskToggle(action, subtask.id)}
-                                        disabled={isDone}
-                                        className="mt-1"
-                                        data-testid={`checkbox-subtask-${subtask.id}`}
-                                      />
-                                      <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""} ${isDone ? "opacity-50" : ""}`}>
-                                        {subtask.title}
-                                      </label>
-                                      <Popover>
-                                        <PopoverTrigger asChild>
-                                          <button
-                                            className="p-1 hover:bg-muted rounded transition-colors"
-                                            data-testid={`button-info-${subtask.id}`}
-                                            type="button"
-                                          >
-                                            <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                                          </button>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-64 p-3" side="right" align="start">
-                                          <div className="space-y-3">
-                                            <div>
-                                              <h4 className="font-semibold text-sm mb-1">{subtask.title}</h4>
-                                              {subtask.details ? (
-                                                <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap">
-                                                  {subtask.details}
-                                                </p>
-                                              ) : (
-                                                <p className="text-xs text-muted-foreground italic">
-                                                  No detailed information available. Run a new analysis to generate detailed guidance.
-                                                </p>
-                                              )}
-                                            </div>
-                                          </div>
-                                        </PopoverContent>
-                                      </Popover>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
                           </div>
                         );
                       })}
