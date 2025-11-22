@@ -16,6 +16,7 @@ import Connections from "@/pages/connections";
 import Insights from "@/pages/insights";
 import BusinessType from "@/pages/business-type";
 import Metrics from "@/pages/metrics";
+import Settings from "@/pages/settings";
 
 function Router() {
   return (
@@ -29,6 +30,7 @@ function Router() {
       <ProtectedRoute path="/app/insights" component={Insights} />
       <ProtectedRoute path="/app/business-type" component={BusinessType} />
       <ProtectedRoute path="/app/metrics" component={Metrics} />
+      <ProtectedRoute path="/app/settings" component={Settings} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,57 +1,16 @@
-import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Check, Plug2, ArrowRight, Edit2, Save, X } from "lucide-react";
+import { Loader2, Check, Plug2, ArrowRight } from "lucide-react";
 import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
 import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
-import type { IntegrationConnection, Workspace } from "@shared/schema";
-
-const BUSINESS_TYPES = [
-  { value: "agency", label: "Agency" },
-  { value: "ecommerce", label: "E-commerce" },
-  { value: "service", label: "Service Business" },
-  { value: "other", label: "Other" },
-];
-
-const BUSINESS_STAGES = [
-  { value: "startup", label: "Startup" },
-  { value: "growth", label: "Growth" },
-  { value: "established", label: "Established" },
-  { value: "scaling", label: "Scaling" },
-];
-
-const PRIMARY_GOALS = [
-  { value: "revenue_growth", label: "Revenue Growth" },
-  { value: "profitability", label: "Profitability" },
-  { value: "efficiency", label: "Efficiency" },
-  { value: "market_expansion", label: "Market Expansion" },
-  { value: "team_expansion", label: "Team Expansion" },
-];
-
-const TEAM_SIZES = [
-  { value: "solo", label: "Solo" },
-  { value: "2-5", label: "2-5 people" },
-  { value: "5-10", label: "5-10 people" },
-  { value: "10-25", label: "10-25 people" },
-  { value: "25plus", label: "25+ people" },
-];
-
-const REVENUE_RANGES = [
-  { value: "under_10k", label: "Under $10k/month" },
-  { value: "10-50k", label: "$10k - $50k/month" },
-  { value: "50-100k", label: "$50k - $100k/month" },
-  { value: "100-250k", label: "$100k - $250k/month" },
-  { value: "250k_plus", label: "$250k+/month" },
-];
+import type { IntegrationConnection } from "@shared/schema";
 
 interface IntegrationConfig {
   provider: string;
@@ -146,40 +105,12 @@ const INTEGRATION_CATEGORIES = [
 export default function Connections() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [editedProfile, setEditedProfile] = useState<Partial<Workspace>>({});
 
   const { data: connections, isLoading } = useQuery<IntegrationConnection[]>({
     queryKey: ["/api/integrations"],
   });
 
-  const { data: workspace } = useQuery<Workspace>({
-    queryKey: ["/api/workspace"],
-  });
-
   const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
-
-  const updateProfileMutation = useMutation({
-    mutationFn: async () => {
-      const res = await apiRequest("PATCH", "/api/workspace", editedProfile);
-      return await res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/workspace"] });
-      setIsEditingProfile(false);
-      toast({
-        title: "Profile updated",
-        description: "Your business profile has been updated successfully.",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
 
   const connectMutation = useMutation({
     mutationFn: async (provider: string) => {
@@ -465,225 +396,6 @@ export default function Connections() {
           </Card>
         </section>
 
-        {/* Business Profile Section or Continue Button */}
-        {connectedCount > 0 && (
-          <section className="sticky bottom-0 left-0 right-0 bg-gradient-to-t from-background via-background to-transparent border-t">
-            <div className="max-w-7xl mx-auto p-4 md:p-8 py-6">
-              {!workspace?.businessType ? (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div>
-                    <h3 className="font-semibold text-lg">Ready to continue?</h3>
-                    <p className="text-sm text-muted-foreground">Tell us about your business to get personalized AI insights</p>
-                  </div>
-                  <Button
-                    size="lg"
-                    onClick={() => navigate("/app/business-type")}
-                    className="gap-2 whitespace-nowrap"
-                    data-testid="button-continue-to-business-type"
-                  >
-                    Next: Business Type
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="font-semibold text-lg">Business Profile</h3>
-                      <p className="text-sm text-muted-foreground">Your business details help personalize AI insights</p>
-                    </div>
-                    {!isEditingProfile && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setIsEditingProfile(true);
-                          setEditedProfile(workspace || {});
-                        }}
-                        className="gap-2"
-                        data-testid="button-edit-profile"
-                      >
-                        <Edit2 className="h-4 w-4" />
-                        Edit
-                      </Button>
-                    )}
-                  </div>
-
-                  {isEditingProfile ? (
-                    <Card>
-                      <CardContent className="pt-6 space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <Label htmlFor="businessType">Business Type</Label>
-                            <Select
-                              value={editedProfile.businessType || ""}
-                              onValueChange={(value) =>
-                                setEditedProfile({ ...editedProfile, businessType: value })
-                              }
-                            >
-                              <SelectTrigger id="businessType" data-testid="select-business-type">
-                                <SelectValue placeholder="Select business type" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {BUSINESS_TYPES.map((type) => (
-                                  <SelectItem key={type.value} value={type.value}>
-                                    {type.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-
-                          <div>
-                            <Label htmlFor="businessStage">Business Stage</Label>
-                            <Select
-                              value={editedProfile.businessStage || ""}
-                              onValueChange={(value) =>
-                                setEditedProfile({ ...editedProfile, businessStage: value })
-                              }
-                            >
-                              <SelectTrigger id="businessStage" data-testid="select-business-stage">
-                                <SelectValue placeholder="Select stage" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {BUSINESS_STAGES.map((stage) => (
-                                  <SelectItem key={stage.value} value={stage.value}>
-                                    {stage.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-
-                          <div>
-                            <Label htmlFor="primaryGoal">Primary Goal</Label>
-                            <Select
-                              value={editedProfile.primaryGoal || ""}
-                              onValueChange={(value) =>
-                                setEditedProfile({ ...editedProfile, primaryGoal: value })
-                              }
-                            >
-                              <SelectTrigger id="primaryGoal" data-testid="select-primary-goal">
-                                <SelectValue placeholder="Select goal" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {PRIMARY_GOALS.map((goal) => (
-                                  <SelectItem key={goal.value} value={goal.value}>
-                                    {goal.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-
-                          <div>
-                            <Label htmlFor="teamSize">Team Size</Label>
-                            <Select
-                              value={editedProfile.teamSize || ""}
-                              onValueChange={(value) =>
-                                setEditedProfile({ ...editedProfile, teamSize: value })
-                              }
-                            >
-                              <SelectTrigger id="teamSize" data-testid="select-team-size">
-                                <SelectValue placeholder="Select team size" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {TEAM_SIZES.map((size) => (
-                                  <SelectItem key={size.value} value={size.value}>
-                                    {size.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-
-                          <div className="md:col-span-2">
-                            <Label htmlFor="monthlyRevenue">Monthly Revenue</Label>
-                            <Select
-                              value={editedProfile.monthlyRevenue || ""}
-                              onValueChange={(value) =>
-                                setEditedProfile({ ...editedProfile, monthlyRevenue: value })
-                              }
-                            >
-                              <SelectTrigger id="monthlyRevenue" data-testid="select-monthly-revenue">
-                                <SelectValue placeholder="Select revenue range" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {REVENUE_RANGES.map((range) => (
-                                  <SelectItem key={range.value} value={range.value}>
-                                    {range.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2 pt-4">
-                          <Button
-                            onClick={() => updateProfileMutation.mutate()}
-                            disabled={updateProfileMutation.isPending}
-                            className="gap-2"
-                            data-testid="button-save-profile"
-                          >
-                            <Save className="h-4 w-4" />
-                            Save
-                          </Button>
-                          <Button
-                            variant="outline"
-                            onClick={() => setIsEditingProfile(false)}
-                            className="gap-2"
-                            data-testid="button-cancel-edit"
-                          >
-                            <X className="h-4 w-4" />
-                            Cancel
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ) : (
-                    <Card className="bg-muted/50">
-                      <CardContent className="pt-6">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                          <div>
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Business Type</p>
-                            <p className="text-sm font-semibold">
-                              {BUSINESS_TYPES.find((t) => t.value === workspace?.businessType)?.label || "—"}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Business Stage</p>
-                            <p className="text-sm font-semibold">
-                              {BUSINESS_STAGES.find((s) => s.value === workspace?.businessStage)?.label || "—"}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Primary Goal</p>
-                            <p className="text-sm font-semibold">
-                              {PRIMARY_GOALS.find((g) => g.value === workspace?.primaryGoal)?.label || "—"}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Team Size</p>
-                            <p className="text-sm font-semibold">
-                              {TEAM_SIZES.find((t) => t.value === workspace?.teamSize)?.label || "—"}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Monthly Revenue</p>
-                            <p className="text-sm font-semibold">
-                              {REVENUE_RANGES.find((r) => r.value === workspace?.monthlyRevenue)?.label || "—"}
-                            </p>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-                </div>
-              )}
-            </div>
-          </section>
-        )}
       </main>
     </>
   );
