@@ -224,7 +224,7 @@ export function registerRoutes(app: Express): Server {
         businessStage: req.workspace.businessStage,
       };
 
-      // Call OpenAI for analysis with business context
+      // Call OpenAI for analysis with business context and detailed data
       const analysis = await analyzeGoal({
         goalDescription: goal.title + (goal.description ? ` - ${goal.description}` : ""),
         goalTarget: `${goal.targetValue} ${goal.targetMetric}`,
@@ -236,6 +236,25 @@ export function registerRoutes(app: Express): Server {
           primaryGoal: req.workspace.primaryGoal,
           teamSize: req.workspace.teamSize,
           monthlyRevenue: req.workspace.monthlyRevenue,
+        },
+        detailedData: {
+          services: dbServices.map(s => ({
+            name: s.name,
+            price: s.price,
+            costPerUnit: s.costPerUnit,
+            monthlyRevenue: s.monthlyRevenue,
+            unitsSold: s.unitsSold,
+          })),
+          invoices: dbInvoices.map(i => ({
+            customerName: i.customerName,
+            amount: i.amount,
+            status: i.status,
+          })),
+          customers: dbCustomers.map(c => ({
+            name: c.name,
+            monthlySpend: c.monthlySpend,
+            acquisitionCost: c.acquisitionCost,
+          })),
         },
       });
 

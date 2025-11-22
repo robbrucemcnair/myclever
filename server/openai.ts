@@ -38,6 +38,11 @@ export interface AnalysisInput {
     teamSize?: string;
     monthlyRevenue?: string;
   };
+  detailedData?: {
+    services?: Array<{name: string; price: number; costPerUnit: number; monthlyRevenue: number; unitsSold: number}>;
+    invoices?: Array<{customerName: string; amount: number; status: string}>;
+    customers?: Array<{name: string; monthlySpend: number; acquisitionCost: number}>;
+  };
 }
 
 export interface AnalysisOutput {
@@ -105,6 +110,32 @@ Business Context:
 - Monthly Revenue: ${input.businessContext.monthlyRevenue || "Not specified"}`;
   }
 
+  let detailedDataStr = "";
+  if (input.detailedData) {
+    if (input.detailedData.services && input.detailedData.services.length > 0) {
+      detailedDataStr += `\n\nDETAILED SERVICES DATA:\n`;
+      input.detailedData.services.forEach((s, i) => {
+        const margin = s.monthlyRevenue > 0 ? (((s.monthlyRevenue - (s.costPerUnit * s.unitsSold)) / s.monthlyRevenue) * 100).toFixed(1) : 0;
+        const revenueNeeded = s.monthlyRevenue / Math.max(s.unitsSold, 1);
+        detailedDataStr += `- ${s.name}: ${s.unitsSold} units/month at $${s.price}/unit = $${s.monthlyRevenue}/month, ${margin}% margin\n`;
+      });
+    }
+    if (input.detailedData.invoices && input.detailedData.invoices.length > 0) {
+      const overdue = input.detailedData.invoices.filter(i => i.status === "overdue");
+      const outstanding = input.detailedData.invoices.filter(i => i.status === "outstanding");
+      detailedDataStr += `\nOUTSTANDING INVOICES:\n`;
+      detailedDataStr += `- Overdue (${overdue.length}): $${overdue.reduce((s, i) => s + i.amount, 0).toFixed(0)} total\n`;
+      detailedDataStr += `- Outstanding (${outstanding.length}): $${outstanding.reduce((s, i) => s + i.amount, 0).toFixed(0)} total\n`;
+    }
+    if (input.detailedData.customers && input.detailedData.customers.length > 0) {
+      const topCustomers = [...input.detailedData.customers].sort((a, b) => b.monthlySpend - a.monthlySpend).slice(0, 3);
+      detailedDataStr += `\nTOP CUSTOMERS:\n`;
+      topCustomers.forEach(c => {
+        detailedDataStr += `- ${c.name}: $${c.monthlySpend}/month (acquired for $${c.acquisitionCost})\n`;
+      });
+    }
+  }
+
   const userPrompt = `Analyze this business goal and data:
 
 Goal: ${input.goalDescription}
@@ -117,24 +148,38 @@ Current KPIs:
 - Profit Margin: ${input.mockKPIs.margin}
 - Overdue Invoices: ${input.mockKPIs.overdueInvoices}
 - Sales Pipeline: ${input.mockKPIs.pipelineValue}
-- Customer Count: ${input.mockKPIs.customerCount}
+- Customer Count: ${input.mockKPIs.customerCount}${detailedDataStr}
 
-CRITICAL FOR SUBTASKS - Be HYPER-SPECIFIC with actual numbers and data:
-- Use ACTUAL KPI DATA: "Your 4 services have margins of 12%, 14%, 18%, 22%. Focus on improving the 2 services below 15%"
-- Revenue impact: "Increasing margin from 12% to 18% on $15k/month service = +$900/month profit"
-- Customer data: "You have ${input.mockKPIs.customerCount} customers. Target retaining the top 5 highest-value ones by X action"
-- Specific thresholds: "Services with <15% margin need pricing review. You have 2 services in this bracket"
-- Concrete success: "Identify exactly which 3 services need optimization; document their current margins and target margins"
-- Timeframes: "Week 1: Audit, Week 2: Plan, Week 3: Implement"
+CRITICAL FOR SUBTASKS - Generate HYPER-SPECIFIC, MEASURABLE ACTIONS WITH CONCRETE WEEKLY/MONTHLY TARGETS:
 
-For each action, assign goalAchievementImpact based on business reality:
-- High-impact actions (directly move the needle): 25-40%
-- Medium-impact actions (support main goal): 15-25%
-- Quick wins/foundational: 10-15%
+For REVENUE GOALS: Generate subtasks like:
+- "Service A currently sells 50 units/month at $200/unit = $10k revenue. To reach $15k, sell 75 units/month = 3 more units per week. Action: [specific sales activity]"
+- "To increase from $${input.mockKPIs.revenue} to target revenue, need to sell X% more of your top services"
+- "Your top customer (${input.detailedData?.customers?.[0]?.name || 'top customer'}) spends $X/month. Increase their spend to $Y by [specific upsell action]"
 
-Ensure impacts sum to approximately 100% across all actions.
+For PROFIT/MARGIN GOALS:
+- "Service with ${input.detailedData?.services?.[0]?.name || 'Service A'} has 12% margin on $15k/month = $1.8k profit. Target 18% margin = $2.7k profit. Action: Increase price 5% OR reduce costs by $900"
+- "Sell X more units at higher margin to offset lower margin items"
 
-Provide actionable insights and 3-5 prioritized actions to achieve this goal. Consider the team size and business stage when recommending effort levels.`;
+For CASH FLOW GOALS:
+- "You have $${input.detailedData?.invoices?.filter((i: any) => i.status === 'overdue').reduce((s: number, i: any) => s + i.amount, 0) || 0} in overdue invoices. Collect [specific amounts] from [specific customers]"
+
+MANDATORY SUBTASK FORMAT - Each subtask title must be ACTIONABLE and METRIC-DRIVEN:
+- "Sell 10 more X product units per week (from 50/week to 60/week) for $2k additional weekly revenue"
+- "Increase Service B price by 15% to boost margin from 12% to 18% on $15k/month revenue = +$900 profit"
+- "Collect $5k overdue invoices from Customer X and Customer Y within 2 weeks"
+- "Upsell Service Y to top 5 customers (add $2k/month additional revenue at 40% margin = +$800 profit)"
+
+Details should include:
+- Exact current state (units, revenue, margin, price)
+- Exact target state (with numbers)
+- Specific weekly/monthly increments
+- How it impacts overall goal achievement
+- Specific date/timeline
+
+For each action, assign goalAchievementImpact (1-100) based on the actual revenue/profit impact.
+
+Provide actionable insights and 3-5 prioritized actions.`;
 
   try {
     const client = getOpenAIClient();
