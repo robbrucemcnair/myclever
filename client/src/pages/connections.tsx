@@ -1,5 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useState } from "react";
 import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -111,6 +112,8 @@ const INTEGRATION_CATEGORIES = [
 export default function Connections() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
+  const [disconnectingId, setDisconnectingId] = useState<number | null>(null);
 
   const { data: connections, isLoading } = useQuery<IntegrationConnection[]>({
     queryKey: ["/api/integrations"],
@@ -120,10 +123,12 @@ export default function Connections() {
 
   const connectMutation = useMutation({
     mutationFn: async (provider: string) => {
+      setConnectingProvider(provider);
       const res = await apiRequest("POST", `/api/integrations/${provider}/connect`);
       return await res.json();
     },
     onSuccess: (_, provider) => {
+      setConnectingProvider(null);
       queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
       toast({
         title: "Connected!",
@@ -131,6 +136,7 @@ export default function Connections() {
       });
     },
     onError: (error: Error) => {
+      setConnectingProvider(null);
       toast({
         title: "Connection failed",
         description: error.message,
@@ -141,15 +147,20 @@ export default function Connections() {
 
   const disconnectMutation = useMutation({
     mutationFn: async (id: number) => {
+      setDisconnectingId(id);
       const res = await apiRequest("POST", `/api/integrations/${id}/disconnect`);
       return await res.json();
     },
     onSuccess: () => {
+      setDisconnectingId(null);
       queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
       toast({
         title: "Disconnected",
         description: "Integration has been disconnected.",
       });
+    },
+    onError: () => {
+      setDisconnectingId(null);
     },
   });
 
@@ -251,10 +262,10 @@ export default function Connections() {
                                           variant="outline"
                                           className="w-full"
                                           onClick={() => disconnectMutation.mutate(connection.id)}
-                                          disabled={disconnectMutation.isPending}
+                                          disabled={disconnectingId === connection.id}
                                           data-testid={`button-disconnect-${integration.provider}`}
                                         >
-                                          {disconnectMutation.isPending ? (
+                                          {disconnectingId === connection.id ? (
                                             <>
                                               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                               Disconnecting...
@@ -339,10 +350,10 @@ export default function Connections() {
                                   variant="outline"
                                   className="w-full"
                                   onClick={() => disconnectMutation.mutate(connection.id)}
-                                  disabled={disconnectMutation.isPending}
+                                  disabled={disconnectingId === connection.id}
                                   data-testid={`button-disconnect-${integration.provider}`}
                                 >
-                                  {disconnectMutation.isPending ? (
+                                  {disconnectingId === connection.id ? (
                                     <>
                                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                       Disconnecting...
@@ -356,10 +367,10 @@ export default function Connections() {
                               <Button
                                 className="w-full"
                                 onClick={() => connectMutation.mutate(integration.provider)}
-                                disabled={connectMutation.isPending}
+                                disabled={connectingProvider === integration.provider}
                                 data-testid={`button-connect-${integration.provider}`}
                               >
-                                {connectMutation.isPending ? (
+                                {connectingProvider === integration.provider ? (
                                   <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                     Connecting...
