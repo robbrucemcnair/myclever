@@ -76,23 +76,30 @@ export function setupAuth(app: Express) {
 
   app.post("/api/register", async (req, res, next) => {
     try {
-      const { name, email, password } = req.body;
+      const { name, email, password, country } = req.body;
 
       const existingUser = await storage.getUserByEmail(email);
       if (existingUser) {
         return res.status(400).send("Email already exists");
       }
 
+      // Generate verification token
+      const verificationToken = randomBytes(32).toString("hex");
+      const verificationTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
       const user = await storage.createUser({
         name,
         email,
-        password: await hashPassword(password),
+        password: password ? await hashPassword(password) : null,
+        emailVerificationToken: verificationToken,
+        emailVerificationTokenExpires: verificationTokenExpires,
       });
 
       // Create default workspace for the user
       const workspace = await storage.createWorkspace({
         name: `${name}'s Workspace`,
         ownerId: user.id,
+        country: country || "us",
       });
 
       // Add user as workspace member
@@ -102,9 +109,41 @@ export function setupAuth(app: Express) {
         role: "owner",
       });
 
+      // TODO: Send verification email with link: /verify-email?token=${verificationToken}
+      // For now, return verification token in response (development mode)
+      const verificationLink = `${process.env.VITE_APP_URL || "http://localhost:5173"}/verify-email?token=${verificationToken}`;
+      console.log(`Verification link: ${verificationLink}`);
+
+      res.status(201).json({ 
+        user, 
+        message: "Registration successful. Please check your email to verify your account.",
+        verificationLink: process.env.NODE_ENV === "development" ? verificationLink : undefined,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Verify email endpoint
+  app.post("/api/verify-email", async (req, res, next) => {
+    try {
+      const { token } = req.body;
+      if (!token) {
+        return res.status(400).json({ error: "Verification token required" });
+      }
+
+      const user = await storage.getUserByVerificationToken(token);
+      if (!user) {
+        return res.status(400).json({ error: "Invalid or expired verification token" });
+      }
+
+      // Mark email as verified
+      await storage.updateUser(user.id, { emailVerified: new Date() });
+
+      // Login user after verification
       req.login(user, (err) => {
         if (err) return next(err);
-        res.status(201).json(user);
+        res.status(200).json({ user, message: "Email verified successfully" });
       });
     } catch (error) {
       next(error);

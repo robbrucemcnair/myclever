@@ -9,7 +9,11 @@ export const users = pgTable("users", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  password: text("password").notNull(),
+  password: text("password"), // Nullable for Google OAuth users
+  googleId: text("google_id").unique(), // For Google OAuth
+  emailVerified: timestamp("email_verified"), // Null until verified
+  emailVerificationToken: text("email_verification_token"), // One-time token
+  emailVerificationTokenExpires: timestamp("email_verification_token_expires"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
