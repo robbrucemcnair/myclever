@@ -187,13 +187,13 @@ export default function Insights() {
 
         csvRows.push([
           escapeCSV(checkbox),
-          escapeCSV(insight.priorityScore),
+          escapeCSV(insight.priorityScore || ''),
           escapeCSV(actionTitle),
           escapeCSV(action.description),
           escapeCSV(action.impact),
           escapeCSV(action.effort),
           escapeCSV(isDone ? '✓ Done' : 'To Do'),
-          escapeCSV(action.evidence),
+          escapeCSV(action.evidence || ''),
           escapeCSV(subtasks.length > 0 ? `${subtasks.length} items` : 'None'),
           escapeCSV(''),
           escapeCSV(''),
