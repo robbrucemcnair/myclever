@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar, Plug2, AlertCircle, Info } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -22,7 +22,6 @@ export default function Dashboard() {
   const { toast } = useToast();
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [editedGoal, setEditedGoal] = useState<Partial<Goal>>({});
-  const [selectedSubtask, setSelectedSubtask] = useState<{id: string; title: string; details?: string} | null>(null);
 
   const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
     queryKey: ["/api/goals/current"],
@@ -185,22 +184,6 @@ export default function Dashboard() {
     );
   }
 
-  // Subtask Info Modal
-  const SubtaskModal = () => (
-    <Dialog open={!!selectedSubtask} onOpenChange={() => setSelectedSubtask(null)}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{selectedSubtask?.title}</DialogTitle>
-        </DialogHeader>
-        <div className="space-y-4">
-          <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
-            {selectedSubtask?.details}
-          </p>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-
   // Show onboarding state if no tools are connected
   if (connectedIntegrations.length === 0) {
     return (
@@ -235,7 +218,6 @@ export default function Dashboard() {
 
   return (
     <>
-      <SubtaskModal />
       <AppNav />
       <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8">
         {/* Current Goal Panel */}
@@ -447,14 +429,35 @@ export default function Dashboard() {
                                     {subtask.title}
                                   </label>
                                   {subtask.details && (
-                                    <button
-                                      onClick={() => setSelectedSubtask(subtask)}
-                                      className="p-1 hover:bg-muted rounded transition-colors"
-                                      data-testid={`button-info-${subtask.id}`}
-                                      type="button"
-                                    >
-                                      <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                                    </button>
+                                    <Popover>
+                                      <PopoverTrigger asChild>
+                                        <button
+                                          className="p-1 hover:bg-muted rounded transition-colors"
+                                          data-testid={`button-info-${subtask.id}`}
+                                          type="button"
+                                        >
+                                          <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                                        </button>
+                                      </PopoverTrigger>
+                                      <PopoverContent className="w-64 p-3" side="right" align="start">
+                                        <div className="space-y-3">
+                                          <div>
+                                            <h4 className="font-semibold text-sm mb-1">{subtask.title}</h4>
+                                            <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap">
+                                              {subtask.details}
+                                            </p>
+                                          </div>
+                                          {action.evidence && (
+                                            <div className="border-t pt-2">
+                                              <p className="text-xs font-medium text-muted-foreground mb-1">Why this matters:</p>
+                                              <p className="text-xs leading-relaxed text-muted-foreground">
+                                                {action.evidence}
+                                              </p>
+                                            </div>
+                                          )}
+                                        </div>
+                                      </PopoverContent>
+                                    </Popover>
                                   )}
                                 </div>
                               ))}

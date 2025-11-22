@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Loader2, Lightbulb, ArrowRight, Target, Download, Info } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Link as WouterLink } from "wouter";
@@ -19,7 +19,6 @@ type InsightWithDetails = Insight & {
 };
 
 export default function Insights() {
-  const [selectedSubtask, setSelectedSubtask] = useState<{id: string; title: string; details?: string} | null>(null);
   const { data: insights, isLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
   });
@@ -118,21 +117,6 @@ export default function Insights() {
   return (
     <>
       <AppNav />
-      
-      {/* Subtask Info Modal */}
-      <Dialog open={!!selectedSubtask} onOpenChange={() => setSelectedSubtask(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{selectedSubtask?.title}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <p className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
-              {selectedSubtask?.details}
-            </p>
-          </div>
-        </DialogContent>
-      </Dialog>
-      
       <main className="max-w-7xl mx-auto p-4 md:p-8">
         <div className="mb-6 md:mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
@@ -254,14 +238,35 @@ export default function Insights() {
                                         {subtask.title}
                                       </label>
                                       {subtask.details && (
-                                        <button
-                                          onClick={() => setSelectedSubtask(subtask)}
-                                          className="p-1 hover:bg-muted rounded transition-colors"
-                                          data-testid={`button-info-${subtask.id}`}
-                                          type="button"
-                                        >
-                                          <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                                        </button>
+                                        <Popover>
+                                          <PopoverTrigger asChild>
+                                            <button
+                                              className="p-1 hover:bg-muted rounded transition-colors"
+                                              data-testid={`button-info-${subtask.id}`}
+                                              type="button"
+                                            >
+                                              <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                                            </button>
+                                          </PopoverTrigger>
+                                          <PopoverContent className="w-64 p-3" side="right" align="start">
+                                            <div className="space-y-3">
+                                              <div>
+                                                <h4 className="font-semibold text-sm mb-1">{subtask.title}</h4>
+                                                <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap">
+                                                  {subtask.details}
+                                                </p>
+                                              </div>
+                                              {action.evidence && (
+                                                <div className="border-t pt-2">
+                                                  <p className="text-xs font-medium text-muted-foreground mb-1">Why this matters:</p>
+                                                  <p className="text-xs leading-relaxed text-muted-foreground">
+                                                    {action.evidence}
+                                                  </p>
+                                                </div>
+                                              )}
+                                            </div>
+                                          </PopoverContent>
+                                        </Popover>
                                       )}
                                     </div>
                                   ))}
