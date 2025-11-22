@@ -130,7 +130,7 @@ export default function Landing() {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center pt-4">
-            <Link href="/auth" className="w-full sm:w-auto">
+            <Link href="/auth?signup=true" className="w-full sm:w-auto">
               <Button size="lg" className="gap-2 w-full sm:w-auto" data-testid="button-start-free">
                 Start free
                 <ArrowRight className="h-4 w-4" />
