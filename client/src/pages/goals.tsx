@@ -193,17 +193,18 @@ export default function Goals() {
 
   const createGoalMutation = useMutation({
     mutationFn: async (data: typeof newGoal) => {
+      const targetDateStr = data.targetDate || calculateTargetDate(data.months);
       const res = await apiRequest("POST", "/api/goals", {
         ...data,
         targetValue: `${data.targetValue}%`,
-        targetDate: data.targetDate ? new Date(data.targetDate).toISOString() : null,
+        targetDate: new Date(targetDateStr).toISOString(),
         description: `Target: Increase ${data.targetMetric} by ${data.targetValue}%`,
       });
       return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
-      setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "" });
+      setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
       setCustomizing(false);
       toast({
         title: "Goal created",
@@ -239,8 +240,9 @@ export default function Goals() {
 
   // Calculate target date from months
   const calculateTargetDate = (months: number) => {
+    const validMonths = Math.max(1, Math.min(12, Math.round(months) || 6));
     const date = new Date();
-    date.setMonth(date.getMonth() + months);
+    date.setMonth(date.getMonth() + validMonths);
     return date.toISOString().split('T')[0];
   };
 
@@ -258,20 +260,19 @@ export default function Goals() {
   };
 
   const handleSubmit = () => {
-    if (!newGoal.title || !newGoal.targetMetric || !newGoal.months) {
+    if (!newGoal.title || !newGoal.targetMetric || newGoal.targetValue <= 0 || !newGoal.months || newGoal.months < 1) {
       toast({
-        title: "Missing fields",
-        description: "Please fill all fields to create a goal",
+        title: "Missing or invalid fields",
+        description: "Please fill all fields correctly to create a goal",
         variant: "destructive",
       });
       return;
     }
-    createGoalMutation.mutate({ ...newGoal, targetDate: newGoal.targetDate || calculateTargetDate(newGoal.months) });
+    createGoalMutation.mutate(newGoal);
   };
 
-  const calculatedTargetDate = newGoal.targetDate || calculateTargetDate(newGoal.months);
-  const probability = currentTemplate && calculatedTargetDate
-    ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, calculatedTargetDate, workspace) 
+  const probability = currentTemplate && newGoal.targetDate && newGoal.months > 0
+    ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate, workspace) 
     : suggestedGoal?.successProbability || 0;
 
   const isComplete = newGoal.title && newGoal.targetMetric && newGoal.targetValue > 0 && newGoal.months > 0;
@@ -536,7 +537,7 @@ export default function Goals() {
                     </div>
 
                     {/* Success Likelihood Display */}
-                    {currentTemplate && (
+                    {currentTemplate && newGoal.targetDate && newGoal.months > 0 && (
                       <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
                         <div className="flex items-center justify-between mb-3">
                           <div className="text-sm font-medium">Success Likelihood</div>
@@ -617,8 +618,8 @@ export default function Goals() {
                         min={1}
                         max={12}
                         step={1}
-                        value={[newGoal.months]}
-                        onValueChange={(value) => setNewGoal({ ...newGoal, months: value[0] })}
+                        value={[newGoal.months || 6]}
+                        onValueChange={(value) => setNewGoal({ ...newGoal, months: value[0], targetDate: calculateTargetDate(value[0]) })}
                         className="w-full"
                         data-testid="slider-timeline"
                       />
