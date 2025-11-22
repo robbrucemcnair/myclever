@@ -286,28 +286,27 @@ Now analyze the business and return the full JSON response with hyper-specific s
       const newPrice = Math.round(svc.price * 1.15);
       const revBump = Math.round(svc.monthlyRevenue * 0.15);
       const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
-      const mainSubtaskTitle = `Increase ${svc.name} price from $${svc.price} to $${newPrice}/unit = +$${revBump}/month (+${pct}% of goal)`;
       dataActions.push({
-        title: `Increase ${svc.name} Pricing`,
+        title: `Increase ${svc.name} Price`,
         description: `Strategic price increase to boost revenue`,
         impact: "high",
         effort: "low",
-        evidence: `${svc.unitsSold} units/month × 15% price increase = +$${revBump}/month revenue impact`,
+        evidence: `CURRENT: ${svc.unitsSold} units × $${svc.price} = $${svc.monthlyRevenue}/month. TARGET: New price $${newPrice}/unit = $${Math.round(svc.monthlyRevenue + revBump)}/month. MONTHLY GAIN: +$${revBump} (+${pct}% of goal). PROFIT IMPACT: +$${Math.round(revBump * 0.5)} (50% margin).`,
         subtasks: [
           {
-            id: `price-main`,
-            title: mainSubtaskTitle,
-            details: `CURRENT: ${svc.unitsSold} units × $${svc.price} = $${svc.monthlyRevenue}/month. NEW: ${svc.unitsSold} units × $${newPrice} = $${Math.round(svc.monthlyRevenue + revBump)}/month. GAIN: +$${revBump} revenue. PROFIT IMPACT: +$${Math.round(revBump * 0.5)} (50% margin). This is ${pct}% of your 20% revenue goal. DEADLINE: End of this week. ACTION: Update pricing in all systems, notify existing customers of rate effective next month.`
+            id: `price-analyze`,
+            title: `Analyze ${svc.name} to justify 15% price increase`,
+            details: `Review: (1) What premium value do you deliver? (2) How does your pricing compare to competitors? (3) What outcomes do customers get? Write 2-3 bullet points justifying the increase (e.g., 'Faster turnaround time', 'Advanced features', 'Better support'). This is your sales messaging.`
           },
           {
-            id: `price-comms`,
-            title: `Notify customers of new ${svc.name} pricing`,
-            details: `Communicate price change to all current customers. Emphasize value improvements and service enhancements that justify the ${((newPrice - svc.price) / svc.price * 100).toFixed(0)}% increase. This protects revenue while managing churn risk.`
+            id: `price-update`,
+            title: `Update ${svc.name} pricing to $${newPrice}/unit in all systems`,
+            details: `Change pricing in: (1) Your website/proposal template, (2) Your invoicing system, (3) Any sales materials. Set effective date: Next new contract. Current customers stay at $${svc.price} until contract renewal.`
           },
           {
-            id: `price-track`,
-            title: `Track ${svc.name} sales volume post-increase`,
-            details: `Monitor if unit sales remain at ${svc.unitsSold}/month or decline slightly. Even 10% volume drop still nets +$${Math.round(revBump * 0.9)} in revenue from price increase.`
+            id: `price-notify`,
+            title: `Notify customers about new ${svc.name} pricing`,
+            details: `Send email to customers using ${svc.name}: 'We're enhancing our service with better features/support. New pricing for future contracts: $${newPrice}/unit (was $${svc.price}). Your current pricing stays the same.' Include the value bullets from step 1.`
           }
         ]
       });
@@ -319,28 +318,27 @@ Now analyze the business and return the full JSON response with hyper-specific s
       const targetSpend = Math.round(cust.monthlySpend * 1.25);
       const increase = targetSpend - cust.monthlySpend;
       const pct = (increase / twentyPercentTarget * 100).toFixed(1);
-      const mainSubtaskTitle = `Increase ${cust.name} spend from $${cust.monthlySpend} to $${targetSpend}/month = +$${increase} (+${pct}% of goal)`;
       dataActions.push({
         title: `Upsell ${cust.name}`,
         description: `Increase wallet share with existing customer`,
         impact: "high",
         effort: "medium",
-        evidence: `${cust.name} has growth potential worth +$${increase}/month (${pct}% of goal)`,
+        evidence: `CURRENT: ${cust.name} spends $${cust.monthlySpend}/month. TARGET: $${targetSpend}/month. MONTHLY GAIN: +$${increase} (+${pct}% of goal). ANNUAL GAIN: +$${increase * 12}. PROFIT IMPACT: +$${Math.round(increase * 0.5)} (50% margin). DEADLINE: Secure commitment by Friday.`,
         subtasks: [
           {
-            id: `upsell-main`,
-            title: mainSubtaskTitle,
-            details: `CURRENT: ${cust.name} spends $${cust.monthlySpend}/month. TARGET: $${targetSpend}/month (+${((targetSpend - cust.monthlySpend) / cust.monthlySpend * 100).toFixed(0)}% increase). MONTHLY GAIN: +$${increase}. ANNUAL GAIN: +$${increase * 12}. This is ${pct}% of your 20% revenue goal. PROFIT IMPACT: +$${Math.round(increase * 0.5)} (assuming 50% margin). DEADLINE: Secure commitment by Friday. ACTION: Schedule call this week to present premium package options.`
+            id: `upsell-research`,
+            title: `Identify ${cust.name}'s current gaps and upsell opportunities`,
+            details: `Review ${cust.name}'s current services/usage. Identify 2-3 gaps or opportunities for expanded services. Example: If using basic plan, they likely need premium analytics. If using single service, they could benefit from package. Goal: Understand what to offer them.`
           },
           {
             id: `upsell-prep`,
             title: `Prepare premium offering for ${cust.name}`,
-            details: `Create 2-3 tiered upsell options (e.g., current service + analytics package, or expanded volume). Price the premium tier to hit $${targetSpend}/month target. Include clear ROI for customer.`
+            details: `Create 2-3 tiered options targeting $${targetSpend}/month. Example: Current ($${cust.monthlySpend}) + Premium Add-on ($${Math.round(increase * 0.5)}) + Enterprise ($${Math.round(increase * 0.8)}). Include clear ROI for each tier.`
           },
           {
             id: `upsell-pitch`,
-            title: `Present upsell to ${cust.name} leadership`,
-            details: `Call/meeting with ${cust.name} this week. Lead with value: 'We've identified ways to expand X, Y, Z for better ROI. Here are 3 premium options that fit your growth plans.'`
+            title: `Schedule and conduct upsell call with ${cust.name}`,
+            details: `Book 30-min call for this week. Open with: 'We've identified ways to expand your results with us. Here are 3 options that fit your growth plans.' Present tiers. Ask: 'Which option excites you most?'`
           }
         ]
       });
@@ -352,28 +350,27 @@ Now analyze the business and return the full JSON response with hyper-specific s
       if (overdue.length > 0) {
         const inv = overdue[0];
         const pct = (inv.amount / twentyPercentTarget * 100).toFixed(1);
-        const mainSubtaskTitle = `Collect $${inv.amount} from ${inv.customerName} by Friday = +${pct}% of goal (CASH)`;
         dataActions.push({
           title: `Collect $${inv.amount} from ${inv.customerName}`,
           description: `Recover overdue cash - immediate impact`,
           impact: "high",
           effort: "low",
-          evidence: `$${inv.amount} overdue from ${inv.customerName} = ${pct}% of revenue goal (pure cash)`,
+          evidence: `AMOUNT: $${inv.amount} OVERDUE from ${inv.customerName}. This is ${pct}% of your 20% revenue goal. PURE CASH with 100% margin (no cost to collect). Deadline: Friday. Every day delayed = ${Math.round(inv.amount / 30)} in daily lost cash.`,
           subtasks: [
             {
-              id: `collect-main`,
-              title: mainSubtaskTitle,
-              details: `AMOUNT DUE: $${inv.amount} from ${inv.customerName}. STATUS: OVERDUE. This is ${pct}% of your 20% revenue goal and PURE CASH (no cost). DEADLINE: Friday end of day. IMPACT: Immediate cash, 100% margin. ACTIONS: (1) Direct phone call TODAY - personal outreach, (2) Send payment reminder with 2-day deadline, (3) Follow up daily until payment received. (4) Consider incentive: 2% discount if paid by EOW.`
-            },
-            {
               id: `collect-call`,
-              title: `Make personal call to ${inv.customerName} TODAY about outstanding payment`,
-              details: `Direct conversation about $${inv.amount} invoice. Ask: 'Are there any issues with this invoice? When can we expect payment?' Identify blocker and solve it.`
+              title: `Call ${inv.customerName} TODAY about $${inv.amount} overdue payment`,
+              details: `DO THIS FIRST. Say: 'Hi, I'm following up on invoice [#]. It's now $${inv.amount} overdue. Are there any issues? When can we expect payment?' Listen. Solve any problems (wrong amount? wrong address? need invoice copy?). Get commitment: 'Can I count on payment by [specific day]?'`
             },
             {
-              id: `collect-follow`,
-              title: `Daily follow-up with ${inv.customerName} until payment received`,
-              details: `Mon-Fri: Check for payment. If not received, send payment confirmation email or call again. Once paid, send receipt and thank-you.`
+              id: `collect-reminder`,
+              title: `Send payment reminder email with 48-hour deadline`,
+              details: `Send today: Subject: 'URGENT: $${inv.amount} Payment Due'. Body: 'Our records show $${inv.amount} overdue as of today. Please remit payment by [Friday at 5pm] to avoid service interruption. Reply to confirm or call if there are issues.'`
+            },
+            {
+              id: `collect-followup`,
+              title: `Daily follow-up until payment received`,
+              details: `Each morning (M-F): (1) Check bank/system for payment. (2) If received: Send thank-you. (3) If not received: Send reminder or call again. Persist until payment is in your account.`
             }
           ]
         });
