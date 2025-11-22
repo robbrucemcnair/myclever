@@ -338,19 +338,21 @@ export default function AdminDashboard() {
 
               <Card className="p-6">
                 <h3 className="font-semibold mb-4 text-lg">Top Business Types</h3>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={businessTypeChartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--muted-foreground)" />
-                    <XAxis dataKey="name" stroke="var(--muted-foreground)" angle={-45} textAnchor="end" height={80} interval={0} tick={{ fontSize: 12 }} />
-                    <YAxis stroke="var(--muted-foreground)" />
-                    <Tooltip formatter={(value) => `${value} users`} />
-                    <Bar dataKey="predicted" fill="#ec4899">
-                      {businessTypeChartData.map((entry: any, index: number) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                <div className="w-full h-80">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={businessTypeChartData} margin={{ top: 20, right: 30, left: 0, bottom: 80 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--muted-foreground)" />
+                      <XAxis dataKey="name" stroke="var(--muted-foreground)" angle={-45} textAnchor="end" tick={{ fontSize: 12 }} />
+                      <YAxis stroke="var(--muted-foreground)" />
+                      <Tooltip formatter={(value) => `${value} users`} />
+                      <Bar dataKey="predicted" name="Users">
+                        {businessTypeChartData.map((entry: any, index: number) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </Card>
             </div>
 
