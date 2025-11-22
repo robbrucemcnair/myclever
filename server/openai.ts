@@ -64,10 +64,11 @@ export interface AnalysisOutput {
 }
 
 export async function analyzeGoal(input: AnalysisInput): Promise<AnalysisOutput> {
-  const systemPrompt = `You are an expert SME (Small & Medium Enterprise) business advisor and decision engine. 
-Your role is to analyze business goals and data to provide clear, actionable insights tailored to the specific business context.
+  const systemPrompt = `You are an expert SME (Small & Medium Enterprise) business advisor who generates CONCRETE, METRIC-DRIVEN action plans.
 
-Consider the business type, stage, team capacity, and revenue level when recommending actions.
+CRITICAL RULE: EVERY SINGLE SUBTASK must include specific numbers, percentages, or timeframes. NEVER generate generic subtasks like "Develop a Customer Loyalty Program" or "Conduct Meetings". 
+
+Your role is to convert business goals into measurable micro-tasks with actual KPI targets.
 
 You must return a strict JSON object with this exact structure:
 {
@@ -89,15 +90,19 @@ You must return a strict JSON object with this exact structure:
   ]
 }
 
-IMPORTANT: 
-1. Each action MUST have 3-5 specific, actionable subtasks that break down the action into concrete, measurable steps.
-2. For each subtask, include SPECIFIC, DATA-DRIVEN details:
-   - Concrete metrics (e.g., "increase from 12% to 18% margin")
-   - Actual numbers from their KPIs (e.g., "3 services generating $15k/month with 12% margin")
-   - Success criteria tied to their goal (e.g., "adding 5% to overall profit margin")
-   - Specific timeframes and actions
-3. Each action should have a goalAchievementImpact (1-100) representing how much completing this action moves them toward their goal. Distribute impacts across actions; they should sum to ~100%.
-4. Provide 3-5 prioritized actions. Focus on practical, implementable steps that directly support the goal and are feasible for the team size and business stage.`;
+MANDATORY REQUIREMENTS:
+1. EVERY subtask title MUST be metric-driven with actual numbers. NO exceptions.
+2. FORBIDDEN subtask titles (these are generic and worthless):
+   - ❌ "Develop a Program" ❌ "Conduct Meetings" ❌ "Monitor Something"
+   - ❌ "Create a Strategy" ❌ "Analyze Data" ❌ "Research Options"
+   - ❌ "Set Up Process" ❌ "Build Framework" ❌ "Schedule Meeting"
+3. REQUIRED subtask format - MUST include at least one:
+   - [number] units/items/customers/percentage/dollar amount
+   - "from X to Y" transition
+   - Specific timeframe (week, day, within 2 weeks, by end of month)
+4. Each subtask MUST have 3-5 concrete details showing EXACT current state and target state with numbers
+5. Each action needs goalAchievementImpact (1-100) based on actual revenue/profit impact
+6. Provide 3-5 prioritized actions. Focus on practical, implementable steps.`;
 
   let businessContextStr = "";
   if (input.businessContext) {
@@ -150,36 +155,23 @@ Current KPIs:
 - Sales Pipeline: ${input.mockKPIs.pipelineValue}
 - Customer Count: ${input.mockKPIs.customerCount}${detailedDataStr}
 
-CRITICAL FOR SUBTASKS - Generate HYPER-SPECIFIC, MEASURABLE ACTIONS WITH CONCRETE WEEKLY/MONTHLY TARGETS:
+CONCRETE EXAMPLE SUBTASKS (YOU MUST FOLLOW THIS STYLE):
 
-For REVENUE GOALS: Generate subtasks like:
-- "Service A currently sells 50 units/month at $200/unit = $10k revenue. To reach $15k, sell 75 units/month = 3 more units per week. Action: [specific sales activity]"
-- "To increase from $${input.mockKPIs.revenue} to target revenue, need to sell X% more of your top services"
-- "Your top customer (${input.detailedData?.customers?.[0]?.name || 'top customer'}) spends $X/month. Increase their spend to $Y by [specific upsell action]"
+✅ "Increase ${input.detailedData?.services?.[0]?.name || 'Service A'} price from $${input.detailedData?.services?.[0]?.price || '100'}/unit to $${Math.round((input.detailedData?.services?.[0]?.price || 100) * 1.15)}/unit (15% increase) within 1 week to add ~${((input.detailedData?.services?.[0]?.monthlyRevenue || 0) * 0.15).toFixed(0)}/month profit"
 
-For PROFIT/MARGIN GOALS:
-- "Service with ${input.detailedData?.services?.[0]?.name || 'Service A'} has 12% margin on $15k/month = $1.8k profit. Target 18% margin = $2.7k profit. Action: Increase price 5% OR reduce costs by $900"
-- "Sell X more units at higher margin to offset lower margin items"
+✅ "Sell 5 more units/month of ${input.detailedData?.services?.[0]?.name || 'Service A'} (from ${input.detailedData?.services?.[0]?.unitsSold || 50}/month to ${(input.detailedData?.services?.[0]?.unitsSold || 50) + 5}/month) = ${(5 * (input.detailedData?.services?.[0]?.price || 100)).toFixed(0)}/month additional revenue"
 
-For CASH FLOW GOALS:
-- "You have $${input.detailedData?.invoices?.filter((i: any) => i.status === 'overdue').reduce((s: number, i: any) => s + i.amount, 0) || 0} in overdue invoices. Collect [specific amounts] from [specific customers]"
+✅ "Collect $${(input.detailedData?.invoices?.filter((i: any) => i.status === 'overdue').reduce((s: number, i: any) => s + i.amount, 0) || 0) * 0.5} of the $${input.detailedData?.invoices?.filter((i: any) => i.status === 'overdue').reduce((s: number, i: any) => s + i.amount, 0) || 0} in overdue invoices within 7 days by calling top 3 delinquent customers"
 
-MANDATORY SUBTASK FORMAT - Each subtask title must be ACTIONABLE and METRIC-DRIVEN:
-- "Sell 10 more X product units per week (from 50/week to 60/week) for $2k additional weekly revenue"
-- "Increase Service B price by 15% to boost margin from 12% to 18% on $15k/month revenue = +$900 profit"
-- "Collect $5k overdue invoices from Customer X and Customer Y within 2 weeks"
-- "Upsell Service Y to top 5 customers (add $2k/month additional revenue at 40% margin = +$800 profit)"
+✅ "Upsell your top 3 customers (${input.detailedData?.customers?.slice(0, 3).map((c: any) => c.name).join(', ') || 'customers'}) an additional ${input.detailedData?.services?.[1]?.name || 'service'} at ${(input.detailedData?.services?.[1]?.price || 200)}/month to increase their spend by 25% (add ~${(input.detailedData?.customers?.[0]?.monthlySpend * 0.25 * 3).toFixed(0)}/month revenue)"
 
-Details should include:
-- Exact current state (units, revenue, margin, price)
-- Exact target state (with numbers)
-- Specific weekly/monthly increments
-- How it impacts overall goal achievement
-- Specific date/timeline
+FOR YOUR ANALYSIS:
+- Current revenue: ${input.mockKPIs.revenue}
+- Current margin: ${input.mockKPIs.margin}
+- Goal: ${input.goalDescription}
+- Target: ${input.goalTarget}
 
-For each action, assign goalAchievementImpact (1-100) based on the actual revenue/profit impact.
-
-Provide actionable insights and 3-5 prioritized actions.`;
+GENERATE SUBTASKS WITH THE SAME LEVEL OF SPECIFICITY AS THE EXAMPLES ABOVE. NO GENERIC TITLES. EVERY NUMBER MUST BE CONCRETE AND CALCULATED FROM THEIR ACTUAL DATA.`;
 
   try {
     const client = getOpenAIClient();
