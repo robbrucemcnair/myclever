@@ -215,6 +215,13 @@ export default function Insights() {
                               </Badge>
                             </div>
 
+                            {action.evidence && (
+                              <div className={`mt-3 p-3 rounded text-xs ${isDone ? "bg-muted/30" : "bg-muted"}`}>
+                                <p className="font-medium mb-1">Evidence:</p>
+                                <p className={isDone ? "text-muted-foreground/60" : "text-muted-foreground"}>{action.evidence}</p>
+                              </div>
+                            )}
+
                             {subtasks.length > 0 && (
                               <div className="mt-4 space-y-3">
                                 <div>
@@ -261,27 +268,12 @@ export default function Insights() {
                                                 </p>
                                               )}
                                             </div>
-                                            {action.evidence && (
-                                              <div className="border-t pt-2">
-                                                <p className="text-xs font-medium text-muted-foreground mb-1">Why this matters:</p>
-                                                <p className="text-xs leading-relaxed text-muted-foreground">
-                                                  {action.evidence}
-                                                </p>
-                                              </div>
-                                            )}
                                           </div>
                                         </PopoverContent>
                                       </Popover>
                                     </div>
                                   ))}
                                 </div>
-                              </div>
-                            )}
-
-                            {action.evidence && (
-                              <div className={`mt-3 p-3 rounded text-xs ${isDone ? "bg-muted/30" : "bg-muted"}`}>
-                                <p className="font-medium mb-1">Evidence:</p>
-                                <p className={isDone ? "text-muted-foreground/60" : "text-muted-foreground"}>{action.evidence}</p>
                               </div>
                             )}
                           </div>

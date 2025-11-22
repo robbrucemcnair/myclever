@@ -406,6 +406,12 @@ export default function Dashboard() {
                             Effort: {action.effort}
                           </Badge>
                         </div>
+                        {action.evidence && (
+                          <div className={`mt-4 p-4 rounded-md text-sm ${isDone ? "bg-muted/30" : "bg-muted"}`}>
+                            <p className="font-medium mb-1">Evidence:</p>
+                            <p className={isDone ? "text-muted-foreground/60" : "text-muted-foreground"}>{action.evidence}</p>
+                          </div>
+                        )}
                         {subtasks.length > 0 && (
                           <div className="mt-4 space-y-3">
                             <div>
@@ -452,26 +458,12 @@ export default function Dashboard() {
                                             </p>
                                           )}
                                         </div>
-                                        {action.evidence && (
-                                          <div className="border-t pt-2">
-                                            <p className="text-xs font-medium text-muted-foreground mb-1">Why this matters:</p>
-                                            <p className="text-xs leading-relaxed text-muted-foreground">
-                                              {action.evidence}
-                                            </p>
-                                          </div>
-                                        )}
                                       </div>
                                     </PopoverContent>
                                   </Popover>
                                 </div>
                               ))}
                             </div>
-                          </div>
-                        )}
-                        {action.evidence && (
-                          <div className={`mt-4 p-4 rounded-md text-sm ${isDone ? "bg-muted/30" : "bg-muted"}`}>
-                            <p className="font-medium mb-1">Evidence:</p>
-                            <p className={isDone ? "text-muted-foreground/60" : "text-muted-foreground"}>{action.evidence}</p>
                           </div>
                         )}
                       </CardHeader>
