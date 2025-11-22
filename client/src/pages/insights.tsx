@@ -240,7 +240,7 @@ export default function Insights() {
             data-testid="button-export-excel"
           >
             <Download className="h-4 w-4" />
-            Export to Excel
+            Export
           </Button>
         </div>
 
