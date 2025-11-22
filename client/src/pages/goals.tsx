@@ -566,16 +566,27 @@ export default function Goals() {
                         <div className="font-semibold">{new Date(goal.targetDate).toLocaleDateString()}</div>
                       </div>
                     </div>
-                    <Button
-                      onClick={() => handleEditGoal(goal)}
-                      variant="outline"
-                      size="sm"
-                      className="gap-2 w-full"
-                      data-testid={`button-edit-goal-${goal.id}`}
-                    >
-                      <Edit2 className="h-4 w-4" />
-                      Edit Goal
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={() => handleEditGoal(goal)}
+                        variant="outline"
+                        size="sm"
+                        className="gap-2 flex-1"
+                        data-testid={`button-edit-goal-${goal.id}`}
+                      >
+                        <Edit2 className="h-4 w-4" />
+                        Edit Goal
+                      </Button>
+                      <Button
+                        onClick={() => navigate("/app/insights")}
+                        size="sm"
+                        className="gap-2 flex-1"
+                        data-testid={`button-get-insights-${goal.id}`}
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        Get Insights
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))}
