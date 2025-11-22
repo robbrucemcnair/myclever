@@ -237,37 +237,41 @@ export default function Insights() {
                                       <label className={`text-sm flex-1 cursor-pointer ${subtask.completed ? "line-through text-muted-foreground" : ""} ${isDone ? "opacity-50" : ""}`}>
                                         {subtask.title}
                                       </label>
-                                      {subtask.details && (
-                                        <Popover>
-                                          <PopoverTrigger asChild>
-                                            <button
-                                              className="p-1 hover:bg-muted rounded transition-colors"
-                                              data-testid={`button-info-${subtask.id}`}
-                                              type="button"
-                                            >
-                                              <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
-                                            </button>
-                                          </PopoverTrigger>
-                                          <PopoverContent className="w-64 p-3" side="right" align="start">
-                                            <div className="space-y-3">
-                                              <div>
-                                                <h4 className="font-semibold text-sm mb-1">{subtask.title}</h4>
+                                      <Popover>
+                                        <PopoverTrigger asChild>
+                                          <button
+                                            className="p-1 hover:bg-muted rounded transition-colors"
+                                            data-testid={`button-info-${subtask.id}`}
+                                            type="button"
+                                          >
+                                            <Info className="h-4 w-4 text-muted-foreground hover:text-foreground" />
+                                          </button>
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-64 p-3" side="right" align="start">
+                                          <div className="space-y-3">
+                                            <div>
+                                              <h4 className="font-semibold text-sm mb-1">{subtask.title}</h4>
+                                              {subtask.details ? (
                                                 <p className="text-xs leading-relaxed text-muted-foreground whitespace-pre-wrap">
                                                   {subtask.details}
                                                 </p>
-                                              </div>
-                                              {action.evidence && (
-                                                <div className="border-t pt-2">
-                                                  <p className="text-xs font-medium text-muted-foreground mb-1">Why this matters:</p>
-                                                  <p className="text-xs leading-relaxed text-muted-foreground">
-                                                    {action.evidence}
-                                                  </p>
-                                                </div>
+                                              ) : (
+                                                <p className="text-xs text-muted-foreground italic">
+                                                  No detailed information available. Run a new analysis to generate detailed guidance.
+                                                </p>
                                               )}
                                             </div>
-                                          </PopoverContent>
-                                        </Popover>
-                                      )}
+                                            {action.evidence && (
+                                              <div className="border-t pt-2">
+                                                <p className="text-xs font-medium text-muted-foreground mb-1">Why this matters:</p>
+                                                <p className="text-xs leading-relaxed text-muted-foreground">
+                                                  {action.evidence}
+                                                </p>
+                                              </div>
+                                            )}
+                                          </div>
+                                        </PopoverContent>
+                                      </Popover>
                                     </div>
                                   ))}
                                 </div>
