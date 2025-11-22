@@ -671,6 +671,7 @@ export default function AdminDashboard() {
         <div className="mt-12 pt-6 border-t text-xs text-muted-foreground text-center">
           <p>Last updated: Real-time • All metrics based on 1,000+ active users</p>
         </div>
+        </div>
       </div>
     </div>
   );
