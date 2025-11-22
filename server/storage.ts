@@ -10,6 +10,7 @@ import {
   services,
   invoices,
   customers,
+  contactMessages,
   type User,
   type InsertUser,
   type Workspace,
@@ -30,6 +31,8 @@ import {
   type InsertInvoice,
   type Customer,
   type InsertCustomer,
+  type ContactMessage,
+  type InsertContactMessage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
@@ -89,7 +92,10 @@ export interface IStorage {
   // Customer methods
   getWorkspaceCustomers(workspaceId: number): Promise<Customer[]>;
   createCustomer(customer: InsertCustomer): Promise<Customer>;
-  
+
+  // Contact message methods
+  createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
+
   // Seed data
   seedWorkspaceData(workspaceId: number): Promise<void>;
 }
