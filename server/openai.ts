@@ -347,13 +347,22 @@ Now analyze the business and return the full JSON response with hyper-specific s
         });
       }
       
-      // Return ONLY specific subtasks (never the generic AI ones)
+      // FORCE: Always use specific subtasks - NEVER return generic AI ones
       const numToReturn = Math.max(3, action.subtasks.length || 3);
-      const finalSubtasks = specificSubtasks.slice(0, numToReturn);
+      let finalSubtasks = specificSubtasks.slice(0, numToReturn);
+      
+      // SAFETY: If somehow specificSubtasks is empty, generate minimal specific ones
+      if (finalSubtasks.length === 0) {
+        finalSubtasks = [
+          { id: "fallback-1", title: "Increase revenue by 20%", details: "Focus on highest-impact opportunities" },
+          { id: "fallback-2", title: "Optimize pricing", details: "Review and adjust service pricing" },
+          { id: "fallback-3", title: "Grow customer value", details: "Upsell and expand existing customers" }
+        ];
+      }
       
       return { 
         ...action, 
-        subtasks: finalSubtasks.length > 0 ? finalSubtasks : action.subtasks
+        subtasks: finalSubtasks
       };
     });
 
