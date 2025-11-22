@@ -172,6 +172,7 @@ export default function Goals() {
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("suggested");
+  const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
   
   const [newGoal, setNewGoal] = useState({
     title: "",
@@ -212,6 +213,31 @@ export default function Goals() {
     },
   });
 
+  const updateGoalMutation = useMutation({
+    mutationFn: async (data: typeof newGoal) => {
+      if (!editingGoal) return;
+      const targetDateStr = data.targetDate || calculateTargetDate(data.months);
+      const res = await apiRequest("PATCH", `/api/goals/${editingGoal.id}`, {
+        title: data.title,
+        targetMetric: data.targetMetric,
+        targetValue: `${data.targetValue}%`,
+        targetDate: new Date(targetDateStr).toISOString(),
+        description: `Target: Increase ${data.targetMetric} by ${data.targetValue}%`,
+      });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
+      setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
+      setEditingGoal(null);
+      toast({
+        title: "Goal updated",
+        description: "Your goal has been updated successfully.",
+      });
+      window.scrollTo(0, 0);
+    },
+  });
+
   const businessType = workspace?.businessType || "agency_service";
   const templates = GOAL_TEMPLATES[businessType] || {};
   const suggestedGoals = SUGGESTED_GOALS[businessType] || [];
@@ -244,7 +270,32 @@ export default function Goals() {
       });
       return;
     }
-    createGoalMutation.mutate(newGoal);
+    
+    if (editingGoal) {
+      updateGoalMutation.mutate(newGoal);
+    } else {
+      createGoalMutation.mutate(newGoal);
+    }
+  };
+
+  const handleEditGoal = (goal: Goal) => {
+    const valueStr = goal.targetValue.replace('%', '');
+    const value = parseInt(valueStr, 10);
+    
+    setNewGoal({
+      title: goal.title,
+      targetMetric: goal.description.split(" by ")[0].replace("Target: Increase ", ""),
+      targetValue: value,
+      targetDate: goal.targetDate,
+      months: 6, // Calculate from date difference
+    });
+    setEditingGoal(goal);
+    setActiveTab("custom");
+  };
+
+  const handleCancelEdit = () => {
+    setEditingGoal(null);
+    setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
   };
 
   const currentTemplate = newGoal.targetMetric ? Object.values(templates).find(t => t.metric === newGoal.targetMetric) : null;
@@ -274,8 +325,8 @@ export default function Goals() {
             </p>
           </div>
 
-          {/* Only show if no goals exist */}
-          {goals && goals.length === 0 && (
+          {/* Show form if creating new goal or editing, otherwise show goals list */}
+          {(goals && goals.length === 0) || editingGoal ? (
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="suggested" data-testid="tab-suggested-goals">
@@ -332,10 +383,24 @@ export default function Goals() {
               <TabsContent value="custom" className="space-y-6 mt-6">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Create Your Goal</CardTitle>
-                    <CardDescription>
-                      Personalized for your {businessType.replace(/_/g, " ")} business
-                    </CardDescription>
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <CardTitle>{editingGoal ? "Edit Your Goal" : "Create Your Goal"}</CardTitle>
+                        <CardDescription>
+                          Personalized for your {businessType.replace(/_/g, " ")} business
+                        </CardDescription>
+                      </div>
+                      {editingGoal && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={handleCancelEdit}
+                          data-testid="button-cancel-edit"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
                   </CardHeader>
                   <CardContent className="space-y-6">
                     {/* Target Metric */}
@@ -430,12 +495,24 @@ export default function Goals() {
                         {/* Submit Button */}
                         <Button
                           onClick={handleSubmit}
-                          disabled={!newGoal.targetMetric || newGoal.targetValue <= 0 || createGoalMutation.isPending}
+                          disabled={!newGoal.targetMetric || newGoal.targetValue <= 0 || (editingGoal ? updateGoalMutation.isPending : createGoalMutation.isPending)}
                           size="lg"
                           className="w-full gap-2"
-                          data-testid="button-create-goal"
+                          data-testid={editingGoal ? "button-update-goal" : "button-create-goal"}
                         >
-                          {createGoalMutation.isPending ? (
+                          {editingGoal ? (
+                            updateGoalMutation.isPending ? (
+                              <>
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                Updating...
+                              </>
+                            ) : (
+                              <>
+                                <CheckCircle2 className="h-4 w-4" />
+                                Update Goal
+                              </>
+                            )
+                          ) : createGoalMutation.isPending ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
                               Creating...
@@ -462,7 +539,7 @@ export default function Goals() {
           )}
 
           {/* Show existing goals */}
-          {goals && goals.length > 0 && (
+          {goals && goals.length > 0 && !editingGoal && (
             <div className="space-y-4">
               <h2 className="text-xl font-bold">Your Active Goals</h2>
               {goals.map((goal) => (
@@ -476,7 +553,7 @@ export default function Goals() {
                       <Badge>{goal.status}</Badge>
                     </div>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <div className="text-xs text-muted-foreground">Target</div>
@@ -487,6 +564,16 @@ export default function Goals() {
                         <div className="font-semibold">{new Date(goal.targetDate).toLocaleDateString()}</div>
                       </div>
                     </div>
+                    <Button
+                      onClick={() => handleEditGoal(goal)}
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 w-full"
+                      data-testid={`button-edit-goal-${goal.id}`}
+                    >
+                      <Edit2 className="h-4 w-4" />
+                      Edit Goal
+                    </Button>
                   </CardContent>
                 </Card>
               ))}
