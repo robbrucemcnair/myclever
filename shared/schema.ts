@@ -28,6 +28,7 @@ export const workspaces = pgTable("workspaces", {
   timeinBusiness: text("time_in_business"), // under_1yr, 1-3yrs, 3-5yrs, 5plus_yrs
   topPainPoints: text("top_pain_points"), // free text - user's top challenges
   keyKpis: json("key_kpis").$type<string[]>().default([]), // conversion_rate, cac, ltv, retention, growth_rate, etc
+  country: text("country"), // us, uk, ca, au, nz, etc
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
