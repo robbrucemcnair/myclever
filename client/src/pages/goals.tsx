@@ -325,8 +325,8 @@ export default function Goals() {
             </p>
           </div>
 
-          {/* Show form if creating new goal or editing, otherwise show goals list */}
-          {((goals && goals.length === 0) || editingGoal) ? (
+          {/* Show form if creating new goal or editing */}
+          {(goals && goals.length === 0) || editingGoal ? (
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="suggested" data-testid="tab-suggested-goals">
@@ -536,7 +536,7 @@ export default function Goals() {
                 </Card>
               </TabsContent>
             </Tabs>
-          )}
+          ) : null}
 
           {/* Show existing goals */}
           {goals && goals.length > 0 && !editingGoal && (
