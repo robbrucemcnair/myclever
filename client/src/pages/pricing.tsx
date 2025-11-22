@@ -37,10 +37,15 @@ export default function Pricing() {
       href: "/auth?signup=true",
       highlighted: false,
       dataNote: "Your anonymized data helps improve benchmarking insights for the community",
+      monthlyPrice: null,
+      annualPrice: null,
     },
     {
       name: "Pro",
       price: "£29",
+      monthlyPrice: "£29",
+      annualPrice: "£243",
+      annualSavings: "£105",
       period: "month",
       description: "For growing businesses",
       features: [
@@ -60,6 +65,9 @@ export default function Pricing() {
     {
       name: "Growth",
       price: "£79",
+      monthlyPrice: "£79",
+      annualPrice: "£660",
+      annualSavings: "£288",
       period: "month",
       description: "For teams & scaling",
       features: [
@@ -94,6 +102,8 @@ export default function Pricing() {
       href: "/auth?signup=true",
       highlighted: false,
       dataNote: "Your data is completely private and never used for model training",
+      monthlyPrice: null,
+      annualPrice: null,
     },
   ];
 
@@ -199,8 +209,17 @@ export default function Pricing() {
             </p>
           </div>
 
+          {/* Payment Toggle */}
+          <div className="flex justify-center items-center gap-4 mb-12">
+            <span className="text-sm font-medium">Monthly</span>
+            <div className="bg-muted rounded-full p-1 flex gap-1">
+              <button className="px-4 py-1.5 text-sm font-medium rounded-full bg-primary text-primary-foreground">Monthly</button>
+              <button className="px-4 py-1.5 text-sm font-medium rounded-full text-muted-foreground hover:text-foreground transition-colors">Annual (Save 30%)</button>
+            </div>
+          </div>
+
           {/* Pricing Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
             {plans.map((plan) => (
               <Card
                 key={plan.name}
@@ -221,8 +240,8 @@ export default function Pricing() {
                   </div>
 
                   <div className="space-y-1">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-bold">{plan.price}</span>
+                    <div className="flex items-baseline gap-1 flex-wrap">
+                      <span className="text-3xl md:text-4xl font-bold">{plan.price}</span>
                       {plan.period !== "contact us" && (
                         <span className="text-muted-foreground">/{plan.period}</span>
                       )}

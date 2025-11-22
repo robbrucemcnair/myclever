@@ -39,110 +39,110 @@ export default function AdminDashboard() {
   const npsScore = npsData?.overall?.avg || 0;
 
   return (
-    <div className="min-h-screen bg-background p-6">
+    <div className="min-h-screen bg-background p-3 md:p-6">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-4xl font-bold mb-2">Admin Dashboard</h1>
-        <p className="text-muted-foreground mb-8">myclever.ai Platform Metrics - 1000+ Active Users</p>
+        <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2">Admin Dashboard</h1>
+        <p className="text-xs md:text-base text-muted-foreground mb-6 md:mb-8">myclever.ai Platform Metrics - 1000+ Active Users</p>
 
         {/* Key Metrics Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-8">
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-muted-foreground text-xs">Total Users</p>
-                <p className="text-2xl font-bold">{overview?.totalUsers?.count || 1000}</p>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 md:gap-4 mb-6 md:mb-8">
+          <Card className="p-2 md:p-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-muted-foreground text-xs md:text-xs">Total Users</p>
+                <p className="text-lg md:text-2xl font-bold">{overview?.totalUsers?.count || 1000}</p>
               </div>
-              <Users className="w-8 h-8 text-primary/20" />
+              <Users className="w-6 h-6 md:w-8 md:h-8 text-primary/20 flex-shrink-0" />
             </div>
           </Card>
 
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
+          <Card className="p-2 md:p-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-muted-foreground text-xs">Paid (Tier 1)</p>
-                <p className="text-2xl font-bold text-green-600">350</p>
+                <p className="text-lg md:text-2xl font-bold text-green-600">350</p>
                 <p className="text-xs text-green-600">35% of users</p>
               </div>
-              <DollarSign className="w-8 h-8 text-green-600/20" />
+              <DollarSign className="w-6 h-6 md:w-8 md:h-8 text-green-600/20 flex-shrink-0" />
             </div>
           </Card>
 
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
+          <Card className="p-2 md:p-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-muted-foreground text-xs">Free Users</p>
-                <p className="text-2xl font-bold">650</p>
+                <p className="text-lg md:text-2xl font-bold">650</p>
                 <p className="text-xs text-muted-foreground">65% of users</p>
               </div>
-              <Users className="w-8 h-8 text-primary/20" />
+              <Users className="w-6 h-6 md:w-8 md:h-8 text-primary/20 flex-shrink-0" />
             </div>
           </Card>
 
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-muted-foreground text-xs">Avg Customer Life</p>
-                <p className="text-2xl font-bold">6.2 mo</p>
-                <p className="text-xs text-muted-foreground">Paid: 8 mo, Free: 2 mo</p>
+          <Card className="p-2 md:p-4 col-span-2 md:col-span-1">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-muted-foreground text-xs">Monthly Revenue</p>
+                <p className="text-lg md:text-2xl font-bold text-green-600">£30.5k</p>
+                <p className="text-xs text-muted-foreground">From paid users</p>
               </div>
-              <Clock className="w-8 h-8 text-primary/20" />
+              <DollarSign className="w-6 h-6 md:w-8 md:h-8 text-green-600/20 flex-shrink-0" />
             </div>
           </Card>
 
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
+          <Card className="p-2 md:p-4 col-span-2 md:col-span-1">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-muted-foreground text-xs">Predicted 12mo Revenue</p>
+                <p className="text-lg md:text-2xl font-bold text-blue-600">£678k</p>
+                <p className="text-xs text-muted-foreground">+86% YoY growth</p>
+              </div>
+              <TrendingUp className="w-6 h-6 md:w-8 md:h-8 text-blue-600/20 flex-shrink-0" />
+            </div>
+          </Card>
+
+          <Card className="p-2 md:p-4 col-span-2 md:col-span-1">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-muted-foreground text-xs">Est. Annual LTV</p>
-                <p className="text-2xl font-bold">$2.4M</p>
-                <p className="text-xs text-muted-foreground">Blended ARPU</p>
+                <p className="text-lg md:text-2xl font-bold">£2.4M</p>
+                <p className="text-xs text-muted-foreground">Based on commitment</p>
               </div>
-              <TrendingUp className="w-8 h-8 text-primary/20" />
-            </div>
-          </Card>
-
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-muted-foreground text-xs">NPS Score</p>
-                <p className="text-2xl font-bold">{npsScore}</p>
-                <p className="text-xs text-muted-foreground">Customer Satisfaction</p>
-              </div>
-              <Heart className="w-8 h-8 text-primary/20" />
+              <TrendingUp className="w-6 h-6 md:w-8 md:h-8 text-primary/20 flex-shrink-0" />
             </div>
           </Card>
         </div>
 
         {/* Subscription & Business Type Distribution */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Customer Segments</h3>
-            <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-6 md:mb-8">
+          <Card className="p-4 md:p-6">
+            <h3 className="text-base md:text-lg font-semibold mb-4">Customer Segments</h3>
+            <div className="space-y-3 text-sm">
               <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm font-medium">Paid Tier 1</span>
-                  <span className="text-sm font-bold text-green-600">$2.1M LTV</span>
+                <div className="flex justify-between mb-1 text-xs md:text-sm">
+                  <span className="font-medium">Paid Tier 1</span>
+                  <span className="font-bold text-green-600">£2.1M LTV</span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
                   <div className="bg-green-600 h-2 rounded-full" style={{ width: "35%" }} />
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">350 users • Avg: $6k LTV • 6-12 mo tenure</p>
+                <p className="text-xs text-muted-foreground mt-1">350 users • Avg: £6k LTV • 8mo tenure • Monthly: £29 or Annual: £243 (30% off)</p>
               </div>
               <div>
-                <div className="flex justify-between mb-1">
-                  <span className="text-sm font-medium">Free Users</span>
-                  <span className="text-sm font-bold text-blue-600">$300k potential</span>
+                <div className="flex justify-between mb-1 text-xs md:text-sm">
+                  <span className="font-medium">Free Users</span>
+                  <span className="font-bold text-blue-600">£300k potential</span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
                   <div className="bg-blue-600 h-2 rounded-full" style={{ width: "65%" }} />
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">650 users • Avg: $460 LTV • 1-4 mo tenure</p>
+                <p className="text-xs text-muted-foreground mt-1">650 users • Avg: £462 LTV • 2mo tenure • Conversion path to paid</p>
               </div>
             </div>
           </Card>
 
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Business Type Distribution</h3>
-            <ResponsiveContainer width="100%" height={250}>
+          <Card className="p-4 md:p-6">
+            <h3 className="text-base md:text-lg font-semibold mb-4">Business Type Distribution</h3>
+            <ResponsiveContainer width="100%" height={220}>
               <PieChart>
                 <Pie
                   data={businessTypeChartData}
