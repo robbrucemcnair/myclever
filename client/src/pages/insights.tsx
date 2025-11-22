@@ -120,18 +120,9 @@ export default function Insights() {
 
   const filteredInsights = getFilteredInsights();
 
-  const updateSubtaskMutation = useMutation({
-    mutationFn: async ({ actionId, subtasks }: { actionId: number; subtasks: Array<{id: string; title: string; completed: boolean}> }) => {
-      await apiRequest("PATCH", `/api/actions/${actionId}`, { subtasks });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
-    },
-  });
-
-  const updateActionStatusMutation = useMutation({
-    mutationFn: async ({ actionId, status }: { actionId: number; status: string }) => {
-      await apiRequest("PATCH", `/api/actions/${actionId}`, { status });
+  const updateActionMutation = useMutation({
+    mutationFn: async ({ actionId, subtasks, status }: { actionId: number; subtasks: Array<{id: string; title: string; completed: boolean}>; status: string }) => {
+      await apiRequest("PATCH", `/api/actions/${actionId}`, { subtasks, status });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
@@ -145,6 +136,7 @@ export default function Insights() {
     );
     
     const allCompleted = updatedSubtasks.every((st) => st.completed);
+    const newStatus = allCompleted ? "done" : "todo";
     
     const previousInsights = queryClient.getQueryData<InsightWithDetails[]>(["/api/insights"]);
     if (previousInsights) {
@@ -154,21 +146,18 @@ export default function Insights() {
           act.id === action.id ? { 
             ...act, 
             subtasks: updatedSubtasks,
-            status: allCompleted ? "done" : "todo"
+            status: newStatus
           } : act
         ),
       }));
       queryClient.setQueryData(["/api/insights"], optimisticInsights);
     }
     
-    updateSubtaskMutation.mutate({ actionId: action.id, subtasks: updatedSubtasks });
-    
-    if (allCompleted || !updatedSubtasks.some((st) => st.completed)) {
-      updateActionStatusMutation.mutate({ 
-        actionId: action.id, 
-        status: allCompleted ? "done" : "todo" 
-      });
-    }
+    updateActionMutation.mutate({ 
+      actionId: action.id, 
+      subtasks: updatedSubtasks,
+      status: newStatus
+    });
   };
 
   const handleExportExcel = () => {
@@ -466,7 +455,7 @@ export default function Insights() {
                                       <button
                                         type="button"
                                         onClick={() => handleSubtaskToggle(action, subtask.id)}
-                                        disabled={updateSubtaskMutation.isPending}
+                                        disabled={updateActionMutation.isPending}
                                         className="mt-1 flex-shrink-0 focus:outline-none"
                                         data-testid={`checkbox-subtask-${subtask.id}`}
                                       >
