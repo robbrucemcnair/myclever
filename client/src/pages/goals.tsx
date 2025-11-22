@@ -318,12 +318,14 @@ export default function Goals() {
       <main className="max-w-4xl mx-auto p-4 md:p-8">
         <div className="space-y-6">
           {/* Header */}
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold">Set Your Goal</h1>
-            <p className="text-sm md:text-base text-muted-foreground mt-2">
-              Pick a proven goal or build your own. See your success odds based on your timeline and target.
-            </p>
-          </div>
+          {(!goals || goals.length === 0) && !editingGoal && (
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold">Set Your Goal</h1>
+              <p className="text-sm md:text-base text-muted-foreground mt-2">
+                Pick a proven goal or build your own. See your success odds based on your timeline and target.
+              </p>
+            </div>
+          )}
 
           {/* Show form if creating new goal or editing */}
           {(goals && goals.length === 0) || editingGoal ? (
