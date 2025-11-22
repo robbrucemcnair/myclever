@@ -405,49 +405,22 @@ export default function Insights() {
                           data-testid={`action-item-${action.id}`}
                         >
                           <CardHeader className="pb-3">
-                            <div className="flex items-start justify-between gap-4">
+                            <div className="flex items-start gap-4">
+                              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
+                                {actionIndex + 1}
+                              </div>
                               <div className="flex-1">
-                                <div className="flex items-center gap-3 mb-1">
-                                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
-                                    {actionIndex + 1}
-                                  </div>
-                                  <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>
-                                    {action.title}
-                                  </CardTitle>
-                                </div>
-                                <CardDescription className={`text-sm ml-9 ${isDone ? "text-muted-foreground/60" : ""}`}>
+                                <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>
+                                  {action.title}
+                                </CardTitle>
+                                <CardDescription className={`text-sm ${isDone ? "text-muted-foreground/60" : ""}`}>
                                   {action.description}
                                 </CardDescription>
                               </div>
-                              <Button 
-                                size="sm" 
-                                variant={isDone ? "secondary" : "default"}
-                                onClick={() => updateActionStatusMutation.mutate({ actionId: action.id, status: isDone ? "todo" : "done" })}
-                                disabled={updateActionStatusMutation.isPending}
-                                data-testid={`button-mark-done-${action.id}`}
-                                className="flex-shrink-0"
-                              >
-                                {isDone ? "✓ Done" : "Start"}
-                              </Button>
                             </div>
                           </CardHeader>
                           
                           <CardContent className="space-y-4">
-                            {/* Metrics Row */}
-                            <div className="flex flex-wrap gap-2">
-                              {goalImpact > 0 && (
-                                <Badge className="bg-primary/20 text-primary border-primary/30">
-                                  +{goalImpact}% to goal
-                                </Badge>
-                              )}
-                              <Badge className={getImpactColor(action.impact)} variant="outline">
-                                Impact: {action.impact}
-                              </Badge>
-                              <Badge className={getEffortColor(action.effort)} variant="outline">
-                                Effort: {action.effort}
-                              </Badge>
-                            </div>
-
                             {/* Evidence Box */}
                             {action.evidence && (
                               <div className={`p-3 rounded-md text-sm border ${isDone ? "bg-muted/20 border-muted text-muted-foreground/60" : "bg-muted/50 border-muted text-muted-foreground"}`}>
