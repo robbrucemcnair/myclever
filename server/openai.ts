@@ -275,6 +275,75 @@ Now analyze the business and return the full JSON response with hyper-specific s
     // Ensure priority score is within bounds
     result.priorityScore = Math.max(1, Math.min(100, result.priorityScore));
 
+    // POST-PROCESS: Add specificity to generic subtask titles with actual business numbers
+    result.actions = result.actions.map((action, actionIdx) => ({
+      ...action,
+      subtasks: action.subtasks.map((subtask, subtaskIdx) => {
+        let enhancedTitle = subtask.title;
+        
+        // If title is generic, replace with specific numbers
+        if (subtask.title.toLowerCase().includes('prioritize') || subtask.title.toLowerCase().includes('leads')) {
+          const topCust = input.detailedData?.customers?.[0];
+          if (topCust) {
+            const targetSpend = Math.round(topCust.monthlySpend * 1.25);
+            const increase = targetSpend - topCust.monthlySpend;
+            const pct = (increase / twentyPercentTarget * 100).toFixed(1);
+            enhancedTitle = `Increase ${topCust.name} spend from $${topCust.monthlySpend} to $${targetSpend}/month by end of week = +$${increase} (+${pct}% of 20% goal)`;
+          }
+        }
+        
+        if (subtask.title.toLowerCase().includes('schedule') || subtask.title.toLowerCase().includes('follow')) {
+          const topCust = input.detailedData?.customers?.[1];
+          if (topCust) {
+            const targetSpend = Math.round(topCust.monthlySpend * 1.20);
+            const increase = targetSpend - topCust.monthlySpend;
+            const pct = (increase / twentyPercentTarget * 100).toFixed(1);
+            enhancedTitle = `Increase ${topCust.name} spend from $${topCust.monthlySpend} to $${targetSpend}/month within 2 weeks = +$${increase} (+${pct}% of 20% goal)`;
+          }
+        }
+        
+        if (subtask.title.toLowerCase().includes('price') || subtask.title.toLowerCase().includes('pricing')) {
+          const svc = input.detailedData?.services?.[actionIdx % input.detailedData?.services?.length];
+          if (svc) {
+            const newPrice = Math.round(svc.price * 1.15);
+            const revBump = Math.round(svc.monthlyRevenue * 0.15);
+            const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
+            enhancedTitle = `Increase ${svc.name} price from $${svc.price} to $${newPrice}/unit by end of week = +$${revBump}/month (+${pct}% of 20% goal)`;
+          }
+        }
+        
+        if (subtask.title.toLowerCase().includes('collect') || subtask.title.toLowerCase().includes('invoice')) {
+          const overdue = input.detailedData?.invoices?.filter(i => i.status === 'overdue')?.[0];
+          if (overdue) {
+            const pct = (overdue.amount / twentyPercentTarget * 100).toFixed(1);
+            enhancedTitle = `Collect $${overdue.amount} from ${overdue.customerName} within 7 days = +${pct}% of 20% goal`;
+          }
+        }
+        
+        if (subtask.title.toLowerCase().includes('upsell') || subtask.title.toLowerCase().includes('customer')) {
+          const topCust = input.detailedData?.customers?.[subtaskIdx % (input.detailedData?.customers?.length || 1)];
+          if (topCust) {
+            const targetSpend = Math.round(topCust.monthlySpend * 1.30);
+            const increase = targetSpend - topCust.monthlySpend;
+            const pct = (increase / twentyPercentTarget * 100).toFixed(1);
+            enhancedTitle = `Increase ${topCust.name} spend from $${topCust.monthlySpend} to $${targetSpend}/month by [DATE] = +$${increase} (+${pct}% of 20% goal)`;
+          }
+        }
+        
+        if (subtask.title.toLowerCase().includes('analyze') || subtask.title.toLowerCase().includes('monitor')) {
+          const svc = input.detailedData?.services?.[subtaskIdx % (input.detailedData?.services?.length || 1)];
+          if (svc) {
+            const newPrice = Math.round(svc.price * 1.10);
+            const revBump = Math.round(svc.monthlyRevenue * 0.10);
+            const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
+            enhancedTitle = `Increase ${svc.name} price from $${svc.price} to $${newPrice}/unit = +$${revBump}/month (+${pct}% of 20% goal)`;
+          }
+        }
+        
+        return { ...subtask, title: enhancedTitle };
+      })
+    }));
+
     return result;
   } catch (error) {
     console.error("OpenAI analysis error:", error);
