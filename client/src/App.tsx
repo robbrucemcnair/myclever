@@ -29,8 +29,8 @@ import AdminDashboard from "@/pages/admin";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={AdminLogin} />
-      <Route path="/home" component={Landing} />
+      <Route path="/" component={Landing} />
+      <Route path="/admin-login" component={AdminLogin} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/faq" component={FAQ} />
       <Route path="/contact" component={Contact} />
