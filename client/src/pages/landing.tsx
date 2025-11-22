@@ -244,8 +244,8 @@ export default function Landing() {
       </section>
 
       {/* Pricing CTA */}
-      <section className="py-16 md:py-24 px-4 md:px-6">
-        <div className="max-w-4xl mx-auto text-center space-y-6 md:space-y-8">
+      <section className="py-24 md:py-32 px-4 md:px-6">
+        <div className="max-w-4xl mx-auto text-center space-y-8 md:space-y-10">
           <h2 className="text-2xl md:text-3xl font-bold">Simple, transparent pricing</h2>
           <p className="text-base md:text-lg text-muted-foreground">Start free forever. Scale only when you're ready.</p>
           <Link href="/pricing">
