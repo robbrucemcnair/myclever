@@ -88,7 +88,6 @@ export default function BusinessType() {
   const { toast } = useToast();
   const [businessType, setBusinessType] = useState<string>("");
   const [businessStage, setBusinessStage] = useState<string>("");
-  const [primaryGoal, setPrimaryGoal] = useState<string>("");
   const [teamSize, setTeamSize] = useState<string>("");
   const [monthlyRevenue, setMonthlyRevenue] = useState<string>("");
 
@@ -101,7 +100,6 @@ export default function BusinessType() {
     if (workspace) {
       if (workspace.businessType) setBusinessType(workspace.businessType);
       if (workspace.businessStage) setBusinessStage(workspace.businessStage);
-      if (workspace.primaryGoal) setPrimaryGoal(workspace.primaryGoal);
       if (workspace.teamSize) setTeamSize(workspace.teamSize);
       if (workspace.monthlyRevenue) setMonthlyRevenue(workspace.monthlyRevenue);
     }
@@ -112,7 +110,6 @@ export default function BusinessType() {
       const res = await apiRequest("PATCH", "/api/workspace", {
         businessType,
         businessStage,
-        primaryGoal,
         teamSize,
         monthlyRevenue,
       });
@@ -135,7 +132,7 @@ export default function BusinessType() {
     },
   });
 
-  const isComplete = businessType && businessStage && primaryGoal && teamSize && monthlyRevenue;
+  const isComplete = businessType && businessStage && teamSize && monthlyRevenue;
 
   const handleSubmit = () => {
     if (!isComplete) {
@@ -236,25 +233,6 @@ export default function BusinessType() {
               </Select>
             </div>
 
-            {/* Primary Goal */}
-            <div className="space-y-3">
-              <Label htmlFor="primary-goal" className="text-base font-semibold">
-                What's your primary goal right now?
-              </Label>
-              <Select value={primaryGoal} onValueChange={setPrimaryGoal}>
-                <SelectTrigger id="primary-goal" data-testid="select-primary-goal">
-                  <SelectValue placeholder="Select your primary goal..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {PRIMARY_GOALS.map((goal) => (
-                    <SelectItem key={goal.value} value={goal.value}>
-                      {goal.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
             {/* Team Size */}
             <div className="space-y-3">
               <Label htmlFor="team-size" className="text-base font-semibold">
@@ -328,7 +306,7 @@ export default function BusinessType() {
             {/* Progress Indicator */}
             <div className="pt-4 flex items-center justify-center gap-2">
               <div className="text-sm text-muted-foreground">
-                {[businessType, businessStage, primaryGoal, teamSize, monthlyRevenue].filter(Boolean).length} of 5 fields completed
+                {[businessType, businessStage, teamSize, monthlyRevenue].filter(Boolean).length} of 4 fields completed
               </div>
             </div>
           </div>
