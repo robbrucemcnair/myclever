@@ -5,11 +5,22 @@ import { storage } from "./storage";
 import { analyzeGoal } from "./openai";
 import { AGENCY_MOCK_DATA } from "./mockAgencyData";
 import { Resend } from "resend";
+import { db } from "./db";
+import { users, workspaces, goals } from "@shared/schema";
+import { eq, desc, sql } from "drizzle-orm";
 
 // Middleware to check authentication
 function requireAuth(req: any, res: any, next: any) {
   if (!req.isAuthenticated()) {
     return res.status(401).json({ error: "Unauthorized" });
+  }
+  next();
+}
+
+// Admin middleware
+function requireAdmin(req: any, res: any, next: any) {
+  if (req.user?.email !== "rob.bruce.mcnair@gmail.com") {
+    return res.status(403).json({ error: "Admin access denied" });
   }
   next();
 }
@@ -424,7 +435,6 @@ export function registerRoutes(app: Express): Server {
           console.log("Email sent successfully for contact message:", contactMsg.id);
         } catch (emailError) {
           console.error("Failed to send email notification:", emailError);
-          // Don't fail the request if email fails - message is still saved
         }
       }
 
@@ -433,6 +443,72 @@ export function registerRoutes(app: Express): Server {
     } catch (error) {
       console.error("Contact form error:", error);
       res.status(500).json({ error: "Failed to send message" });
+    }
+  });
+
+  // Admin endpoints - analytics only (no confidential data)
+  app.get("/api/admin/overview", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const totalUsers = await db.select({ count: sql`count(*)` }).from(users);
+      const totalWorkspaces = await db.select({ count: sql`count(*)` }).from(workspaces);
+      const totalGoals = await db.select({ count: sql`count(*)` }).from(goals);
+      const completedGoals = await db.select({ count: sql`count(*)` }).from(goals).where(eq(goals.status, "completed"));
+
+      res.json({
+        totalUsers: parseInt(totalUsers[0]?.count as string) || 0,
+        totalWorkspaces: parseInt(totalWorkspaces[0]?.count as string) || 0,
+        totalGoals: parseInt(totalGoals[0]?.count as string) || 0,
+        completedGoals: parseInt(completedGoals[0]?.count as string) || 0,
+        completionRate: totalGoals[0] ? Math.round((parseInt(completedGoals[0]?.count as string) / parseInt(totalGoals[0].count as string)) * 100) : 0,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/admin/businesses", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const byType = await db.select({
+        businessType: workspaces.businessType,
+        businessStage: workspaces.businessStage,
+        count: sql`count(*) as count`,
+      }).from(workspaces).groupBy(workspaces.businessType, workspaces.businessStage);
+
+      res.json(byType);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/admin/workspaces", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const workspacesList = await db.select({
+        id: workspaces.id,
+        name: workspaces.name,
+        businessType: workspaces.businessType,
+        businessStage: workspaces.businessStage,
+        monthlyRevenue: workspaces.monthlyRevenue,
+        teamSize: workspaces.teamSize,
+        country: workspaces.country,
+        createdAt: workspaces.createdAt,
+      }).from(workspaces).orderBy(desc(workspaces.createdAt)).limit(50);
+
+      res.json(workspacesList);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/admin/revenue-breakdown", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const breakdown = await db.select({
+        range: workspaces.monthlyRevenue,
+        count: sql`count(*) as count`,
+      }).from(workspaces).groupBy(workspaces.monthlyRevenue).orderBy(desc(sql`count`));
+
+      res.json(breakdown);
+    } catch (error) {
+      next(error);
     }
   });
 
