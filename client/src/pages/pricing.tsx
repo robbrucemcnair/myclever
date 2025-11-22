@@ -31,10 +31,12 @@ export default function Pricing() {
         "Email summary",
         "Basic goal setting",
         "Try for free",
+        "Anonymized data for benchmarking",
       ],
       cta: "Start free",
       href: "/auth?signup=true",
       highlighted: false,
+      dataNote: "Your anonymized data helps improve benchmarking insights for the community",
     },
     {
       name: "Pro",
@@ -48,10 +50,12 @@ export default function Pricing() {
         "Advanced insights",
         "Priority support",
         "API access",
+        "100% private data",
       ],
       cta: "Start 14-day trial",
       href: "/auth?signup=true",
       highlighted: true,
+      dataNote: "Your data is completely private and never used for model training",
     },
     {
       name: "Growth",
@@ -65,10 +69,12 @@ export default function Pricing() {
         "Advanced reports",
         "Team management",
         "White-label ready",
+        "100% private data",
       ],
       cta: "Contact sales",
       href: "/auth?signup=true",
       highlighted: false,
+      dataNote: "Your data is completely private and never used for model training",
     },
     {
       name: "Enterprise",
@@ -82,10 +88,12 @@ export default function Pricing() {
         "Dedicated support",
         "SLA guarantee",
         "On-premise option",
+        "100% private data",
       ],
       cta: "Schedule demo",
       href: "/auth?signup=true",
       highlighted: false,
+      dataNote: "Your data is completely private and never used for model training",
     },
   ];
 
@@ -229,6 +237,12 @@ export default function Pricing() {
                       </div>
                     ))}
                   </div>
+
+                  {plan.dataNote && (
+                    <div className="pt-4 border-t">
+                      <p className="text-xs text-muted-foreground italic">{plan.dataNote}</p>
+                    </div>
+                  )}
                 </div>
 
                 <Link href={plan.href} className="mt-8 w-full">
@@ -243,6 +257,43 @@ export default function Pricing() {
                 </Link>
               </Card>
             ))}
+          </div>
+        </div>
+
+        {/* Data Privacy Section */}
+        <div className="mt-16 md:mt-24 pt-12 md:pt-16 border-t space-y-6">
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl md:text-3xl font-bold">Your data, your privacy</h2>
+            <p className="text-base text-muted-foreground max-w-2xl mx-auto">
+              We believe in transparent data practices. Here's how we handle your information.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+            <Card className="p-6">
+              <h3 className="font-semibold text-lg mb-4">Free Plan</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Your anonymized business data helps us improve benchmarking insights for the community. We remove all identifying information before using any data for analysis or system improvement.
+              </p>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>✓ Anonymized data used for benchmarking</li>
+                <li>✓ No personal identifiable information shared</li>
+                <li>✓ All sensitive data encrypted</li>
+              </ul>
+            </Card>
+
+            <Card className="p-6 ring-2 ring-primary">
+              <h3 className="font-semibold text-lg mb-4">Paid Plans (Pro & Above)</h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Your data is 100% private and never used to train our AI models or for any other purpose. Similar to ChatGPT's Enterprise privacy model.
+              </p>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li>✓ Your data is never used for model training</li>
+                <li>✓ No data sharing with third parties</li>
+                <li>✓ Full compliance with GDPR & data protection</li>
+                <li>✓ Data deletion on request</li>
+              </ul>
+            </Card>
           </div>
         </div>
       </section>
