@@ -397,28 +397,44 @@ export default function Connections() {
           )}
 
           {/* Next Step CTA */}
-          {connections && connections.length > 0 && (
-            <div className="mt-12">
-              <Card className="bg-primary/5 border-primary/20">
-                <CardContent className="pt-8 pb-8">
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                    <div>
-                      <h3 className="text-xl font-semibold mb-2">Tools connected!</h3>
-                      <p className="text-muted-foreground">
-                        Now let's learn about your business so we can provide personalized insights.
-                      </p>
-                    </div>
+          <div className="mt-12">
+            <Card className={connections && connections.length > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/50 border-muted"}>
+              <CardContent className="pt-8 pb-8">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                  <div>
+                    {connections && connections.length > 0 ? (
+                      <>
+                        <h3 className="text-xl font-semibold mb-2">Tools connected!</h3>
+                        <p className="text-muted-foreground">
+                          Now let's learn about your business so we can provide personalized insights.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className="text-xl font-semibold mb-2">Connect at least one tool</h3>
+                        <p className="text-muted-foreground">
+                          You must connect at least one business tool to proceed to the next step and get personalized insights.
+                        </p>
+                      </>
+                    )}
+                  </div>
+                  {connections && connections.length > 0 ? (
                     <Link href="/app/business-type" className="md:flex-shrink-0">
                       <Button size="lg" className="w-full md:w-auto gap-2" data-testid="button-go-to-business-type">
                         Next: Business Info
                         <ArrowRight className="h-4 w-4" />
                       </Button>
                     </Link>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
+                  ) : (
+                    <Button size="lg" disabled className="w-full md:w-auto gap-2" data-testid="button-go-to-business-type-disabled">
+                      Next: Business Info
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </section>
 
       </main>
