@@ -287,13 +287,28 @@ export default function Insights() {
     const firstInsight = insights[0];
     if (!firstInsight.actions || firstInsight.actions.length === 0) return 0;
     
-    const totalImpact = firstInsight.actions.reduce((sum, action) => {
-      const completed = action.status === "done" ? 1 : 0;
-      const impact = (action as any).goalAchievementImpact || 0;
-      return sum + (completed * impact);
-    }, 0);
+    let totalSubtasks = 0;
+    let completedSubtasks = 0;
     
-    return Math.min(100, Math.round(totalImpact));
+    // Count all subtasks and completed subtasks across all actions
+    firstInsight.actions.forEach((action) => {
+      let subtasks = action.subtasks || [];
+      if (typeof subtasks === 'string') {
+        try {
+          subtasks = JSON.parse(subtasks);
+        } catch (e) {
+          subtasks = [];
+        }
+      }
+      if (Array.isArray(subtasks)) {
+        totalSubtasks += subtasks.length;
+        completedSubtasks += subtasks.filter((st: any) => st.completed).length;
+      }
+    });
+    
+    // Return percentage of completed subtasks (0-100%)
+    if (totalSubtasks === 0) return 0;
+    return Math.min(100, Math.round((completedSubtasks / totalSubtasks) * 100));
   };
 
   const isGenerating = analyzeGoalMutation.isPending;
