@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
@@ -27,10 +28,54 @@ const escapeCSV = (str: string | number | undefined) => {
   return text;
 };
 
+type FilterType = "all" | "quick-wins" | "high-impact" | "high-effort" | "in-progress" | "completed";
+
 export default function Insights() {
+  const [selectedFilter, setSelectedFilter] = useState<FilterType>("all");
   const { data: insights, isLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
   });
+
+  const filterOptions: { value: FilterType; label: string; description: string }[] = [
+    { value: "all", label: "All", description: "View all action items" },
+    { value: "quick-wins", label: "Quick Wins", description: "Low effort, high impact" },
+    { value: "high-impact", label: "High Impact", description: "Maximum business value" },
+    { value: "high-effort", label: "High Effort", description: "Complex tasks" },
+    { value: "in-progress", label: "In Progress", description: "Active tasks" },
+    { value: "completed", label: "Completed", description: "Finished tasks" },
+  ];
+
+  const shouldShowAction = (insight: InsightWithDetails, action: ActionItem): boolean => {
+    switch (selectedFilter) {
+      case "all":
+        return true;
+      case "quick-wins":
+        return action.impact === "high" && action.effort === "low" && action.status !== "done";
+      case "high-impact":
+        return action.impact === "high" && action.status !== "done";
+      case "high-effort":
+        return action.effort === "high" && action.status !== "done";
+      case "in-progress":
+        return action.status === "in_progress" || (action.status !== "done" && action.status !== "in_progress");
+      case "completed":
+        return action.status === "done";
+      default:
+        return true;
+    }
+  };
+
+  const getFilteredInsights = (): InsightWithDetails[] => {
+    if (!insights) return [];
+    
+    return insights
+      .map((insight) => ({
+        ...insight,
+        actions: insight.actions?.filter((action) => shouldShowAction(insight, action)) || [],
+      }))
+      .filter((insight) => insight.actions.length > 0);
+  };
+
+  const filteredInsights = getFilteredInsights();
 
   const updateSubtaskMutation = useMutation({
     mutationFn: async ({ actionId, subtasks }: { actionId: number; subtasks: Array<{id: string; title: string; completed: boolean}> }) => {
@@ -226,31 +271,52 @@ export default function Insights() {
     <>
       <AppNav />
       <main className="max-w-7xl mx-auto p-4 md:p-8">
-        <div className="mb-6 md:mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-semibold">Insights</h1>
-            <p className="text-xs md:text-sm text-muted-foreground mt-2">
-              AI-generated insights and action items for your goals
-            </p>
+        <div className="mb-6 md:mb-8 space-y-4">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-semibold">Insights</h1>
+              <p className="text-xs md:text-sm text-muted-foreground mt-2">
+                AI-generated insights and action items for your goals
+              </p>
+            </div>
+            <Button 
+              variant="outline" 
+              className="gap-2 w-full md:w-auto"
+              onClick={handleExportExcel}
+              data-testid="button-export-excel"
+            >
+              <Download className="h-4 w-4" />
+              Export
+            </Button>
           </div>
-          <Button 
-            variant="outline" 
-            className="gap-2 w-full md:w-auto"
-            onClick={handleExportExcel}
-            data-testid="button-export-excel"
-          >
-            <Download className="h-4 w-4" />
-            Export
-          </Button>
+
+          {/* Filter Buttons */}
+          <div className="flex flex-wrap gap-2">
+            {filterOptions.map((option) => (
+              <button
+                key={option.value}
+                onClick={() => setSelectedFilter(option.value)}
+                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  selectedFilter === option.value
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover-elevate"
+                }`}
+                data-testid={`filter-${option.value}`}
+                title={option.description}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {isLoading ? (
           <div className="flex items-center justify-center min-h-[400px]">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
-        ) : insights && insights.length > 0 ? (
+        ) : filteredInsights && filteredInsights.length > 0 ? (
           <div className="space-y-6">
-            {insights.map((insight) => (
+            {filteredInsights.map((insight) => (
               <Card key={insight.id} className="hover-elevate" data-testid={`insight-card-${insight.id}`}>
                 <CardHeader>
                   <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2 md:gap-4 mb-2">
