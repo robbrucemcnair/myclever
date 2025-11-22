@@ -400,9 +400,11 @@ export function registerRoutes(app: Express): Server {
         message,
       });
 
+      console.log("Contact message created:", contactMsg);
       res.status(201).json(contactMsg);
     } catch (error) {
-      next(error);
+      console.error("Contact form error:", error);
+      res.status(500).json({ error: "Failed to send message" });
     }
   });
 
