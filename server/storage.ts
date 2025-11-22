@@ -274,17 +274,23 @@ export class DatabaseStorage implements IStorage {
       .from(actionItems)
       .where(eq(actionItems.insightId, insightId));
     
-    // Parse subtasks from JSON strings
+    // Parse subtasks from JSON strings - ALWAYS ensure array
     return actions.map(action => {
-      let subtasks = action.subtasks;
+      let subtasks = action.subtasks || [];
       if (typeof subtasks === 'string') {
         try {
           subtasks = JSON.parse(subtasks);
         } catch (e) {
+          console.error("❌ Failed to parse subtasks:", e, subtasks);
           subtasks = [];
         }
       }
-      return { ...action, subtasks: subtasks || [] };
+      if (!Array.isArray(subtasks)) {
+        console.error("❌ Subtasks is not array:", subtasks);
+        subtasks = [];
+      }
+      console.log("🔍 ACTION SUBTASKS RETRIEVED:", { actionId: action.id, actionTitle: action.title, subtaskCount: subtasks.length, subtasks });
+      return { ...action, subtasks: subtasks };
     }) as ActionItem[];
   }
 

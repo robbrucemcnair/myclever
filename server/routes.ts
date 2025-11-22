@@ -163,6 +163,7 @@ export function registerRoutes(app: Express): Server {
         insights.map(async (insight) => {
           const actions = await storage.getInsightActions(insight.id);
           const goal = insight.goalId ? await storage.getGoal(insight.goalId) : null;
+          console.log("📊 FETCHING INSIGHT ACTIONS:", { insightId: insight.id, actionCount: actions.length, actions: actions.map(a => ({ title: a.title, subtasks: a.subtasks })) });
           return { ...insight, actions, goal };
         })
       );
@@ -268,24 +269,27 @@ export function registerRoutes(app: Express): Server {
 
       // Save action items with subtasks
       const actions = await Promise.all(
-        analysis.actions.map((action) =>
-          storage.createActionItem({
+        analysis.actions.map((action) => {
+          const subtasksToSave = action.subtasks.map((st) => ({
+            id: st.id || `task-${Date.now()}-${Math.random()}`,
+            title: st.title,
+            completed: false,
+            details: st.details || "",
+          }));
+          console.log("🎯 SAVING ACTION WITH SUBTASKS:", { actionTitle: action.title, subtasks: subtasksToSave });
+          return storage.createActionItem({
             insightId: insight.id,
             title: action.title,
             description: action.description,
             impact: action.impact,
             effort: action.effort,
             evidence: action.evidence,
-            subtasks: action.subtasks.map((st) => ({
-              id: st.id || `task-${Date.now()}-${Math.random()}`,
-              title: st.title,
-              completed: false,
-              details: st.details,
-            })),
-          })
-        )
+            subtasks: subtasksToSave,
+          });
+        })
       );
 
+      console.log("✅ ACTIONS CREATED WITH SUBTASKS:", actions.map(a => ({ title: a.title, subtaskCount: a.subtasks?.length })));
       res.json({ ...insight, actions });
     } catch (error) {
       next(error);
