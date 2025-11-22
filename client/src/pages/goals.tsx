@@ -74,28 +74,33 @@ const GOAL_TEMPLATES: Record<string, Record<string, GoalTemplate>> = {
   },
 };
 
-// AI-suggested goals based on what similar businesses are achieving
-const SUGGESTED_GOALS: Record<string, Record<string, SuggestedGoal>> = {
-  agency_service: {
-    revenue_growth: { metric: "Revenue", improvement: 20, months: 6, successProbability: 78, socialProof: "Other agencies similar to yours have achieved 15-25% revenue growth using myclever.ai. 78% succeeded in 6 months." },
-    profitability: { metric: "Profit Margin", improvement: 10, months: 6, successProbability: 72, socialProof: "Agencies in your category improved margins by 8-12%. 72% of them achieved this target within 6 months." },
-  },
-  ecommerce: {
-    revenue_growth: { metric: "Revenue", improvement: 30, months: 6, successProbability: 75, socialProof: "E-commerce businesses like yours have seen 25-35% revenue growth. 75% achieved this goal in 6 months." },
-    profitability: { metric: "Conversion Rate", improvement: 1.5, months: 4, successProbability: 80, socialProof: "Similar e-commerce stores improved conversion rates by 1-2%. 80% successfully reached this target in 4 months." },
-  },
-  saas: {
-    revenue_growth: { metric: "Monthly Recurring Revenue", improvement: 25, months: 6, successProbability: 76, socialProof: "SaaS companies in your stage have grown MRR by 20-30%. 76% of them hit this goal within 6 months." },
-    profitability: { metric: "Churn Rate", improvement: 2, months: 6, successProbability: 74, socialProof: "SaaS businesses reduced churn by 1-3% using our recommendations. 74% achieved this in 6 months." },
-  },
-  local: {
-    revenue_growth: { metric: "Revenue", improvement: 15, months: 6, successProbability: 73, socialProof: "Local businesses similar to yours grew revenue by 12-18%. 73% succeeded in reaching this goal within 6 months." },
-    profitability: { metric: "Customer Retention", improvement: 15, months: 6, successProbability: 75, socialProof: "Businesses in your category improved retention by 10-20%. 75% of them achieved this target in 6 months." },
-  },
-  coaching: {
-    revenue_growth: { metric: "Revenue", improvement: 35, months: 6, successProbability: 72, socialProof: "Coaching businesses have achieved 30-40% revenue growth. 72% of them hit this goal within 6 months." },
-    profitability: { metric: "Enrollment Rate", improvement: 25, months: 4, successProbability: 77, socialProof: "Coaching platforms increased enrollments by 20-30% using myclever.ai. 77% reached this goal in 4 months." },
-  },
+// AI-suggested goals based on what similar businesses are achieving - 3 options per business type
+const SUGGESTED_GOALS: Record<string, SuggestedGoal[]> = {
+  agency_service: [
+    { metric: "Revenue", improvement: 20, months: 6, successProbability: 78, socialProof: "Other agencies similar to yours have achieved 15-25% revenue growth using myclever.ai. 78% succeeded in 6 months." },
+    { metric: "Profit Margin", improvement: 10, months: 6, successProbability: 72, socialProof: "Agencies in your category improved margins by 8-12%. 72% of them achieved this target within 6 months." },
+    { metric: "Client Retention", improvement: 15, months: 5, successProbability: 75, socialProof: "Similar agencies improved client retention by 12-18%. 75% achieved this goal within 5 months." },
+  ],
+  ecommerce: [
+    { metric: "Revenue", improvement: 30, months: 6, successProbability: 75, socialProof: "E-commerce businesses like yours have seen 25-35% revenue growth. 75% achieved this goal in 6 months." },
+    { metric: "Conversion Rate", improvement: 1.5, months: 4, successProbability: 80, socialProof: "Similar e-commerce stores improved conversion rates by 1-2%. 80% successfully reached this target in 4 months." },
+    { metric: "Average Order Value", improvement: 20, months: 5, successProbability: 76, socialProof: "E-commerce stores increased average order value by 15-25%. 76% reached this target within 5 months." },
+  ],
+  saas: [
+    { metric: "Monthly Recurring Revenue", improvement: 25, months: 6, successProbability: 76, socialProof: "SaaS companies in your stage have grown MRR by 20-30%. 76% of them hit this goal within 6 months." },
+    { metric: "Churn Rate", improvement: 2, months: 6, successProbability: 74, socialProof: "SaaS businesses reduced churn by 1-3% using our recommendations. 74% achieved this in 6 months." },
+    { metric: "User Adoption", improvement: 40, months: 5, successProbability: 71, socialProof: "SaaS platforms increased user adoption by 30-50%. 71% achieved this goal within 5 months." },
+  ],
+  local: [
+    { metric: "Revenue", improvement: 15, months: 6, successProbability: 73, socialProof: "Local businesses similar to yours grew revenue by 12-18%. 73% succeeded in reaching this goal within 6 months." },
+    { metric: "Customer Retention", improvement: 15, months: 6, successProbability: 75, socialProof: "Businesses in your category improved retention by 10-20%. 75% of them achieved this target in 6 months." },
+    { metric: "Weekly Visitors", improvement: 25, months: 5, successProbability: 70, socialProof: "Local businesses increased foot traffic by 20-30%. 70% achieved this goal within 5 months." },
+  ],
+  coaching: [
+    { metric: "Revenue", improvement: 35, months: 6, successProbability: 72, socialProof: "Coaching businesses have achieved 30-40% revenue growth. 72% of them hit this goal within 6 months." },
+    { metric: "Enrollment Rate", improvement: 25, months: 4, successProbability: 77, socialProof: "Coaching platforms increased enrollments by 20-30% using myclever.ai. 77% reached this goal in 4 months." },
+    { metric: "Student Retention", improvement: 20, months: 5, successProbability: 74, socialProof: "Coaching businesses improved retention by 15-25%. 74% achieved this goal within 5 months." },
+  ],
 };
 
 const getSuccessProbability = (improvement: number, maxImprovement: number, targetDate: string, workspace?: any) => {
@@ -168,6 +173,7 @@ export default function Goals() {
   const [, navigate] = useLocation();
   const [editingGoalId, setEditingGoalId] = useState<number | null>(null);
   const [customizing, setCustomizing] = useState(false);
+  const [selectedGoalIndex, setSelectedGoalIndex] = useState<number>(0);
   
   const [newGoal, setNewGoal] = useState({
     title: "",
@@ -225,9 +231,9 @@ export default function Goals() {
   });
 
   const businessType = workspace?.businessType || "agency_service";
-  const primaryGoal = workspace?.primaryGoal || "revenue_growth";
   const templates = GOAL_TEMPLATES[businessType] || {};
-  const suggestedGoal = SUGGESTED_GOALS[businessType]?.[primaryGoal];
+  const suggestedGoals = SUGGESTED_GOALS[businessType] || [];
+  const suggestedGoal = suggestedGoals[selectedGoalIndex];
   const currentTemplate = suggestedGoal ? templates[suggestedGoal.metric.toLowerCase().replace(/[- ]/g, '_')] : null;
 
   // Calculate target date from months
@@ -237,13 +243,14 @@ export default function Goals() {
     return date.toISOString().split('T')[0];
   };
 
-  const handleUseSuggestedGoal = () => {
-    if (!suggestedGoal) return;
+  const handleUseSuggestedGoal = (index: number) => {
+    const goal = suggestedGoals[index];
+    if (!goal) return;
     setNewGoal({
-      title: `${suggestedGoal.metric} Goal`,
-      targetMetric: suggestedGoal.metric,
-      targetValue: suggestedGoal.improvement,
-      targetDate: calculateTargetDate(suggestedGoal.months),
+      title: `${goal.metric} Goal`,
+      targetMetric: goal.metric,
+      targetValue: goal.improvement,
+      targetDate: calculateTargetDate(goal.months),
     });
     setCustomizing(true);
   };
@@ -300,8 +307,89 @@ export default function Goals() {
           {/* Only show form if no goals exist */}
           {goals && goals.length === 0 && (
             <div className="space-y-6">
-              {/* AI Suggested Goal Card */}
-              {suggestedGoal && !customizing && (
+              {/* AI Suggested Goals - Choose One */}
+              {suggestedGoals.length > 0 && !customizing && (
+                <>
+                  <div>
+                    <h2 className="text-2xl font-bold mb-2">Choose Your Starting Goal</h2>
+                    <p className="text-muted-foreground">Select one goal to begin. You can only select one.</p>
+                  </div>
+                  <div className="grid gap-4">
+                    {suggestedGoals.map((goal, index) => (
+                      <Card
+                        key={index}
+                        className={`cursor-pointer transition-all ${
+                          selectedGoalIndex === index
+                            ? "border-primary bg-primary/5 ring-2 ring-primary"
+                            : "border-border hover:border-primary/50"
+                        }`}
+                        onClick={() => setSelectedGoalIndex(index)}
+                      >
+                        <CardHeader>
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-2">
+                                {selectedGoalIndex === index && (
+                                  <Badge variant="default" className="gap-1">
+                                    <CheckCircle2 className="h-3 w-3" />
+                                    Selected
+                                  </Badge>
+                                )}
+                                {selectedGoalIndex !== index && (
+                                  <Badge variant="outline" className="gap-1">
+                                    Option {index + 1}
+                                  </Badge>
+                                )}
+                              </div>
+                              <CardTitle className="text-xl">{goal.metric} Growth</CardTitle>
+                              <CardDescription className="text-sm mt-1">
+                                {goal.improvement}{currentTemplate?.unit || "%"} improvement in {goal.months} months
+                              </CardDescription>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-3xl font-bold text-primary">{goal.successProbability}%</div>
+                              <div className="text-xs text-muted-foreground">success rate</div>
+                            </div>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm text-muted-foreground">{goal.socialProof}</p>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                  
+                  <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex gap-3">
+                    <AlertCircle className="h-5 w-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                    <div className="text-sm text-blue-900 dark:text-blue-200">
+                      You must select exactly one goal to proceed. Choose the goal that aligns best with your business priorities.
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 pt-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => setCustomizing(true)}
+                      className="flex-1"
+                      data-testid="button-skip-suggestions"
+                    >
+                      Skip & Create Custom Goal
+                    </Button>
+                    <Button
+                      onClick={() => handleUseSuggestedGoal(selectedGoalIndex)}
+                      disabled={selectedGoalIndex === null}
+                      className="flex-1 gap-2"
+                      data-testid="button-use-selected-goal"
+                    >
+                      Continue with Selected Goal
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </>
+              )}
+
+              {/* Legacy single goal card - shown if data structure is old */}
+              {suggestedGoals.length === 0 && suggestedGoal && !customizing && (
                 <Card className="border-primary/40 bg-gradient-to-br from-primary/10 to-primary/5 relative overflow-hidden">
                   <div className="absolute top-0 right-0 opacity-10 text-primary">
                     <Sparkles className="h-24 w-24" />
