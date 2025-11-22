@@ -267,16 +267,37 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <Card className="p-6">
                 <h3 className="font-semibold mb-4 text-lg">Retention Rate Trend</h3>
-                <ResponsiveContainer width="100%" height={280}>
-                  <BarChart data={retentionTrend}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--muted-foreground)" />
-                    <XAxis dataKey="month" stroke="var(--muted-foreground)" />
-                    <YAxis stroke="var(--muted-foreground)" />
-                    <Tooltip />
-                    <Bar dataKey="paid" fill="#3b82f6" name="Paid Retention" />
-                    <Bar dataKey="free" fill="#8b5cf6" name="Free Retention" />
-                  </BarChart>
-                </ResponsiveContainer>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="w-3 h-3 bg-blue-500 rounded-sm"></div>
+                        <p className="text-sm font-semibold">Paid Users Retention</p>
+                      </div>
+                      <p className="text-2xl font-bold text-blue-600">72%</p>
+                      <p className="text-xs text-muted-foreground mt-1">% of paid users returning monthly</p>
+                    </div>
+                    <div className="p-3 bg-purple-50 dark:bg-purple-950/30 rounded-lg border border-purple-200 dark:border-purple-800">
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="w-3 h-3 bg-purple-500 rounded-sm"></div>
+                        <p className="text-sm font-semibold">Free Users Retention</p>
+                      </div>
+                      <p className="text-2xl font-bold text-purple-600">28%</p>
+                      <p className="text-xs text-muted-foreground mt-1">% of free users returning monthly</p>
+                    </div>
+                  </div>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={retentionTrend}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--muted-foreground)" />
+                      <XAxis dataKey="month" stroke="var(--muted-foreground)" />
+                      <YAxis stroke="var(--muted-foreground)" label={{ value: "Retention %", angle: -90, position: "insideLeft" }} />
+                      <Tooltip formatter={(value) => `${value}%`} />
+                      <Legend />
+                      <Bar dataKey="paid" fill="#3b82f6" name="Paid Retention %" />
+                      <Bar dataKey="free" fill="#8b5cf6" name="Free Retention %" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </Card>
 
               <Card className="p-6">
