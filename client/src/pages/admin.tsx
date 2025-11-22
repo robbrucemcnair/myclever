@@ -338,20 +338,17 @@ export default function AdminDashboard() {
 
               <Card className="p-6">
                 <h3 className="font-semibold mb-4 text-lg">Top Business Types</h3>
-                <div className="w-full h-80">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={businessTypeChartData} margin={{ top: 20, right: 30, left: 0, bottom: 80 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--muted-foreground)" />
-                      <XAxis dataKey="name" stroke="var(--muted-foreground)" angle={-45} textAnchor="end" tick={{ fontSize: 12 }} />
-                      <YAxis stroke="var(--muted-foreground)" />
-                      <Tooltip formatter={(value) => `${value} users`} />
-                      <Bar dataKey="predicted" name="Users">
-                        {businessTypeChartData.map((entry: any, index: number) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                  {businessTypeChartData.map((item: any, idx: number) => (
+                    <div key={idx} className="p-4 rounded-lg border-2 hover-elevate cursor-pointer" style={{ borderColor: COLORS[idx], backgroundColor: `${COLORS[idx]}10` }}>
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[idx] }}></div>
+                        <p className="font-semibold text-sm">{item.name}</p>
+                      </div>
+                      <p className="text-2xl font-bold">{item.predicted}</p>
+                      <p className="text-xs text-muted-foreground mt-1">users</p>
+                    </div>
+                  ))}
                 </div>
               </Card>
             </div>
