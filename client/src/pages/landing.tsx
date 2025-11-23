@@ -172,13 +172,6 @@ export default function Landing() {
             </Link>
           </div>
         </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-12 left-1/2 -translate-x-1/2 animate-bounce">
-          <div className="w-6 h-10 rounded-full border-2 border-muted-foreground/30 flex items-start justify-center p-2">
-            <div className="w-1 h-3 rounded-full bg-muted-foreground/30"></div>
-          </div>
-        </div>
       </section>
 
       {/* Real Use Cases Section */}
