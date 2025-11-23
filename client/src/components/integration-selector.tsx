@@ -52,24 +52,42 @@ export function IntegrationSelector() {
 
   const mutation = useMutation({
     mutationFn: async (provider: string) => {
-      const response = await apiRequest.post(
-        `/api/integrations/${provider}/oauth-start`,
-        {}
-      );
-      return response;
+      try {
+        const response = await fetch(
+          `/api/integrations/${provider}/oauth-start`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          }
+        );
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || "Failed to start OAuth flow");
+        }
+        return await response.json();
+      } catch (error: any) {
+        throw new Error(error.message || "Failed to start OAuth flow");
+      }
     },
     onSuccess: (data) => {
       if (data.authUrl) {
-        // Open OAuth flow in popup or redirect
         window.location.href = data.authUrl;
+      } else {
+        toast({
+          title: "Connection failed",
+          description: "No authorization URL received",
+          variant: "destructive",
+        });
       }
     },
     onError: (error: any) => {
       toast({
         title: "Connection failed",
-        description: error.message || "Failed to start OAuth flow",
+        description: error.message || "Failed to start OAuth flow. Check that OAuth credentials are configured.",
         variant: "destructive",
       });
+      setConnecting(null);
     },
   });
 

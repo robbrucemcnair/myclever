@@ -3,7 +3,6 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { AppNav } from "@/components/app-nav";
 import OnboardingProgress from "@/components/onboarding-progress";
-import { IntegrationSelector } from "@/components/integration-selector";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -185,23 +184,7 @@ export default function BusinessType() {
         </section>
 
         <section className="max-w-3xl mx-auto p-4 md:p-8 py-12 md:py-16">
-          <div className="space-y-8">
-            {/* Connect Tools in Onboarding */}
-            <Card className="border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/20">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <span className="text-lg">🔗</span>
-                  Connect Your Tools (Optional)
-                </CardTitle>
-                <CardDescription>
-                  Link your business accounts to get more accurate insights. You can skip this and add tools later in Settings.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <IntegrationSelector />
-              </CardContent>
-            </Card>
-
+          <div className="space-y-6">
             {/* Business Name */}
             <div className="space-y-3">
               <Label htmlFor="business-name" className="text-base font-semibold">
