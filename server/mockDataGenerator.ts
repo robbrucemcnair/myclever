@@ -77,11 +77,11 @@ const PRODUCT_CATALOGS: Record<string, Array<{name: string; avgPrice: number}>> 
     { name: "Cookbook - Global Cuisines", avgPrice: 42.00 },
   ],
   general: [
-    { name: "Premium Product A", avgPrice: 49.99 },
-    { name: "Popular Item B", avgPrice: 79.99 },
-    { name: "Best-Selling Product C", avgPrice: 34.99 },
-    { name: "Trending Variant D", avgPrice: 59.99 },
-    { name: "Customer Favorite E", avgPrice: 89.99 },
+    { name: "New Adidas Sumba Running Shoe", avgPrice: 79.99 },
+    { name: "Nike Air Max Cushioned Sneaker", avgPrice: 119.99 },
+    { name: "Classic Leather Oxford Dress Shoe", avgPrice: 89.99 },
+    { name: "Premium Wool Hiking Boot", avgPrice: 159.99 },
+    { name: "Casual Canvas Slip-On Loafer", avgPrice: 64.99 },
   ],
 };
 
