@@ -271,13 +271,24 @@ export function registerRoutes(app: Express): Server {
         return res.status(404).json({ error: "Goal not found" });
       }
 
-      // Get connected integrations
+      // Get connected integrations and fetch REAL data from each provider
       const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
-      const connectedProviders = integrations
-        .filter((i) => i.status === "connected")
-        .map((i) => i.provider);
+      const connectedIntegrations = integrations.filter((i) => i.status === "connected" && i.accessToken);
+      
+      // Fetch real business data from connected OAuth providers
+      const realData: Record<string, any> = {};
+      for (const integration of connectedIntegrations) {
+        try {
+          const providerData = await fetchIntegrationData(integration.provider, integration);
+          realData[integration.provider] = providerData;
+          console.log(`✅ Fetched data from ${integration.provider}:`, providerData);
+        } catch (error) {
+          console.warn(`⚠️ Failed to fetch data from ${integration.provider}:`, error);
+          realData[integration.provider] = { error: "Failed to fetch" };
+        }
+      }
 
-      // Fetch real business data from database
+      // Also fetch local database data for additional context
       const [dbServices, dbInvoices, dbCustomers] = await Promise.all([
         storage.getWorkspaceServices(req.workspace.id),
         storage.getWorkspaceInvoices(req.workspace.id),
