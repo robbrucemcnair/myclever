@@ -128,9 +128,21 @@ export default function Connections() {
     queryKey: ["/api/integrations"],
   });
 
+  const { data: currentGoal } = useQuery<any>({
+    queryKey: ["/api/goals/current"],
+    enabled: !!workspace?.businessType,
+  });
+
   const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
 
   const onboardingComplete = !!workspace?.businessType && connectedCount > 0;
+
+  // Auto-navigate to goals once at least one tool is connected and no goal exists
+  useEffect(() => {
+    if (workspace?.businessType && !isLoading && connectedCount > 0 && !currentGoal) {
+      navigate("/app/goals");
+    }
+  }, [workspace?.businessType, connectedCount, currentGoal, isLoading, navigate]);
 
   const connectMutation = useMutation({
     mutationFn: async (provider: string) => {
