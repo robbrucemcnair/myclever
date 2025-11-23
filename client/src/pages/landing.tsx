@@ -171,25 +171,6 @@ export default function Landing() {
               </Button>
             </Link>
           </div>
-
-          {/* Trust Signals */}
-          <div className="pt-8 mt-8 border-t">
-            <p className="text-xs text-muted-foreground mb-4">Trusted by growing SMEs across 17 countries</p>
-            <div className="flex flex-wrap justify-center gap-6 md:gap-8 items-center">
-              <div className="text-center">
-                <p className="text-2xl font-bold">1000+</p>
-                <p className="text-xs text-muted-foreground">Active users</p>
-              </div>
-              <div className="text-center">
-                <p className="text-2xl font-bold">£30.5k</p>
-                <p className="text-xs text-muted-foreground">Monthly revenue tracked</p>
-              </div>
-              <div className="text-center">
-                <p className="text-2xl font-bold">4.5★</p>
-                <p className="text-xs text-muted-foreground">From 268 reviews</p>
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Scroll indicator */}
