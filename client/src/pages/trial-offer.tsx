@@ -68,11 +68,16 @@ export default function TrialOffer() {
           <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-8 md:p-12 flex flex-col justify-between rounded-l-lg">
             <div>
               <img src={logoImage} alt="myclever" className="h-8 mb-8" />
+              <div className="mb-4 inline-block">
+                <span className="px-3 py-1 bg-green-100 dark:bg-green-950/50 text-green-700 dark:text-green-300 text-xs font-semibold rounded-full">
+                  FREE TRIAL • NO PAYMENT NOW
+                </span>
+              </div>
               <h1 className="text-3xl md:text-4xl font-bold mb-4">
-                Unlock Pro Features
+                Try Pro Free for 14 Days
               </h1>
               <p className="text-lg text-muted-foreground mb-8">
-                Get 14 days free. Access all Pro features—no credit card charged until day 15.
+                Full access to all Pro features. You won't be charged until after your trial ends.
               </p>
 
               <div className="space-y-3">
@@ -91,12 +96,19 @@ export default function TrialOffer() {
               </div>
             </div>
 
-            <div className="mt-8 pt-8 border-t space-y-2 text-sm text-muted-foreground">
-              <p>
-                <strong className="text-foreground">After 14 days:</strong> £29/month
-              </p>
-              <p>
-                <strong className="text-foreground">Cancel anytime:</strong> No questions asked
+            <div className="mt-8 pt-8 border-t space-y-3 text-sm">
+              <div className="space-y-2">
+                <p className="text-muted-foreground">
+                  <strong className="text-foreground">What happens next:</strong>
+                </p>
+                <ul className="space-y-1 text-muted-foreground text-xs">
+                  <li>✓ Trial ends in 14 days</li>
+                  <li>✓ We'll remind you 3 days before</li>
+                  <li>✓ Your card will be charged £29/month only if you don't cancel</li>
+                </ul>
+              </div>
+              <p className="text-muted-foreground pt-2">
+                <strong className="text-foreground">Need to cancel?</strong> One click, any time. No penalties.
               </p>
             </div>
           </div>
@@ -106,7 +118,13 @@ export default function TrialOffer() {
               <div>
                 <h2 className="text-2xl font-bold mb-2">Start Your Free Trial</h2>
                 <p className="text-sm text-muted-foreground">
-                  14 days full access. Cancel anytime.
+                  No charge today. This card will only be used after your trial ends.
+                </p>
+              </div>
+
+              <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <p className="text-sm text-blue-900 dark:text-blue-100">
+                  <strong>✓ This is 100% free</strong> — We're just authorizing your card for after the trial. No charge will be made for 14 days.
                 </p>
               </div>
 
@@ -216,10 +234,10 @@ export default function TrialOffer() {
 
             <div className="mt-8 pt-6 border-t text-xs text-muted-foreground space-y-2">
               <p>
-                Test card: 4242 4242 4242 4242, any future date, any CVC
+                <strong className="text-foreground">Test card:</strong> 4242 4242 4242 4242, any future date, any CVC
               </p>
               <p>
-                Your payment is secure. Encrypted with Stripe.
+                Your payment information is secure and encrypted with Stripe. We will not charge you until your trial ends.
               </p>
             </div>
           </div>
