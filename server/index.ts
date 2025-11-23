@@ -1,6 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { runMigrations } from 'stripe-replit-sync';
+import { getStripeSync } from "./stripeClient";
 
 const app = express();
 
@@ -9,6 +11,29 @@ declare module 'http' {
     rawBody: unknown
   }
 }
+
+// Stripe webhook route MUST be registered BEFORE express.json()
+import { WebhookHandlers } from "./webhookHandlers";
+app.post(
+  '/api/stripe/webhook/:uuid',
+  express.raw({ type: 'application/json' }),
+  async (req, res) => {
+    const signature = req.headers['stripe-signature'];
+    if (!signature) return res.status(400).json({ error: 'Missing signature' });
+
+    try {
+      const sig = Array.isArray(signature) ? signature[0] : signature;
+      const { uuid } = req.params;
+      await WebhookHandlers.processWebhook(req.body as Buffer, sig, uuid);
+      res.status(200).json({ received: true });
+    } catch (error: any) {
+      console.error('Webhook error:', error.message);
+      res.status(400).json({ error: 'Webhook processing error' });
+    }
+  }
+);
+
+// Now apply JSON middleware for other routes
 app.use(express.json({
   verify: (req, _res, buf) => {
     req.rawBody = buf;
@@ -47,6 +72,32 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Initialize Stripe on startup
+  try {
+    const databaseUrl = process.env.DATABASE_URL;
+    if (databaseUrl) {
+      console.log('Initializing Stripe schema...');
+      await runMigrations({ databaseUrl, schema: 'stripe' });
+      const stripeSync = await getStripeSync();
+      
+      // Set up managed webhook
+      const webhookBaseUrl = process.env.REPLIT_DOMAINS 
+        ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
+        : 'http://localhost:5000';
+      const { webhook, uuid } = await stripeSync.findOrCreateManagedWebhook(
+        `${webhookBaseUrl}/api/stripe/webhook`,
+        { enabled_events: ['*'] }
+      );
+      console.log(`Stripe webhook configured: ${webhook.url}`);
+
+      // Sync existing Stripe data
+      stripeSync.syncBackfill().catch(err => console.error('Stripe sync error:', err));
+    }
+  } catch (error: any) {
+    console.error('Stripe initialization warning:', error.message);
+    // Don't block app startup if Stripe initialization fails
+  }
+
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
