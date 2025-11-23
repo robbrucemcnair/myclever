@@ -32,11 +32,6 @@ export default function Landing() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-2">
-            <Link href="/">
-              <Button variant="ghost" size="sm" data-testid="button-admin-link">
-                Admin
-              </Button>
-            </Link>
             <Link href="/auth">
               <Button variant="outline" size="sm" data-testid="button-login-nav">
                 Log In
@@ -61,12 +56,6 @@ export default function Landing() {
                 <h2 className="text-lg font-semibold">Menu</h2>
               </SheetHeader>
               <nav className="flex flex-col gap-2">
-                <Link href="/" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start" data-testid="link-admin">
-                    Admin Dashboard
-                  </Button>
-                </Link>
-                <div className="border-t my-1"></div>
                 <Link href="/pricing" onClick={() => setMenuOpen(false)}>
                   <Button variant="ghost" className="w-full justify-start" data-testid="link-pricing">
                     Pricing
@@ -362,8 +351,13 @@ export default function Landing() {
 
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
-        <div className="max-w-6xl mx-auto text-center text-xs md:text-sm text-muted-foreground">
-          <p>© 2024 myclever.ai - AI that works for small businesses</p>
+        <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever.ai - AI that works for small businesses</p>
+          <Link href="/admin-login">
+            <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
+              Admin Access
+            </Button>
+          </Link>
         </div>
       </footer>
     </div>

@@ -390,8 +390,13 @@ export default function Pricing() {
 
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
-        <div className="max-w-6xl mx-auto text-center text-xs md:text-sm text-muted-foreground">
-          <p>© 2024 myclever.ai - AI that works for small businesses</p>
+        <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever.ai - AI that works for small businesses</p>
+          <Link href="/admin-login">
+            <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
+              Admin Access
+            </Button>
+          </Link>
         </div>
       </footer>
     </div>
