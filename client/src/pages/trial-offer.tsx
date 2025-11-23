@@ -23,21 +23,12 @@ export default function TrialOffer() {
 
     setLoading(true);
     try {
-      const response = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          priceId: "price_pro_14day_trial",
-          plan: "pro",
-        }),
-      });
-
-      const data = await response.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        alert("Failed to start trial. Please try again.");
-      }
+      // For MVP: Simulate payment capture and proceed to business type
+      // In production, this would call your Stripe checkout endpoint
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Redirect to business type after "capturing" payment details
+      setLocation("/app/business-type");
     } catch (error) {
       console.error("Trial error:", error);
       alert("An error occurred. Please try again.");

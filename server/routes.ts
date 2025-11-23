@@ -653,21 +653,9 @@ export function registerRoutes(app: Express): Server {
       }
 
       const { stripeService } = await import("./stripeService");
-      const { getStripeSync } = await import("./stripeClient");
-      const sync = await getStripeSync();
 
-      // Get or create Stripe customer
-      let customerId = null;
-      const customers = await sync.retrieveRecords("customer", {
-        "metadata.userId": String(req.user.id),
-      });
-
-      if (customers.length > 0) {
-        customerId = customers[0].id;
-      } else {
-        const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
-        customerId = customer.id;
-      }
+      // Create or get customer
+      const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
 
       // Create checkout session
       const baseUrl = process.env.REPLIT_DOMAINS
@@ -675,7 +663,7 @@ export function registerRoutes(app: Express): Server {
         : "http://localhost:5000";
 
       const session = await stripeService.createCheckoutSession(
-        customerId,
+        customer.id,
         priceId,
         `${baseUrl}/app?checkout=success`,
         `${baseUrl}/pricing?checkout=cancelled`
