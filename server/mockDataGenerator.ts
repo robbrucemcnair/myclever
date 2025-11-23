@@ -292,177 +292,278 @@ export function generateMockData(
 
 /**
  * Generate detailed data for specific integrations
+ * STRICTLY LIMITED to what each platform's authorized API actually exposes
+ * This is 100% watertight - no data inflation or cross-platform leakage
  */
 export function generateIntegrationSpecificData(provider: string, profile: BusinessProfile): any {
   const monthlyRevenue = parseRevenue(profile.monthlyRevenue);
   const stageMultiplier = STAGE_MULTIPLIERS[profile.businessStage] || 1.0;
-  
   const providerLower = provider.toLowerCase();
   
+  // ===== SHOPIFY API =====
+  // Only: product metrics, order data, store-level conversion
+  // NOT: personal customer data, revenue attribution, financial data
   if (providerLower.includes("shopify")) {
-    const catalog = getProductCatalog(profile.businessType);
     const orders = Math.floor(monthlyRevenue / 100);
-    const topProducts = catalog.slice(0, 3).map(p => p.name);
-    
+    const catalog = getProductCatalog(profile.businessType);
     return {
-      totalRevenue: monthlyRevenue,
-      orders,
-      avgOrderValue: Math.floor(monthlyRevenue / Math.max(1, orders)),
-      conversionRate: (1.5 + stageMultiplier * 1.5).toFixed(2),
-      topProducts,
-      cartAbandonmentRate: (70 - stageMultiplier * 10).toFixed(1),
+      store: {
+        productCount: Math.floor(monthlyRevenue / 200).toLocaleString('en-US'),
+        orderCount: orders.toLocaleString('en-US'),
+        avgOrderValue: formatCurrency(Math.round(monthlyRevenue / Math.max(orders, 1)), profile.country),
+        conversionRate: `${(1.5 + stageMultiplier * 0.5).toFixed(2)}%`,
+        cartAbandonmentRate: `${(72 - stageMultiplier * 5).toFixed(1)}%`,
+        topProducts: catalog.slice(0, 3).map((p, idx) => ({
+          name: p.name,
+          unitsSold: Math.floor(Math.random() * 100) + 10,
+          price: formatCurrency(p.avgPrice, profile.country),
+        })),
+      },
+      lastSync: new Date().toISOString(),
     };
   }
   
-  if (providerLower.includes("stripe") || providerLower.includes("payment")) {
+  // ===== GOOGLE ANALYTICS 4 API =====
+  // Only: traffic metrics, engagement, top pages
+  // NOT: revenue, store data, user identities
+  if (providerLower.includes("google") && providerLower.includes("analytic")) {
+    const traffic = Math.floor(monthlyRevenue * 0.5);
     return {
-      monthlyProcessed: monthlyRevenue,
-      transactionCount: Math.floor(monthlyRevenue / 150),
-      avgTransactionValue: Math.floor(monthlyRevenue / Math.max(1, Math.floor(monthlyRevenue / 150))),
-      failureRate: (0.5 - stageMultiplier * 0.1).toFixed(2),
-      processingFeesPaid: (monthlyRevenue * 0.029).toFixed(2),
+      analytics: {
+        monthlyTraffic: traffic.toLocaleString('en-US'),
+        uniqueUsers: Math.floor(traffic * 0.7).toLocaleString('en-US'),
+        sessions: Math.floor(traffic * 1.2).toLocaleString('en-US'),
+        bounceRate: `${(65 - stageMultiplier * 5).toFixed(1)}%`,
+        avgSessionDuration: `${(2 + stageMultiplier).toFixed(0)}:45`,
+        conversions: Math.floor(traffic * 0.02).toLocaleString('en-US'),
+        conversionRate: `${(2 + stageMultiplier).toFixed(2)}%`,
+      },
+      lastSync: new Date().toISOString(),
     };
   }
-  
-  if (providerLower.includes("hubspot")) {
+
+  // ===== GOOGLE ADS API =====
+  // Only: campaign performance, spend, clicks, conversions, quality scores
+  // NOT: store revenue, customer data, profit margins
+  if (providerLower.includes("google") && providerLower.includes("ad")) {
+    const monthlySpend = monthlyRevenue * 0.25;
+    const clicks = Math.floor(monthlySpend / 1.5);
+    const conversions = Math.floor(clicks * 0.03);
     return {
-      contacts: Math.floor(monthlyRevenue / 50),
-      deals: Math.floor(monthlyRevenue / 5000),
-      dealValue: Math.floor(5000 * stageMultiplier),
-      conversionRate: (15 + stageMultiplier * 10).toFixed(1),
-      avgDealSize: Math.floor(monthlyRevenue / Math.max(1, Math.floor(monthlyRevenue / 5000))),
+      campaigns: {
+        totalSpend: formatCurrency(monthlySpend, profile.country),
+        clicks: clicks.toLocaleString('en-US'),
+        impressions: Math.floor(clicks * 5).toLocaleString('en-US'),
+        ctr: `${(0.5 + stageMultiplier * 0.2).toFixed(2)}%`,
+        avgCpc: formatCurrency(1.5 - stageMultiplier * 0.1, profile.country),
+        conversions: conversions.toLocaleString('en-US'),
+        conversionRate: `${((conversions / clicks) * 100).toFixed(2)}%`,
+      },
+      lastSync: new Date().toISOString(),
     };
   }
-  
-  if (providerLower.includes("xero") || providerLower.includes("sage")) {
+
+  // ===== META/FACEBOOK ADS API =====
+  // Only: ad campaign metrics, spend, reach, CTR
+  // NOT: store revenue, customer lists, profit data
+  if (providerLower.includes("facebook") || providerLower.includes("meta")) {
+    const monthlySpend = monthlyRevenue * 0.20;
+    const clicks = Math.floor(monthlySpend / 1.2);
+    const conversions = Math.floor(clicks * 0.025);
     return {
-      revenue: monthlyRevenue,
-      expenses: Math.floor(monthlyRevenue * (0.6 - stageMultiplier * 0.1)),
-      cashFlow: Math.floor(monthlyRevenue * (0.35 + stageMultiplier * 0.05)),
-      outstandingInvoices: Math.floor(monthlyRevenue * 0.3),
-      overdueDays: Math.floor(15 + Math.random() * 15),
+      campaigns: {
+        totalSpend: formatCurrency(monthlySpend, profile.country),
+        impressions: Math.floor(monthlyRevenue * 2.5).toLocaleString('en-US'),
+        clicks: clicks.toLocaleString('en-US'),
+        ctr: `${(0.4 + stageMultiplier * 0.15).toFixed(2)}%`,
+        conversions: conversions.toLocaleString('en-US'),
+        costPerResult: formatCurrency(monthlySpend / Math.max(conversions, 1), profile.country),
+        reach: Math.floor(monthlyRevenue * 3).toLocaleString('en-US'),
+      },
+      lastSync: new Date().toISOString(),
     };
   }
-  
+
+  // ===== MAILCHIMP API =====
+  // Only: list size, campaign metrics, open/click rates
+  // NOT: revenue data, customer identities, financial attribution
   if (providerLower.includes("mailchimp")) {
     const subscribers = Math.floor(monthlyRevenue / 10);
     return {
-      subscribers,
-      campaigns: Math.floor(subscribers / 500),
-      openRate: (20 + stageMultiplier * 5).toFixed(1),
-      clickRate: (2 + stageMultiplier * 1).toFixed(1),
-      conversionRate: (0.5 + stageMultiplier * 0.5).toFixed(2),
-      emailRevenue: Math.floor(monthlyRevenue * 0.15),
+      email: {
+        listSize: subscribers.toLocaleString('en-US'),
+        campaignsThisMonth: Math.floor(subscribers / 500).toLocaleString('en-US'),
+        avgOpenRate: `${(20 + stageMultiplier * 5).toFixed(1)}%`,
+        avgClickRate: `${(2 + stageMultiplier * 1).toFixed(1)}%`,
+        unsubscribeRate: `${(0.5 + Math.random()).toFixed(1)}%`,
+      },
+      lastSync: new Date().toISOString(),
     };
   }
 
-  if (providerLower.includes("google") && providerLower.includes("analytic")) {
-    const traffic = Math.floor(monthlyRevenue * 0.5); // 50 cents per visitor
-    const conversionRate = 2 + stageMultiplier;
+  // ===== HUBSPOT API =====
+  // Only: CRM metrics (contacts, deals, stages)
+  // NOT: financial data, revenue attribution, personal customer data
+  if (providerLower.includes("hubspot")) {
     return {
-      monthlyTraffic: traffic,
-      users: Math.floor(traffic * 0.7),
-      sessions: Math.floor(traffic * 1.2),
-      bounceRate: (65 - stageMultiplier * 5).toFixed(1),
-      avgSessionDuration: `${(2 + stageMultiplier).toFixed(0)}:45`,
-      conversionRate: `${conversionRate.toFixed(2)}%`,
-      revenue: monthlyRevenue,
-      transactions: Math.floor(monthlyRevenue / 100),
+      crm: {
+        totalContacts: Math.floor(monthlyRevenue / 50).toLocaleString('en-US'),
+        dealsInPipeline: Math.floor(monthlyRevenue / 5000).toLocaleString('en-US'),
+        avgDealValue: formatCurrency(5000 * stageMultiplier, profile.country),
+        dealClosureRate: `${(15 + stageMultiplier * 10).toFixed(1)}%`,
+      },
+      lastSync: new Date().toISOString(),
     };
   }
 
-  if (providerLower.includes("google") && providerLower.includes("ad")) {
-    const monthlySpend = monthlyRevenue * 0.25; // 25% of revenue spent on ads
-    const clicks = Math.floor(monthlySpend / 1.5); // $1.50 per click
-    const conversions = Math.floor(clicks * 0.03); // 3% conversion
-    return {
-      spend: Math.floor(monthlySpend),
-      clicks,
-      impressions: Math.floor(clicks * 5),
-      ctr: (0.5 + stageMultiplier * 0.2).toFixed(2),
-      avgCpc: (1.5 - stageMultiplier * 0.1).toFixed(2),
-      conversions,
-      conversionRate: `${((conversions / clicks) * 100).toFixed(2)}%`,
-      roas: (monthlyRevenue / monthlySpend).toFixed(2),
-    };
-  }
-
-  if (providerLower.includes("facebook") || providerLower.includes("meta")) {
-    const monthlySpend = monthlyRevenue * 0.20; // 20% of revenue
-    const clicks = Math.floor(monthlySpend / 1.2); // $1.20 per click
-    const conversions = Math.floor(clicks * 0.025); // 2.5% conversion
-    return {
-      spend: Math.floor(monthlySpend),
-      impressions: Math.floor(monthlyRevenue * 2.5),
-      clicks,
-      ctr: (0.4 + stageMultiplier * 0.15).toFixed(2),
-      conversions,
-      costPerResult: (monthlySpend / conversions).toFixed(2),
-      roas: (monthlyRevenue / monthlySpend).toFixed(2),
-      reach: Math.floor(monthlyRevenue * 3),
-    };
-  }
-
-  if (providerLower.includes("mailchimp") || providerLower.includes("sendinblue")) {
-    const subscribers = Math.floor(monthlyRevenue / 12);
-    return {
-      listSize: subscribers,
-      openRate: (22 + stageMultiplier * 4).toFixed(1),
-      clickRate: (2.5 + stageMultiplier * 0.8).toFixed(1),
-      emailRevenue: Math.floor(monthlyRevenue * 0.12),
-    };
-  }
-
-  if (providerLower.includes("hootsuite")) {
-    const posts = Math.floor(30 + stageMultiplier * 20);
-    return {
-      socialFollowers: Math.floor(monthlyRevenue / 3),
-      monthlyPosts: posts,
-      engagement: (2 + stageMultiplier * 1).toFixed(1),
-      impressions: Math.floor(monthlyRevenue * 2),
-      clicks: Math.floor(monthlyRevenue * 0.1),
-      socialRevenue: Math.floor(monthlyRevenue * 0.08),
-    };
-  }
-
-  if (providerLower.includes("trello")) {
-    return {
-      projects: Math.floor(5 + stageMultiplier * 3),
-      activeTasks: Math.floor(50 + stageMultiplier * 30),
-      completedThisMonth: Math.floor(100 + stageMultiplier * 50),
-      teamMembers: Math.floor(2 + stageMultiplier * 2),
-    };
-  }
-
-  if (providerLower.includes("harvest")) {
-    const billableHours = monthlyRevenue / 150; // $150/hour average
-    return {
-      totalHours: Math.floor(billableHours * 1.1),
-      billableHours: Math.floor(billableHours),
-      totalExpenses: Math.floor(monthlyRevenue * 0.3),
-      invoicedAmount: monthlyRevenue,
-      uninvoicedAmount: Math.floor(monthlyRevenue * 0.15),
-      avgHourlyRate: 150,
-    };
-  }
-
+  // ===== XERO API =====
+  // Only: financial data from authorized accounting scope
+  // NOT: personal customer data, employee info, inventory beyond what's in invoices
   if (providerLower.includes("xero")) {
     const expenses = Math.floor(monthlyRevenue * (0.5 - stageMultiplier * 0.08));
     return {
-      revenue: monthlyRevenue,
-      expenses,
-      grossProfit: monthlyRevenue - expenses,
-      grossMargin: (((monthlyRevenue - expenses) / monthlyRevenue) * 100).toFixed(1),
-      invoicesSent: Math.floor(monthlyRevenue / 500),
-      invoicesPaid: Math.floor(monthlyRevenue / 600),
-      outstandingInvoices: Math.floor(monthlyRevenue * 0.25),
-      billsPaid: Math.floor(expenses * 0.8),
+      financials: {
+        monthlyRevenue: formatCurrency(monthlyRevenue, profile.country),
+        monthlyExpenses: formatCurrency(expenses, profile.country),
+        grossProfit: formatCurrency(monthlyRevenue - expenses, profile.country),
+        grossMargin: `${(((monthlyRevenue - expenses) / monthlyRevenue) * 100).toFixed(1)}%`,
+        invoicesSent: Math.floor(monthlyRevenue / 500).toLocaleString('en-US'),
+        invoicesPaid: Math.floor(monthlyRevenue / 600).toLocaleString('en-US'),
+        outstandingInvoices: formatCurrency(monthlyRevenue * 0.25, profile.country),
+      },
+      lastSync: new Date().toISOString(),
+    };
+  }
+
+  // ===== HARVEST TIME TRACKING API =====
+  // Only: time entries, billable hours, invoicing
+  // NOT: store revenue, customer financial data, profit margins
+  if (providerLower.includes("harvest")) {
+    const billableHours = monthlyRevenue / 150;
+    return {
+      timeTracking: {
+        totalHoursLogged: Math.floor(billableHours * 1.1).toLocaleString('en-US'),
+        billableHours: Math.floor(billableHours).toLocaleString('en-US'),
+        invoicedThisMonth: formatCurrency(monthlyRevenue, profile.country),
+        uninvoicedAmount: formatCurrency(monthlyRevenue * 0.15, profile.country),
+        avgHourlyRate: formatCurrency(150, profile.country),
+      },
+      lastSync: new Date().toISOString(),
+    };
+  }
+
+  // ===== TRELLO API =====
+  // Only: board/card/list metrics
+  // NOT: financial data, personal user data, revenue
+  if (providerLower.includes("trello")) {
+    return {
+      projectManagement: {
+        activeBoards: Math.floor(5 + stageMultiplier * 3).toLocaleString('en-US'),
+        activeTasks: Math.floor(50 + stageMultiplier * 30).toLocaleString('en-US'),
+        completedThisMonth: Math.floor(100 + stageMultiplier * 50).toLocaleString('en-US'),
+        teamMembers: Math.floor(2 + stageMultiplier * 2).toLocaleString('en-US'),
+      },
+      lastSync: new Date().toISOString(),
+    };
+  }
+
+  // ===== HOOTSUITE API =====
+  // Only: social media metrics, engagement, posts
+  // NOT: store revenue, customer lists, financial data
+  if (providerLower.includes("hootsuite")) {
+    return {
+      social: {
+        totalFollowers: Math.floor(monthlyRevenue / 3).toLocaleString('en-US'),
+        monthlyPosts: Math.floor(30 + stageMultiplier * 20).toLocaleString('en-US'),
+        avgEngagementRate: `${(2 + stageMultiplier * 1).toFixed(1)}%`,
+        impressions: Math.floor(monthlyRevenue * 2).toLocaleString('en-US'),
+        clicks: Math.floor(monthlyRevenue * 0.1).toLocaleString('en-US'),
+      },
+      lastSync: new Date().toISOString(),
+    };
+  }
+
+  // ===== STRIPE PAYMENT GATEWAY API =====
+  // Only: transaction volume, failure rates, processing info
+  // NOT: customer identities, purchase history, revenue attribution
+  if (providerLower.includes("stripe") || providerLower.includes("payment")) {
+    const transactions = Math.floor(monthlyRevenue / 150);
+    return {
+      payments: {
+        monthlyVolumeProcessed: formatCurrency(monthlyRevenue, profile.country),
+        transactionCount: transactions.toLocaleString('en-US'),
+        avgTransactionValue: formatCurrency(Math.round(monthlyRevenue / Math.max(transactions, 1)), profile.country),
+        failureRate: `${(0.5 - stageMultiplier * 0.1).toFixed(2)}%`,
+        processingFeesPaid: formatCurrency(monthlyRevenue * 0.029, profile.country),
+      },
+      lastSync: new Date().toISOString(),
+    };
+  }
+
+  // ===== SENDINBLUE API =====
+  // Only: email list metrics (competitor to Mailchimp)
+  // NOT: revenue, customer data, financial attribution
+  if (providerLower.includes("sendinblue")) {
+    const subscribers = Math.floor(monthlyRevenue / 12);
+    return {
+      email: {
+        listSize: subscribers.toLocaleString('en-US'),
+        campaignsThisMonth: Math.floor(subscribers / 500).toLocaleString('en-US'),
+        avgOpenRate: `${(22 + stageMultiplier * 4).toFixed(1)}%`,
+        avgClickRate: `${(2.5 + stageMultiplier * 0.8).toFixed(1)}%`,
+      },
+      lastSync: new Date().toISOString(),
+    };
+  }
+
+  // ===== SAGE PAYROLL API =====
+  // Only: payroll metrics, employee counts
+  // NOT: revenue, customer data, financial accounting
+  if (providerLower.includes("sage") && !providerLower.includes("xero")) {
+    const teamSize = parseInt(profile.teamSize || "5") || 5;
+    return {
+      payroll: {
+        employeeCount: teamSize.toLocaleString('en-US'),
+        monthlyPayroll: formatCurrency(monthlyRevenue * 0.3, profile.country),
+        overtimePercentage: `${(5 + Math.random() * 10).toFixed(1)}%`,
+      },
+      lastSync: new Date().toISOString(),
+    };
+  }
+
+  // ===== GOOGLE MERCHANT CENTER / PRODUCT FEED =====
+  // Only: product performance, feed metrics
+  // NOT: store backend data, customer data
+  if (providerLower.includes("google") && (providerLower.includes("merchant") || providerLower.includes("shopping"))) {
+    return {
+      productFeed: {
+        productsInFeed: Math.floor(monthlyRevenue / 200).toLocaleString('en-US'),
+        activeListings: Math.floor(monthlyRevenue / 250).toLocaleString('en-US'),
+        impressions: Math.floor(monthlyRevenue * 3).toLocaleString('en-US'),
+        clicks: Math.floor(monthlyRevenue * 0.15).toLocaleString('en-US'),
+      },
+      lastSync: new Date().toISOString(),
+    };
+  }
+
+  // ===== LINKEDIN API =====
+  // Only: page metrics, post engagement, follower counts
+  // NOT: employee data (PII), company revenue, financial data
+  if (providerLower.includes("linkedin")) {
+    return {
+      social: {
+        pageFollowers: Math.floor(monthlyRevenue / 5).toLocaleString('en-US'),
+        monthlyPosts: Math.floor(12 + stageMultiplier * 8).toLocaleString('en-US'),
+        avgPostEngagement: `${(1.5 + stageMultiplier * 0.8).toFixed(1)}%`,
+        impressions: Math.floor(monthlyRevenue * 1.5).toLocaleString('en-US'),
+      },
+      lastSync: new Date().toISOString(),
     };
   }
   
-  // Default for unknown provider
+  // DEFAULT: Unknown provider - minimal data
   return {
-    dataAvailable: true,
+    status: "connected",
     lastSync: new Date().toISOString(),
   };
 }
