@@ -12,12 +12,52 @@ export default function Pricing() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
       setLocation("/app");
     }
   }, [user, setLocation]);
+
+  const handleCheckout = async (plan: string) => {
+    if (!user) {
+      setLocation("/auth?signup=true");
+      return;
+    }
+
+    setCheckoutLoading(plan);
+    try {
+      // Pricing IDs from Stripe (you'll need to set these)
+      const priceIds: Record<string, string> = {
+        pro: "price_pro_14day_trial", // To be created in Stripe
+        growth: "price_growth_monthly",
+      };
+
+      const priceId = priceIds[plan.toLowerCase()];
+      if (!priceId) {
+        console.error("Price ID not found for plan:", plan);
+        return;
+      }
+
+      const response = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priceId, plan }),
+      });
+
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        console.error("No checkout URL returned");
+      }
+    } catch (error) {
+      console.error("Checkout failed:", error);
+    } finally {
+      setCheckoutLoading(null);
+    }
+  };
 
   const plans = [
     {
@@ -264,16 +304,31 @@ export default function Pricing() {
                   )}
                 </div>
 
-                <Link href={plan.href} className="mt-8 w-full">
-                  <Button
-                    size="lg"
-                    variant={plan.highlighted ? "default" : "outline"}
-                    className="w-full"
-                    data-testid={`button-plan-${plan.name.toLowerCase()}`}
-                  >
-                    {plan.cta}
-                  </Button>
-                </Link>
+                <div className="mt-8 w-full">
+                  {plan.name === "Pro" ? (
+                    <Button
+                      size="lg"
+                      variant={plan.highlighted ? "default" : "outline"}
+                      className="w-full"
+                      data-testid={`button-plan-${plan.name.toLowerCase()}`}
+                      onClick={() => handleCheckout("pro")}
+                      disabled={checkoutLoading === "pro"}
+                    >
+                      {checkoutLoading === "pro" ? "Loading..." : plan.cta}
+                    </Button>
+                  ) : (
+                    <Link href={plan.href} className="w-full">
+                      <Button
+                        size="lg"
+                        variant={plan.highlighted ? "default" : "outline"}
+                        className="w-full"
+                        data-testid={`button-plan-${plan.name.toLowerCase()}`}
+                      >
+                        {plan.cta}
+                      </Button>
+                    </Link>
+                  )}
+                </div>
               </Card>
             ))}
           </div>

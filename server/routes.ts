@@ -644,6 +644,50 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Stripe checkout endpoint
+  app.post("/api/stripe/checkout", requireAuth, async (req: any, res, next) => {
+    try {
+      const { priceId, plan } = req.body;
+      if (!priceId || !plan) {
+        return res.status(400).json({ error: "priceId and plan are required" });
+      }
+
+      const { stripeService } = await import("./stripeService");
+      const { getStripeSync } = await import("./stripeClient");
+      const sync = await getStripeSync();
+
+      // Get or create Stripe customer
+      let customerId = null;
+      const customers = await sync.retrieveRecords("customer", {
+        "metadata.userId": String(req.user.id),
+      });
+
+      if (customers.length > 0) {
+        customerId = customers[0].id;
+      } else {
+        const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
+        customerId = customer.id;
+      }
+
+      // Create checkout session
+      const baseUrl = process.env.REPLIT_DOMAINS
+        ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}`
+        : "http://localhost:5000";
+
+      const session = await stripeService.createCheckoutSession(
+        customerId,
+        priceId,
+        `${baseUrl}/app?checkout=success`,
+        `${baseUrl}/pricing?checkout=cancelled`
+      );
+
+      res.json({ url: session.url });
+    } catch (error) {
+      console.error("Checkout error:", error);
+      next(error);
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
