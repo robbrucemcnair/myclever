@@ -247,7 +247,12 @@ export function registerRoutes(app: Express): Server {
         goalDescription: goal.title + (goal.description ? ` - ${goal.description}` : ""),
         goalTarget: `${goal.targetValue} ${goal.targetMetric}`,
         connectedProviders,
-        mockKPIs,
+        mockKPIs: {
+          ...mockKPIs,
+          overdueInvoices,
+          pipelineValue: `$${(totalOutstandingAmount + 45000).toFixed(0)}`,
+          customerCount: activeCustomers,
+        },
         businessContext: {
           businessType: req.workspace.businessType,
           businessStage: req.workspace.businessStage,

@@ -24,12 +24,13 @@ export interface AnalysisInput {
   mockKPIs: {
     revenue: string;
     margin: string;
-    overdueInvoices: number;
-    pipelineValue: string;
-    customerCount: number;
+    overdueInvoices?: number;
+    pipelineValue?: string;
+    customerCount?: number;
     businessType?: string;
     teamSize?: string;
     businessStage?: string;
+    topProducts?: Array<{name: string; rank: number; monthlyRevenue: string}>;
   };
   businessContext?: {
     businessType?: string;
@@ -146,10 +147,22 @@ Business Context:
   const twentyPercentTarget = currentRevenueNum * 0.20;
   const perActionTarget = twentyPercentTarget / 5;
 
-  // Build SPECIFIC ACTION PLAN with ACTUAL service numbers
-  let specificActionPlan = `YOUR ACTUAL BUSINESS SERVICES & PRICING STRATEGY:\n`;
+  // Build SPECIFIC ACTION PLAN with ACTUAL product/service numbers
+  let specificActionPlan = `YOUR ACTUAL BUSINESS PRODUCTS & PRICING STRATEGY:\n`;
   
-  if (input.detailedData?.services && input.detailedData.services.length > 0) {
+  // For ecommerce: Use topProducts from mock data
+  if (input.mockKPIs.topProducts && input.mockKPIs.topProducts.length > 0) {
+    specificActionPlan += `\nPRICING ACTION - Increase prices on top-selling products:\n`;
+    input.mockKPIs.topProducts.forEach((prod, idx) => {
+      const baseRevenue = parseInt(prod.monthlyRevenue.replace(/[$€£¥A-Za-z,]/g, '')) || 5000;
+      const revBump = baseRevenue * 0.15;
+      const pctContrib = (revBump / twentyPercentTarget * 100).toFixed(1);
+      const currency = prod.monthlyRevenue.match(/[$€£¥]/)?.[0] || '$';
+      specificActionPlan += `${idx + 1}. ${prod.name}: Current monthly revenue ${prod.monthlyRevenue}. Increase price by 15% to boost to ${currency}${Math.round(baseRevenue + revBump)} (+${currency}${Math.round(revBump)}, +${pctContrib}% of goal)\n`;
+    });
+    specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [PRODUCT NAME] price by 15% generating +${currency}[DELTA] monthly revenue by end of week (+X% of 20% goal)"`;
+  } else if (input.detailedData?.services && input.detailedData.services.length > 0) {
+    // Fallback for service-based businesses
     specificActionPlan += `\nPRICING ACTION - Increase prices on all services:\n`;
     input.detailedData.services.forEach((svc, idx) => {
       const newPrice = Math.round(svc.price * 1.15);
