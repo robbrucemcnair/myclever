@@ -274,6 +274,7 @@ export function registerRoutes(app: Express): Server {
       // Get connected integrations and fetch REAL data from each provider
       const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
       const connectedIntegrations = integrations.filter((i) => i.status === "connected" && i.accessToken);
+      const connectedProviders = connectedIntegrations.map(i => i.provider);
       
       // Fetch real business data from connected OAuth providers
       const realData: Record<string, any> = {};
@@ -322,7 +323,7 @@ export function registerRoutes(app: Express): Server {
 
       // Generate data for each connected provider
       const providerData: Record<string, any> = {};
-      connectedProviders.forEach(provider => {
+      connectedProviders.forEach((provider: string) => {
         const data = generateIntegrationSpecificData(provider, {
           businessType: req.workspace.businessType || "general",
           businessStage: req.workspace.businessStage || "growth",

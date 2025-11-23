@@ -103,11 +103,8 @@ const oauthStates = new Map<string, { provider: string; workspaceId: number; exp
 // Clean up expired states
 setInterval(() => {
   const now = Date.now();
-  for (const [key, value] of oauthStates.entries()) {
-    if (value.expiresAt < now) {
-      oauthStates.delete(key);
-    }
-  }
+  const entriesToDelete = Array.from(oauthStates.entries()).filter(([, value]) => value.expiresAt < now);
+  entriesToDelete.forEach(([key]) => oauthStates.delete(key));
 }, 60000); // Clean up every minute
 
 export function generateOAuthAuthorizationUrl(

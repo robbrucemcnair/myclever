@@ -260,53 +260,101 @@ export const customersRelations = relations(customers, ({ one }) => ({
 }));
 
 // Insert schemas
-export const insertUserSchema = createInsertSchema(users).omit({
-  id: true,
-  createdAt: true,
+export const insertUserSchema = createInsertSchema(users).pick({
+  name: true,
+  email: true,
+  password: true,
 });
 
-export const insertWorkspaceSchema = createInsertSchema(workspaces).omit({
-  id: true,
-  createdAt: true,
+export const insertWorkspaceSchema = createInsertSchema(workspaces).pick({
+  name: true,
+  ownerId: true,
+  businessType: true,
+  businessStage: true,
+  primaryGoal: true,
+  teamSize: true,
+  monthlyRevenue: true,
+  industry: true,
+  customerType: true,
+  timeinBusiness: true,
+  topPainPoints: true,
+  keyKpis: true,
+  country: true,
 });
 
-export const insertWorkspaceMemberSchema = createInsertSchema(workspaceMembers).omit({
-  id: true,
+export const insertWorkspaceMemberSchema = createInsertSchema(workspaceMembers).pick({
+  workspaceId: true,
+  userId: true,
+  role: true,
 });
 
-export const insertGoalSchema = createInsertSchema(goals).omit({
-  id: true,
-  createdAt: true,
+export const insertGoalSchema = createInsertSchema(goals).pick({
+  workspaceId: true,
+  title: true,
+  description: true,
+  targetMetric: true,
+  targetValue: true,
+  currentValue: true,
+  baselineValue: true,
+  targetDate: true,
+  status: true,
 });
 
-export const insertIntegrationConnectionSchema = createInsertSchema(integrationConnections).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
+export const insertIntegrationConnectionSchema = createInsertSchema(integrationConnections).pick({
+  workspaceId: true,
+  provider: true,
+  status: true,
+  accessToken: true,
+  refreshToken: true,
+  expiresAt: true,
 });
 
-export const insertInsightSchema = createInsertSchema(insights).omit({
-  id: true,
-  createdAt: true,
+export const insertInsightSchema = createInsertSchema(insights).pick({
+  workspaceId: true,
+  goalId: true,
+  summary: true,
+  priorityScore: true,
 });
 
-export const insertActionItemSchema = createInsertSchema(actionItems).omit({
-  id: true,
+export const insertActionItemSchema = createInsertSchema(actionItems).pick({
+  insightId: true,
+  title: true,
+  description: true,
+  impact: true,
+  effort: true,
+  evidence: true,
+  status: true,
+  subtasks: true,
 });
 
-export const insertServiceSchema = createInsertSchema(services).omit({
-  id: true,
-  createdAt: true,
+export const insertServiceSchema = createInsertSchema(services).pick({
+  workspaceId: true,
+  name: true,
+  description: true,
+  price: true,
+  costPerUnit: true,
+  monthlyRevenue: true,
+  unitsSold: true,
 });
 
-export const insertInvoiceSchema = createInsertSchema(invoices).omit({
-  id: true,
-  createdAt: true,
+export const insertInvoiceSchema = createInsertSchema(invoices).pick({
+  workspaceId: true,
+  invoiceNumber: true,
+  customerId: true,
+  amount: true,
+  status: true,
+  dueDate: true,
+  issueDate: true,
 });
 
-export const insertCustomerSchema = createInsertSchema(customers).omit({
-  id: true,
-  createdAt: true,
+export const insertCustomerSchema = createInsertSchema(customers).pick({
+  workspaceId: true,
+  name: true,
+  email: true,
+  phone: true,
+  status: true,
+  lifetimeValue: true,
+  lastPurchaseDate: true,
 });
 
 // Types
