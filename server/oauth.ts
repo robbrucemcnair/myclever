@@ -1,0 +1,235 @@
+import { randomBytes } from "crypto";
+
+// OAuth provider configurations
+const OAUTH_PROVIDERS: Record<
+  string,
+  {
+    name: string;
+    clientId: string;
+    clientSecret: string;
+    authUrl: string;
+    tokenUrl: string;
+    scopes: string[];
+  }
+> = {
+  xero: {
+    name: "Xero",
+    clientId: process.env.XERO_CLIENT_ID || "",
+    clientSecret: process.env.XERO_CLIENT_SECRET || "",
+    authUrl: "https://login.xero.com/identity/connect/authorize",
+    tokenUrl: "https://identity.xero.com/connect/token",
+    scopes: [
+      "openid",
+      "profile",
+      "email",
+      "offline_access",
+      "accounting",
+    ],
+  },
+  shopify: {
+    name: "Shopify",
+    clientId: process.env.SHOPIFY_CLIENT_ID || "",
+    clientSecret: process.env.SHOPIFY_CLIENT_SECRET || "",
+    authUrl: "https://{{shop}}/admin/oauth/authorize",
+    tokenUrl: "https://{{shop}}/admin/oauth/access_token",
+    scopes: [
+      "read_products",
+      "read_orders",
+      "read_customers",
+      "read_analytics",
+      "read_reports",
+    ],
+  },
+  hubspot: {
+    name: "HubSpot",
+    clientId: process.env.HUBSPOT_CLIENT_ID || "",
+    clientSecret: process.env.HUBSPOT_CLIENT_SECRET || "",
+    authUrl: "https://app.hubspot.com/oauth/authorize",
+    tokenUrl: "https://api.hubapi.com/oauth/v1/token",
+    scopes: [
+      "crm.objects.contacts.read",
+      "crm.objects.deals.read",
+      "analytics.behavioral_events.send",
+    ],
+  },
+  mailchimp: {
+    name: "Mailchimp",
+    clientId: process.env.MAILCHIMP_CLIENT_ID || "",
+    clientSecret: process.env.MAILCHIMP_CLIENT_SECRET || "",
+    authUrl: "https://login.mailchimp.com/oauth2/authorize",
+    tokenUrl: "https://login.mailchimp.com/oauth2/token",
+    scopes: ["email", "manage:campaigns", "manage:lists"],
+  },
+  stripe: {
+    name: "Stripe",
+    clientId: process.env.STRIPE_CLIENT_ID || "",
+    clientSecret: process.env.STRIPE_CLIENT_SECRET || "",
+    authUrl: "https://connect.stripe.com/oauth/authorize",
+    tokenUrl: "https://connect.stripe.com/oauth/token",
+    scopes: ["read_write"],
+  },
+  quickbooks: {
+    name: "QuickBooks",
+    clientId: process.env.QUICKBOOKS_CLIENT_ID || "",
+    clientSecret: process.env.QUICKBOOKS_CLIENT_SECRET || "",
+    authUrl: "https://appcenter.intuit.com/connect/oauth2",
+    tokenUrl: "https://quickbooks.api.intuit.com/oauth2/tokens/bearer",
+    scopes: ["com.intuit.quickbooks.accounting"],
+  },
+  sage: {
+    name: "Sage",
+    clientId: process.env.SAGE_CLIENT_ID || "",
+    clientSecret: process.env.SAGE_CLIENT_SECRET || "",
+    authUrl: "https://www.sageone.com/oauth2/auth",
+    tokenUrl: "https://api.columbus.sage.com/oauth/token",
+    scopes: ["full_access"],
+  },
+  googleAnalytics: {
+    name: "Google Analytics",
+    clientId: process.env.GOOGLE_CLIENT_ID || "",
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    scopes: [
+      "https://www.googleapis.com/auth/analytics.readonly",
+      "https://www.googleapis.com/auth/analytics",
+    ],
+  },
+};
+
+// Store for OAuth state (in production, use database/redis)
+const oauthStates = new Map<string, { provider: string; workspaceId: number; expiresAt: number }>();
+
+// Clean up expired states
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, value] of oauthStates.entries()) {
+    if (value.expiresAt < now) {
+      oauthStates.delete(key);
+    }
+  }
+}, 60000); // Clean up every minute
+
+export function generateOAuthAuthorizationUrl(
+  provider: string,
+  workspaceId: number,
+  redirectUri: string
+): string | null {
+  const providerConfig = OAUTH_PROVIDERS[provider];
+
+  if (!providerConfig || !providerConfig.clientId) {
+    return null;
+  }
+
+  // Generate state token for CSRF protection
+  const state = randomBytes(32).toString("hex");
+  const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+
+  oauthStates.set(state, {
+    provider,
+    workspaceId,
+    expiresAt,
+  });
+
+  const params = new URLSearchParams({
+    client_id: providerConfig.clientId,
+    response_type: "code",
+    scope: providerConfig.scopes.join(" "),
+    redirect_uri: redirectUri,
+    state,
+  });
+
+  return `${providerConfig.authUrl}?${params.toString()}`;
+}
+
+export async function exchangeCodeForTokens(
+  provider: string,
+  code: string,
+  redirectUri: string
+): Promise<{ accessToken: string; refreshToken?: string; expiresAt?: Date } | null> {
+  const providerConfig = OAUTH_PROVIDERS[provider];
+
+  if (!providerConfig || !providerConfig.clientSecret) {
+    return null;
+  }
+
+  try {
+    const tokenUrl = providerConfig.tokenUrl;
+
+    const params = new URLSearchParams({
+      grant_type: "authorization_code",
+      code,
+      redirect_uri: redirectUri,
+      client_id: providerConfig.clientId,
+      client_secret: providerConfig.clientSecret,
+    });
+
+    const response = await fetch(tokenUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: params.toString(),
+    });
+
+    if (!response.ok) {
+      console.error(
+        `OAuth token exchange failed for ${provider}:`,
+        await response.text()
+      );
+      return null;
+    }
+
+    const data = await response.json();
+
+    return {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token,
+      expiresAt: data.expires_in
+        ? new Date(Date.now() + data.expires_in * 1000)
+        : undefined,
+    };
+  } catch (error) {
+    console.error(`OAuth token exchange error for ${provider}:`, error);
+    return null;
+  }
+}
+
+export function validateOAuthState(state: string): { provider: string; workspaceId: number } | null {
+  const stateData = oauthStates.get(state);
+
+  if (!stateData) {
+    return null;
+  }
+
+  // Check if state has expired
+  if (stateData.expiresAt < Date.now()) {
+    oauthStates.delete(state);
+    return null;
+  }
+
+  // Clean up the state after validation
+  oauthStates.delete(state);
+
+  return {
+    provider: stateData.provider,
+    workspaceId: stateData.workspaceId,
+  };
+}
+
+export function getAvailableProviders(): Array<{
+  id: string;
+  name: string;
+  category: string;
+}> {
+  return [
+    { id: "xero", name: "Xero", category: "accounting" },
+    { id: "sage", name: "Sage", category: "accounting" },
+    { id: "quickbooks", name: "QuickBooks", category: "accounting" },
+    { id: "shopify", name: "Shopify", category: "ecommerce" },
+    { id: "hubspot", name: "HubSpot", category: "crm" },
+    { id: "mailchimp", name: "Mailchimp", category: "email_marketing" },
+    { id: "googleAnalytics", name: "Google Analytics", category: "analytics" },
+    { id: "stripe", name: "Stripe", category: "payments" },
+  ];
+}

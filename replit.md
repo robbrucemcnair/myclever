@@ -49,7 +49,7 @@ Preferred communication style: Simple, everyday language.
 - RESTful endpoints organized by resource (auth, workspace, goals, insights, integrations)
 - Middleware for authentication (`requireAuth`) and workspace scoping
 - Admin-only routes protected by email check
-- Mock OAuth flows for integration demonstrations
+- **Real OAuth flows** for tool authentication with state validation and token management
 
 **Authentication Flow:**
 - Password hashing using Node's scrypt with salt
@@ -116,15 +116,16 @@ Preferred communication style: Simple, everyday language.
 - **Resend:** Email service for contact form submissions (optional)
 - **Stripe:** Payment processing and subscription management (configured via stripe-replit-sync)
 
-**Integration Ecosystem (Mock OAuth):**
-- **Accounting:** Xero, Sage, QuickBooks, FreeAgent
-- **CRM:** HubSpot, Pipedrive, Zoho CRM
-- **E-commerce:** Shopify, WooCommerce, Wix, Squarespace
-- **Time Tracking:** Harvest, Toggl, Clockify
-- **Project Management:** Asana, Trello, Monday.com
-- **Marketing:** Mailchimp, Google Analytics, Hootsuite, Buffer
-- **Advertising:** Google Ads, Facebook Ads, LinkedIn Ads
-- **Payroll:** QuickBooks Payroll, Sage Payroll
+**Integration Ecosystem (Real OAuth):**
+- **Accounting:** Xero, Sage, QuickBooks
+- **CRM:** HubSpot
+- **E-commerce:** Shopify
+- **Email Marketing:** Mailchimp
+- **Analytics:** Google Analytics
+- **Payments:** Stripe
+- Implemented OAuth flow with state validation, code exchange, and secure token storage
+- Endpoints: `/api/integrations/:provider/oauth-start` (initiate), `/api/integrations/:provider/oauth-callback` (handle callback)
+- Supports automatic token refresh and expiration tracking
 
 **Development Tools:**
 - Drizzle Kit for database migrations
@@ -139,6 +140,32 @@ Preferred communication style: Simple, everyday language.
 
 **Deployment Considerations:**
 - Environment variables: DATABASE_URL, SESSION_SECRET, AI_INTEGRATIONS_OPENAI_API_KEY
+- OAuth provider credentials: XERO_CLIENT_ID/SECRET, SHOPIFY_CLIENT_ID/SECRET, HUBSPOT_CLIENT_ID/SECRET, MAILCHIMP_CLIENT_ID/SECRET, STRIPE_CLIENT_ID/SECRET, QUICKBOOKS_CLIENT_ID/SECRET, SAGE_CLIENT_ID/SECRET, GOOGLE_CLIENT_ID/SECRET
 - Production mode detection via NODE_ENV and REPLIT_DEPLOYMENT
 - Webhook handling for Stripe events with signature verification
 - Static file serving in production mode
+
+## Recent Changes (Session: OAuth Implementation)
+
+**OAuth Infrastructure:**
+- Created `server/oauth.ts` with OAuth flow management for 8+ providers (Xero, Shopify, HubSpot, Mailchimp, Stripe, QuickBooks, Sage, Google Analytics)
+- Implements CSRF protection with state token validation (10-minute expiration)
+- Handles authorization URL generation and authorization code exchange
+- Securely stores access tokens and refresh tokens in database with expiration tracking
+
+**API Routes Updated:**
+- `/api/integrations/:provider/oauth-start` - Initiates OAuth flow, returns authorization URL for popup/redirect
+- `/api/integrations/:provider/oauth-callback` - Handles OAuth provider callback, exchanges code for tokens, saves to database
+- `/api/integrations/providers/list` - Returns list of available OAuth providers with categories
+- OAuth callback automatically creates or updates integration record in workspace
+
+**Trial Page Updates:**
+- Added SaaS best-practice messaging: "FREE TRIAL • NO PAYMENT NOW" badge
+- Included complete billing address collection (Full Name, Street, City, Postal Code, Country)
+- Added trust messaging: authorization-only language, "What happens next" timeline, easy cancellation messaging
+- Blue info box clearly stating "100% free" with explicit no-charge language
+
+**Next Steps:**
+- User needs to provide OAuth credentials (CLIENT_ID and CLIENT_SECRET) for each provider they want to enable
+- These should be stored as environment variables: XERO_CLIENT_ID, XERO_CLIENT_SECRET, etc.
+- Frontend needs OAuth button/UI in integration settings page to trigger `/api/integrations/:provider/oauth-start`

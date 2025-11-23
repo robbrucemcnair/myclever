@@ -9,6 +9,12 @@ import { Resend } from "resend";
 import { db } from "./db";
 import { users, workspaces, goals, contactMessages, npsScores, referrals, customerHealth } from "@shared/schema";
 import { eq, desc, sql } from "drizzle-orm";
+import {
+  generateOAuthAuthorizationUrl,
+  exchangeCodeForTokens,
+  validateOAuthState,
+  getAvailableProviders,
+} from "./oauth";
 
 // Middleware to check authentication
 function requireAuth(req: any, res: any, next: any) {
@@ -119,39 +125,97 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // TODO: Implement real OAuth flow
-  // This is a mock implementation for demonstration purposes
-  // In production, this would:
-  // 1. Redirect to the provider's OAuth authorization page
-  // 2. Handle the OAuth callback with authorization code
-  // 3. Exchange the code for access and refresh tokens
-  // 4. Store tokens securely in the database
-  app.post("/api/integrations/:provider/connect", requireAuth, attachWorkspace, async (req: any, res, next) => {
+  // OAuth authorization initiation endpoint
+  app.post("/api/integrations/:provider/oauth-start", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
       const { provider } = req.params;
+      const protocol = req.headers["x-forwarded-proto"] || req.protocol;
+      const host = req.headers["x-forwarded-host"] || req.get("host");
+      const redirectUri = `${protocol}://${host}/api/integrations/${provider}/oauth-callback`;
 
-      // Check if integration already exists
-      const existing = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const authUrl = generateOAuthAuthorizationUrl(provider, req.workspace.id, redirectUri);
+
+      if (!authUrl) {
+        return res.status(400).json({
+          error: `OAuth not configured for ${provider}. Please set up credentials.`,
+        });
+      }
+
+      res.json({ authUrl });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // OAuth callback endpoint
+  app.get("/api/integrations/:provider/oauth-callback", async (req: any, res, next) => {
+    try {
+      const { provider } = req.params;
+      const { code, state, error: oauthError } = req.query;
+
+      if (oauthError) {
+        return res.redirect(
+          `/integrations?error=${encodeURIComponent(oauthError)}`
+        );
+      }
+
+      if (!code || !state) {
+        return res.redirect("/integrations?error=Missing authorization code");
+      }
+
+      // Validate state token
+      const stateData = validateOAuthState(state as string);
+      if (!stateData) {
+        return res.redirect("/integrations?error=Invalid state token");
+      }
+
+      const protocol = req.headers["x-forwarded-proto"] || req.protocol;
+      const host = req.headers["x-forwarded-host"] || req.get("host");
+      const redirectUri = `${protocol}://${host}/api/integrations/${provider}/oauth-callback`;
+
+      // Exchange code for tokens
+      const tokens = await exchangeCodeForTokens(provider, code as string, redirectUri);
+      if (!tokens) {
+        return res.redirect(
+          "/integrations?error=Failed to exchange authorization code"
+        );
+      }
+
+      // Save integration to database
+      const existing = await storage.getWorkspaceIntegrations(stateData.workspaceId);
       const existingIntegration = existing.find((i) => i.provider === provider);
 
       if (existingIntegration) {
-        // Update existing integration
-        const updated = await storage.updateIntegration(existingIntegration.id, {
+        await storage.updateIntegration(existingIntegration.id, {
           status: "connected",
-          accessToken: `demo_token_${provider}_${Date.now()}`,
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken || null,
+          expiresAt: tokens.expiresAt || null,
         });
-        return res.json(updated);
+      } else {
+        await storage.createIntegration({
+          workspaceId: stateData.workspaceId,
+          provider,
+          status: "connected",
+          accessToken: tokens.accessToken,
+          refreshToken: tokens.refreshToken || null,
+          expiresAt: tokens.expiresAt || null,
+        });
       }
 
-      // Create new integration
-      const integration = await storage.createIntegration({
-        workspaceId: req.workspace.id,
-        provider,
-        status: "connected",
-        accessToken: `demo_token_${provider}_${Date.now()}`,
-      });
+      // Redirect back to integrations page with success message
+      res.redirect(`/integrations?success=${provider}`);
+    } catch (error) {
+      console.error("OAuth callback error:", error);
+      res.redirect("/integrations?error=Authentication failed");
+    }
+  });
 
-      res.status(201).json(integration);
+  // Get available providers
+  app.get("/api/integrations/providers/list", async (req: any, res, next) => {
+    try {
+      const providers = getAvailableProviders();
+      res.json(providers);
     } catch (error) {
       next(error);
     }
@@ -163,6 +227,7 @@ export function registerRoutes(app: Express): Server {
       const integration = await storage.updateIntegration(integrationId, {
         status: "disconnected",
         accessToken: null,
+        refreshToken: null,
       });
       res.json(integration);
     } catch (error) {
