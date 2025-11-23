@@ -15,6 +15,7 @@ import {
   validateOAuthState,
   getAvailableProviders,
 } from "./oauth";
+import { fetchIntegrationData } from "./integrationFetchers";
 
 // Middleware to check authentication
 function requireAuth(req: any, res: any, next: any) {
