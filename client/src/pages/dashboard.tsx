@@ -279,7 +279,8 @@ export default function Dashboard() {
     setEditedGoal({});
   };
 
-  const calculateGoalProgress = () => {
+  // Calculate implementation progress - % of subtasks completed
+  const calculateImplementationProgress = () => {
     if (!insights || insights.length === 0) return 0;
     const firstInsight = insights[0];
     if (!firstInsight.actions || firstInsight.actions.length === 0) return 0;
@@ -304,6 +305,17 @@ export default function Dashboard() {
     
     if (totalSubtasks === 0) return 0;
     return Math.min(100, Math.round((completedSubtasks / totalSubtasks) * 100));
+  };
+
+  // Calculate goal progress - actual metric improvement toward target
+  const calculateGoalProgress = () => {
+    if (!currentGoal) return 0;
+    
+    const target = parseInt(currentGoal.targetValue?.replace('%', '') || '0');
+    const current = parseInt(currentGoal.currentValue?.replace('%', '') || '0');
+    
+    if (target === 0) return 0;
+    return Math.min(100, Math.max(0, Math.round((current / target) * 100)));
   };
 
   const handleExportExcel = () => {
@@ -613,23 +625,44 @@ export default function Dashboard() {
                 </Button>
               </div>
 
-              {/* Goal Achievement Progress */}
-              <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-                <CardContent className="pt-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-muted-foreground">Goal Achievement Progress</p>
-                        <p className="text-xs text-muted-foreground mt-1">Complete actions to progress toward your goal</p>
+              {/* Dual Progress Tracking */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Implementation Progress */}
+                <Card className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900">
+                  <CardContent className="pt-6">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-blue-900 dark:text-blue-200">Action Implementation</p>
+                          <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">% of recommended steps completed</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-2xl font-bold text-blue-600 dark:text-blue-300">{calculateImplementationProgress()}%</p>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-3xl font-bold text-primary">{calculateGoalProgress()}%</p>
-                      </div>
+                      <Progress value={calculateImplementationProgress()} className="h-2" />
                     </div>
-                    <Progress value={calculateGoalProgress()} className="h-2" />
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+
+                {/* Goal Progress */}
+                <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+                  <CardContent className="pt-6">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">Goal Progress</p>
+                          <p className="text-xs text-muted-foreground mt-1">Actual {currentGoal?.targetMetric || 'metric'} improvement toward target</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-2xl font-bold text-primary">{calculateGoalProgress()}%</p>
+                        </div>
+                      </div>
+                      <Progress value={calculateGoalProgress()} className="h-2" />
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
 
               {/* Filter Buttons */}
               <div className="flex flex-wrap gap-2">
