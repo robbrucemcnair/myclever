@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Loader2, Lightbulb, Target, Download, Info, Check, Sparkles } from "lucide-react";
+import { Loader2, Lightbulb, Target, Download, Info, Check, Sparkles, ChevronRight } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Insight, Goal, ActionItem } from "@shared/schema";
 
@@ -352,39 +352,59 @@ export default function Insights() {
 
           {/* Dual Progress Tracking */}
           {insights && insights.length > 0 && currentGoal && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Implementation Progress - Actions Completed */}
-              <Card className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900">
-                <CardContent className="pt-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-blue-900 dark:text-blue-200">Action Implementation</p>
-                        <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">% of recommended steps completed</p>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Implementation Progress - Actions Completed */}
+                <Card className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900">
+                  <CardContent className="pt-6">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-blue-900 dark:text-blue-200">Action Implementation</p>
+                          <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">% of recommended steps completed</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-2xl font-bold text-blue-600 dark:text-blue-300">{calculateImplementationProgress()}%</p>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-2xl font-bold text-blue-600 dark:text-blue-300">{calculateImplementationProgress()}%</p>
-                      </div>
+                      <Progress value={calculateImplementationProgress()} className="h-2" />
                     </div>
-                    <Progress value={calculateImplementationProgress()} className="h-2" />
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
 
-              {/* Goal Progress - Actual Metric Improvement */}
-              <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-                <CardContent className="pt-6">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-muted-foreground">Goal Progress</p>
-                        <p className="text-xs text-muted-foreground mt-1">Actual {currentGoal?.targetMetric || 'metric'} improvement toward target</p>
+                {/* Goal Progress - Actual Metric Improvement */}
+                <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
+                  <CardContent className="pt-6">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm font-medium text-muted-foreground">Goal Progress</p>
+                          <p className="text-xs text-muted-foreground mt-1">Actual {currentGoal?.targetMetric || 'metric'} improvement toward target</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-2xl font-bold text-primary">{calculateGoalProgress()}%</p>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-2xl font-bold text-primary">{calculateGoalProgress()}%</p>
-                      </div>
+                      <Progress value={calculateGoalProgress()} className="h-2" />
                     </div>
-                    <Progress value={calculateGoalProgress()} className="h-2" />
+                  </CardContent>
+                </Card>
+              </div>
+              
+              {/* CTA to Dashboard */}
+              <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/30">
+                <CardContent className="pt-6 pb-6">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div>
+                      <p className="font-semibold text-foreground">Ready to track progress?</p>
+                      <p className="text-sm text-muted-foreground mt-1">Move to the Dashboard to check off tasks and monitor your goal progress in real-time</p>
+                    </div>
+                    <Link href="/app/dashboard">
+                      <Button className="gap-2 whitespace-nowrap" data-testid="button-go-to-dashboard">
+                        Go to Dashboard
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </Link>
                   </div>
                 </CardContent>
               </Card>
