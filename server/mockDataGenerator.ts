@@ -14,6 +14,73 @@ export interface BusinessProfile {
   teamSize?: string;
 }
 
+// Realistic ecommerce product catalogs by niche
+const PRODUCT_CATALOGS: Record<string, Array<{name: string; avgPrice: number}>> = {
+  fashion: [
+    { name: "Premium Organic Cotton T-Shirt", avgPrice: 34.99 },
+    { name: "Sustainable Linen Dress", avgPrice: 89.99 },
+    { name: "Eco-Friendly Denim Jacket", avgPrice: 129.99 },
+    { name: "Merino Wool Sweater", avgPrice: 119.99 },
+    { name: "Canvas Crossbody Bag", avgPrice: 79.99 },
+  ],
+  beauty: [
+    { name: "Vitamin C Serum with Hyaluronic Acid", avgPrice: 42.00 },
+    { name: "Organic Rose Face Mask", avgPrice: 28.00 },
+    { name: "Luxury Night Cream", avgPrice: 65.00 },
+    { name: "Vegan Lip Balm Set", avgPrice: 22.00 },
+    { name: "Activated Charcoal Cleanser", avgPrice: 18.50 },
+  ],
+  electronics: [
+    { name: "Wireless Noise-Canceling Headphones", avgPrice: 149.99 },
+    { name: "Fast Charging USB-C Power Bank", avgPrice: 39.99 },
+    { name: "Smart LED Light Bulb Kit", avgPrice: 69.99 },
+    { name: "Portable Bluetooth Speaker", avgPrice: 89.99 },
+    { name: "Screen Protector Film 10-Pack", avgPrice: 15.99 },
+  ],
+  fitness: [
+    { name: "Premium Yoga Mat with Carrier Strap", avgPrice: 49.99 },
+    { name: "Adjustable Dumbbell Set 5-25lbs", avgPrice: 199.99 },
+    { name: "Compression Running Leggings", avgPrice: 79.99 },
+    { name: "Foam Roller Massage Set", avgPrice: 34.99 },
+    { name: "Smart Fitness Water Bottle", avgPrice: 59.99 },
+  ],
+  home: [
+    { name: "Egyptian Cotton Sheet Set", avgPrice: 129.99 },
+    { name: "Bamboo Cutting Board Set", avgPrice: 44.99 },
+    { name: "Stainless Steel Kitchen Knife Block", avgPrice: 119.99 },
+    { name: "Decorative Throw Pillow", avgPrice: 39.99 },
+    { name: "Energy-Efficient LED Desk Lamp", avgPrice: 54.99 },
+  ],
+  food: [
+    { name: "Organic Whole Bean Coffee (1kg)", avgPrice: 32.00 },
+    { name: "Premium Dark Chocolate Collection", avgPrice: 28.00 },
+    { name: "Superfood Green Tea Blend", avgPrice: 19.50 },
+    { name: "Raw Almond Butter (500g)", avgPrice: 16.99 },
+    { name: "Grass-Fed Protein Bar Pack", avgPrice: 24.99 },
+  ],
+  pet: [
+    { name: "Premium Organic Dog Food (10kg)", avgPrice: 64.99 },
+    { name: "Interactive Pet Laser Toy", avgPrice: 19.99 },
+    { name: "Orthopedic Pet Bed", avgPrice: 89.99 },
+    { name: "Cat Grooming Brush Set", avgPrice: 24.99 },
+    { name: "Eco-Friendly Pet Waste Bags", avgPrice: 12.99 },
+  ],
+  books: [
+    { name: "Hardcover Business Strategy Guide", avgPrice: 34.99 },
+    { name: "Self-Help Psychology Workbook", avgPrice: 22.99 },
+    { name: "Fiction Best-Seller Series Box Set", avgPrice: 54.99 },
+    { name: "Children's Educational Picture Books", avgPrice: 18.99 },
+    { name: "Cookbook - Global Cuisines", avgPrice: 42.00 },
+  ],
+  general: [
+    { name: "Premium Product A", avgPrice: 49.99 },
+    { name: "Popular Item B", avgPrice: 79.99 },
+    { name: "Best-Selling Product C", avgPrice: 34.99 },
+    { name: "Trending Variant D", avgPrice: 59.99 },
+    { name: "Customer Favorite E", avgPrice: 89.99 },
+  ],
+};
+
 // Revenue ranges in dollars
 const REVENUE_RANGES: Record<string, { min: number; max: number }> = {
   under_10k: { min: 1000, max: 9999 },
@@ -40,7 +107,23 @@ function parseRevenue(revenueStr: string): number {
   return Math.floor(Math.random() * (range.max - range.min + 1)) + range.min;
 }
 
-// E-commerce specific data
+// Get products catalog based on niche detection
+function getProductCatalog(businessType: string): Array<{name: string; avgPrice: number}> {
+  const type = businessType.toLowerCase();
+  
+  if (type.includes("fashion")) return PRODUCT_CATALOGS.fashion;
+  if (type.includes("beauty") || type.includes("cosmetic")) return PRODUCT_CATALOGS.beauty;
+  if (type.includes("electron") || type.includes("tech")) return PRODUCT_CATALOGS.electronics;
+  if (type.includes("fitness") || type.includes("sport")) return PRODUCT_CATALOGS.fitness;
+  if (type.includes("home") || type.includes("furniture")) return PRODUCT_CATALOGS.home;
+  if (type.includes("food") || type.includes("grocery")) return PRODUCT_CATALOGS.food;
+  if (type.includes("pet")) return PRODUCT_CATALOGS.pet;
+  if (type.includes("book")) return PRODUCT_CATALOGS.books;
+  
+  return PRODUCT_CATALOGS.general;
+}
+
+// E-commerce specific data with real products
 function generateEcommerceMockData(profile: BusinessProfile): any {
   const monthlyRevenue = parseRevenue(profile.monthlyRevenue);
   const stageMultiplier = STAGE_MULTIPLIERS[profile.businessStage] || 1.0;
@@ -53,6 +136,14 @@ function generateEcommerceMockData(profile: BusinessProfile): any {
   const cartAbandonmentRate = 75 - (stageMultiplier * 5); // Lower for established businesses
   const repeatCustomerRate = 30 + (stageMultiplier * 10);
   
+  // Get realistic products
+  const catalog = getProductCatalog(profile.businessType);
+  const topProducts = catalog.slice(0, 3).map((p, idx) => ({
+    name: p.name,
+    rank: idx + 1,
+    monthlyRevenue: Math.floor(monthlyRevenue * (0.4 - idx * 0.1)),
+  }));
+  
   return {
     revenue: `$${(monthlyRevenue / 1000).toFixed(1)}k`,
     margin: `${(25 + stageMultiplier * 5).toFixed(0)}%`,
@@ -62,6 +153,7 @@ function generateEcommerceMockData(profile: BusinessProfile): any {
     cartAbandonmentRate: `${cartAbandonmentRate.toFixed(0)}%`,
     repeatCustomerRate: `${repeatCustomerRate.toFixed(0)}%`,
     monthlyTraffic: Math.floor(avgMonthlyTransactions * 5),
+    topProducts,
   };
 }
 
@@ -203,12 +295,16 @@ export function generateIntegrationSpecificData(provider: string, profile: Busin
   const providerLower = provider.toLowerCase();
   
   if (providerLower.includes("shopify")) {
+    const catalog = getProductCatalog(profile.businessType);
+    const orders = Math.floor(monthlyRevenue / 100);
+    const topProducts = catalog.slice(0, 3).map(p => p.name);
+    
     return {
       totalRevenue: monthlyRevenue,
-      orders: Math.floor(monthlyRevenue / 100),
-      avgOrderValue: Math.floor(monthlyRevenue / Math.max(1, Math.floor(monthlyRevenue / 100))),
+      orders,
+      avgOrderValue: Math.floor(monthlyRevenue / Math.max(1, orders)),
       conversionRate: (1.5 + stageMultiplier * 1.5).toFixed(2),
-      topProducts: ["Product A", "Product B", "Product C"],
+      topProducts,
       cartAbandonmentRate: (70 - stageMultiplier * 10).toFixed(1),
     };
   }
