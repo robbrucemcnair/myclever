@@ -154,11 +154,11 @@ Business Context:
   // For ecommerce: Use topProducts from mock data
   if (input.mockKPIs.topProducts && input.mockKPIs.topProducts.length > 0) {
     specificActionPlan += `\nPRICING ACTION - Increase prices on top-selling products:\n`;
+    const currency = input.mockKPIs.topProducts[0]?.monthlyRevenue.match(/[$€£¥]/)?.[0] || '$';
     input.mockKPIs.topProducts.forEach((prod, idx) => {
       const baseRevenue = parseInt(prod.monthlyRevenue.replace(/[$€£¥A-Za-z,]/g, '')) || 5000;
       const revBump = baseRevenue * 0.15;
       const pctContrib = (revBump / twentyPercentTarget * 100).toFixed(1);
-      const currency = prod.monthlyRevenue.match(/[$€£¥]/)?.[0] || '$';
       specificActionPlan += `${idx + 1}. ${prod.name}: Current monthly revenue ${prod.monthlyRevenue}. Increase price by 15% to boost to ${currency}${Math.round(baseRevenue + revBump)} (+${currency}${Math.round(revBump)}, +${pctContrib}% of goal)\n`;
     });
     specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [PRODUCT NAME] price by 15% generating +${currency}[DELTA] monthly revenue by end of week (+X% of 20% goal)"`;
