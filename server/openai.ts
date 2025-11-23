@@ -1,5 +1,6 @@
 // Referenced from javascript_openai blueprint
 import OpenAI from "openai";
+import { formatCurrency } from "./locales";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 let openai: OpenAI | null = null;
