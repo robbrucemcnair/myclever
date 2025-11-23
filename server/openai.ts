@@ -303,7 +303,7 @@ Now analyze the business and return the full JSON response with hyper-specific s
     result.priorityScore = Math.max(1, Math.min(100, result.priorityScore));
 
     // OVERRIDE: Generate ONLY specific, data-driven actions/subtasks - NO generic AI content allowed
-    console.log("🚀 GENERATING SPECIFIC ACTIONS FROM BUSINESS DATA:", { services: input.detailedData?.services?.length, customers: input.detailedData?.customers?.length, invoices: input.detailedData?.invoices?.length });
+    console.log("🚀 GENERATING SPECIFIC ACTIONS FROM BUSINESS DATA:", { services: input.detailedData?.services?.length, customers: input.detailedData?.customers?.length, invoices: input.detailedData?.invoices?.length, providers: input.connectedProviders?.length });
     
     const dataActions = [];
     
@@ -314,26 +314,26 @@ Now analyze the business and return the full JSON response with hyper-specific s
       const revBump = Math.round(svc.monthlyRevenue * 0.15);
       const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
       dataActions.push({
-        title: `Increase ${svc.name} Price`,
-        description: `Strategic price increase to boost revenue`,
+        title: `Increase ${svc.name} Price from ${formatCurrency(svc.price, input.country)} to ${formatCurrency(newPrice, input.country)}/unit = +${formatCurrency(revBump, input.country)}/month`,
+        description: `Strategic price increase to boost revenue by ${pct}% of growth goal`,
         impact: "high",
         effort: "low",
-        evidence: `CURRENT: ${svc.unitsSold} units × $${svc.price} = $${svc.monthlyRevenue}/month. TARGET: New price $${newPrice}/unit = $${Math.round(svc.monthlyRevenue + revBump)}/month. MONTHLY GAIN: +$${revBump} (+${pct}% of goal). PROFIT IMPACT: +$${Math.round(revBump * 0.5)} (50% margin).`,
+        evidence: `CURRENT: ${svc.unitsSold.toLocaleString('en-US')} units/month × ${formatCurrency(svc.price, input.country)}/unit = ${formatCurrency(svc.monthlyRevenue, input.country)}/month revenue. New price: ${formatCurrency(newPrice, input.country)}/unit × ${svc.unitsSold.toLocaleString('en-US')} units = ${formatCurrency(svc.monthlyRevenue + revBump, input.country)}/month. Monthly gain: +${formatCurrency(revBump, input.country)} (+${pct}% of goal).`,
         subtasks: [
           {
-            id: `price-analyze`,
-            title: `Analyze ${svc.name} to justify 15% price increase`,
-            details: `Review: (1) What premium value do you deliver? (2) How does your pricing compare to competitors? (3) What outcomes do customers get? Write 2-3 bullet points justifying the increase (e.g., 'Faster turnaround time', 'Advanced features', 'Better support'). This is your sales messaging.`
+            id: `price-update-now`,
+            title: `Update ${svc.name} price to ${formatCurrency(newPrice, input.country)}/unit in your pricing system TODAY`,
+            details: `STEP 1: Log into your invoicing/billing system. STEP 2: Find ${svc.name} product. STEP 3: Change price from ${formatCurrency(svc.price, input.country)} to ${formatCurrency(newPrice, input.country)}. STEP 4: Set effective date: Tomorrow (${new Date(Date.now() + 86400000).toLocaleDateString()}). STEP 5: Click Save. STEP 6: Test by creating a quote - verify new price shows.`
           },
           {
-            id: `price-update`,
-            title: `Update ${svc.name} pricing to $${newPrice}/unit in all systems`,
-            details: `Change pricing in: (1) Your website/proposal template, (2) Your invoicing system, (3) Any sales materials. Set effective date: Next new contract. Current customers stay at $${svc.price} until contract renewal.`
+            id: `price-email`,
+            title: `Email all current ${svc.name} customers the price change notification`,
+            details: `COPY TO SEND: Subject: 'Pricing Update for ${svc.name}' Body: 'Hi [Name], We're updating pricing for ${svc.name} effective tomorrow. New price: ${formatCurrency(newPrice, input.country)}/unit (was ${formatCurrency(svc.price, input.country)}). Your current contract keeps current pricing until renewal. This change helps us improve service quality.' Send to: All customers using ${svc.name}.`
           },
           {
-            id: `price-notify`,
-            title: `Notify customers about new ${svc.name} pricing`,
-            details: `Send email to customers using ${svc.name}: 'We're enhancing our service with better features/support. New pricing for future contracts: $${newPrice}/unit (was $${svc.price}). Your current pricing stays the same.' Include the value bullets from step 1.`
+            id: `price-sales`,
+            title: `Update sales materials with new ${svc.name} price`,
+            details: `Update in THESE PLACES: (1) Website pricing page - change ${formatCurrency(svc.price, input.country)} to ${formatCurrency(newPrice, input.country)}, (2) Google Business listing/ads, (3) Sales proposal template, (4) Email signature if you quote pricing. Time required: 15 minutes.`
           }
         ]
       });
@@ -346,26 +346,26 @@ Now analyze the business and return the full JSON response with hyper-specific s
       const increase = targetSpend - cust.monthlySpend;
       const pct = (increase / twentyPercentTarget * 100).toFixed(1);
       dataActions.push({
-        title: `Upsell ${cust.name}`,
-        description: `Increase wallet share with existing customer`,
+        title: `Upsell ${cust.name} from ${formatCurrency(cust.monthlySpend, input.country)}/month to ${formatCurrency(targetSpend, input.country)}/month = +${formatCurrency(increase, input.country)}/month`,
+        description: `Call ${cust.name} with specific upsell offer worth +${formatCurrency(increase, input.country)}/month`,
         impact: "high",
         effort: "medium",
-        evidence: `CURRENT: ${cust.name} spends $${cust.monthlySpend}/month. TARGET: $${targetSpend}/month. MONTHLY GAIN: +$${increase} (+${pct}% of goal). ANNUAL GAIN: +$${increase * 12}. PROFIT IMPACT: +$${Math.round(increase * 0.5)} (50% margin). DEADLINE: Secure commitment by Friday.`,
+        evidence: `${cust.name} currently spends ${formatCurrency(cust.monthlySpend, input.country)}/month. Customer lifetime value (assumed 3-year contract): ${formatCurrency(cust.monthlySpend * 36, input.country)}. Upsell to ${formatCurrency(targetSpend, input.country)}/month = +${formatCurrency(increase, input.country)}/month = +${formatCurrency(increase * 12, input.country)}/year. Goal impact: +${pct}%.`,
         subtasks: [
           {
-            id: `upsell-research`,
-            title: `Identify ${cust.name}'s current gaps and upsell opportunities`,
-            details: `Review ${cust.name}'s current services/usage. Identify 2-3 gaps or opportunities for expanded services. Example: If using basic plan, they likely need premium analytics. If using single service, they could benefit from package. Goal: Understand what to offer them.`
+            id: `upsell-call-script`,
+            title: `Call ${cust.name} TOMORROW with this upsell offer`,
+            details: `SCRIPT: 'Hi [Name], I wanted to reach out because we've seen great results with your account. I have 2 options that could give you [specific benefit]. Option 1 is ${formatCurrency(Math.round(increase * 0.5), input.country)}/month extra. Option 2 is ${formatCurrency(Math.round(increase * 0.8), input.country)}/month and includes [premium feature]. Can we hop on a quick call this week?' SUCCESS: Get 'yes' to a meeting.`
           },
           {
-            id: `upsell-prep`,
-            title: `Prepare premium offering for ${cust.name}`,
-            details: `Create 2-3 tiered options targeting $${targetSpend}/month. Example: Current ($${cust.monthlySpend}) + Premium Add-on ($${Math.round(increase * 0.5)}) + Enterprise ($${Math.round(increase * 0.8)}). Include clear ROI for each tier.`
+            id: `upsell-proposal`,
+            title: `Send ${cust.name} written proposal with pricing AFTER call`,
+            details: `PROPOSAL: Email subject 'Proposal: Expanded Service for ${cust.name}'. Include: Current plan (${formatCurrency(cust.monthlySpend, input.country)}/month), Option 1 (${formatCurrency(Math.round(increase * 0.5), input.country)}/month extra), Option 2 (${formatCurrency(Math.round(increase * 0.8), input.country)}/month extra). For each: list 3 benefits. Ask: 'Which option works best for you?' Request commitment by Friday.`
           },
           {
-            id: `upsell-pitch`,
-            title: `Schedule and conduct upsell call with ${cust.name}`,
-            details: `Book 30-min call for this week. Open with: 'We've identified ways to expand your results with us. Here are 3 options that fit your growth plans.' Present tiers. Ask: 'Which option excites you most?'`
+            id: `upsell-close`,
+            title: `Follow up FRIDAY to confirm ${cust.name}'s choice and close`,
+            details: `Email: 'Hi [Name], Just checking on the proposal. Are you ready to move forward with Option 1 or Option 2? I can activate today and have you set up by Monday.' If 'yes': Create new invoice immediately. If 'no': Ask 'What would make this work for you?' Keep pushing.`
           }
         ]
       });
@@ -378,30 +378,100 @@ Now analyze the business and return the full JSON response with hyper-specific s
         const inv = overdue[0];
         const pct = (inv.amount / twentyPercentTarget * 100).toFixed(1);
         dataActions.push({
-          title: `Collect $${inv.amount} from ${inv.customerName}`,
-          description: `Recover overdue cash - immediate impact`,
+          title: `Collect ${formatCurrency(inv.amount, input.country)} from ${inv.customerName} - OVERDUE NOW = +${pct}% of goal`,
+          description: `Immediate cash recovery - this is 100% margin profit`,
           impact: "high",
           effort: "low",
-          evidence: `AMOUNT: $${inv.amount} OVERDUE from ${inv.customerName}. This is ${pct}% of your 20% revenue goal. PURE CASH with 100% margin (no cost to collect). Deadline: Friday. Every day delayed = ${Math.round(inv.amount / 30)} in daily lost cash.`,
+          evidence: `${inv.customerName} owes ${formatCurrency(inv.amount, input.country)} - OVERDUE. This is pure cash, no costs to recover. Equals +${pct}% of your 20% growth goal in cash impact. Every day delayed = ${formatCurrency(inv.amount / 30, input.country)} in lost daily cash flow.`,
           subtasks: [
             {
-              id: `collect-call`,
-              title: `Call ${inv.customerName} TODAY about $${inv.amount} overdue payment`,
-              details: `DO THIS FIRST. Say: 'Hi, I'm following up on invoice [#]. It's now $${inv.amount} overdue. Are there any issues? When can we expect payment?' Listen. Solve any problems (wrong amount? wrong address? need invoice copy?). Get commitment: 'Can I count on payment by [specific day]?'`
+              id: `collect-phone-call-now`,
+              title: `CALL ${inv.customerName} RIGHT NOW about ${formatCurrency(inv.amount, input.country)} overdue`,
+              details: `SCRIPT: 'Hi [Name], I'm calling about invoice [#] for ${formatCurrency(inv.amount, input.country)}. Our records show it's now overdue. Has anything changed? Do you have any questions about the invoice? When can I expect payment?' LISTEN FOR OBJECTIONS. If 'invoice lost': Resend immediately. If 'budget issue': Offer payment plan (50% now, 50% in 2 weeks). If 'no objection': GET DATE: 'Can I count on payment by [Friday]?' Send follow-up confirmation text/email immediately after call.`
             },
             {
-              id: `collect-reminder`,
-              title: `Send payment reminder email with 48-hour deadline`,
-              details: `Send today: Subject: 'URGENT: $${inv.amount} Payment Due'. Body: 'Our records show $${inv.amount} overdue as of today. Please remit payment by [Friday at 5pm] to avoid service interruption. Reply to confirm or call if there are issues.'`
+              id: `collect-email-urgent`,
+              title: `Send URGENT payment reminder email to ${inv.customerName} TODAY`,
+              details: `Subject: 'ACTION REQUIRED: ${formatCurrency(inv.amount, input.country)} Overdue Payment'. Body: 'This is urgent. Invoice [#] for ${formatCurrency(inv.amount, input.country)} is now overdue. PAYMENT DUE BY: [Friday 5pm]. Payment link: [include]. If paying by check, mail to [address]. If questions call [your number]. We need this resolved by Friday to avoid service pause.' Send IMMEDIATELY after phone call.`
             },
             {
-              id: `collect-followup`,
-              title: `Daily follow-up until payment received`,
-              details: `Each morning (M-F): (1) Check bank/system for payment. (2) If received: Send thank-you. (3) If not received: Send reminder or call again. Persist until payment is in your account.`
+              id: `collect-follow-daily`,
+              title: `Check for payment EVERY MORNING until ${inv.customerName} pays`,
+              details: `DAILY CHECKLIST (M-F): Morning 9am: (1) Check if payment arrived in bank. (2) If YES: Send thank-you email. (3) If NO: Send 1 follow-up: 'Quick reminder - ${formatCurrency(inv.amount, input.country)} payment is due TODAY.' Keep doing this until payment received. Once received: Confirm payment in their account and send receipt. If Friday passes with no payment: Call again + threaten service suspension.`
             }
           ]
         });
       }
+    }
+
+    // ACTION 4: GOOGLE ADS - specific budget increase
+    if (input.mockKPIs?.providerData?.['google-ads'] && input.connectedProviders?.includes('google-ads')) {
+      const adsData = input.mockKPIs.providerData['google-ads']?.campaigns || input.mockKPIs.providerData['google-ads'];
+      const currentSpend = parseInt(adsData?.totalSpend?.replace(/[$€£¥,]/g, '') || '0') || 1000;
+      const newSpend = Math.round(currentSpend * 1.2);
+      const spendIncrease = newSpend - currentSpend;
+      const expectedConversions = Math.round(spendIncrease / 4);
+      const pct = (expectedConversions * 100 / twentyPercentTarget * 100).toFixed(1);
+      
+      dataActions.push({
+        title: `Increase Google Ads budget from ${formatCurrency(currentSpend, input.country)}/week to ${formatCurrency(newSpend, input.country)}/week = +${formatCurrency(spendIncrease, input.country)}/week`,
+        description: `Scale winning ad campaigns for ${pct}% revenue increase`,
+        impact: "medium",
+        effort: "low",
+        evidence: `Current: ${formatCurrency(currentSpend, input.country)}/week. New budget: ${formatCurrency(newSpend, input.country)}/week (+20%). Assuming current CTR and conversion rate: +${expectedConversions.toLocaleString('en-US')} conversions/month = +${pct}% of revenue goal.`,
+        subtasks: [
+          {
+            id: `ads-budget-update`,
+            title: `Go to Google Ads dashboard and increase daily budget by 20%`,
+            details: `STEPS: (1) Log into Google Ads. (2) Click 'Campaigns' > Select your top-performing campaign. (3) Find 'Daily budget' setting. (4) Change from ${formatCurrency(currentSpend / 5, input.country)}/day to ${formatCurrency(newSpend / 5, input.country)}/day. (5) Click Save. (6) System asks to confirm - confirm change. (7) New budget takes effect immediately.`
+          },
+          {
+            id: `ads-monitor-roi`,
+            title: `Monitor campaign performance DAILY for 7 days after budget increase`,
+            details: `TRACK THESE METRICS: Cost Per Click (CPC), Click-Through Rate (CTR), Conversion Rate, Return on Ad Spend (ROAS). WHAT TO WATCH: If CPC jumps >30% = pause expansion. If ROAS drops <1:1 = reduce budget back. If ROAS stays same or improves = keep it and increase more next week.`
+          },
+          {
+            id: `ads-scale-winners`,
+            title: `After 7 days: identify best-performing ad and increase THAT campaign budget by 30%`,
+            details: `(1) Go to 'Campaigns' in Google Ads. (2) Sort by 'Conversions'. (3) Find top-performing campaign. (4) Open it, increase daily budget by another 30%. (5) This focuses spend where it's working best. (6) Daily check-in to monitor ROAS.`
+          }
+        ]
+      });
+    }
+
+    // ACTION 5: MAILCHIMP - specific email campaign
+    if (input.mockKPIs?.providerData?.mailchimp && input.connectedProviders?.includes('mailchimp')) {
+      const emailData = input.mockKPIs.providerData.mailchimp?.email || {};
+      const listSize = parseInt(emailData?.listSize?.replace(/[,]/g, '') || '0') || 1000;
+      const expectedOpenRate = (emailData?.avgOpenRate ? parseFloat(emailData.avgOpenRate) : 20) / 100;
+      const expectedClickRate = (emailData?.avgClickRate ? parseFloat(emailData.avgClickRate) : 2) / 100;
+      const estimatedRevenue = Math.round(listSize * expectedOpenRate * expectedClickRate * 100);
+      const pct = (estimatedRevenue / twentyPercentTarget * 100).toFixed(1);
+      
+      dataActions.push({
+        title: `Send 2 high-converting email campaigns to ${listSize.toLocaleString('en-US')} subscribers = +${formatCurrency(estimatedRevenue, input.country)}/month`,
+        description: `Email sequence to existing audience for ${pct}% revenue growth`,
+        impact: "high",
+        effort: "medium",
+        evidence: `List size: ${listSize.toLocaleString('en-US')} subscribers. Expected open rate: ${Math.round(expectedOpenRate * 100)}%. Expected click rate: ${Math.round(expectedClickRate * 100)}%. Assuming $100 avg order = ${listSize.toLocaleString('en-US')} × ${Math.round(expectedOpenRate * 100)}% × ${Math.round(expectedClickRate * 100)}% × $100 = ~${formatCurrency(estimatedRevenue, input.country)}/month. Goal impact: +${pct}%.`,
+        subtasks: [
+          {
+            id: `email-campaign-1`,
+            title: `Create Campaign 1: "Limited Time Offer" email in Mailchimp - send TOMORROW`,
+            details: `EXACT EMAIL: Subject: '[First Name], 25% off this weekend'. Body: 'Hi [First Name], You've been a loyal customer. We're offering 25% off your favorite products THIS WEEKEND ONLY. Use code SAVE25 at checkout. [BUTTON: Shop Now]. Sale ends Sunday at midnight.' Send to: Your entire list. Expected opens: ${Math.round(listSize * expectedOpenRate).toLocaleString('en-US')}. Expected clicks: ${Math.round(listSize * expectedOpenRate * expectedClickRate).toLocaleString('en-US')}.`
+          },
+          {
+            id: `email-campaign-2`,
+            title: `Create Campaign 2: Follow-up "You Almost Missed Out" - send 3 days after first email`,
+            details: `EXACT EMAIL: Subject: 'You didn't use your 25% code yet - expires TODAY'. Body: 'Hey [First Name], Your 25% code SAVE25 expires at midnight TODAY. Customers just saved an average of ${formatCurrency(50, input.country)} with this offer. [BUTTON: Complete Your Order]. Last chance!' Send to: People who didn't click Email 1. Time to send: Thursday at 2pm.`
+          },
+          {
+            id: `email-tracking`,
+            title: `Track performance and optimize`,
+            details: `TOMORROW after first email sends: Check Mailchimp dashboard. (1) Open rate: compare to your average (${Math.round(expectedOpenRate * 100)}% expected). (2) Click rate: compare to average (${Math.round(expectedClickRate * 100)}% expected). (3) If opens <${Math.round(expectedOpenRate * 100)}%: subject line was weak. (4) If opens good but clicks low: CTA needs work. (5) Note what worked for next campaign.`
+          }
+        ]
+      });
     }
     
     // Use specific data-driven actions instead of generic AI ones
