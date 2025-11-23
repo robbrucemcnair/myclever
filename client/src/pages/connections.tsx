@@ -178,11 +178,10 @@ export default function Connections() {
   return (
     <>
       <AppNav />
-      {!onboardingComplete && <OnboardingProgress />}
       <main className="w-full">
-        {/* Hero Section */}
+        {/* Hero Section - Connect Your Business Tools */}
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
-          <div className="max-w-7xl mx-auto p-4 md:p-8 py-12 md:py-16">
+          <div className="max-w-7xl mx-auto p-4 md:p-8 py-8 md:py-12">
             <div className="text-center space-y-4">
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-primary/10">
                 <Plug2 className="h-8 w-8 text-primary" />
@@ -204,6 +203,7 @@ export default function Connections() {
             </div>
           </div>
         </section>
+        {!onboardingComplete && <OnboardingProgress />}
 
         {/* Categorized Integrations */}
         <section className="max-w-7xl mx-auto p-4 md:p-8 py-12 md:py-16 space-y-12 md:space-y-16">
