@@ -98,6 +98,51 @@ app.use((req, res, next) => {
     // Don't block app startup if Stripe initialization fails
   }
 
+  // Create admin account on startup if it doesn't exist
+  try {
+    const { storage } = await import("./storage");
+    const { scrypt, randomBytes } = await import("crypto");
+    const { promisify } = await import("util");
+    const scryptAsync = promisify(scrypt);
+    
+    const adminEmail = "rob.bruce.mcnair@gmail.com";
+    const adminPassword = "demo123";
+    
+    const existingAdmin = await storage.getUserByEmail(adminEmail);
+    if (!existingAdmin) {
+      console.log('Creating admin account...');
+      const salt = randomBytes(16).toString("hex");
+      const buf = (await scryptAsync(adminPassword, salt, 64)) as Buffer;
+      const hashedPassword = `${buf.toString("hex")}.${salt}`;
+      
+      const adminUser = await storage.createUser({
+        name: "Admin",
+        email: adminEmail,
+        password: hashedPassword,
+      });
+      
+      // Create workspace for admin
+      const workspace = await storage.createWorkspace({
+        name: "Admin Workspace",
+        ownerId: adminUser.id,
+        country: "us",
+      });
+      
+      // Add admin as workspace member
+      await storage.addWorkspaceMember({
+        workspaceId: workspace.id,
+        userId: adminUser.id,
+        role: "owner",
+      });
+      
+      console.log('✓ Admin account created successfully');
+    } else {
+      console.log('✓ Admin account already exists');
+    }
+  } catch (error: any) {
+    console.error('Warning: Could not ensure admin account:', error.message);
+  }
+
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
