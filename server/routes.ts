@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { analyzeGoal } from "./openai";
-import { generateMockData } from "./mockDataGenerator";
+import { generateMockData, generateIntegrationSpecificData } from "./mockDataGenerator";
 import { AGENCY_MOCK_DATA } from "./mockAgencyData";
 import { Resend } from "resend";
 import { db } from "./db";
