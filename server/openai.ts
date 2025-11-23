@@ -473,9 +473,117 @@ Now analyze the business and return the full JSON response with hyper-specific s
         ]
       });
     }
-    
-    // Use specific data-driven actions instead of generic AI ones
-    result.actions = dataActions.length > 0 ? dataActions : result.actions;
+
+    // ACTION 6: GOOGLE ANALYTICS - traffic-to-revenue optimization
+    if (input.mockKPIs?.providerData?.['google-analytics'] && input.connectedProviders?.includes('google-analytics')) {
+      const gaData = input.mockKPIs.providerData['google-analytics'] || {};
+      const traffic = parseInt(gaData?.monthlyVisitors?.replace(/[,]/g, '') || '0') || 5000;
+      const conversionRate = parseFloat(gaData?.conversionRate?.replace('%', '') || '2') / 100;
+      const currentConversions = Math.round(traffic * conversionRate);
+      const targetConversions = Math.round(currentConversions * 1.15);
+      const extraRevenue = (targetConversions - currentConversions) * 100;
+      const pct = (extraRevenue / twentyPercentTarget * 100).toFixed(1);
+      
+      dataActions.push({
+        title: `Improve conversion rate from ${Math.round(conversionRate * 100)}% to ${Math.round(conversionRate * 115)}% on ${traffic.toLocaleString('en-US')} monthly visitors = +${formatCurrency(extraRevenue, input.country)}/month`,
+        description: `Optimize landing pages based on Google Analytics traffic patterns`,
+        impact: "high",
+        effort: "medium",
+        evidence: `Current traffic: ${traffic.toLocaleString('en-US')} visitors/month. Current conversion: ${Math.round(conversionRate * 100)}% = ${currentConversions.toLocaleString('en-US')} conversions. Target: ${Math.round(conversionRate * 115)}% = ${targetConversions.toLocaleString('en-US')} conversions (+${(targetConversions - currentConversions).toLocaleString('en-US')}). Revenue impact: +${formatCurrency(extraRevenue, input.country)}/month = +${pct}% of goal.`,
+        subtasks: [
+          {
+            id: `ga-identify-drop`,
+            title: `Identify top exit page in Google Analytics - FIX IT`,
+            details: `(1) Log into Google Analytics. (2) Go to Behavior > Landing Pages. (3) Find page with highest bounce rate. (4) This page is losing ${Math.round(traffic * 0.15)} visitors/month. (5) Note the page URL and bounce rate %.`
+          },
+          {
+            id: `ga-improve-page`,
+            title: `Rewrite top exit page to improve call-to-action and reduce bounce`,
+            details: `ON THAT PAGE: (1) Change headline to emphasize customer benefit (not product feature). Current: 'New Nike Air Max Sneakers'. Better: 'Run 20% faster with NASA-tested cushioning - ${formatCurrency(119.99, input.country)}'. (2) Add 3-4 customer testimonials/reviews. (3) Change CTA button from 'Learn More' to 'Get Now - Free Shipping'. (4) Add confidence signal: 'Join 50,000+ happy customers'. Deploy these changes today.`
+          },
+          {
+            id: `ga-monitor-conversion`,
+            title: `Monitor conversion lift for 7 days - track in Google Analytics`,
+            details: `DAILY CHECK: Open Google Analytics, view Landing Pages report. Compare bounce rate to baseline before changes. GOAL: Reduce bounce rate by 5% within 7 days. If bounce rate increases instead: Revert changes and try different headline. If conversion improves: Keep it and apply same principles to next top exit page.`
+          }
+        ]
+      });
+    }
+
+    // ACTION 7: META/FACEBOOK ADS - audience expansion
+    if ((input.mockKPIs?.providerData?.['meta-ads'] || input.mockKPIs?.providerData?.['facebook-ads']) && (input.connectedProviders?.includes('meta-ads') || input.connectedProviders?.includes('facebook-ads'))) {
+      const metaData = input.mockKPIs.providerData['meta-ads'] || input.mockKPIs.providerData['facebook-ads'] || {};
+      const currentSpend = parseInt(metaData?.totalSpend?.replace(/[$€£¥,]/g, '') || '0') || 800;
+      const roi = parseFloat(metaData?.roas?.replace('x', '') || '2.5');
+      const newSpend = Math.round(currentSpend * 1.25);
+      const expectedRevenue = Math.round((newSpend - currentSpend) * roi * 100);
+      const pct = (expectedRevenue / twentyPercentTarget * 100).toFixed(1);
+      
+      dataActions.push({
+        title: `Launch lookalike audience campaign on Meta Ads - increase spend ${formatCurrency(currentSpend, input.country)}/week to ${formatCurrency(newSpend, input.country)}/week = +${formatCurrency(expectedRevenue, input.country)}/month`,
+        description: `Scale winning audience segments with ROAS of ${roi}x`,
+        impact: "medium",
+        effort: "medium",
+        evidence: `Current weekly spend: ${formatCurrency(currentSpend, input.country)}. Current ROAS: ${roi}x. Scaling spend to ${formatCurrency(newSpend, input.country)}/week at same ROAS = +${formatCurrency(expectedRevenue, input.country)} revenue/month. Goal impact: +${pct}%.`,
+        subtasks: [
+          {
+            id: `meta-audience-create`,
+            title: `Create 3 Lookalike Audiences in Meta Ads Manager based on your best customers`,
+            details: `(1) Open Meta Ads Manager. (2) Go to Audiences. (3) Click 'Create Audience' > 'Lookalike'. (4) Select source audience: 'People who purchased in last 90 days'. (5) Create 3 variations: 1% lookalike (most similar), 5% lookalike (broader), 10% lookalike (broadest). (6) Save all three audiences.`
+          },
+          {
+            id: `meta-campaign-budget`,
+            title: `Create new campaign targeting lookalike audience with ${formatCurrency(newSpend - currentSpend, input.country)}/week budget`,
+            details: `(1) Click 'Create Campaign'. (2) Objective: 'Conversions'. (3) Name: 'Lookalike Expansion - ${new Date().toLocaleDateString()}'. (4) Budget: ${formatCurrency(newSpend - currentSpend, input.country)}/week. (5) Targeting: Select the 1% lookalike audience. (6) Use same creative/copy as your top-performing ad. (7) Launch.`
+          },
+          {
+            id: `meta-monitor-daily`,
+            title: `Check campaign performance daily for 14 days - watch ROAS closely`,
+            details: `DAILY METRIC: Log into Ads Manager, check Cost Per Purchase and ROAS. TARGET: Maintain ${roi}x ROAS. If ROAS drops below 1.5x: Pause campaign, revert to current spend. If ROAS stays above 2x: Increase budget by another 25% next week. If ROAS is exactly 2x: Keep as-is and monitor.`
+          }
+        ]
+      });
+    }
+
+    // ACTION 8: HUBSPOT - sales pipeline acceleration
+    if (input.mockKPIs?.providerData?.hubspot && input.connectedProviders?.includes('hubspot')) {
+      const hsData = input.mockKPIs.providerData.hubspot?.sales || {};
+      const deals = parseInt(hsData?.totalDeals?.replace(/[,]/g, '') || '0') || 15;
+      const avgDealValue = parseInt(hsData?.avgDealValue?.replace(/[$€£¥,]/g, '') || '0') || 3000;
+      const winRate = parseFloat(hsData?.winRate?.replace('%', '') || '30') / 100;
+      const expectedRevenue = Math.round(deals * avgDealValue * (winRate * 0.2));
+      const pct = (expectedRevenue / twentyPercentTarget * 100).toFixed(1);
+      
+      dataActions.push({
+        title: `Accelerate ${Math.round(deals * 0.2)} deals through HubSpot pipeline - win ${formatCurrency(expectedRevenue, input.country)}/month`,
+        description: `Move deals faster through your sales funnel`,
+        impact: "high",
+        effort: "low",
+        evidence: `Current pipeline: ${deals.toLocaleString('en-US')} deals. Average deal value: ${formatCurrency(avgDealValue, input.country)}. Current win rate: ${Math.round(winRate * 100)}%. Moving 20% of deals faster to close = +${Math.round(deals * 0.2).toLocaleString('en-US')} deals/month = ${formatCurrency(expectedRevenue, input.country)} revenue. Goal impact: +${pct}%.`,
+        subtasks: [
+          {
+            id: `hs-list-stalled`,
+            title: `In HubSpot, create list of deals stalled >14 days in same stage`,
+            details: `(1) Open HubSpot. (2) Go to Deals. (3) Filter: 'Days in current stage' > 14. (4) This shows deals NOT progressing. (5) Count them. (6) Export to CSV. (7) Goal: Find ${Math.round(deals * 0.3)} stalled deals.`
+          },
+          {
+            id: `hs-follow-up`,
+            title: `Call or email every stalled deal with specific next step`,
+            details: `FOR EACH STALLED DEAL: Send email/call: 'Hi [Name], I noticed we haven't moved forward on [deal name] (${formatCurrency(avgDealValue, input.country)}). What's blocking this? Are there other people we need to involve? When can we schedule a quick call to move this forward?' GET COMMITMENT: 'Can we hop on a 15-min call tomorrow at 2pm?'`
+          },
+          {
+            id: `hs-close-quick-wins`,
+            title: `Prioritize closing deals <${formatCurrency(Math.round(avgDealValue / 2), input.country)} that are stalled - offer incentive`,
+            details: `Small deals close faster. For deals under ${formatCurrency(Math.round(avgDealValue / 2), input.country)}: Call prospect TODAY and say 'I want to move this forward. If you can commit by Friday, I'll [add extra value / discount 5% / add free service]. Deal?' Close at least 5 of these small deals this week.`
+          }
+        ]
+      });
+    }
+
+    // Use specific data-driven actions instead of generic AI ones (limit to top 5-7 actions)
+    if (dataActions.length > 0) {
+      result.actions = dataActions.slice(0, 7);
+    }
 
     return result;
   } catch (error) {
