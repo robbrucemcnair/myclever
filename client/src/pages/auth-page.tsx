@@ -1,231 +1,203 @@
-import { useState, useEffect } from "react";
-import { useAuth } from "@/hooks/use-auth";
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Globe } from "lucide-react";
-import { COUNTRIES } from "@/lib/locales";
+import { Loader2, Zap, Check } from "lucide-react";
 import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
-export default function AuthPage() {
-  // Default to login mode unless explicitly told to signup
-  const isSignupMode = window.location.search.includes("signup=true");
-  const [isLogin, setIsLogin] = useState(!isSignupMode);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [country, setCountry] = useState("");
-  
-  const { user, loginMutation, registerMutation } = useAuth();
+export default function TrialOffer() {
   const [, setLocation] = useLocation();
+  const [cardNumber, setCardNumber] = useState("");
+  const [expiryDate, setExpiryDate] = useState("");
+  const [cvc, setCvc] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showSkip, setShowSkip] = useState(false);
 
-  // Get demo mode from URL
-  const isDemoMode = window.location.search.includes("demo=true");
-
-  useEffect(() => {
-    if (user) {
-      setLocation("/app");
+  const handleStartTrial = async () => {
+    if (!cardNumber || !expiryDate || !cvc) {
+      alert("Please fill in all card details");
+      return;
     }
-  }, [user, setLocation]);
 
-  useEffect(() => {
-    if (isDemoMode) {
-      setEmail("demo@myclever.ai");
-      setPassword("demo123");
-      setIsLogin(true);
-    } else if (isSignupMode) {
-      setIsLogin(false);
-    }
-  }, [isDemoMode, isSignupMode]);
+    setLoading(true);
+    try {
+      const response = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          priceId: "price_pro_14day_trial",
+          plan: "pro",
+        }),
+      });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (isLogin) {
-      loginMutation.mutate({ email, password });
-    } else {
-      if (password !== confirmPassword) {
-        alert("Passwords don't match");
-        return;
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        alert("Failed to start trial. Please try again.");
       }
-      if (!country) {
-        alert("Please select your country");
-        return;
-      }
-      registerMutation.mutate({ name, email, password, country });
+    } catch (error) {
+      console.error("Trial error:", error);
+      alert("An error occurred. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const isLoading = loginMutation.isPending || registerMutation.isPending;
+  const handleSkip = () => {
+    setLocation("/app/business-type");
+  };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
-      {/* Left side - Form */}
-      <div className="flex items-center justify-center p-8">
-        <Card className="w-full max-w-md border-0 shadow-none">
-          <CardHeader className="text-center">
-            <div className="flex items-center justify-center mb-4">
-              <img src={logoImage} alt="myclever" className="h-12" />
-            </div>
-            <CardTitle className="text-2xl">
-              {isLogin ? "Welcome back" : "Create your account"}
-            </CardTitle>
-            <CardDescription>
-              {isLogin 
-                ? "Sign in to access your AI-powered insights"
-                : "Work smarter, not harder now"
-              }
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {!isLogin && (
-                <>
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
-                    <Input
-                      id="name"
-                      data-testid="input-name"
-                      type="text"
-                      placeholder="John Doe"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                    />
+    <div className="min-h-screen bg-gradient-to-br from-background to-card/50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-2xl">
+        <div className="grid md:grid-cols-2">
+          {/* Left - Offer */}
+          <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-8 md:p-12 flex flex-col justify-between rounded-l-lg">
+            <div>
+              <img src={logoImage} alt="myclever" className="h-8 mb-8" />
+              <h1 className="text-3xl md:text-4xl font-bold mb-4">
+                Unlock Pro Features
+              </h1>
+              <p className="text-lg text-muted-foreground mb-8">
+                Get 14 days free. Access all Pro features—no credit card charged until day 15.
+              </p>
+
+              <div className="space-y-3">
+                {[
+                  "Connect to Xero, Shopify, HubSpot",
+                  "AI-powered business insights",
+                  "Advanced goal tracking",
+                  "Priority email support",
+                  "100% private data",
+                ].map((feature, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <Check className="h-5 w-5 text-green-600 flex-shrink-0" />
+                    <span className="text-sm">{feature}</span>
                   </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="country" className="flex items-center gap-2">
-                      <Globe className="h-4 w-4" />
-                      Where are you based?
-                    </Label>
-                    <Select value={country} onValueChange={setCountry}>
-                      <SelectTrigger id="country" data-testid="select-country">
-                        <SelectValue placeholder="Select your country..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {COUNTRIES.map((c) => (
-                          <SelectItem key={c.value} value={c.value}>
-                            {c.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </>
-              )}
-              
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  data-testid="input-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
+                ))}
               </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  data-testid="input-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-
-              {!isLogin && (
-                <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">Confirm Password</Label>
-                  <Input
-                    id="confirmPassword"
-                    data-testid="input-confirm-password"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                  />
-                </div>
-              )}
-
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={isLoading}
-                data-testid="button-submit"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Please wait
-                  </>
-                ) : (
-                  isLogin ? "Sign in" : "Create account"
-                )}
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center text-sm">
-              <button
-                type="button"
-                onClick={() => setIsLogin(!isLogin)}
-                className="text-primary hover:underline"
-                data-testid="button-toggle-mode"
-              >
-                {isLogin 
-                  ? "Don't have an account? Sign up" 
-                  : "Already have an account? Sign in"
-                }
-              </button>
             </div>
 
-            {isDemoMode && (
-              <div className="mt-4 p-3 rounded-lg bg-primary/10 text-sm text-center">
-                <p className="font-medium text-primary">Demo Mode</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Pre-filled with demo credentials
+            <div className="mt-8 pt-8 border-t space-y-2 text-sm text-muted-foreground">
+              <p>
+                <strong className="text-foreground">After 14 days:</strong> £29/month
+              </p>
+              <p>
+                <strong className="text-foreground">Cancel anytime:</strong> No questions asked
+              </p>
+            </div>
+          </div>
+
+          {/* Right - Payment Form */}
+          <div className="p-8 md:p-12 flex flex-col justify-between">
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-bold mb-2">Start Your Free Trial</h2>
+                <p className="text-sm text-muted-foreground">
+                  14 days full access. Cancel anytime.
                 </p>
               </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
 
-      {/* Right side - Hero */}
-      <div className="hidden lg:flex items-center justify-center bg-primary p-12">
-        <div className="max-w-md text-center text-primary-foreground space-y-6">
-          <h2 className="text-4xl font-bold">
-            AI that works for small businesses
-          </h2>
-          <p className="text-lg opacity-90">
-            Turn your goals and data into clear priorities in under a minute.
-          </p>
-          <div className="grid grid-cols-3 gap-4 pt-6">
-            <div className="space-y-2">
-              <div className="text-3xl font-bold">3-5</div>
-              <div className="text-sm opacity-75">Prioritized actions</div>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="card" className="text-sm font-medium">
+                    Card Number
+                  </Label>
+                  <Input
+                    id="card"
+                    placeholder="4242 4242 4242 4242"
+                    value={cardNumber}
+                    onChange={(e) =>
+                      setCardNumber(e.target.value.replace(/\s/g, ""))
+                    }
+                    maxLength="16"
+                    data-testid="input-card-number"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="expiry" className="text-sm font-medium">
+                      Expires
+                    </Label>
+                    <Input
+                      id="expiry"
+                      placeholder="MM/YY"
+                      value={expiryDate}
+                      onChange={(e) => setExpiryDate(e.target.value)}
+                      data-testid="input-expiry"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="cvc" className="text-sm font-medium">
+                      CVC
+                    </Label>
+                    <Input
+                      id="cvc"
+                      placeholder="123"
+                      value={cvc}
+                      onChange={(e) => setCvc(e.target.value)}
+                      maxLength="4"
+                      data-testid="input-cvc"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <Button
+                onClick={handleStartTrial}
+                disabled={loading}
+                className="w-full gap-2 h-11"
+                size="lg"
+                data-testid="button-start-trial"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Starting trial...
+                  </>
+                ) : (
+                  <>
+                    <Zap className="h-4 w-4" />
+                    Start 14-Day Free Trial
+                  </>
+                )}
+              </Button>
+
+              <button
+                onClick={() => setShowSkip(!showSkip)}
+                className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors"
+                data-testid="button-show-skip"
+              >
+                Prefer free version?
+              </button>
+
+              {showSkip && (
+                <Button
+                  onClick={handleSkip}
+                  variant="outline"
+                  className="w-full"
+                  data-testid="button-skip-trial"
+                >
+                  Continue with Free Plan
+                </Button>
+              )}
             </div>
-            <div className="space-y-2">
-              <div className="text-3xl font-bold">&lt;1m</div>
-              <div className="text-sm opacity-75">Analysis time</div>
-            </div>
-            <div className="space-y-2">
-              <div className="text-3xl font-bold">5+</div>
-              <div className="text-sm opacity-75">Integrations</div>
+
+            <div className="mt-8 pt-6 border-t text-xs text-muted-foreground space-y-2">
+              <p>
+                💳 Test card: 4242 4242 4242 4242, any future date, any CVC
+              </p>
+              <p>
+                🔒 Your payment is secure. Encrypted with Stripe.
+              </p>
             </div>
           </div>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
