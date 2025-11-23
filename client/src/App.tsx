@@ -61,7 +61,7 @@ function Router() {
         <ProtectedRoute path="/app/business-type" component={BusinessType} />
         <ProtectedRoute path="/app/metrics" component={Metrics} />
         <ProtectedRoute path="/app/settings" component={Settings} />
-        <ProtectedRoute path="/admin" component={AdminDashboard} />
+        <Route path="/admin" component={AdminDashboard} />
         <Route component={NotFound} />
       </Switch>
     </>

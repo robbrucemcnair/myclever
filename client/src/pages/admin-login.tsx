@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Lock, ArrowRight } from "lucide-react";
+import { queryClient } from "@/lib/queryClient";
 import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 export default function AdminLogin() {
@@ -52,7 +53,10 @@ export default function AdminLogin() {
       });
       
       if (response.ok) {
-        setLocation("/admin");
+        // Invalidate user cache to refresh session
+        await queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+        // Small delay to ensure cache is invalidated before navigation
+        setTimeout(() => setLocation("/admin"), 100);
       } else {
         setError("Login failed. Please try again.");
       }
