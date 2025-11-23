@@ -1,3 +1,5 @@
+import { getLocale, formatCurrency } from "./locales";
+
 /**
  * Smart Mock Data Generator
  * Creates realistic mock data based on:
@@ -5,6 +7,7 @@
  * - Business type
  * - Business stage
  * - Monthly revenue
+ * - Country (for correct currency)
  */
 
 export interface BusinessProfile {
@@ -12,6 +15,7 @@ export interface BusinessProfile {
   businessStage: string;
   monthlyRevenue: string;
   teamSize?: string;
+  country?: string;
 }
 
 // Realistic ecommerce product catalogs by niche
@@ -127,6 +131,7 @@ function getProductCatalog(businessType: string): Array<{name: string; avgPrice:
 function generateEcommerceMockData(profile: BusinessProfile): any {
   const monthlyRevenue = parseRevenue(profile.monthlyRevenue);
   const stageMultiplier = STAGE_MULTIPLIERS[profile.businessStage] || 1.0;
+  const locale = getLocale(profile.country);
   
   // E-commerce KPIs
   const avgOrderValue = Math.floor((monthlyRevenue / (monthlyRevenue / 100)) * 0.8); // AOV = revenue / transaction count
@@ -141,14 +146,14 @@ function generateEcommerceMockData(profile: BusinessProfile): any {
   const topProducts = catalog.slice(0, 3).map((p, idx) => ({
     name: p.name,
     rank: idx + 1,
-    monthlyRevenue: Math.floor(monthlyRevenue * (0.4 - idx * 0.1)),
+    monthlyRevenue: formatCurrency(monthlyRevenue * (0.4 - idx * 0.1), profile.country),
   }));
   
   return {
-    revenue: `$${(monthlyRevenue / 1000).toFixed(1)}k`,
+    revenue: formatCurrency(monthlyRevenue, profile.country),
     margin: `${(25 + stageMultiplier * 5).toFixed(0)}%`,
     customerCount: Math.floor(customerCount),
-    avgOrderValue: `$${avgOrderValue.toFixed(0)}`,
+    avgOrderValue: formatCurrency(avgOrderValue, profile.country),
     conversionRate: `${conversionRate.toFixed(1)}%`,
     cartAbandonmentRate: `${cartAbandonmentRate.toFixed(0)}%`,
     repeatCustomerRate: `${repeatCustomerRate.toFixed(0)}%`,
