@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { analyzeGoal } from "./openai";
+import { generateMockData } from "./mockDataGenerator";
 import { AGENCY_MOCK_DATA } from "./mockAgencyData";
 import { Resend } from "resend";
 import { db } from "./db";
@@ -230,16 +231,16 @@ export function registerRoutes(app: Express): Server {
       const activeCustomers = dbCustomers.filter(c => c.status === "active").length;
       const churnedCustomers = dbCustomers.filter(c => c.status === "churned").length;
 
-      const mockKPIs = {
-        revenue: `$${totalRevenue.toFixed(0)}`,
-        margin: `${actualMargin}%`,
-        overdueInvoices: overdueInvoices,
-        pipelineValue: `$${(totalOutstandingAmount + 45000).toFixed(0)}`,
-        customerCount: activeCustomers,
-        businessType: req.workspace.businessType,
-        teamSize: req.workspace.teamSize,
-        businessStage: req.workspace.businessStage,
-      };
+      // Generate realistic mock data based on business profile and connected integrations
+      const mockKPIs = generateMockData(
+        {
+          businessType: req.workspace.businessType || "general",
+          businessStage: req.workspace.businessStage || "growth",
+          monthlyRevenue: req.workspace.monthlyRevenue || "10-50k",
+          teamSize: req.workspace.teamSize,
+        },
+        connectedProviders
+      );
 
       // Call OpenAI for analysis with business context and detailed data
       const analysis = await analyzeGoal({
