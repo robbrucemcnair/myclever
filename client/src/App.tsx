@@ -1,4 +1,5 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
+import { useEffect } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -26,29 +27,42 @@ import Metrics from "@/pages/metrics";
 import Settings from "@/pages/settings";
 import AdminDashboard from "@/pages/admin";
 
+function ScrollToTop() {
+  const [location] = useLocation();
+  
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location]);
+  
+  return null;
+}
+
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Landing} />
-      <Route path="/admin-login" component={AdminLogin} />
-      <Route path="/pricing" component={Pricing} />
-      <Route path="/faq" component={FAQ} />
-      <Route path="/contact" component={Contact} />
-      <Route path="/features" component={Features} />
-      <Route path="/blog" component={Blog} />
-      <Route path="/about-us" component={AboutUs} />
-      <Route path="/partners" component={Partners} />
-      <Route path="/auth" component={AuthPage} />
-      <ProtectedRoute path="/app" component={Dashboard} />
-      <ProtectedRoute path="/app/goals" component={Goals} />
-      <ProtectedRoute path="/app/connections" component={Connections} />
-      <ProtectedRoute path="/app/insights" component={Insights} />
-      <ProtectedRoute path="/app/business-type" component={BusinessType} />
-      <ProtectedRoute path="/app/metrics" component={Metrics} />
-      <ProtectedRoute path="/app/settings" component={Settings} />
-      <ProtectedRoute path="/admin" component={AdminDashboard} />
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      <ScrollToTop />
+      <Switch>
+        <Route path="/" component={Landing} />
+        <Route path="/admin-login" component={AdminLogin} />
+        <Route path="/pricing" component={Pricing} />
+        <Route path="/faq" component={FAQ} />
+        <Route path="/contact" component={Contact} />
+        <Route path="/features" component={Features} />
+        <Route path="/blog" component={Blog} />
+        <Route path="/about-us" component={AboutUs} />
+        <Route path="/partners" component={Partners} />
+        <Route path="/auth" component={AuthPage} />
+        <ProtectedRoute path="/app" component={Dashboard} />
+        <ProtectedRoute path="/app/goals" component={Goals} />
+        <ProtectedRoute path="/app/connections" component={Connections} />
+        <ProtectedRoute path="/app/insights" component={Insights} />
+        <ProtectedRoute path="/app/business-type" component={BusinessType} />
+        <ProtectedRoute path="/app/metrics" component={Metrics} />
+        <ProtectedRoute path="/app/settings" component={Settings} />
+        <ProtectedRoute path="/admin" component={AdminDashboard} />
+        <Route component={NotFound} />
+      </Switch>
+    </>
   );
 }
 
