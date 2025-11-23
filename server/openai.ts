@@ -21,6 +21,7 @@ export interface AnalysisInput {
   goalDescription: string;
   goalTarget: string;
   connectedProviders: string[];
+  country?: string;
   mockKPIs: {
     revenue: string;
     margin: string;
@@ -39,6 +40,7 @@ export interface AnalysisInput {
     primaryGoal?: string;
     teamSize?: string;
     monthlyRevenue?: string;
+    country?: string;
   };
   detailedData?: {
     services?: Array<{name: string; price: number; costPerUnit: number; monthlyRevenue: number; unitsSold: number}>;

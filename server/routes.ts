@@ -238,6 +238,7 @@ export function registerRoutes(app: Express): Server {
           businessStage: req.workspace.businessStage || "growth",
           monthlyRevenue: req.workspace.monthlyRevenue || "10-50k",
           teamSize: req.workspace.teamSize,
+          country: req.workspace.country,
         },
         connectedProviders
       );
@@ -250,6 +251,7 @@ export function registerRoutes(app: Express): Server {
           businessStage: req.workspace.businessStage || "growth",
           monthlyRevenue: req.workspace.monthlyRevenue || "10-50k",
           teamSize: req.workspace.teamSize,
+          country: req.workspace.country,
         });
         providerData[provider] = data;
       });
@@ -259,6 +261,7 @@ export function registerRoutes(app: Express): Server {
         goalDescription: goal.title + (goal.description ? ` - ${goal.description}` : ""),
         goalTarget: `${goal.targetValue} ${goal.targetMetric}`,
         connectedProviders,
+        country: req.workspace.country,
         mockKPIs: {
           ...mockKPIs,
           overdueInvoices,
@@ -272,6 +275,7 @@ export function registerRoutes(app: Express): Server {
           primaryGoal: req.workspace.primaryGoal,
           teamSize: req.workspace.teamSize,
           monthlyRevenue: req.workspace.monthlyRevenue,
+          country: req.workspace.country,
         },
         detailedData: {
           services: dbServices.map(s => ({
