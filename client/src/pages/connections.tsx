@@ -1,6 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AppNav } from "@/components/app-nav";
 import OnboardingProgress from "@/components/onboarding-progress";
 import { Button } from "@/components/ui/button";
@@ -115,6 +115,10 @@ export default function Connections() {
   const { toast } = useToast();
   const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
   const [disconnectingId, setDisconnectingId] = useState<number | null>(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const { data: workspace } = useQuery<any>({
     queryKey: ["/api/workspace"],
