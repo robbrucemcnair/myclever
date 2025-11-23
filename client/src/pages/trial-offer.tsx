@@ -14,6 +14,11 @@ export default function TrialOffer() {
   const [cardNumber, setCardNumber] = useState("");
   const [expiryDate, setExpiryDate] = useState("");
   const [cvc, setCvc] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [country, setCountry] = useState("");
   const [loading, setLoading] = useState(false);
   const [showSkip, setShowSkip] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
@@ -23,6 +28,15 @@ export default function TrialOffer() {
       toast({
         title: "Missing card details",
         description: "Please fill in all card fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!fullName || !address || !city || !postalCode || !country) {
+      toast({
+        title: "Missing billing information",
+        description: "Please fill in your complete billing address",
         variant: "destructive",
       });
       return;
@@ -140,20 +154,94 @@ export default function TrialOffer() {
 
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="card" className="text-sm font-medium">
-                    Card Number
+                  <Label htmlFor="fullName" className="text-sm font-medium">
+                    Full Name
                   </Label>
                   <Input
-                    id="card"
-                    placeholder="4242 4242 4242 4242"
-                    value={cardNumber}
-                    onChange={(e) =>
-                      setCardNumber(e.target.value.replace(/\s/g, ""))
-                    }
-                    maxLength="16"
-                    data-testid="input-card-number"
+                    id="fullName"
+                    placeholder="John Doe"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    data-testid="input-full-name"
                     disabled={paymentSuccess}
                   />
+                </div>
+
+                <div>
+                  <Label htmlFor="address" className="text-sm font-medium">
+                    Street Address
+                  </Label>
+                  <Input
+                    id="address"
+                    placeholder="123 Main Street"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    data-testid="input-address"
+                    disabled={paymentSuccess}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="city" className="text-sm font-medium">
+                      City
+                    </Label>
+                    <Input
+                      id="city"
+                      placeholder="London"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      data-testid="input-city"
+                      disabled={paymentSuccess}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="postal" className="text-sm font-medium">
+                      Postal Code
+                    </Label>
+                    <Input
+                      id="postal"
+                      placeholder="SW1A 1AA"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                      data-testid="input-postal"
+                      disabled={paymentSuccess}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="country" className="text-sm font-medium">
+                    Country
+                  </Label>
+                  <Input
+                    id="country"
+                    placeholder="United Kingdom"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    data-testid="input-country"
+                    disabled={paymentSuccess}
+                  />
+                </div>
+
+                <div className="border-t pt-4">
+                  <Label className="text-sm font-medium block mb-3">Payment Details</Label>
+                  <div>
+                    <Label htmlFor="card" className="text-sm font-medium">
+                      Card Number
+                    </Label>
+                    <Input
+                      id="card"
+                      placeholder="4242 4242 4242 4242"
+                      value={cardNumber}
+                      onChange={(e) =>
+                        setCardNumber(e.target.value.replace(/\s/g, ""))
+                      }
+                      maxLength="16"
+                      data-testid="input-card-number"
+                      disabled={paymentSuccess}
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -234,10 +322,16 @@ export default function TrialOffer() {
 
             <div className="mt-8 pt-6 border-t text-xs text-muted-foreground space-y-2">
               <p>
-                <strong className="text-foreground">Test card:</strong> 4242 4242 4242 4242, any future date, any CVC
+                <strong className="text-foreground">Test details:</strong>
               </p>
-              <p>
-                Your payment information is secure and encrypted with Stripe. We will not charge you until your trial ends.
+              <ul className="space-y-1 ml-3">
+                <li>Card: 4242 4242 4242 4242</li>
+                <li>Expiry: Any future date (e.g., 12/26)</li>
+                <li>CVC: Any 3 digits (e.g., 123)</li>
+                <li>Name & Address: Any values</li>
+              </ul>
+              <p className="pt-2">
+                Your information is secure and encrypted with Stripe. We will not charge you until your trial ends.
               </p>
             </div>
           </div>
