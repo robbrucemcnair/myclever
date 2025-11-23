@@ -141,13 +141,26 @@ function generateEcommerceMockData(profile: BusinessProfile): any {
   const cartAbandonmentRate = 75 - (stageMultiplier * 5); // Lower for established businesses
   const repeatCustomerRate = 30 + (stageMultiplier * 10);
   
-  // Get realistic products
+  // Get realistic products with PERFORMANCE data
   const catalog = getProductCatalog(profile.businessType);
-  const topProducts = catalog.slice(0, 3).map((p, idx) => ({
-    name: p.name,
-    rank: idx + 1,
-    monthlyRevenue: formatCurrency(monthlyRevenue * (0.4 - idx * 0.1), profile.country),
-  }));
+  const topProducts = catalog.slice(0, 5).map((p, idx) => {
+    const isTopSeller = idx < 2;
+    const revenue = monthlyRevenue * (0.4 - idx * 0.08);
+    const conversionRate = isTopSeller ? (2.5 + Math.random() * 1.5) : (0.8 + Math.random() * 0.5);
+    const unitsSold = Math.round(revenue / p.avgPrice);
+    const needsWork = idx >= 3; // Last 2 products underperforming
+    
+    return {
+      name: p.name,
+      rank: idx + 1,
+      monthlyRevenue: formatCurrency(revenue, profile.country),
+      unitsSold,
+      conversionRate: `${conversionRate.toFixed(1)}%`,
+      status: isTopSeller ? 'top_seller' : needsWork ? 'underperforming' : 'stable',
+      price: formatCurrency(p.avgPrice, profile.country),
+      monthlyUnitsString: unitsSold.toLocaleString('en-US'),
+    };
+  });
   
   return {
     revenue: formatCurrency(monthlyRevenue, profile.country),

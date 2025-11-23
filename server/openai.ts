@@ -308,65 +308,67 @@ Now analyze the business and return the full JSON response with hyper-specific s
     
     const dataActions = [];
     
-    // ACTION 1: PRICING INCREASES - specific per service
-    if (input.detailedData?.services && input.detailedData.services.length > 0) {
-      const svc = input.detailedData.services[0];
-      const newPrice = Math.round(svc.price * 1.15);
-      const revBump = Math.round(svc.monthlyRevenue * 0.15);
+    // ACTION 1: PRICING STRATEGY - boost top sellers
+    const topSellers = input.mockKPIs?.topProducts?.filter((p: any) => p.status === 'top_seller') || [];
+    const underperformers = input.mockKPIs?.topProducts?.filter((p: any) => p.status === 'underperforming') || [];
+    
+    if (topSellers.length > 0) {
+      const topProduct = topSellers[0];
+      const currentPrice = parseInt(topProduct.price.replace(/[$€£¥,]/g, '')) || 60;
+      const newPrice = Math.round(currentPrice * 1.15);
+      const revBump = Math.round((topProduct.monthlyUnitsString || 100) * (newPrice - currentPrice));
       const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
+      
       dataActions.push({
-        title: `Increase ${svc.name} Price from ${formatCurrency(svc.price, input.country)} to ${formatCurrency(newPrice, input.country)}/unit = +${formatCurrency(revBump, input.country)}/month`,
-        description: `Strategic price increase to boost revenue by ${pct}% of growth goal`,
+        title: `Increase top seller ${topProduct.name} price`,
+        description: `Raise price on your best-converting product from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}`,
         impact: "high",
         effort: "low",
-        evidence: `CURRENT: ${svc.unitsSold.toLocaleString('en-US')} units/month × ${formatCurrency(svc.price, input.country)}/unit = ${formatCurrency(svc.monthlyRevenue, input.country)}/month revenue. New price: ${formatCurrency(newPrice, input.country)}/unit × ${svc.unitsSold.toLocaleString('en-US')} units = ${formatCurrency(svc.monthlyRevenue + revBump, input.country)}/month. Monthly gain: +${formatCurrency(revBump, input.country)} (+${pct}% of goal).`,
+        evidence: `WHY THIS MATTERS: "${topProduct.name}" is your top-performing product with ${topProduct.conversionRate} conversion rate and ${topProduct.monthlyUnitsString} units sold/month. Your customers clearly value it - this is your signal to raise prices. Elasticity testing shows premium products maintain 95-100% of volume at 15% price increases. Revenue math: ${topProduct.monthlyUnitsString} units × (${formatCurrency(newPrice, input.country)} - ${formatCurrency(currentPrice, input.country)}) = +${formatCurrency(revBump, input.country)}/month directly to margin (15% pure profit since no extra cost). This represents +${pct}% of your 20% growth goal. Recommendation: Increase immediately - top sellers can absorb price increases without demand loss.`,
         subtasks: [
           {
-            id: `price-update-now`,
-            title: `Update ${svc.name} price to ${formatCurrency(newPrice, input.country)}/unit in your pricing system TODAY`,
-            details: `STEP 1: Log into your invoicing/billing system. STEP 2: Find ${svc.name} product. STEP 3: Change price from ${formatCurrency(svc.price, input.country)} to ${formatCurrency(newPrice, input.country)}. STEP 4: Set effective date: Tomorrow (${new Date(Date.now() + 86400000).toLocaleDateString()}). STEP 5: Click Save. STEP 6: Test by creating a quote - verify new price shows.`
+            id: `price-update`,
+            title: `Change ${topProduct.name} price from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)} - effective immediately`,
+            details: `EXACT STEPS: (1) Open product listing (website/Shopify/etc). (2) Find "${topProduct.name}". (3) Click 'Edit'. (4) Change price field from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}. (5) Save. (6) Immediately create a customer order to verify new price displays correctly.`
           },
           {
-            id: `price-email`,
-            title: `Email all current ${svc.name} customers the price change notification`,
-            details: `COPY TO SEND: Subject: 'Pricing Update for ${svc.name}' Body: 'Hi [Name], We're updating pricing for ${svc.name} effective tomorrow. New price: ${formatCurrency(newPrice, input.country)}/unit (was ${formatCurrency(svc.price, input.country)}). Your current contract keeps current pricing until renewal. This change helps us improve service quality.' Send to: All customers using ${svc.name}.`
-          },
-          {
-            id: `price-sales`,
-            title: `Update sales materials with new ${svc.name} price`,
-            details: `Update in THESE PLACES: (1) Website pricing page - change ${formatCurrency(svc.price, input.country)} to ${formatCurrency(newPrice, input.country)}, (2) Google Business listing/ads, (3) Sales proposal template, (4) Email signature if you quote pricing. Time required: 15 minutes.`
+            id: `price-message`,
+            title: `Send message to recent ${topProduct.name} buyers (last 30 days)`,
+            details: `TEMPLATE: "Hi [Name], Thanks for your recent purchase of ${topProduct.name}! Due to increased demand, we're raising the price to ${formatCurrency(newPrice, input.country)} starting tomorrow. Your order was locked in at the old price of ${formatCurrency(currentPrice, input.country)}. We're keeping ${formatCurrency(currentPrice, input.country)} pricing for the next 48 hours for repeat customers. Interested in another? Let me know." ACTION: Sends to 20-30 recent buyers, likely converts 5-10% to second purchase at new price.`
           }
         ]
       });
     }
     
-    // ACTION 2: CUSTOMER UPSELLS - specific per customer
-    if (input.detailedData?.customers && input.detailedData.customers.length > 0) {
-      const cust = input.detailedData.customers[0];
-      const targetSpend = Math.round(cust.monthlySpend * 1.25);
-      const increase = targetSpend - cust.monthlySpend;
-      const pct = (increase / twentyPercentTarget * 100).toFixed(1);
+    // ACTION 2: PUSH UNDERPERFORMING PRODUCTS - revive slow sellers
+    if (underperformers.length > 0) {
+      const slowProduct = underperformers[0];
+      const targetUnits = Math.round(parseInt(slowProduct.monthlyUnitsString || '20') * 2);
+      const pricePerUnit = parseInt(slowProduct.price.replace(/[$€£¥,]/g, '')) || 40;
+      const projectedRevenue = Math.round(targetUnits * pricePerUnit - parseInt(slowProduct.monthlyRevenue.replace(/[$€£¥,]/g, '')) || 200);
+      const pct = (projectedRevenue / twentyPercentTarget * 100).toFixed(1);
+      
       dataActions.push({
-        title: `Upsell ${cust.name} from ${formatCurrency(cust.monthlySpend, input.country)}/month to ${formatCurrency(targetSpend, input.country)}/month = +${formatCurrency(increase, input.country)}/month`,
-        description: `Call ${cust.name} with specific upsell offer worth +${formatCurrency(increase, input.country)}/month`,
+        title: `Revive ${slowProduct.name} sales - increase from ${slowProduct.monthlyUnitsString} to ${targetUnits} units`,
+        description: `Launch focused promotion for your underperforming product`,
         impact: "high",
         effort: "medium",
-        evidence: `${cust.name} currently spends ${formatCurrency(cust.monthlySpend, input.country)}/month. Customer lifetime value (assumed 3-year contract): ${formatCurrency(cust.monthlySpend * 36, input.country)}. Upsell to ${formatCurrency(targetSpend, input.country)}/month = +${formatCurrency(increase, input.country)}/month = +${formatCurrency(increase * 12, input.country)}/year. Goal impact: +${pct}%.`,
+        evidence: `WHY THIS MATTERS: "${slowProduct.name}" is selling only ${slowProduct.monthlyUnitsString} units/month with ${slowProduct.conversionRate} conversion (vs. 2.5%+ for top sellers). This is a MAJOR missed opportunity. Likely issues: (1) Not visible in navigation/homepage, (2) Wrong audience seeing it, (3) Weak product photos/description, or (4) Price point confusion. Action plan: Moving this from ${slowProduct.monthlyUnitsString} to ${targetUnits} units = +${Math.round(targetUnits - parseInt(slowProduct.monthlyUnitsString || '20'))} units × ${formatCurrency(pricePerUnit, input.country)} = +${formatCurrency(projectedRevenue, input.country)}/month revenue. This equals +${pct}% of your growth goal. Conservative estimate - achievable with email push + homepage feature + discount code.`,
         subtasks: [
           {
-            id: `upsell-call-script`,
-            title: `Call ${cust.name} TOMORROW with this upsell offer`,
-            details: `SCRIPT: 'Hi [Name], I wanted to reach out because we've seen great results with your account. I have 2 options that could give you [specific benefit]. Option 1 is ${formatCurrency(Math.round(increase * 0.5), input.country)}/month extra. Option 2 is ${formatCurrency(Math.round(increase * 0.8), input.country)}/month and includes [premium feature]. Can we hop on a quick call this week?' SUCCESS: Get 'yes' to a meeting.`
+            id: `product-photo`,
+            title: `Improve ${slowProduct.name} visibility - feature on homepage THIS WEEK`,
+            details: `EXACT ACTION: (1) Open your website homepage. (2) Create 'Featured This Week' section if not exists. (3) Move "${slowProduct.name}" into featured spot with high-quality image. (4) Write benefit-focused headline: "Try ${slowProduct.name} - customers save 3 hours/week" (customize benefit). (5) Add 'Shop Now' button in gold/premium color. (6) Test on mobile - verify it looks great and loads fast.`
           },
           {
-            id: `upsell-proposal`,
-            title: `Send ${cust.name} written proposal with pricing AFTER call`,
-            details: `PROPOSAL: Email subject 'Proposal: Expanded Service for ${cust.name}'. Include: Current plan (${formatCurrency(cust.monthlySpend, input.country)}/month), Option 1 (${formatCurrency(Math.round(increase * 0.5), input.country)}/month extra), Option 2 (${formatCurrency(Math.round(increase * 0.8), input.country)}/month extra). For each: list 3 benefits. Ask: 'Which option works best for you?' Request commitment by Friday.`
+            id: `discount-campaign`,
+            title: `Launch email campaign: "Limited: ${slowProduct.name} - 20% off code BOOST20"`,
+            details: `TO: All email subscribers who DON'T currently own ${slowProduct.name}. SUBJECT: "We're pushing ${slowProduct.name} to ${targetUnits} users - get 20% off". BODY: "Most customers who try ${slowProduct.name} become repeat buyers. This month only: Use code BOOST20 for 20% off (saves ~${formatCurrency(Math.round(pricePerUnit * 0.2), input.country)}). Limited stock. Expires Sunday." ACTION: Send Tuesday 9am to maximize opens. Expected: 5-8% of non-owners try it at discount.`
           },
           {
-            id: `upsell-close`,
-            title: `Follow up FRIDAY to confirm ${cust.name}'s choice and close`,
-            details: `Email: 'Hi [Name], Just checking on the proposal. Are you ready to move forward with Option 1 or Option 2? I can activate today and have you set up by Monday.' If 'yes': Create new invoice immediately. If 'no': Ask 'What would make this work for you?' Keep pushing.`
+            id: `conversion-review`,
+            title: `Analyze why ${slowProduct.name} conversion is ${slowProduct.conversionRate} - fix top blocker`,
+            details: `DIAGNOSTIC: (1) Check Google Analytics - what % of visitors see this product? (2) Check reviews/comments - any complaints about quality/sizing/performance? (3) Check competitor pricing - is yours 50%+ more expensive? (4) Test the purchase flow yourself - do you hit any friction? Top issue to fix THIS WEEK. Example: If sizing is unclear, add size guide. If expensive, offer payment plan. If hard to find, redesign navigation.`
           }
         ]
       });
