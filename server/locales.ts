@@ -151,10 +151,11 @@ export function getLocale(country?: string): LocaleConfig {
 
 export function formatCurrency(amount: number, country?: string): string {
   const locale = getLocale(country);
+  const formatted = Math.round(amount).toLocaleString('en-US');
   if (locale.currencySymbol === "€" || locale.currencySymbol === "¥") {
-    return `${locale.currencySymbol}${amount.toFixed(0)}`;
+    return `${locale.currencySymbol}${formatted}`;
   }
-  return `${locale.currencySymbol}${amount.toFixed(2)}`;
+  return `${locale.currencySymbol}${formatted}`;
 }
 
 export function getLanguageInstruction(country?: string): string {

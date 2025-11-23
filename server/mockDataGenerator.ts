@@ -152,12 +152,12 @@ function generateEcommerceMockData(profile: BusinessProfile): any {
   return {
     revenue: formatCurrency(monthlyRevenue, profile.country),
     margin: `${(25 + stageMultiplier * 5).toFixed(0)}%`,
-    customerCount: Math.floor(customerCount),
+    customerCount: Math.floor(customerCount).toLocaleString('en-US'),
     avgOrderValue: formatCurrency(avgOrderValue, profile.country),
     conversionRate: `${conversionRate.toFixed(1)}%`,
     cartAbandonmentRate: `${cartAbandonmentRate.toFixed(0)}%`,
     repeatCustomerRate: `${repeatCustomerRate.toFixed(0)}%`,
-    monthlyTraffic: Math.floor(avgMonthlyTransactions * 5),
+    monthlyTraffic: Math.floor(avgMonthlyTransactions * 5).toLocaleString('en-US'),
     topProducts,
   };
 }
@@ -177,10 +177,10 @@ function generateSaasMockData(profile: BusinessProfile): any {
     revenue: `$${(monthlyRevenue / 1000).toFixed(1)}k`,
     margin: `${(60 + stageMultiplier * 8).toFixed(0)}%`,
     customerCount,
-    mrr: `$${monthlyRevenue.toFixed(0)}`,
+    mrr: `$${monthlyRevenue.toLocaleString('en-US')}`,
     churnRate: `${churnRate.toFixed(1)}%`,
-    cac: `$${cac.toFixed(0)}`,
-    ltv: `$${ltv.toFixed(0)}`,
+    cac: `$${Math.floor(cac).toLocaleString('en-US')}`,
+    ltv: `$${Math.floor(ltv).toLocaleString('en-US')}`,
     nrr: `${nrr.toFixed(0)}%`,
     paybackPeriod: `${(cac / (monthlyRevenue / customerCount)).toFixed(1)} months`,
   };
@@ -204,10 +204,10 @@ function generateAgencyMockData(profile: BusinessProfile): any {
     teamSize,
     revenuePerEmployee: `$${(revenuePerEmployee / 1000).toFixed(1)}k`,
     clientCount,
-    avgClientValue: `$${avgClientValue.toFixed(0)}`,
+    avgClientValue: `$${Math.floor(avgClientValue).toLocaleString('en-US')}`,
     utilization: `${utilization.toFixed(0)}%`,
     clientRetention: `${clientRetention.toFixed(0)}%`,
-    billableHoursMonthly: Math.floor((monthlyRevenue / 150) * 1),
+    billableHoursMonthly: Math.floor((monthlyRevenue / 150) * 1).toLocaleString('en-US'),
   };
 }
 
@@ -225,11 +225,11 @@ function generateLocalBusinessMockData(profile: BusinessProfile): any {
   return {
     revenue: `$${(monthlyRevenue / 1000).toFixed(1)}k`,
     margin: `${(40 + stageMultiplier * 8).toFixed(0)}%`,
-    transactionCount,
-    customerBase,
+    transactionCount: transactionCount.toLocaleString('en-US'),
+    customerBase: customerBase.toLocaleString('en-US'),
     repeatRate: `${repeatRate.toFixed(0)}%`,
     avgTransactionValue: `$${avgTransactionValue.toFixed(2)}`,
-    monthlyFootTraffic: footTraffic,
+    monthlyFootTraffic: footTraffic.toLocaleString('en-US'),
     customerSatisfaction: `${(85 + stageMultiplier * 5).toFixed(0)}%`,
   };
 }
@@ -249,12 +249,12 @@ function generateCoachingMockData(profile: BusinessProfile): any {
   return {
     revenue: `$${(monthlyRevenue / 1000).toFixed(1)}k`,
     margin: `${(80 + stageMultiplier * 5).toFixed(0)}%`,
-    activeStudents,
+    activeStudents: activeStudents.toLocaleString('en-US'),
     completionRate: `${completionRate.toFixed(0)}%`,
     studentSatisfaction: `${studentSatisfaction.toFixed(0)}%`,
-    enrollmentLeads,
+    enrollmentLeads: enrollmentLeads.toLocaleString('en-US'),
     conversionRate: `${conversionRate.toFixed(0)}%`,
-    avgStudentLifetime: `$${(activeStudents * avgCoachingPrice * (1 - (100 - completionRate) / 100)).toFixed(0)}`,
+    avgStudentLifetime: `$${Math.floor(activeStudents * avgCoachingPrice * (1 - (100 - completionRate) / 100)).toLocaleString('en-US')}`,
   };
 }
 
