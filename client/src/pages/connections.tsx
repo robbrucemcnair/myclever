@@ -128,21 +128,9 @@ export default function Connections() {
     queryKey: ["/api/integrations"],
   });
 
-  const { data: currentGoal } = useQuery<any>({
-    queryKey: ["/api/goals/current"],
-    enabled: !!workspace?.businessType,
-  });
-
   const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
 
   const onboardingComplete = !!workspace?.businessType && connectedCount > 0;
-
-  // Auto-navigate to goals once at least one tool is connected and no goal exists
-  useEffect(() => {
-    if (workspace?.businessType && !isLoading && connectedCount > 0 && !currentGoal) {
-      navigate("/app/goals");
-    }
-  }, [workspace?.businessType, connectedCount, currentGoal, isLoading, navigate]);
 
   const connectMutation = useMutation({
     mutationFn: async (provider: string) => {
@@ -441,15 +429,15 @@ export default function Connections() {
                     )}
                   </div>
                   {connections && connections.length > 0 ? (
-                    <Link href="/app/business-type" className="md:flex-shrink-0" onClick={() => window.scrollTo(0, 0)}>
-                      <Button size="lg" className="w-full md:w-auto gap-2" data-testid="button-go-to-business-type">
-                        Next: Business Info
+                    <Link href="/app/goals" className="md:flex-shrink-0" onClick={() => window.scrollTo(0, 0)}>
+                      <Button size="lg" className="w-full md:w-auto gap-2" data-testid="button-go-to-goals">
+                        Next: Set Your Goal
                         <ArrowRight className="h-4 w-4" />
                       </Button>
                     </Link>
                   ) : (
-                    <Button size="lg" disabled className="w-full md:w-auto gap-2" data-testid="button-go-to-business-type-disabled">
-                      Next: Business Info
+                    <Button size="lg" disabled className="w-full md:w-auto gap-2" data-testid="button-go-to-goals-disabled">
+                      Next: Set Your Goal
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   )}
