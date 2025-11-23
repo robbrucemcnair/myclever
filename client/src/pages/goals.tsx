@@ -205,10 +205,11 @@ export default function Goals() {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
       setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
       toast({
-        title: "Goal created - AI analyzing...",
-        description: "Generating insights based on your integrations.",
+        title: "Goal created",
+        description: "Your new goal has been created successfully.",
       });
-      navigate("/app/insights");
+      window.scrollTo(0, 0);
+      navigate("/app/goals");
     },
   });
 
@@ -230,10 +231,10 @@ export default function Goals() {
       setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
       setEditingGoal(null);
       toast({
-        title: "Goal updated - AI analyzing...",
-        description: "Generating new insights based on your changes.",
+        title: "Goal updated",
+        description: "Your goal has been updated successfully.",
       });
-      navigate("/app/insights");
+      window.scrollTo(0, 0);
     },
   });
 
