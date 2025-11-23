@@ -31,6 +31,7 @@ export interface AnalysisInput {
     teamSize?: string;
     businessStage?: string;
     topProducts?: Array<{name: string; rank: number; monthlyRevenue: string}>;
+    providerData?: Record<string, any>;
   };
   businessContext?: {
     businessType?: string;
@@ -202,6 +203,17 @@ Business Context:
 
   specificActionPlan += `\n\nIMPORTANT RULE: EVERY subtask title MUST include the EXACT numbers from above (service names, prices, customer names, amounts). NO generic titles like "Develop Program" or "Monitor Progress".`;
 
+  let providerDataStr = "";
+  if (input.mockKPIs.providerData) {
+    providerDataStr = "\n\nCONNECTED PLATFORM INSIGHTS:\n";
+    Object.entries(input.mockKPIs.providerData).forEach(([provider, data]) => {
+      providerDataStr += `\n${provider.toUpperCase()}:\n`;
+      Object.entries(data).forEach(([key, value]) => {
+        providerDataStr += `  - ${key}: ${value}\n`;
+      });
+    });
+  }
+
   const userPrompt = `BUSINESS GOAL ANALYSIS - GENERATE SUBTASKS THAT DRIVE 20% REVENUE INCREASE
 
 Goal: ${input.goalDescription}
@@ -214,7 +226,7 @@ Current Business Metrics:
 - Profit Margin: ${input.mockKPIs.margin}
 - Overdue Invoices: ${input.mockKPIs.overdueInvoices}
 - Sales Pipeline: ${input.mockKPIs.pipelineValue}
-- Customer Count: ${input.mockKPIs.customerCount}${detailedDataStr}
+- Customer Count: ${input.mockKPIs.customerCount}${detailedDataStr}${providerDataStr}
 
 === 20% REVENUE GROWTH BREAKDOWN ===
 - Current: $${currentRevenueNum}

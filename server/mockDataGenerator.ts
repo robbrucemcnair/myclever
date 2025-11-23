@@ -352,6 +352,111 @@ export function generateIntegrationSpecificData(provider: string, profile: Busin
       openRate: (20 + stageMultiplier * 5).toFixed(1),
       clickRate: (2 + stageMultiplier * 1).toFixed(1),
       conversionRate: (0.5 + stageMultiplier * 0.5).toFixed(2),
+      emailRevenue: Math.floor(monthlyRevenue * 0.15),
+    };
+  }
+
+  if (providerLower.includes("google") && providerLower.includes("analytic")) {
+    const traffic = Math.floor(monthlyRevenue * 0.5); // 50 cents per visitor
+    const conversionRate = 2 + stageMultiplier;
+    return {
+      monthlyTraffic: traffic,
+      users: Math.floor(traffic * 0.7),
+      sessions: Math.floor(traffic * 1.2),
+      bounceRate: (65 - stageMultiplier * 5).toFixed(1),
+      avgSessionDuration: `${(2 + stageMultiplier).toFixed(0)}:45`,
+      conversionRate: `${conversionRate.toFixed(2)}%`,
+      revenue: monthlyRevenue,
+      transactions: Math.floor(monthlyRevenue / 100),
+    };
+  }
+
+  if (providerLower.includes("google") && providerLower.includes("ad")) {
+    const monthlySpend = monthlyRevenue * 0.25; // 25% of revenue spent on ads
+    const clicks = Math.floor(monthlySpend / 1.5); // $1.50 per click
+    const conversions = Math.floor(clicks * 0.03); // 3% conversion
+    return {
+      spend: Math.floor(monthlySpend),
+      clicks,
+      impressions: Math.floor(clicks * 5),
+      ctr: (0.5 + stageMultiplier * 0.2).toFixed(2),
+      avgCpc: (1.5 - stageMultiplier * 0.1).toFixed(2),
+      conversions,
+      conversionRate: `${((conversions / clicks) * 100).toFixed(2)}%`,
+      roas: (monthlyRevenue / monthlySpend).toFixed(2),
+    };
+  }
+
+  if (providerLower.includes("facebook") || providerLower.includes("meta")) {
+    const monthlySpend = monthlyRevenue * 0.20; // 20% of revenue
+    const clicks = Math.floor(monthlySpend / 1.2); // $1.20 per click
+    const conversions = Math.floor(clicks * 0.025); // 2.5% conversion
+    return {
+      spend: Math.floor(monthlySpend),
+      impressions: Math.floor(monthlyRevenue * 2.5),
+      clicks,
+      ctr: (0.4 + stageMultiplier * 0.15).toFixed(2),
+      conversions,
+      costPerResult: (monthlySpend / conversions).toFixed(2),
+      roas: (monthlyRevenue / monthlySpend).toFixed(2),
+      reach: Math.floor(monthlyRevenue * 3),
+    };
+  }
+
+  if (providerLower.includes("mailchimp") || providerLower.includes("sendinblue")) {
+    const subscribers = Math.floor(monthlyRevenue / 12);
+    return {
+      listSize: subscribers,
+      openRate: (22 + stageMultiplier * 4).toFixed(1),
+      clickRate: (2.5 + stageMultiplier * 0.8).toFixed(1),
+      emailRevenue: Math.floor(monthlyRevenue * 0.12),
+    };
+  }
+
+  if (providerLower.includes("hootsuite")) {
+    const posts = Math.floor(30 + stageMultiplier * 20);
+    return {
+      socialFollowers: Math.floor(monthlyRevenue / 3),
+      monthlyPosts: posts,
+      engagement: (2 + stageMultiplier * 1).toFixed(1),
+      impressions: Math.floor(monthlyRevenue * 2),
+      clicks: Math.floor(monthlyRevenue * 0.1),
+      socialRevenue: Math.floor(monthlyRevenue * 0.08),
+    };
+  }
+
+  if (providerLower.includes("trello")) {
+    return {
+      projects: Math.floor(5 + stageMultiplier * 3),
+      activeTasks: Math.floor(50 + stageMultiplier * 30),
+      completedThisMonth: Math.floor(100 + stageMultiplier * 50),
+      teamMembers: Math.floor(2 + stageMultiplier * 2),
+    };
+  }
+
+  if (providerLower.includes("harvest")) {
+    const billableHours = monthlyRevenue / 150; // $150/hour average
+    return {
+      totalHours: Math.floor(billableHours * 1.1),
+      billableHours: Math.floor(billableHours),
+      totalExpenses: Math.floor(monthlyRevenue * 0.3),
+      invoicedAmount: monthlyRevenue,
+      uninvoicedAmount: Math.floor(monthlyRevenue * 0.15),
+      avgHourlyRate: 150,
+    };
+  }
+
+  if (providerLower.includes("xero")) {
+    const expenses = Math.floor(monthlyRevenue * (0.5 - stageMultiplier * 0.08));
+    return {
+      revenue: monthlyRevenue,
+      expenses,
+      grossProfit: monthlyRevenue - expenses,
+      grossMargin: (((monthlyRevenue - expenses) / monthlyRevenue) * 100).toFixed(1),
+      invoicesSent: Math.floor(monthlyRevenue / 500),
+      invoicesPaid: Math.floor(monthlyRevenue / 600),
+      outstandingInvoices: Math.floor(monthlyRevenue * 0.25),
+      billsPaid: Math.floor(expenses * 0.8),
     };
   }
   

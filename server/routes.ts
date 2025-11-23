@@ -242,6 +242,18 @@ export function registerRoutes(app: Express): Server {
         connectedProviders
       );
 
+      // Generate data for each connected provider
+      const providerData: Record<string, any> = {};
+      connectedProviders.forEach(provider => {
+        const data = generateIntegrationSpecificData(provider, {
+          businessType: req.workspace.businessType || "general",
+          businessStage: req.workspace.businessStage || "growth",
+          monthlyRevenue: req.workspace.monthlyRevenue || "10-50k",
+          teamSize: req.workspace.teamSize,
+        });
+        providerData[provider] = data;
+      });
+
       // Call OpenAI for analysis with business context and detailed data
       const analysis = await analyzeGoal({
         goalDescription: goal.title + (goal.description ? ` - ${goal.description}` : ""),
@@ -252,6 +264,7 @@ export function registerRoutes(app: Express): Server {
           overdueInvoices,
           pipelineValue: `$${(totalOutstandingAmount + 45000).toFixed(0)}`,
           customerCount: activeCustomers,
+          providerData,
         },
         businessContext: {
           businessType: req.workspace.businessType,
