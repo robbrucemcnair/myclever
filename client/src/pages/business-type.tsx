@@ -90,9 +90,6 @@ export default function BusinessType() {
   const { toast } = useToast();
   const [businessName, setBusinessName] = useState<string>("");
   const [businessType, setBusinessType] = useState<string>("");
-  const [businessStage, setBusinessStage] = useState<string>("");
-  const [teamSize, setTeamSize] = useState<string>("");
-  const [monthlyRevenue, setMonthlyRevenue] = useState<string>("");
 
   const { data: workspace, isLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
@@ -101,22 +98,19 @@ export default function BusinessType() {
   // Populate form with existing workspace data when it loads
   useEffect(() => {
     if (workspace) {
-      if (workspace.businessName) setBusinessName(workspace.businessName);
+      if (workspace.name) setBusinessName(workspace.name);
       if (workspace.businessType) setBusinessType(workspace.businessType);
-      if (workspace.businessStage) setBusinessStage(workspace.businessStage);
-      if (workspace.teamSize) setTeamSize(workspace.teamSize);
-      if (workspace.monthlyRevenue) setMonthlyRevenue(workspace.monthlyRevenue);
     }
   }, [workspace]);
 
   const updateQualificationsMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("PATCH", "/api/workspace", {
-        businessName,
+        name: businessName,
         businessType,
-        businessStage,
-        teamSize,
-        monthlyRevenue,
+        businessStage: "growth",
+        teamSize: "2-5",
+        monthlyRevenue: "10-50k",
       });
       return await res.json();
     },
@@ -124,9 +118,9 @@ export default function BusinessType() {
       queryClient.invalidateQueries({ queryKey: ["/api/workspace"] });
       toast({
         title: "Perfect!",
-        description: "Your profile is set up. Let's connect your tools...",
+        description: "Now let's set your first goal...",
       });
-      setTimeout(() => navigate("/app/connections"), 1000);
+      setTimeout(() => navigate("/app/goals"), 1000);
     },
     onError: (error: Error) => {
       toast({
@@ -137,13 +131,13 @@ export default function BusinessType() {
     },
   });
 
-  const isComplete = businessName && businessType && businessStage && teamSize && monthlyRevenue;
+  const isComplete = businessName && businessType;
 
   const handleSubmit = () => {
     if (!isComplete) {
       toast({
         title: "Complete all fields",
-        description: "Please answer all questions to continue",
+        description: "Please enter your business name and select a type",
         variant: "destructive",
       });
       return;
@@ -236,79 +230,13 @@ export default function BusinessType() {
               </div>
             </div>
 
-            {/* Business Stage */}
-            <div className="space-y-3">
-              <Label htmlFor="business-stage" className="text-base font-semibold">
-                {t.whatStageIsYourBusiness}
-              </Label>
-              <Select value={businessStage} onValueChange={setBusinessStage}>
-                <SelectTrigger id="business-stage" data-testid="select-business-stage">
-                  <SelectValue placeholder={t.selectBusinessStage} />
-                </SelectTrigger>
-                <SelectContent>
-                  {BUSINESS_STAGES.map((stage) => (
-                    <SelectItem key={stage.value} value={stage.value}>
-                      {stage.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Team Size */}
-            <div className="space-y-3">
-              <Label htmlFor="team-size" className="text-base font-semibold">
-                {t.howManyPeople}
-              </Label>
-              <Select value={teamSize} onValueChange={setTeamSize}>
-                <SelectTrigger id="team-size" data-testid="select-team-size">
-                  <SelectValue placeholder={t.selectTeamSize} />
-                </SelectTrigger>
-                <SelectContent>
-                  {TEAM_SIZES.map((size) => (
-                    <SelectItem key={size.value} value={size.value}>
-                      {size.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Monthly Revenue */}
-            <div className="space-y-3">
-              <Label htmlFor="monthly-revenue" className="text-base font-semibold">
-                {t.monthlyRevenueRange}
-              </Label>
-              <Select value={monthlyRevenue} onValueChange={setMonthlyRevenue}>
-                <SelectTrigger id="monthly-revenue" data-testid="select-monthly-revenue">
-                  <SelectValue placeholder={t.selectRevenueRange} />
-                </SelectTrigger>
-                <SelectContent>
-                  {locale.revenueRanges.map((range) => (
-                    <SelectItem key={range.value} value={range.value}>
-                      {range.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
             {/* Submit Button */}
-            <div className="flex gap-3 pt-6">
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={() => navigate("/app/connections")}
-                className="gap-2"
-                data-testid="button-back-connections"
-              >
-                {t.back}
-              </Button>
+            <div className="flex justify-end gap-3 pt-6">
               <Button
                 size="lg"
                 onClick={handleSubmit}
                 disabled={updateQualificationsMutation.isPending || !isComplete}
-                className="flex-1 gap-2"
+                className="gap-2"
                 data-testid="button-submit-qualifications"
               >
                 {updateQualificationsMutation.isPending ? (
@@ -318,18 +246,11 @@ export default function BusinessType() {
                   </>
                 ) : (
                   <>
-                    {t.continueToGoals}
+                    Continue to Goal Setup
                     <ChevronRight className="h-4 w-4" />
                   </>
                 )}
               </Button>
-            </div>
-
-            {/* Progress Indicator */}
-            <div className="pt-4 flex items-center justify-center gap-2">
-              <div className="text-sm text-muted-foreground">
-                {[workspace?.country, businessType, businessStage, teamSize, monthlyRevenue].filter(Boolean).length} of 5 {t.fieldsCompleted}
-              </div>
             </div>
           </div>
         </section>

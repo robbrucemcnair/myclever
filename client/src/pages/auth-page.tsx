@@ -26,7 +26,7 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (user && !isLogin) {
-      setLocation("/trial");
+      setLocation("/app/business-type");
     } else if (user && isLogin) {
       setLocation("/app");
     }
