@@ -64,13 +64,13 @@ export default function Dashboard() {
 
   // Gate: Redirect to connections if no integrations connected
   useEffect(() => {
-    if (workspace?.businessType && !integrationsLoading && !goalLoading) {
+    if (workspace?.businessType && !integrationsLoading) {
       const connectedCount = integrations.filter((i) => i.status === "connected").length;
-      if (connectedCount === 0 && !currentGoal) {
+      if (connectedCount === 0) {
         navigate("/app/connections");
       }
     }
-  }, [workspace?.businessType, integrations, integrationsLoading, currentGoal, goalLoading, navigate]);
+  }, [workspace?.businessType, integrations, integrationsLoading, navigate]);
 
   // Gate: Redirect to goals if integrations connected but no goal exists
   useEffect(() => {
