@@ -69,21 +69,21 @@ export default function AdminDashboard() {
 
   // Mini charts data
   const revenueGrowth = [
-    { month: "Jan", value: 15000 },
-    { month: "Feb", value: 18000 },
-    { month: "Mar", value: 22000 },
-    { month: "Apr", value: 26000 },
-    { month: "May", value: 29000 },
-    { month: "Jun", value: 30500 },
+    { month: "Jan", value: 6400 },
+    { month: "Feb", value: 7800 },
+    { month: "Mar", value: 9200 },
+    { month: "Apr", value: 10600 },
+    { month: "May", value: 11400 },
+    { month: "Jun", value: 12600 },
   ];
 
   const retentionTrend = [
-    { month: "Jan", paid: 65, free: 18 },
-    { month: "Feb", paid: 68, free: 22 },
-    { month: "Mar", paid: 70, free: 25 },
-    { month: "Apr", paid: 71, free: 28 },
-    { month: "May", paid: 72, free: 28 },
-    { month: "Jun", paid: 72, free: 28 },
+    { month: "Jan", essential: 68, pro: 78 },
+    { month: "Feb", essential: 70, pro: 80 },
+    { month: "Mar", essential: 72, pro: 82 },
+    { month: "Apr", essential: 73, pro: 83 },
+    { month: "May", essential: 74, pro: 84 },
+    { month: "Jun", essential: 75, pro: 85 },
   ];
 
   const npsTrend = [
@@ -96,9 +96,9 @@ export default function AdminDashboard() {
   ];
 
   const winBackCustomers = [
-    { name: "TechFlow Solutions", originalMRR: 290, discountPercent: 20, newMRR: 232, savings: 58, monthsSaved: 3 },
-    { name: "Bright Analytics", originalMRR: 150, discountPercent: 15, newMRR: 127.50, savings: 22.50, monthsSaved: 4 },
-    { name: "GrowthVentures Inc", originalMRR: 580, discountPercent: 25, newMRR: 435, savings: 145, monthsSaved: 6 },
+    { name: "TechFlow Solutions", originalMRR: 29, discountPercent: 20, newMRR: 23.20, savings: 5.80, monthsSaved: 3 },
+    { name: "Bright Analytics", originalMRR: 9, discountPercent: 15, newMRR: 7.65, savings: 1.35, monthsSaved: 4 },
+    { name: "GrowthVentures Inc", originalMRR: 29, discountPercent: 25, newMRR: 21.75, savings: 7.25, monthsSaved: 6 },
   ];
 
   const customerReviews = [
@@ -109,9 +109,9 @@ export default function AdminDashboard() {
   ];
 
   const riskCustomers = [
-    { name: "TechStart Inc", plan: "Pro", risk: "Critical", mrr: 290, days: 18 },
-    { name: "Creative Hub Co", plan: "Growth", risk: "High", mrr: 790, days: 12 },
-    { name: "Digital Solutions Ltd", plan: "Pro", risk: "Medium", mrr: 290, days: 8 },
+    { name: "TechStart Inc", plan: "Pro", risk: "Critical", mrr: 29, days: 18 },
+    { name: "Creative Hub Co", plan: "Pro", risk: "High", mrr: 29, days: 12 },
+    { name: "Digital Solutions Ltd", plan: "Essential", risk: "Medium", mrr: 9, days: 8 },
   ];
 
   const getRiskColor = (risk: string) => {
@@ -164,14 +164,15 @@ export default function AdminDashboard() {
             <div className="flex justify-between items-start mb-4">
               <div>
                 <p className="text-sm text-muted-foreground font-medium">Monthly Revenue</p>
-                <p className="text-3xl font-bold text-green-600 mt-2">£30.5k</p>
+                <p className="text-3xl font-bold text-green-600 mt-2">£12.6k</p>
               </div>
               <DollarSign className="w-10 h-10 text-green-600/20" />
             </div>
             <div className="flex items-center gap-1 text-xs">
               <ArrowUp className="w-3 h-3 text-green-600" />
-              <span className="text-green-600 font-medium">+12% vs last month</span>
+              <span className="text-green-600 font-medium">+18% vs last month</span>
             </div>
+            <p className="text-xs text-muted-foreground mt-2">600 Essential (£5.4k) + 250 Pro (£7.25k)</p>
           </Card>
 
           {/* Projected Revenue */}
@@ -179,14 +180,15 @@ export default function AdminDashboard() {
             <div className="flex justify-between items-start mb-4">
               <div>
                 <p className="text-sm text-muted-foreground font-medium">Projected 12mo</p>
-                <p className="text-3xl font-bold text-blue-600 mt-2">£678k</p>
+                <p className="text-3xl font-bold text-blue-600 mt-2">£170k</p>
               </div>
               <TrendingUp className="w-10 h-10 text-blue-600/20" />
             </div>
             <div className="flex items-center gap-1 text-xs">
               <ArrowUp className="w-3 h-3 text-blue-600" />
-              <span className="text-blue-600 font-medium">+86% YoY growth</span>
+              <span className="text-blue-600 font-medium">+94% YoY growth</span>
             </div>
+            <p className="text-xs text-muted-foreground mt-2">Incl. 102 trial conversions (68% × 150)</p>
           </Card>
 
           {/* Total Users */}
@@ -200,12 +202,16 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center gap-3 text-xs mt-4">
               <div>
-                <span className="text-green-600 font-medium">350 Paid</span>
-                <p className="text-muted-foreground">35%</p>
+                <span className="text-blue-600 font-medium">600 Essential</span>
+                <p className="text-muted-foreground">60%</p>
               </div>
               <div>
-                <span className="text-blue-600 font-medium">650 Free</span>
-                <p className="text-muted-foreground">65%</p>
+                <span className="text-purple-600 font-medium">250 Pro</span>
+                <p className="text-muted-foreground">25%</p>
+              </div>
+              <div>
+                <span className="text-yellow-600 font-medium">150 Trial</span>
+                <p className="text-muted-foreground">15%</p>
               </div>
             </div>
           </Card>
@@ -214,15 +220,16 @@ export default function AdminDashboard() {
           <Card className="p-6 hover-elevate">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <p className="text-sm text-muted-foreground font-medium">Retention (12mo)</p>
-                <p className="text-3xl font-bold mt-2">72%</p>
+                <p className="text-sm text-muted-foreground font-medium">Avg Retention</p>
+                <p className="text-3xl font-bold mt-2">78%</p>
               </div>
               <Activity className="w-10 h-10 text-purple-600/20" />
             </div>
             <div className="flex items-center gap-1 text-xs">
               <ArrowUp className="w-3 h-3 text-green-600" />
-              <span className="text-green-600 font-medium">+8% improvement YoY</span>
+              <span className="text-green-600 font-medium">+10% improvement YoY</span>
             </div>
+            <p className="text-xs text-muted-foreground mt-2">Weighted avg: Essential 75% • Pro 85%</p>
           </Card>
         </div>
 
@@ -233,7 +240,7 @@ export default function AdminDashboard() {
             <div className="flex-1">
               <h3 className="font-semibold text-red-900 dark:text-red-100 mb-2">Immediate Action Required</h3>
               <p className="text-sm text-red-800 dark:text-red-200 mb-3">
-                28 high-risk customers (£2,450/mo MRR at risk) + 52 medium-risk customers (£3,800/mo). Total potential loss: £6,250/month.
+                18 high-risk customers (£342/mo MRR at risk) + 35 medium-risk customers (£243/mo). Total potential loss: £585/month.
               </p>
               <button className="text-sm font-medium text-red-600 hover:text-red-700 dark:text-red-400">View at-risk list ↓</button>
             </div>
@@ -285,15 +292,15 @@ export default function AdminDashboard() {
               <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t">
                 <div>
                   <p className="text-xs text-muted-foreground">Total Recovered MRR</p>
-                  <p className="text-2xl font-bold text-green-600">£794.50</p>
+                  <p className="text-2xl font-bold text-green-600">£52.60</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Total Monthly Discount</p>
-                  <p className="text-2xl font-bold text-yellow-600">-£225.50</p>
+                  <p className="text-2xl font-bold text-yellow-600">-£14.40</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Net Recovery</p>
-                  <p className="text-2xl font-bold">£569/mo</p>
+                  <p className="text-2xl font-bold">£38.20/mo</p>
                 </div>
               </div>
             </Card>
@@ -337,18 +344,18 @@ export default function AdminDashboard() {
                     <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
                       <div className="flex items-center gap-2 mb-1">
                         <div className="w-3 h-3 bg-blue-500 rounded-sm"></div>
-                        <p className="text-sm font-semibold">Paid Users Retention</p>
+                        <p className="text-sm font-semibold">Essential Retention</p>
                       </div>
-                      <p className="text-2xl font-bold text-blue-600">72%</p>
-                      <p className="text-xs text-muted-foreground mt-1">% of paid users returning monthly</p>
+                      <p className="text-2xl font-bold text-blue-600">75%</p>
+                      <p className="text-xs text-muted-foreground mt-1">% of Essential users retained monthly</p>
                     </div>
                     <div className="p-3 bg-purple-50 dark:bg-purple-950/30 rounded-lg border border-purple-200 dark:border-purple-800">
                       <div className="flex items-center gap-2 mb-1">
                         <div className="w-3 h-3 bg-purple-500 rounded-sm"></div>
-                        <p className="text-sm font-semibold">Free Users Retention</p>
+                        <p className="text-sm font-semibold">Pro Retention</p>
                       </div>
-                      <p className="text-2xl font-bold text-purple-600">28%</p>
-                      <p className="text-xs text-muted-foreground mt-1">% of free users returning monthly</p>
+                      <p className="text-2xl font-bold text-purple-600">85%</p>
+                      <p className="text-xs text-muted-foreground mt-1">% of Pro users retained monthly</p>
                     </div>
                   </div>
                   <ResponsiveContainer width="100%" height={280}>
@@ -358,8 +365,8 @@ export default function AdminDashboard() {
                       <YAxis stroke="var(--muted-foreground)" label={{ value: "Retention %", angle: -90, position: "insideLeft" }} />
                       <Tooltip formatter={(value) => `${value}%`} />
                       <Legend />
-                      <Bar dataKey="paid" fill="#3b82f6" name="Paid Retention %" />
-                      <Bar dataKey="free" fill="#8b5cf6" name="Free Retention %" />
+                      <Bar dataKey="essential" fill="#3b82f6" name="Essential %" />
+                      <Bar dataKey="pro" fill="#8b5cf6" name="Pro %" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -401,23 +408,33 @@ export default function AdminDashboard() {
                 <div className="space-y-4">
                   <div>
                     <div className="flex justify-between items-center mb-2">
-                      <span className="font-medium text-sm">Paid Users</span>
-                      <span className="text-green-600 font-bold">£2.1M LTV</span>
+                      <span className="font-medium text-sm">Essential Plan</span>
+                      <span className="text-blue-600 font-bold">£648k LTV</span>
                     </div>
                     <div className="w-full bg-muted rounded-full h-2">
-                      <div className="bg-green-600 h-2 rounded-full" style={{ width: "35%" }} />
+                      <div className="bg-blue-600 h-2 rounded-full" style={{ width: "60%" }} />
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1.5">350 users • Avg £6k LTV • 8mo tenure</p>
+                    <p className="text-xs text-muted-foreground mt-1.5">600 users • £9/mo • Avg £1.08k LTV • 10mo tenure</p>
                   </div>
                   <div>
                     <div className="flex justify-between items-center mb-2">
-                      <span className="font-medium text-sm">Free Users</span>
-                      <span className="text-blue-600 font-bold">£300k potential</span>
+                      <span className="font-medium text-sm">Pro Plan</span>
+                      <span className="text-purple-600 font-bold">£870k LTV</span>
                     </div>
                     <div className="w-full bg-muted rounded-full h-2">
-                      <div className="bg-blue-600 h-2 rounded-full" style={{ width: "65%" }} />
+                      <div className="bg-purple-600 h-2 rounded-full" style={{ width: "25%" }} />
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1.5">650 users • Avg £462 LTV • Path to paid</p>
+                    <p className="text-xs text-muted-foreground mt-1.5">250 users • £29/mo • Avg £3.48k LTV • 12mo tenure</p>
+                  </div>
+                  <div>
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="font-medium text-sm">Trial Users</span>
+                      <span className="text-yellow-600 font-bold">£522k potential</span>
+                    </div>
+                    <div className="w-full bg-muted rounded-full h-2">
+                      <div className="bg-yellow-600 h-2 rounded-full" style={{ width: "15%" }} />
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1.5">150 users • 14-day free trial • Converting to paid</p>
                   </div>
                 </div>
               </Card>
@@ -444,18 +461,18 @@ export default function AdminDashboard() {
               <h3 className="font-semibold mb-6 text-lg">Core Metrics</h3>
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <div className="p-4 bg-muted rounded">
-                  <p className="text-xs text-muted-foreground mb-1">Free → Paid</p>
-                  <p className="text-2xl font-bold">35%</p>
-                  <p className="text-xs text-muted-foreground mt-2">Avg 3.2mo to convert</p>
+                  <p className="text-xs text-muted-foreground mb-1">Trial → Paid</p>
+                  <p className="text-2xl font-bold">68%</p>
+                  <p className="text-xs text-muted-foreground mt-2">Convert within 14 days</p>
                 </div>
                 <div className="p-4 bg-muted rounded">
-                  <p className="text-xs text-muted-foreground mb-1">Paid Churn Rate</p>
-                  <p className="text-2xl font-bold">9%</p>
+                  <p className="text-xs text-muted-foreground mb-1">Overall Churn Rate</p>
+                  <p className="text-2xl font-bold">7%</p>
                   <p className="text-xs text-green-600 mt-2">↓ Improving trend</p>
                 </div>
                 <div className="p-4 bg-muted rounded">
                   <p className="text-xs text-muted-foreground mb-1">LTV/CAC Ratio</p>
-                  <p className="text-2xl font-bold">12.4x</p>
+                  <p className="text-2xl font-bold">14.2x</p>
                   <p className="text-xs text-muted-foreground mt-2">Healthy unit economics</p>
                 </div>
                 <div className="p-4 bg-muted rounded">

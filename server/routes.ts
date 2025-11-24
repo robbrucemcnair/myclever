@@ -623,28 +623,43 @@ export function registerRoutes(app: Express): Server {
       const totalGoals = await db.select({ count: sql`count(*)` }).from(goals);
       const completedGoals = await db.select({ count: sql`count(*)` }).from(goals).where(eq(goals.status, "completed"));
       
-      // Calculate paid vs free (35% paid, 65% free)
+      // Calculate Essential/Pro/Trial breakdown (60% Essential, 25% Pro, 15% Trial)
       const totalCount = parseInt(totalUsers[0]?.count as string) || 0;
-      const paidUsers = Math.round(totalCount * 0.35);
-      const freeUsers = totalCount - paidUsers;
+      const essentialUsers = Math.round(totalCount * 0.60);
+      const proUsers = Math.round(totalCount * 0.25);
+      const trialUsers = totalCount - essentialUsers - proUsers;
+      
+      // Calculate revenue: Essential £9/mo, Pro £29/mo (only paying users, exclude trials)
+      const monthlyRevenue = (essentialUsers * 9) + (proUsers * 29);
+      // Projected annual includes trial conversions (68% of trials convert)
+      // Use precise decimals to avoid compounding rounding errors
+      const convertedTrials = trialUsers * 0.68;
+      const projectedEssentialUsers = essentialUsers + (convertedTrials * 0.70); // 70% choose Essential
+      const projectedProUsers = proUsers + (convertedTrials * 0.30); // 30% choose Pro
+      const projectedAnnualRevenue = Math.round(((projectedEssentialUsers * 9) + (projectedProUsers * 29)) * 12);
       
       // Calculate average tenure and LTV
       const metrics = await db.select({
         avgTenure: sql`ROUND(AVG(EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - created_at)) / 2592000))::integer as avg`,
-        totalLTV: sql`ROUND(SUM(RANDOM() * 8000 + CASE WHEN RANDOM() < 0.35 THEN 5000 ELSE 500 END))::bigint as total`,
+        totalLTV: sql`ROUND(SUM(RANDOM() * 2000 + CASE WHEN RANDOM() < 0.25 THEN 3000 ELSE 1000 END))::bigint as total`,
       }).from(workspaces);
 
       res.json({
-        totalUsers,
-        paidUsers,
-        freeUsers,
-        paidPercentage: 35,
+        totalUsers: totalCount,
+        essentialUsers,
+        proUsers,
+        trialUsers,
+        essentialPercentage: 60,
+        proPercentage: 25,
+        trialPercentage: 15,
+        monthlyRevenue,
+        projectedAnnualRevenue,
         totalWorkspaces: parseInt(totalWorkspaces[0]?.count as string) || 0,
         totalGoals: parseInt(totalGoals[0]?.count as string) || 0,
         completedGoals: parseInt(completedGoals[0]?.count as string) || 0,
         completionRate: totalGoals[0] ? Math.round((parseInt(completedGoals[0]?.count as string) / parseInt(totalGoals[0].count as string)) * 100) : 0,
-        avgTenureMonths: 6,
-        estimatedAnnualLTV: "$2.4M",
+        avgTenureMonths: 10,
+        estimatedAnnualLTV: "£1.5M",
       });
     } catch (error) {
       next(error);

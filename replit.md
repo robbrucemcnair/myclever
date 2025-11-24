@@ -44,6 +44,7 @@ Preferred communication style: Simple, everyday language.
   - Both plans: 14-day free trial, connect unlimited tools, AI-powered insights
   - Stripe Price IDs: Essential (price_1SWvvEKIL7Gkvc82CIyrBWQB), Pro (price_1SWviwKIL7Gkvc82Eg5lJnil)
 - **Navigation:** All 18 navigation paths are verified and registered including landing pages, authentication, and core application routes.
+- **Admin Dashboard:** Uses demo/mock data to showcase the new pricing model (Essential £9/mo, Pro £29/mo, 14-day trials). Backend `/api/admin/overview` endpoint is implemented and ready for future connection but not currently consumed by the frontend. This allows the admin interface to demonstrate the pricing structure while real analytics are being developed.
 
 ## External Dependencies
 
