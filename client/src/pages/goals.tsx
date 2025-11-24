@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { AppNav } from "@/components/app-nav";
@@ -13,7 +13,7 @@ import { Loader2, Target, TrendingUp, Calendar, Sparkles, AlertCircle, ChevronRi
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { Goal, Workspace } from "@shared/schema";
+import type { Goal, Workspace, IntegrationConnection } from "@shared/schema";
 
 interface GoalTemplate {
   metric: string;
@@ -188,6 +188,19 @@ export default function Goals() {
   const { data: workspace } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
   });
+
+  const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
+    queryKey: ["/api/integrations"],
+  });
+
+  useEffect(() => {
+    if (!integrationsLoading) {
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      if (connectedCount === 0) {
+        navigate("/app/connections");
+      }
+    }
+  }, [integrations, integrationsLoading, navigate]);
 
   const createGoalMutation = useMutation({
     mutationFn: async (data: typeof newGoal) => {

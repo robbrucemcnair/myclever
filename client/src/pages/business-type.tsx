@@ -117,9 +117,9 @@ export default function BusinessType() {
       queryClient.invalidateQueries({ queryKey: ["/api/workspace"] });
       toast({
         title: "Perfect!",
-        description: "Now let's set your first goal...",
+        description: "Now let's connect your business tools...",
       });
-      setTimeout(() => navigate("/app/goals"), 1000);
+      setTimeout(() => navigate("/app/connections"), 1000);
     },
     onError: (error: Error) => {
       toast({
