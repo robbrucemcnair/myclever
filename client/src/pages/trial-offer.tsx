@@ -2,33 +2,34 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2, Zap } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Loader2, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
-// Stripe Price ID for Goal Pilot Pro (£29/month with 14-day trial)
-const TRIAL_PRICE_ID = "price_1SWuZLKIL7Gkvc82kAZo4DYb";
+// Stripe Price IDs
+const PRICE_IDS = {
+  essential: "price_1SWvivKIL7Gkvc82Ps6sRnNC",
+  pro: "price_1SWviwKIL7Gkvc82Eg5lJnil",
+};
 
 export default function TrialOffer() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
-  const [showSkip, setShowSkip] = useState(false);
+  const [loading, setLoading] = useState<string | null>(null);
 
-  const handleStartTrial = async () => {
-    setLoading(true);
+  const handleStartTrial = async (plan: "essential" | "pro") => {
+    setLoading(plan);
     try {
-      // Call Stripe checkout API
       const response = await apiRequest("POST", "/api/stripe/checkout", {
-        priceId: TRIAL_PRICE_ID,
-        plan: "pro",
+        priceId: PRICE_IDS[plan],
+        plan: plan,
       });
 
       const data = await response.json();
 
       if (data.url) {
-        // Redirect to Stripe Checkout
         window.location.href = data.url;
       } else {
         throw new Error("No checkout URL returned");
@@ -40,162 +41,194 @@ export default function TrialOffer() {
         description: error.message || "An error occurred. Please try again.",
         variant: "destructive",
       });
-      setLoading(false);
+      setLoading(null);
     }
   };
 
-  const handleSkip = () => {
-    setLocation("/app/business-type");
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-card/50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl">
-        <div className="grid md:grid-cols-2">
-          <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-8 md:p-12 flex flex-col justify-between rounded-l-lg">
-            <div>
-              <div className="flex items-center gap-2 mb-8">
-                <img src={logoImage} alt="Goal Pilot" className="h-8" />
-                <span className="font-bold text-lg">Goal Pilot</span>
-              </div>
-              <div className="mb-4 inline-block">
-                <span className="px-3 py-1 bg-green-100 dark:bg-green-950/50 text-green-700 dark:text-green-300 text-xs font-semibold rounded-full">
-                  FREE TRIAL • NO PAYMENT NOW
-                </span>
-              </div>
-              <h1 className="text-3xl md:text-4xl font-bold mb-4">
-                Try Pro Free for 14 Days
-              </h1>
-              <p className="text-lg text-muted-foreground mb-8">
-                Full access to all Pro features. You won't be charged until after your trial ends.
-              </p>
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Header */}
+      <header className="border-b">
+        <div className="max-w-7xl mx-auto p-4 md:p-6">
+          <div className="flex items-center gap-2">
+            <img src={logoImage} alt="Goal Pilot" className="h-8" />
+            <span className="font-bold text-lg">Goal Pilot</span>
+          </div>
+        </div>
+      </header>
 
-              <div className="space-y-3">
-                {[
-                  "Connect to Xero, Shopify, HubSpot",
-                  "AI-powered business insights",
-                  "Advanced goal tracking",
-                  "Priority email support",
-                  "100% private data",
-                ].map((feature, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <span className="text-green-600 font-bold flex-shrink-0">✓</span>
-                    <span className="text-sm">{feature}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-8 pt-8 border-t space-y-3 text-sm">
-              <div className="space-y-2">
-                <p className="text-muted-foreground">
-                  <strong className="text-foreground">What happens next:</strong>
-                </p>
-                <ul className="space-y-1 text-muted-foreground text-xs">
-                  <li>✓ Trial ends in 14 days</li>
-                  <li>✓ We'll remind you 3 days before</li>
-                  <li>✓ Your card will be charged £29/month only if you don't cancel</li>
-                </ul>
-              </div>
-              <p className="text-muted-foreground pt-2">
-                <strong className="text-foreground">Need to cancel?</strong> One click, any time. No penalties.
-              </p>
-            </div>
+      {/* Main Content */}
+      <main className="flex-1 flex items-center justify-center p-4 md:p-8">
+        <div className="max-w-6xl w-full space-y-8">
+          {/* Header */}
+          <div className="text-center space-y-4">
+            <Badge variant="outline" className="mb-2">Step 1: Choose Your Plan</Badge>
+            <h1 className="text-3xl md:text-4xl font-bold">Start Your 14-Day Free Trial</h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Choose your plan below. Add payment details securely via Stripe. No charge for 14 days.
+            </p>
           </div>
 
-          <div className="p-8 md:p-12 flex flex-col justify-between">
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-2xl font-bold mb-2">Start Your Free Trial</h2>
-                <p className="text-sm text-muted-foreground">
-                  Click below to securely add your payment details via Stripe. No charge for 14 days.
-                </p>
-              </div>
+          {/* Pricing Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+            {/* Essential Plan */}
+            <Card className="flex flex-col p-8 relative">
+              <div className="space-y-4 flex-1">
+                <div>
+                  <h3 className="text-2xl font-bold">Essential</h3>
+                  <p className="text-sm text-muted-foreground mt-1">Perfect for small businesses</p>
+                </div>
 
-              <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <p className="text-sm text-blue-900 dark:text-blue-100">
-                  <strong>✓ This is 100% free</strong> — Add your card securely with Stripe. No charge will be made for 14 days.
-                </p>
-              </div>
+                <div className="space-y-1">
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-4xl font-bold">£15</span>
+                    <span className="text-muted-foreground">/month</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">After 14-day free trial</p>
+                </div>
 
-              <div className="space-y-4 border rounded-lg p-6 bg-muted/30">
-                <h3 className="font-semibold mb-3">What happens next:</h3>
-                <ul className="space-y-2 text-sm text-muted-foreground">
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary font-bold">1.</span>
-                    <span>You'll be redirected to Stripe's secure checkout</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary font-bold">2.</span>
-                    <span>Add your card details (encrypted by Stripe)</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary font-bold">3.</span>
-                    <span>Return here to set up your business profile</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-primary font-bold">4.</span>
-                    <span>Start using Goal Pilot Pro immediately</span>
-                  </li>
-                </ul>
+                <div className="space-y-3 pt-6">
+                  {[
+                    "Connect unlimited tools",
+                    "1 goal per month",
+                    "AI-powered action plans",
+                    "Email summaries & insights",
+                    "Data used for benchmarking (anonymized)",
+                  ].map((feature, index) => (
+                    <div key={index} className="flex items-start gap-3">
+                      <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                      <span className="text-sm">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-4 border-t">
+                  <p className="text-xs text-muted-foreground italic">
+                    Your anonymized data helps improve benchmarking insights for the Goal Pilot community
+                  </p>
+                </div>
               </div>
 
               <Button
-                onClick={handleStartTrial}
-                disabled={loading}
-                className="w-full gap-2 h-11"
                 size="lg"
-                data-testid="button-start-trial"
+                variant="outline"
+                className="w-full mt-8"
+                onClick={() => handleStartTrial("essential")}
+                disabled={loading === "essential"}
+                data-testid="button-trial-essential"
               >
-                {loading ? (
+                {loading === "essential" ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Redirecting to Stripe...
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Loading...
                   </>
                 ) : (
-                  <>
-                    <Zap className="h-4 w-4" />
-                    Start 14-Day Free Trial
-                  </>
+                  "Start Essential Trial"
                 )}
               </Button>
+            </Card>
 
-              <button
-                onClick={() => setShowSkip(!showSkip)}
-                className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={loading}
-                data-testid="button-show-skip"
+            {/* Pro Plan */}
+            <Card className="flex flex-col p-8 relative ring-2 ring-primary">
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-sm font-semibold rounded-full">
+                Most popular
+              </div>
+
+              <div className="space-y-4 flex-1">
+                <div>
+                  <h3 className="text-2xl font-bold">Pro</h3>
+                  <p className="text-sm text-muted-foreground mt-1">For businesses that value privacy</p>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-4xl font-bold">£29</span>
+                    <span className="text-muted-foreground">/month</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">After 14-day free trial</p>
+                </div>
+
+                <div className="space-y-3 pt-6">
+                  {[
+                    "Everything in Essential",
+                    "Up to 3 goals per month",
+                    "100% private data",
+                    "Advanced insights & analytics",
+                    "Priority email support",
+                    "Data never used for training",
+                  ].map((feature, index) => (
+                    <div key={index} className="flex items-start gap-3">
+                      <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                      <span className="text-sm font-medium">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-4 border-t">
+                  <p className="text-xs text-muted-foreground italic">
+                    <strong className="text-foreground">100% private data.</strong> Never used for model training or benchmarking. Similar to ChatGPT Enterprise.
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                size="lg"
+                className="w-full mt-8"
+                onClick={() => handleStartTrial("pro")}
+                disabled={loading === "pro"}
+                data-testid="button-trial-pro"
               >
-                Prefer free version?
-              </button>
+                {loading === "pro" ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  "Start Pro Trial"
+                )}
+              </Button>
+            </Card>
+          </div>
 
-              {showSkip && (
-                <Button
-                  onClick={handleSkip}
-                  variant="outline"
-                  className="w-full"
-                  disabled={loading}
-                  data-testid="button-skip-trial"
-                >
-                  Continue with Free Plan
-                </Button>
-              )}
+          {/* Trust Indicators */}
+          <div className="p-6 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg max-w-5xl mx-auto">
+            <div className="grid md:grid-cols-3 gap-6 text-center">
+              <div>
+                <div className="text-2xl font-bold text-blue-900 dark:text-blue-100 mb-1">14 Days</div>
+                <p className="text-sm text-blue-700 dark:text-blue-300">100% free trial period</p>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-blue-900 dark:text-blue-100 mb-1">No Charge</div>
+                <p className="text-sm text-blue-700 dark:text-blue-300">Until trial ends</p>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-blue-900 dark:text-blue-100 mb-1">Cancel Anytime</div>
+                <p className="text-sm text-blue-700 dark:text-blue-300">One click, no penalties</p>
+              </div>
             </div>
+          </div>
 
-            <div className="mt-8 pt-6 border-t text-xs text-muted-foreground space-y-2">
-              <p>
-                <strong className="text-foreground">Secure payment powered by Stripe</strong>
-              </p>
-              <p>
-                Your card details are handled entirely by Stripe and never stored on our servers. We use industry-standard encryption to keep your data safe.
-              </p>
-              <p className="pt-2">
-                <strong className="text-foreground">For testing:</strong> Use card 4242 4242 4242 4242, any future expiry, and any CVC.
-              </p>
+          {/* What Happens Next */}
+          <div className="max-w-3xl mx-auto">
+            <h3 className="font-semibold text-center mb-6">What happens next:</h3>
+            <div className="grid md:grid-cols-4 gap-4">
+              {[
+                { step: "1", text: "Redirected to Stripe's secure checkout" },
+                { step: "2", text: "Add your card details (encrypted by Stripe)" },
+                { step: "3", text: "Return here to set up your business profile" },
+                { step: "4", text: "Start using Goal Pilot immediately" },
+              ].map((item) => (
+                <div key={item.step} className="text-center">
+                  <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold mx-auto mb-2">
+                    {item.step}
+                  </div>
+                  <p className="text-sm text-muted-foreground">{item.text}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
-      </Card>
+      </main>
     </div>
   );
 }

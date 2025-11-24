@@ -278,14 +278,16 @@ export default function Goals() {
   };
 
   const handleEditGoal = (goal: Goal) => {
-    const valueStr = goal.targetValue.replace('%', '');
+    const valueStr = goal.targetValue?.replace('%', '') || '0';
     const value = parseInt(valueStr, 10);
+    const description = goal.description || '';
+    const targetDate = goal.targetDate ? new Date(goal.targetDate).toISOString().split('T')[0] : '';
     
     setNewGoal({
       title: goal.title,
-      targetMetric: goal.description.split(" by ")[0].replace("Target: Increase ", ""),
+      targetMetric: description.split(" by ")[0].replace("Target: Increase ", ""),
       targetValue: value,
-      targetDate: goal.targetDate,
+      targetDate: targetDate,
       months: 6, // Calculate from date difference
     });
     setEditingGoal(goal);
@@ -562,7 +564,7 @@ export default function Goals() {
                       </div>
                       <div>
                         <div className="text-xs text-muted-foreground">Target Date</div>
-                        <div className="font-semibold">{new Date(goal.targetDate).toLocaleDateString()}</div>
+                        <div className="font-semibold">{goal.targetDate ? new Date(goal.targetDate).toLocaleDateString() : 'Not set'}</div>
                       </div>
                     </div>
                     <div className="flex gap-2">

@@ -20,30 +20,33 @@ export default function Pricing() {
     }
   }, [user, setLocation]);
 
-  const handleCheckout = async (plan: string) => {
+  const handleCheckout = async (planName: string) => {
     if (!user) {
       setLocation("/auth?signup=true");
       return;
     }
 
-    setCheckoutLoading(plan);
+    setCheckoutLoading(planName);
     try {
-      // Pricing IDs from Stripe (you'll need to set these)
+      // Normalize plan name to lowercase for backend
+      const normalizedPlan = planName.toLowerCase();
+      
+      // Real Stripe Price IDs
       const priceIds: Record<string, string> = {
-        pro: "price_pro_14day_trial", // To be created in Stripe
-        growth: "price_growth_monthly",
+        essential: "price_1SWvivKIL7Gkvc82Ps6sRnNC",
+        pro: "price_1SWviwKIL7Gkvc82Eg5lJnil",
       };
 
-      const priceId = priceIds[plan.toLowerCase()];
+      const priceId = priceIds[normalizedPlan];
       if (!priceId) {
-        console.error("Price ID not found for plan:", plan);
+        console.error("Price ID not found for plan:", planName);
         return;
       }
 
       const response = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priceId, plan }),
+        body: JSON.stringify({ priceId, plan: normalizedPlan }),
       });
 
       const data = await response.json();
@@ -61,89 +64,46 @@ export default function Pricing() {
 
   const plans = [
     {
-      name: "Free",
-      price: "£0",
-      period: "forever",
-      description: "Perfect for getting started",
+      name: "Essential",
+      price: "£15",
+      monthlyPrice: "£15",
+      period: "month",
+      description: "Perfect for small businesses",
       features: [
-        "Goal setting & tracking",
+        "Connect unlimited tools",
+        "1 goal per month",
         "AI-powered action plans",
+        "Data connections (Xero, Shopify, etc)",
         "Email summaries",
-        "Basic insights",
-        "Target progress tracking",
-        "Anonymized data for benchmarking",
+        "Basic insights & tracking",
+        "Data used for benchmarking (anonymized)",
       ],
-      cta: "Start free",
+      cta: "Start 14-day trial",
       href: "/auth?signup=true",
       highlighted: false,
-      dataNote: "Your anonymized data helps improve benchmarking insights for the community",
-      monthlyPrice: null,
-      annualPrice: null,
+      dataNote: "Your anonymized data helps improve benchmarking insights for the Goal Pilot community",
+      priceId: "price_1SWvivKIL7Gkvc82Ps6sRnNC",
     },
     {
       name: "Pro",
       price: "£29",
       monthlyPrice: "£29",
-      annualPrice: "£243",
-      annualSavings: "£105",
       period: "month",
-      description: "For growing businesses",
+      description: "For businesses that value privacy",
       features: [
-        "Everything in Free",
-        "Data connections (Xero, Shopify, etc)",
-        "Goal history & tracking",
-        "Advanced insights",
-        "Priority support",
-        "API access",
+        "Everything in Essential",
+        "Up to 3 goals per month",
         "100% private data",
+        "Advanced insights & analytics",
+        "Priority email support",
+        "Goal history & tracking",
+        "Data never used for training",
       ],
       cta: "Start 14-day trial",
       href: "/auth?signup=true",
       highlighted: true,
-      dataNote: "Your data is completely private and never used for model training",
-    },
-    {
-      name: "Growth",
-      price: "£79",
-      monthlyPrice: "£79",
-      annualPrice: "£660",
-      annualSavings: "£288",
-      period: "month",
-      description: "For teams & scaling",
-      features: [
-        "Everything in Pro",
-        "Multi-user collaboration",
-        "Custom automations",
-        "Advanced reports",
-        "Team management",
-        "White-label ready",
-        "100% private data",
-      ],
-      cta: "Contact sales",
-      href: "/auth?signup=true",
-      highlighted: false,
-      dataNote: "Your data is completely private and never used for model training",
-    },
-    {
-      name: "Enterprise",
-      price: "Custom",
-      period: "contact us",
-      description: "For enterprises",
-      features: [
-        "Everything in Growth",
-        "White-label solution",
-        "Custom integrations",
-        "Dedicated support",
-        "SLA guarantee",
-        "On-premise option",
-        "100% private data",
-      ],
-      cta: "Schedule demo",
-      href: "/auth?signup=true",
-      highlighted: false,
-      dataNote: "Your data is completely private and never used for model training",
-      monthlyPrice: null,
-      annualPrice: null,
+      dataNote: "Your data is 100% private and never used for model training or benchmarking. Similar to ChatGPT Enterprise.",
+      priceId: "price_1SWviwKIL7Gkvc82Eg5lJnil",
     },
   ];
 
@@ -246,21 +206,13 @@ export default function Pricing() {
           <div className="text-center space-y-3 md:space-y-4 mb-12 md:mb-16">
             <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold">Simple, transparent pricing</h1>
             <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
-              Start free. Scale as you grow. Cancel anytime.
+              Two plans. 14-day free trials. Cancel anytime.
             </p>
           </div>
 
-          {/* Payment Toggle */}
-          <div className="flex justify-center items-center gap-4 mb-12">
-            <span className="text-sm font-medium">Monthly</span>
-            <div className="bg-muted rounded-full p-1 flex gap-1">
-              <button className="px-4 py-1.5 text-sm font-medium rounded-full bg-primary text-primary-foreground">Monthly</button>
-              <button className="px-4 py-1.5 text-sm font-medium rounded-full text-muted-foreground hover:text-foreground transition-colors">Annual (Save 30%)</button>
-            </div>
-          </div>
 
           {/* Pricing Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-8">
             {plans.map((plan) => (
               <Card
                 key={plan.name}
@@ -306,16 +258,16 @@ export default function Pricing() {
                 </div>
 
                 <div className="mt-8 w-full">
-                  {plan.name === "Pro" ? (
+                  {user ? (
                     <Button
                       size="lg"
                       variant={plan.highlighted ? "default" : "outline"}
                       className="w-full"
                       data-testid={`button-plan-${plan.name.toLowerCase()}`}
-                      onClick={() => handleCheckout("pro")}
-                      disabled={checkoutLoading === "pro"}
+                      onClick={() => handleCheckout(plan.name)}
+                      disabled={checkoutLoading === plan.name}
                     >
-                      {checkoutLoading === "pro" ? "Loading..." : plan.cta}
+                      {checkoutLoading === plan.name ? "Loading..." : plan.cta}
                     </Button>
                   ) : (
                     <Link href={plan.href} className="w-full">
@@ -344,29 +296,42 @@ export default function Pricing() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 max-w-4xl mx-auto">
             <Card className="p-6">
-              <h3 className="font-semibold text-lg mb-4">Free Plan</h3>
+              <h3 className="font-semibold text-lg mb-4">Essential Plan</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Your anonymized business data helps us improve benchmarking insights for the community. We remove all identifying information before using any data for analysis or system improvement.
+                Your anonymized business data helps us improve benchmarking insights for the Goal Pilot community. We remove all identifying information before using any data for analysis.
               </p>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>✓ Anonymized data used for benchmarking</li>
                 <li>✓ No personal identifiable information shared</li>
                 <li>✓ All sensitive data encrypted</li>
+                <li>✓ Helps improve industry insights</li>
               </ul>
             </Card>
 
             <Card className="p-6 ring-2 ring-primary">
-              <h3 className="font-semibold text-lg mb-4">Paid Plans (Pro & Above)</h3>
+              <h3 className="font-semibold text-lg mb-4">Pro Plan - 100% Private</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Your data is 100% private and never used to train our AI models or for any other purpose. Similar to ChatGPT's Enterprise privacy model.
+                Your data is 100% private and never used to train our AI models or for benchmarking. Similar to ChatGPT Enterprise privacy guarantee.
               </p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>✓ Your data is never used for model training</li>
-                <li>✓ No data sharing with third parties</li>
-                <li>✓ Full compliance with GDPR & data protection</li>
-                <li>✓ Data deletion on request</li>
+              <ul className="space-y-2 text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <span className="text-primary font-bold flex-shrink-0">✓</span>
+                  <span className="text-sm"><strong className="text-foreground">Your data is never used for model training</strong></span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary font-bold flex-shrink-0">✓</span>
+                  <span className="text-sm"><strong className="text-foreground">No data sharing with third parties</strong></span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary font-bold flex-shrink-0">✓</span>
+                  <span className="text-sm">Full compliance with GDPR & data protection</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary font-bold flex-shrink-0">✓</span>
+                  <span className="text-sm">Data deletion on request</span>
+                </li>
               </ul>
             </Card>
           </div>
@@ -376,9 +341,9 @@ export default function Pricing() {
       {/* CTA Section */}
       <section className="py-12 md:py-16 px-4 md:px-6 bg-card border-t">
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-6">
-          <h2 className="text-2xl md:text-3xl font-bold">Ready to get your priorities straight?</h2>
+          <h2 className="text-2xl md:text-3xl font-bold">Ready to hit your targets?</h2>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Start with our free plan. Upgrade to Pro when you're ready for data connections and advanced insights.
+            Start with Essential at £15/month. Upgrade to Pro for private data and up to 3 goals per month.
           </p>
           <Link href="/auth">
             <Button size="lg" className="gap-2">
