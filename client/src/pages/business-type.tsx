@@ -159,18 +159,18 @@ export default function BusinessType() {
   return (
     <>
       <AppNav />
-      <OnboardingProgress />
       <main className="w-full">
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-3xl mx-auto p-4 md:p-8 py-12 md:py-16">
             <div className="text-center space-y-4">
+              <Badge variant="outline" className="mb-2">Step 1 of 2</Badge>
               <div className="inline-flex items-center justify-center w-16 h-16 rounded-lg bg-primary/10">
                 <Building2 className="h-8 w-8 text-primary" />
               </div>
               <div className="space-y-2">
                 <h1 className="text-3xl md:text-4xl font-bold">{t.tellUsAboutBusiness}</h1>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  {t.helpPersonalise}
+                  This helps us customize your experience (takes 30 seconds)
                 </p>
               </div>
             </div>

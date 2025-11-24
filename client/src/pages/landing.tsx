@@ -111,10 +111,10 @@ export default function Landing() {
         </div>
       </header>
       {/* Hero Section */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center px-4 md:px-6 py-12 md:py-24">
-        <div className="max-w-4xl mx-auto text-center space-y-6 md:space-y-8">
-          <div className="mb-6 md:mb-8">
-            <img src={logoImage} alt="Goal Pilot" className="h-40 md:h-48 mx-auto" />
+      <section className="relative min-h-[85vh] md:min-h-screen flex flex-col items-center justify-center px-4 md:px-6 py-8 md:py-24">
+        <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-8">
+          <div className="mb-4 md:mb-8">
+            <img src={logoImage} alt="Goal Pilot" className="h-32 md:h-48 mx-auto" />
           </div>
           
           <div className="inline-flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium mb-4">

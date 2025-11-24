@@ -62,33 +62,20 @@ export default function Dashboard() {
     enabled: !workspaceLoading && !!workspace?.businessType,
   });
 
-  // Gate: Redirect to connections if no integrations connected
+  // Gate: Redirect to goals if no goal exists (connections are now optional)
   useEffect(() => {
-    if (workspace?.businessType && !integrationsLoading && !goalLoading) {
-      const connectedCount = integrations.filter((i) => i.status === "connected").length;
-      if (connectedCount === 0 && !currentGoal) {
-        navigate("/app/connections");
-      }
+    if (workspace?.businessType && !goalLoading && !currentGoal) {
+      navigate("/app/goals");
     }
-  }, [workspace?.businessType, integrations, integrationsLoading, currentGoal, goalLoading, navigate]);
-
-  // Gate: Redirect to goals if integrations connected but no goal exists
-  useEffect(() => {
-    if (workspace?.businessType && !integrationsLoading && !goalLoading) {
-      const connectedCount = integrations.filter((i) => i.status === "connected").length;
-      if (connectedCount > 0 && !currentGoal) {
-        navigate("/app/goals");
-      }
-    }
-  }, [workspace?.businessType, integrations, integrationsLoading, currentGoal, goalLoading, navigate]);
+  }, [workspace?.businessType, goalLoading, currentGoal, navigate]);
 
   const { data: insights, isLoading: insightsLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
   });
 
-  // Show onboarding until all 4 steps are complete: BusinessType → Connections → Goal → Insights
+  // Show onboarding until setup complete: BusinessType → Goal (connections optional)
   const connectedIntegrationCount = integrations.filter((i) => i.status === "connected").length;
-  const onboardingComplete = !!workspace?.businessType && connectedIntegrationCount > 0 && !!currentGoal;
+  const onboardingComplete = !!workspace?.businessType && !!currentGoal;
 
   const connectedIntegrations = integrations.filter((i) => i.status === "connected");
 
@@ -440,37 +427,6 @@ export default function Dashboard() {
     );
   }
 
-  // Show onboarding state if no tools are connected
-  if (connectedIntegrations.length === 0) {
-    return (
-      <>
-        <AppNav />
-        <main className="max-w-7xl mx-auto p-4 md:p-8">
-          <Card className="border-2 border-primary/30">
-            <CardContent className="pt-12 pb-12">
-              <div className="flex flex-col items-center justify-center text-center space-y-6">
-                <div className="rounded-lg bg-primary/10 p-4">
-                  <Plug2 className="h-12 w-12 text-primary" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-2xl md:text-3xl font-semibold">Connect your tools first</h2>
-                  <p className="text-muted-foreground max-w-md">
-                    Connect your business tools (Xero, Sage, HubSpot, Shopify, etc.) to start getting AI-powered insights and recommendations.
-                  </p>
-                </div>
-                <Link href="/app/connections">
-                  <Button size="lg" className="gap-2">
-                    <Plug2 className="h-4 w-4" />
-                    Connect your tools
-                  </Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        </main>
-      </>
-    );
-  }
 
   const isGenerating = analysisMutation.isPending;
 
