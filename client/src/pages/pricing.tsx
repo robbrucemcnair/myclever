@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
-import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
+import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 export default function Pricing() {
   const { user } = useAuth();
@@ -66,11 +66,11 @@ export default function Pricing() {
       period: "forever",
       description: "Perfect for getting started",
       features: [
-        "Core AI chat interface",
-        "Instant action plan generation",
-        "Email summary",
-        "Basic goal setting",
-        "Try for free",
+        "Goal setting & tracking",
+        "AI-powered action plans",
+        "Email summaries",
+        "Basic insights",
+        "Target progress tracking",
         "Anonymized data for benchmarking",
       ],
       cta: "Start free",
@@ -153,8 +153,9 @@ export default function Pricing() {
       <header className="sticky top-0 z-50 w-full border-b bg-background">
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
-            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md">
-              <img src={logoImage} alt="myclever" className="h-8" />
+            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
+              <img src={logoImage} alt="Goal Pilot" className="h-8" />
+              <span className="font-bold text-lg">Goal Pilot</span>
             </div>
           </Link>
 
@@ -391,7 +392,7 @@ export default function Pricing() {
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever.ai - AI that works for small businesses</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 Goal Pilot - Hit Your Targets, Every Time</p>
           <Link href="/admin-login">
             <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
               Admin Access

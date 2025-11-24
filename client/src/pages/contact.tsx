@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
+import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 export default function Contact() {
   const { user } = useAuth();
@@ -62,8 +62,9 @@ export default function Contact() {
       <header className="sticky top-0 z-50 w-full border-b bg-background">
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
-            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md">
-              <img src={logoImage} alt="myclever" className="h-8" />
+            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
+              <img src={logoImage} alt="Goal Pilot" className="h-8" />
+              <span className="font-bold text-lg">Goal Pilot</span>
             </div>
           </Link>
 
@@ -186,7 +187,7 @@ export default function Contact() {
                   <Mail className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Email</h3>
-                <p className="text-sm text-muted-foreground mb-4">hello@myclever.ai</p>
+                <p className="text-sm text-muted-foreground mb-4">hello@goalpilot.ai</p>
                 <p className="text-xs text-muted-foreground">Typically reply within 24 hours</p>
               </Card>
 
@@ -204,7 +205,7 @@ export default function Contact() {
                   <Phone className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Sales</h3>
-                <p className="text-sm text-muted-foreground mb-4">sales@myclever.ai</p>
+                <p className="text-sm text-muted-foreground mb-4">sales@goalpilot.ai</p>
                 <p className="text-xs text-muted-foreground">For enterprise inquiries</p>
               </Card>
             </div>

@@ -23,12 +23,26 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 export function ThemeProvider({
   children,
   defaultTheme = "system",
-  storageKey = "myclever-theme",
+  storageKey = "goalpilot-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  );
+  const [theme, setTheme] = useState<Theme>(() => {
+    // Migration: Read from legacy key if new key doesn't exist
+    const legacyKey = "myclever-theme";
+    const newValue = localStorage.getItem(storageKey);
+    
+    if (!newValue) {
+      const legacyValue = localStorage.getItem(legacyKey);
+      if (legacyValue) {
+        // Migrate from legacy key to new key
+        localStorage.setItem(storageKey, legacyValue);
+        localStorage.removeItem(legacyKey);
+        return legacyValue as Theme;
+      }
+    }
+    
+    return (newValue as Theme) || defaultTheme;
+  });
 
   useEffect(() => {
     const root = window.document.documentElement;

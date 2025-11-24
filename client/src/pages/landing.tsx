@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
+import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 export default function Landing() {
   const { user } = useAuth();
@@ -25,8 +25,9 @@ export default function Landing() {
       <header className="sticky top-0 z-50 w-full border-b bg-background">
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
-            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md">
-              <img src={logoImage} alt="myclever" className="h-8" />
+            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
+              <img src={logoImage} alt="Goal Pilot" className="h-8" />
+              <span className="font-bold text-lg">Goal Pilot</span>
             </div>
           </Link>
 
@@ -113,21 +114,21 @@ export default function Landing() {
       <section className="relative min-h-screen flex flex-col items-center justify-center px-4 md:px-6 py-12 md:py-24">
         <div className="max-w-4xl mx-auto text-center space-y-6 md:space-y-8">
           <div className="mb-6 md:mb-8">
-            <img src={logoImage} alt="myclever" className="h-40 md:h-64 mx-auto" />
+            <img src={logoImage} alt="Goal Pilot" className="h-40 md:h-48 mx-auto" />
           </div>
           
           <div className="inline-flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium mb-4">
-            <Zap className="h-4 w-4" />
-            <span>AI-Powered Business Intelligence</span>
+            <Target className="h-4 w-4" />
+            <span>Hit Your Targets, Every Time</span>
           </div>
           
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
-            Find hidden growth <br />
-            <span className="text-primary">opportunities in your data</span>
+            Turn your business goals into <br />
+            <span className="text-primary">actionable success plans</span>
           </h1>
           
           <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
-            Get hyper-specific action items with concrete numbers. Not vague insights. Real, measurable priorities ranked by impact.
+            AI-powered goal tracking that shows you exactly what to do next. Get prioritized action items with clear impact metrics to hit your targets faster.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center text-sm text-muted-foreground">
@@ -150,8 +151,8 @@ export default function Landing() {
           <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center pt-4">
             <Link href="/auth?signup=true" className="w-full sm:w-auto">
               <Button size="lg" className="gap-2 w-full sm:w-auto" data-testid="button-start-free">
-                Start Building Free
-                <ArrowRight className="h-4 w-4" />
+                Start Hitting Targets
+                <Target className="h-4 w-4" />
               </Button>
             </Link>
             <Link href="/pricing" className="w-full sm:w-auto">
@@ -166,48 +167,48 @@ export default function Landing() {
       {/* Real Use Cases Section */}
       <section className="py-16 md:py-24 px-4 md:px-6 bg-card/50">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">See what's possible</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Real businesses hitting their targets</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="p-6 rounded-lg border hover-elevate">
               <div className="flex items-center gap-2 mb-3">
                 <ShoppingCart className="h-5 w-5 text-primary" />
                 <h3 className="font-semibold">E-Commerce Store</h3>
               </div>
-              <p className="text-sm text-muted-foreground mb-4">Discovered they could increase Service A price from £85 to £97/unit = +£637/month by analyzing competitor pricing and demand patterns.</p>
-              <p className="text-xs text-primary font-medium">↳ +£637/mo revenue identified</p>
+              <p className="text-sm text-muted-foreground mb-4">Set a revenue growth goal of £5,000/month. Goal Pilot identified pricing optimization opportunity = +£637/month in the first week.</p>
+              <p className="text-xs text-primary font-medium">✓ Target hit in 8 months</p>
             </div>
             <div className="p-6 rounded-lg border hover-elevate">
               <div className="flex items-center gap-2 mb-3">
                 <Briefcase className="h-5 w-5 text-primary" />
                 <h3 className="font-semibold">Digital Agency</h3>
               </div>
-              <p className="text-sm text-muted-foreground mb-4">Found that 12 at-risk clients (representing £2,850/mo) could be saved with targeted outreach. Provided specific retention offer templates.</p>
-              <p className="text-xs text-primary font-medium">↳ £2,850/mo retention opportunity</p>
+              <p className="text-sm text-muted-foreground mb-4">Goal: Reduce churn by 20%. AI analysis found 12 at-risk clients worth £2,850/mo and provided retention playbooks.</p>
+              <p className="text-xs text-primary font-medium">✓ Target exceeded by 15%</p>
             </div>
             <div className="p-6 rounded-lg border hover-elevate">
               <div className="flex items-center gap-2 mb-3">
                 <Laptop className="h-5 w-5 text-primary" />
                 <h3 className="font-semibold">SaaS Platform</h3>
               </div>
-              <p className="text-sm text-muted-foreground mb-4">Identified 425 high-propensity free users ready to convert. Suggested exact messaging and feature bundles for each segment.</p>
-              <p className="text-xs text-primary font-medium">↳ £4,250/mo expansion potential</p>
+              <p className="text-sm text-muted-foreground mb-4">Targeted 10% conversion increase. Goal Pilot found 425 high-propensity users with exact messaging for each segment.</p>
+              <p className="text-xs text-primary font-medium">✓ 12% conversion lift achieved</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Why myclever.ai Section */}
+      {/* Why Goal Pilot Section */}
       <section className="py-16 md:py-24 px-4 md:px-6">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Why teams choose myclever</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Why teams choose Goal Pilot</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
             {/* Benefit 1 */}
             <div className="space-y-3">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
-                <Lightbulb className="h-6 w-6 text-primary" />
+                <Target className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold">Stop Guessing</h3>
-              <p className="text-sm text-muted-foreground">AI analyzes all your data to find real opportunities you're missing.</p>
+              <h3 className="font-semibold">Precision Focus</h3>
+              <p className="text-sm text-muted-foreground">AI pinpoints exactly what matters most to hit your specific targets.</p>
             </div>
             
             {/* Benefit 2 */}
@@ -215,17 +216,17 @@ export default function Landing() {
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
                 <CheckCircle2 className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold">Clear Priorities</h3>
-              <p className="text-sm text-muted-foreground">Know exactly what to do next with ranked, actionable recommendations.</p>
+              <h3 className="font-semibold">Clear Action Steps</h3>
+              <p className="text-sm text-muted-foreground">Every goal gets a roadmap with prioritized actions ranked by impact.</p>
             </div>
             
             {/* Benefit 3 */}
             <div className="space-y-3">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
-                <Timer className="h-6 w-6 text-primary" />
+                <TrendingUp className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold">Save Hours Weekly</h3>
-              <p className="text-sm text-muted-foreground">No more manual analysis—get insights in minutes instead of hours.</p>
+              <h3 className="font-semibold">Track Progress</h3>
+              <p className="text-sm text-muted-foreground">Monitor how close you are to your targets with real-time metrics.</p>
             </div>
             
             {/* Benefit 4 */}
@@ -233,17 +234,17 @@ export default function Landing() {
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
                 <Link2 className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold">No Siloed Data</h3>
-              <p className="text-sm text-muted-foreground">Most tools have AI. We use all your data together for insights that actually matter.</p>
+              <h3 className="font-semibold">All Data Connected</h3>
+              <p className="text-sm text-muted-foreground">Connect all your tools so AI can analyze everything together.</p>
             </div>
             
             {/* Benefit 5 */}
             <div className="space-y-3">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-2">
-                <TrendingUp className="h-6 w-6 text-primary" />
+                <Rocket className="h-6 w-6 text-primary" />
               </div>
-              <h3 className="font-semibold">Grow Faster</h3>
-              <p className="text-sm text-muted-foreground">Make smarter decisions that compound into real business growth.</p>
+              <h3 className="font-semibold">Achieve More</h3>
+              <p className="text-sm text-muted-foreground">Turn ambitious goals into achieved targets with data-driven guidance.</p>
             </div>
           </div>
         </div>
@@ -290,37 +291,37 @@ export default function Landing() {
         <div className="max-w-4xl mx-auto">
           <div className="space-y-8 md:space-y-12">
             <div className="text-center space-y-4">
-              <h2 className="text-2xl md:text-3xl font-bold">Ready to find your next big opportunity?</h2>
+              <h2 className="text-2xl md:text-3xl font-bold">Ready to hit your targets?</h2>
               <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-                Join 1000+ growing SMEs getting AI-powered insights. Start free, upgrade whenever you're ready.
+                Join 1000+ businesses achieving their goals with AI-powered guidance. Start free, upgrade whenever you're ready.
               </p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
               <div className="text-center p-6 rounded-lg border">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/20 text-primary font-bold mb-4">1</div>
-                <h3 className="font-semibold mb-2">Choose Your Business Type</h3>
-                <p className="text-sm text-muted-foreground">We'll tailor insights for your specific industry and situation</p>
+                <h3 className="font-semibold mb-2">Set Your Target</h3>
+                <p className="text-sm text-muted-foreground">Define your business goal with specific metrics and timelines</p>
               </div>
               
               <div className="text-center p-6 rounded-lg border">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/20 text-primary font-bold mb-4">2</div>
-                <h3 className="font-semibold mb-2">Connect Your Data</h3>
-                <p className="text-sm text-muted-foreground">Link Xero, Shopify, HubSpot, and other business tools</p>
+                <h3 className="font-semibold mb-2">Connect Your Tools</h3>
+                <p className="text-sm text-muted-foreground">Link your business tools so AI understands your full picture</p>
               </div>
               
               <div className="text-center p-6 rounded-lg border">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/20 text-primary font-bold mb-4">3</div>
-                <h3 className="font-semibold mb-2">Get Actionable Priorities</h3>
-                <p className="text-sm text-muted-foreground">AI generates ranked opportunities with concrete numbers</p>
+                <h3 className="font-semibold mb-2">Get Your Action Plan</h3>
+                <p className="text-sm text-muted-foreground">AI creates a prioritized roadmap to hit your target</p>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/auth?signup=true" className="w-full sm:w-auto">
                 <Button size="lg" className="gap-2 w-full sm:w-auto" data-testid="button-get-started">
-                  Start Free Now
-                  <ArrowRight className="h-4 w-4" />
+                  Start Hitting Targets
+                  <Target className="h-4 w-4" />
                 </Button>
               </Link>
               <Link href="/faq" className="w-full sm:w-auto">
@@ -352,7 +353,7 @@ export default function Landing() {
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever.ai - AI that works for small businesses</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 Goal Pilot - Hit Your Targets, Every Time</p>
           <Link href="/admin-login">
             <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
               Admin Access

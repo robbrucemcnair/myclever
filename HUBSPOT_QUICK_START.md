@@ -17,7 +17,7 @@ This is the **easiest way** to test the full OAuth flow. HubSpot is free forever
 3. In the top right, click your profile icon → "Developer Account"
 4. On the left sidebar, click "Apps & Features"
 5. Click "Create an app"
-6. Give it a name: "myclever test"
+6. Give it a name: "Goal Pilot test"
 7. Click "Create app"
 8. You should now see your **Client ID** and **Client Secret** - these are what you need!
 
@@ -37,13 +37,13 @@ Copy these exactly as they appear - they're case-sensitive!
 
 ## What Happens Next
 
-1. You'll give these to myclever
+1. You'll give these to Goal Pilot
 2. Click "Connect HubSpot" in the app
 3. You'll be asked to log into HubSpot (use the same account you just created)
-4. You'll see "myclever test wants access to your data" - click "Allow"
-5. You'll be redirected back to myclever
+4. You'll see "Goal Pilot test wants access to your data" - click "Allow"
+5. You'll be redirected back to Goal Pilot
 6. Your tokens are saved!
-7. When you ask for analysis, myclever pulls your HubSpot data and feeds it to AI
+7. When you ask for analysis, Goal Pilot pulls your HubSpot data and feeds it to AI
 
 ## Troubleshooting
 

@@ -77,7 +77,7 @@ const GOAL_TEMPLATES: Record<string, Record<string, GoalTemplate>> = {
 
 const SUGGESTED_GOALS: Record<string, SuggestedGoal[]> = {
   agency_service: [
-    { metric: "Revenue", improvement: 20, months: 6, successProbability: 78, socialProof: "Other agencies similar to yours have achieved 15-25% revenue growth using myclever.ai. 78% succeeded in 6 months." },
+    { metric: "Revenue", improvement: 20, months: 6, successProbability: 78, socialProof: "Other agencies similar to yours have achieved 15-25% revenue growth using Goal Pilot. 78% succeeded in 6 months." },
     { metric: "Profit Margin", improvement: 10, months: 6, successProbability: 72, socialProof: "Agencies in your category improved margins by 8-12%. 72% of them achieved this target within 6 months." },
     { metric: "Client Retention", improvement: 15, months: 5, successProbability: 75, socialProof: "Similar agencies improved client retention by 12-18%. 75% achieved this goal within 5 months." },
   ],
@@ -98,7 +98,7 @@ const SUGGESTED_GOALS: Record<string, SuggestedGoal[]> = {
   ],
   coaching: [
     { metric: "Revenue", improvement: 35, months: 6, successProbability: 72, socialProof: "Coaching businesses have achieved 30-40% revenue growth. 72% of them hit this goal within 6 months." },
-    { metric: "Enrollment Rate", improvement: 25, months: 4, successProbability: 77, socialProof: "Coaching platforms increased enrollments by 20-30% using myclever.ai. 77% reached this goal in 4 months." },
+    { metric: "Enrollment Rate", improvement: 25, months: 4, successProbability: 77, socialProof: "Coaching platforms increased enrollments by 20-30% using Goal Pilot. 77% reached this goal in 4 months." },
     { metric: "Student Retention", improvement: 20, months: 5, successProbability: 74, socialProof: "Coaching businesses improved retention by 15-25%. 74% achieved this goal within 5 months." },
   ],
 };

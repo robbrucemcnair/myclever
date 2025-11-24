@@ -22,7 +22,7 @@ async function seed() {
       .insert(users)
       .values({
         name: "Demo User",
-        email: "demo@myclever.ai",
+        email: "demo@goalpilot.ai",
         password: hashedPassword,
       })
       .returning();
@@ -181,7 +181,7 @@ async function seed() {
 
     console.log("✅ Database seeded successfully!");
     console.log("\nDemo credentials:");
-    console.log("Email: demo@myclever.ai");
+    console.log("Email: demo@goalpilot.ai");
     console.log("Password: demo123");
     
   } catch (error) {

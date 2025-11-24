@@ -1,6 +1,6 @@
 # OAuth Provider Setup Guide
 
-This guide walks you through setting up OAuth credentials for each supported provider. These credentials allow users to authorize myclever.ai to access their business data.
+This guide walks you through setting up OAuth credentials for each supported provider. These credentials allow users to authorize Goal Pilot to access their business data.
 
 ## Overview
 Each provider requires you to:
@@ -160,10 +160,10 @@ Once credentials are set:
 1. User clicks "Connect" button for a provider
 2. Redirected to provider's login page
 3. User logs in and authorizes access
-4. Redirected back to myclever.ai with authorization code
+4. Redirected back to Goal Pilot with authorization code
 5. Backend exchanges code for access token
 6. Token stored securely in database
-7. myclever can now fetch user's real business data
+7. Goal Pilot can now fetch user's real business data
 
 ---
 

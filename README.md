@@ -1,8 +1,8 @@
-# myclever.ai
+# Goal Pilot
 
-**AI that works for small businesses**
+**Hit Your Targets, Every Time**
 
-A goal-driven decision engine that helps small businesses turn their goals and data into clear, prioritized actions. Built with React, TypeScript, Express, PostgreSQL, and OpenAI.
+An AI-powered goal achievement platform that helps small businesses transform their targets into actionable plans with clear, prioritized steps. Built with React, TypeScript, Express, PostgreSQL, and OpenAI.
 
 ## Features
 
@@ -81,7 +81,7 @@ The app will be available at `http://localhost:5000`
 Try the app immediately with pre-seeded demo data:
 
 **Demo Credentials:**
-- Email: `demo@myclever.ai`
+- Email: `demo@goalpilot.ai`
 - Password: `demo123`
 
 Or click "Try live demo" on the landing page.

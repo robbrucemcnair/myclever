@@ -1,220 +1,295 @@
-# Design Guidelines for myclever.ai
+# Design Guidelines for Goal Pilot
 
 ## Design Approach
 
 **Selected Approach:** Design System-Based (Linear + Stripe inspiration)
-**Rationale:** B2B productivity tool requiring clarity, efficiency, and professional credibility. Drawing from Linear's clean dashboard patterns and Stripe's minimal sophistication.
+**Rationale:** B2B productivity tool requiring clarity, efficiency, and professional credibility for goal achievement tracking.
 
 **Core Principles:**
-- Clarity over decoration
-- Data-first information hierarchy
-- Frictionless task completion
-- Professional credibility
+- Precision and focus (target-hitting metaphor throughout)
+- Results-driven data hierarchy
+- Professional action-oriented design
+- Trust through clarity
+
+---
+
+## Brand Identity
+
+**Logo Treatment:**
+- Target/bullseye with G shape hitting center
+- Display in header: h-8 to h-10
+- Tagline "Hit Your Targets, Every Time" in hero sections
+
+**Visual Language:**
+- Target/bullseye motifs as accent graphics
+- Progress indicators styled as target rings
+- Achievement celebration moments (confetti on goal completion)
+- Directional arrows pointing to targets
+- Sharp, precise geometric shapes
+
+---
+
+## Color System
+
+**Primary Colors (Royal Blue - Target Theme):**
+- Primary: `hsl(225, 73%, 57%)` - Vibrant royal blue from logo, used for CTAs, links, target icons
+- Primary Foreground: `hsl(0, 0%, 100%)` - White text on primary backgrounds
+- Primary Hover: `hsl(225, 73%, 52%)` - Darker blue for hover states
+- Primary Light: `hsl(225, 73%, 95%)` - Very light blue for backgrounds
+
+**Secondary Colors:**
+- Secondary: `hsl(220, 14%, 96%)` - Light gray for secondary buttons (light mode)
+- Secondary Dark: `hsl(220, 13%, 18%)` - Dark gray for secondary buttons (dark mode)
+- Secondary Foreground: `hsl(220, 9%, 46%)` - Text on secondary backgrounds
+
+**Accent Colors:**
+- Accent: `hsl(215, 20%, 65%)` - Muted blue-gray for subtle highlights
+- Accent Foreground: `hsl(222, 47%, 11%)` - Dark text on accent backgrounds
+
+**Semantic Colors:**
+- Success: `hsl(142, 71%, 45%)` - Green for completed goals and achievements
+- Success Foreground: `hsl(0, 0%, 100%)` - White text on success backgrounds
+- Warning: `hsl(38, 92%, 50%)` - Amber for approaching deadlines and caution states
+- Warning Foreground: `hsl(48, 96%, 89%)` - Light text on warning backgrounds
+- Destructive: `hsl(0, 84%, 60%)` - Red for missed targets, errors, and critical actions
+- Destructive Foreground: `hsl(0, 0%, 100%)` - White text on destructive backgrounds
+- Info: `hsl(199, 89%, 48%)` - Blue for informational messages
+- Info Foreground: `hsl(0, 0%, 100%)` - White text on info backgrounds
+
+**Chart & Data Visualization:**
+- Chart Blue 1: `hsl(225, 73%, 57%)` - Primary data series
+- Chart Blue 2: `hsl(210, 70%, 50%)` - Secondary data series
+- Chart Blue 3: `hsl(195, 65%, 45%)` - Tertiary data series
+- Chart Blue 4: `hsl(180, 60%, 40%)` - Quaternary data series
+
+**Usage Rules:**
+- Primary blue: All goal-related actions, target icons, progress indicators, primary CTAs
+- Secondary: Alternative actions, cancel buttons, neutral states
+- Semantic colors: Only for their designated purpose (success for achievements, warning for deadlines, etc.)
+- Target metaphor: Use concentric circles in primary blue shades for progress visualization
+- High contrast: Ensure WCAG AA compliance for all text/background combinations
+- Consistency: Primary color should appear on every screen to reinforce brand identity
 
 ---
 
 ## Typography System
 
 **Font Families:**
-- Primary: Inter (Google Fonts) - UI, body, headings
-- Monospace: JetBrains Mono - metrics, data values
+- Primary: Inter (Google Fonts) - all UI, body, headings
+- Monospace: JetBrains Mono - metrics, data values, goal targets
 
 **Type Scale:**
-- Hero headline: text-5xl font-bold (landing)
-- Page title: text-3xl font-semibold
+- Hero headline: text-5xl lg:text-6xl font-bold
+- Page title: text-3xl font-bold
 - Section heading: text-xl font-semibold
-- Card title: text-lg font-medium
+- Card title: text-lg font-semibold
 - Body: text-base font-normal
-- Small/metadata: text-sm text-gray-600
-- Tiny/labels: text-xs uppercase tracking-wide
+- Metadata: text-sm
+- Labels: text-xs uppercase tracking-wide font-medium
 
 ---
 
 ## Layout System
 
-**Spacing Units:** Tailwind units of 2, 4, 6, 8, 12, 16, 24
+**Spacing Primitives:** Tailwind units of 2, 4, 6, 8, 12, 16, 24
 - Component padding: p-6 to p-8
-- Section spacing: space-y-6 to space-y-8
-- Card gaps: gap-4 to gap-6
+- Section spacing: py-16 to py-24
+- Card gaps: gap-6
 - Page margins: px-6 lg:px-12
 
 **Grid System:**
-- Dashboard: Sidebar (280px fixed) + Main content (flex-1 max-w-7xl)
-- Content cards: Grid with grid-cols-1 lg:grid-cols-2 gap-6
-- Action items: Single column stack with space-y-4
+- Dashboard: Sidebar (w-72 fixed) + Main content (flex-1 max-w-7xl)
+- Feature grids: grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8
+- Action items: Single column with space-y-4
 
 ---
 
 ## Component Library
 
 ### Navigation
-**Top Bar (Dashboard):**
+**Top Bar:**
 - Height: h-16
-- Logo + product name (left)
-- Navigation links: horizontal flex gap-8
-- User menu (right)
+- Logo + "Goal Pilot" wordmark (left)
+- Nav links: flex gap-8 (Dashboard, Goals, Insights, Connections)
+- User avatar + dropdown (right)
 - Border bottom separator
 
-**Sidebar (Alternative):**
-- Width: w-72 fixed
-- Navigation items: px-4 py-2 rounded-lg
-- Active state: background treatment
-- Section dividers with text-xs labels
+**Sidebar (Dashboard):**
+- Section labels: text-xs uppercase tracking-wide mb-3
+- Nav items: px-4 py-2.5 rounded-lg font-medium
+- Active: background treatment with border-l-4 accent
+- Icons: h-5 w-5 inline with text
 
-### Cards & Containers
-**Standard Card:**
-- Rounded corners: rounded-lg
+### Cards & Data Display
+**Goal Card:**
 - Padding: p-6
-- Border: border
-- Shadow: shadow-sm
+- Rounded: rounded-xl
+- Border with shadow-sm
+- Target icon (top-left): h-6 w-6
+- Title: text-xl font-bold mb-2
+- Metric: text-4xl font-bold (monospace)
+- Progress bar: h-3 rounded-full (target ring visual metaphor)
+- Deadline badge: absolute top-right
 
 **Insight Card:**
-- Summary text at top (text-base leading-relaxed)
-- Priority score badge (top-right corner)
-- Action items list below with dividers
+- Summary: text-base leading-relaxed mb-6
+- Priority score: absolute top-right, rounded-full px-3 py-1
+- Action items list: space-y-3 with check icons
+- "View All Actions" button: bottom-right
 
-**Action Item Card:**
-- Title: text-lg font-medium
-- Description: text-sm mt-2
-- Tags row: flex gap-2 mt-4 (Impact/Effort badges)
-- Evidence: text-xs mt-4 p-4 rounded background treatment
-- Status button: bottom-right
+**Action Item:**
+- Title: text-lg font-semibold
+- Impact/Effort badges: flex gap-2 (pill-shaped)
+- Evidence section: p-4 rounded-lg background-muted mt-4
+- Status toggle: bottom-right
 
 ### Forms & Inputs
 **Input Fields:**
 - Height: h-12
-- Padding: px-4
 - Rounded: rounded-lg
-- Border: border with focus ring
-- Labels: text-sm font-medium mb-2
+- Border with focus:ring-2
+- Labels: text-sm font-semibold mb-2
 
 **Buttons:**
-- Primary: px-6 py-3 rounded-lg font-medium
-- Secondary: px-6 py-3 rounded-lg border
-- Small: px-4 py-2 text-sm
-- Disabled state: opacity-50 cursor-not-allowed
-
-### Data Display
-**Goal Panel:**
-- Title: text-2xl font-semibold
-- Metadata grid: grid-cols-2 gap-4
-- Target metric: text-3xl font-bold
-- Edit icon button (top-right)
-
-**Status Badges:**
-- Size: px-3 py-1 text-xs rounded-full
-- Connected/Todo/In Progress/Done states
-- Uppercase tracking-wide
+- Primary: px-8 py-3 rounded-lg font-semibold shadow-md
+- Secondary: px-6 py-3 rounded-lg border-2
+- Icon buttons: p-3 rounded-lg
+- For buttons on images: backdrop-blur-md with semi-transparent background
 
 **Integration Tiles:**
-- Grid: grid-cols-2 lg:grid-cols-3 gap-4
-- Each tile: p-6 rounded-lg border text-center
-- Provider logo: h-12 mx-auto
-- Status badge below
-- Connect button at bottom
+- Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6
+- Tile: p-8 rounded-xl border text-center
+- Provider icon: h-16 w-16 mx-auto mb-4
+- Name: text-lg font-semibold mb-2
+- Status badge: mb-4
+- Connect button: w-full
 
 ---
 
 ## Page Specifications
 
 ### Landing Page "/"
-**Hero Section:**
-- Full viewport height: min-h-screen
-- Centered content: max-w-4xl mx-auto px-6
-- Headline: text-5xl md:text-6xl font-bold mb-6
-- Subheadline: text-xl md:text-2xl mb-12
-- CTA buttons: flex gap-4 (Primary + Secondary)
-- Include hero image: Abstract business dashboard visualization, positioned right side on desktop, below text on mobile
 
-**Features Section:**
-- Container: max-w-6xl mx-auto py-24
+**Hero Section:**
+- Height: min-h-screen flex items-center
+- Container: max-w-7xl mx-auto px-6
+- Two-column: Grid lg:grid-cols-2 gap-12 items-center
+- Left: Headline (text-5xl lg:text-6xl font-bold mb-6), Subheadline (text-xl mb-8), CTA buttons (flex gap-4)
+- Right: Hero image placement
+- Logo + tagline above headline
+
+**Features Section (py-24):**
+- Container: max-w-6xl mx-auto
+- Section title: text-3xl font-bold text-center mb-16
 - Grid: grid-cols-1 md:grid-cols-3 gap-12
-- Each feature: text-center with icon (h-16), title (text-xl), description (text-base)
+- Each feature: Icon (h-12 w-12 mb-4), Title (text-xl font-bold mb-3), Description (text-base leading-relaxed)
+- Features: "AI-Powered Insights", "Track Everything", "Hit Your Targets"
+
+**How It Works (py-24):**
+- Container: max-w-5xl mx-auto
+- Three-step process: numbered circles (1, 2, 3)
+- Each step: Large number (text-6xl font-bold), Title (text-2xl), Description
+- Visual connecting arrows between steps
+
+**Social Proof (py-16):**
+- Container: max-w-4xl mx-auto text-center
+- Stats row: grid-cols-3 gap-8 (Goals Achieved, Active Users, Success Rate)
+- Each stat: Large number (text-4xl font-bold), Label below
+
+**CTA Section (py-24):**
+- Centered content: max-w-3xl mx-auto text-center
+- Headline: text-4xl font-bold mb-6
+- Description: text-xl mb-8
+- CTA button: prominent with arrow icon
 
 ### Auth Pages (/signup, /login)
+
 **Layout:**
-- Centered card: max-w-md mx-auto my-24
-- Card padding: p-8
-- Logo centered at top: mb-8
+- Centered card: max-w-md mx-auto my-24 p-8 rounded-xl
+- Logo + tagline: centered mb-8
 - Form: space-y-4
-- Submit button: w-full mt-6
-- Link to alternate auth page: text-center mt-4 text-sm
+- Social auth buttons: grid gap-3 mb-6
+- Submit button: w-full py-3 font-semibold
+- Alternate link: text-center mt-6
 
 ### Dashboard "/app"
-**Layout Structure:**
-- Top navigation bar
-- Main content: max-w-7xl mx-auto p-8
-- Primary goal panel: mb-8
-- "Run Analysis" button: prominent, mb-8
-- Latest insight display below
 
-**Goal Panel:**
-- Padding: p-8
-- Title and description at top
-- Metrics grid below: grid-cols-2 gap-6
-- Edit mode: inline form fields
-
-**Insight Display:**
-- Summary: text-lg leading-relaxed mb-6
-- Action items: space-y-4
-- Each action: card with all fields visible
+**Structure:**
+- Sidebar navigation (w-72)
+- Main content: max-w-7xl p-8
+- Welcome header: text-2xl font-bold mb-2, subtitle below
+- "Run AI Analysis" button: prominent mb-8 (with target icon)
+- Active goals grid: grid-cols-1 lg:grid-cols-2 gap-6
+- Latest insight card below
 
 ### Goals Page "/app/goals"
-**Layout:**
-- Header with "Add Goal" button: flex justify-between mb-8
-- Table or card list of goals
-- Each row/card shows: title, target, deadline, status
-- Click to expand/edit
 
-### Connections Page "/app/connections"
-**Layout:**
-- Grid: grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6
-- Integration tiles as specified above
-- Provider logos: use Font Awesome brand icons
-- Status indicator prominent
+**Header:**
+- Title + "New Goal" button: flex justify-between mb-8
+- Filter tabs: flex gap-4 (All, Active, Completed)
+
+**Goals Grid:**
+- Grid: grid-cols-1 lg:grid-cols-2 gap-6
+- Each goal card with full details
+- Empty state: centered with illustration + "Create Your First Goal" CTA
 
 ### Insights Page "/app/insights"
+
 **Layout:**
 - List view: space-y-6
-- Each insight card: p-6
-- Goal title badge at top
-- Summary preview (truncated)
-- "View Actions" button
-- Priority score in corner
+- Filter by goal: dropdown mb-6
+- Each insight: full card with expandable action items
+- Pagination at bottom
 
----
+### Connections Page "/app/connections"
 
-## Icons
-**Library:** Heroicons (CDN)
-- Navigation: outline style
-- Action buttons: solid style
-- Size: h-5 w-5 for inline, h-6 w-6 for standalone
-
----
-
-## Loading & Error States
-**Loading Spinner:**
-- Center screen or inline
-- Size: h-8 w-8 animate-spin
-- Use Heroicons arrow-path
-
-**Error Messages:**
-- Alert box: p-4 rounded-lg border-l-4
-- Icon + message layout
-- Dismiss button
+**Categories:**
+- Section per category (Analytics, CRM, Marketing, Finance)
+- Grid per section: grid-cols-1 md:grid-cols-3 gap-6
+- Each integration tile as specified above
 
 ---
 
 ## Images
 
-**Hero Image (Landing Page):**
-- Description: Modern, clean illustration of a dashboard with charts, metrics, and AI elements. Abstract geometric shapes representing data flow and decision-making. Professional blue/purple gradient treatment.
-- Placement: Right 50% of hero on desktop (absolute positioned), full width below headline on mobile
-- Treatment: Subtle blur background overlay for text readability
+**Landing Page Hero Image:**
+- Description: Modern dashboard visualization showing goal tracking interface with target/bullseye elements, progress charts hitting 100%, and AI sparkle indicators. Clean, professional illustration with depth and dimension. Vibrant royal blue accents on neutral background.
+- Placement: Right 50% of hero section on desktop, full-width below text on mobile
+- Style: High-quality, modern 3D illustration
+
+**Illustrations:**
+- Empty states: Simple line illustrations with target motifs
+- Success celebrations: Target with checkmark/confetti
+- Error states: Missed target with helpful messaging
+
+---
+
+## Icons
+
+**Library:** Heroicons (CDN)
+- Navigation: outline style, h-5 w-5
+- Buttons: solid style, h-5 w-5
+- Feature icons: h-12 w-12
+- Target icon: Use throughout for goal-related actions
 
 ---
 
 ## Responsive Behavior
-- Mobile: Single column, stack all grids, full-width buttons
-- Tablet: 2-column grids, sidebar collapses to top bar
-- Desktop: Full multi-column layouts, fixed sidebar
+
+- Mobile: Single column, sidebar collapses to bottom nav, full-width cards
+- Tablet (md:): Two-column grids, hamburger menu
+- Desktop (lg:): Full layouts, fixed sidebar, three-column grids
+
+---
+
+## Loading & Empty States
+
+**Loading:**
+- Spinner: h-8 w-8 animate-spin (Heroicons arrow-path)
+- Skeleton cards with pulse animation
+
+**Empty States:**
+- Centered content: max-w-md mx-auto text-center py-16
+- Illustration: h-48 mb-6
+- Headline: text-xl font-semibold mb-2
+- Description + CTA button

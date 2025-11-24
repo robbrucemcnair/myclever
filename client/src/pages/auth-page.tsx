@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Globe } from "lucide-react";
 import { COUNTRIES } from "@/lib/locales";
-import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
+import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 export default function AuthPage() {
   const isSignupMode = window.location.search.includes("signup=true");
@@ -34,7 +34,7 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (isDemoMode) {
-      setEmail("demo@myclever.ai");
+      setEmail("demo@goalpilot.ai");
       setPassword("demo123");
       setIsLogin(true);
     } else if (isSignupMode) {
@@ -67,8 +67,10 @@ export default function AuthPage() {
       <div className="flex items-center justify-center p-8">
         <Card className="w-full max-w-md border-0 shadow-none">
           <CardHeader className="text-center">
-            <div className="flex items-center justify-center mb-4">
-              <img src={logoImage} alt="myclever" className="h-12" />
+            <div className="flex flex-col items-center justify-center mb-4 gap-2">
+              <img src={logoImage} alt="Goal Pilot" className="h-16" />
+              <h1 className="text-xl font-bold">Goal Pilot</h1>
+              <p className="text-xs text-muted-foreground">Hit Your Targets, Every Time</p>
             </div>
             <CardTitle className="text-2xl">
               {isLogin ? "Welcome back" : "Create your account"}
@@ -76,7 +78,7 @@ export default function AuthPage() {
             <CardDescription>
               {isLogin
                 ? "Sign in to your account"
-                : "Join thousands of smart business owners"}
+                : "Join thousands achieving their business goals"}
             </CardDescription>
           </CardHeader>
 

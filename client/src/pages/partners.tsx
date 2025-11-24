@@ -13,7 +13,7 @@ import togglLogoUrl from "@assets/generated_images/toggl_track_brand_logo_icon.p
 import harvestLogoUrl from "@assets/generated_images/harvest_time_tracking_logo_icon.png";
 import clockifyLogoUrl from "@assets/generated_images/clockify_time_tracking_logo_icon.png";
 import mondayLogoUrl from "@assets/generated_images/monday.com_brand_logo_icon.png";
-import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
+import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 const INTEGRATION_CATEGORIES = [
   {
@@ -100,8 +100,9 @@ export default function Partners() {
       <header className="sticky top-0 z-50 w-full border-b bg-background">
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
-            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md">
-              <img src={logoImage} alt="myclever" className="h-8" />
+            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
+              <img src={logoImage} alt="Goal Pilot" className="h-8" />
+              <span className="font-bold text-lg">Goal Pilot</span>
             </div>
           </Link>
 

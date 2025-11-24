@@ -71,7 +71,7 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="light" storageKey="myclever-theme">
+      <ThemeProvider defaultTheme="light" storageKey="goalpilot-theme">
         <TooltipProvider>
           <AuthProvider>
             <Toaster />

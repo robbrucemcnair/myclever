@@ -4,7 +4,7 @@ import { Menu, Heart, Target, Zap } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
-import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
+import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 export default function AboutUs() {
   const { user } = useAuth();
@@ -16,8 +16,9 @@ export default function AboutUs() {
       <header className="sticky top-0 z-50 w-full border-b bg-background">
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
-            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md">
-              <img src={logoImage} alt="myclever" className="h-8" />
+            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
+              <img src={logoImage} alt="Goal Pilot" className="h-8" />
+              <span className="font-bold text-lg">Goal Pilot</span>
             </div>
           </Link>
 
@@ -126,8 +127,8 @@ export default function AboutUs() {
         {/* Hero */}
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16 text-center">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">About myclever.ai</h1>
-            <p className="text-lg text-muted-foreground">AI that works for small business owners</p>
+            <h1 className="text-3xl md:text-4xl font-bold mb-4">About Goal Pilot</h1>
+            <p className="text-lg text-muted-foreground">Hit Your Targets, Every Time</p>
           </div>
         </section>
 
@@ -137,10 +138,10 @@ export default function AboutUs() {
             <div className="space-y-4">
               <h2 className="text-3xl font-bold">Our Mission</h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                Small business owners are drowning in data but starving for insights. They juggle multiple tools, spreadsheets, and reports—but don't have time to synthesize it all into actionable priorities.
+                Business owners set ambitious goals, but struggle to turn them into reality. They know where they want to go, but don't have a clear roadmap of what to do next.
               </p>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                We're fixing that. myclever.ai brings all your business data together and uses AI to tell you exactly what to do next. Not overwhelming reports. Not generic advice. Just clear, ranked priorities based on your business reality.
+                We're fixing that. Goal Pilot connects your business data and uses AI to create actionable plans that guide you to your targets. Not vague suggestions. Not overwhelming data. Just clear, prioritized steps based on your specific goals.
               </p>
             </div>
 
@@ -177,16 +178,16 @@ export default function AboutUs() {
           <div className="max-w-3xl mx-auto space-y-6">
             <h2 className="text-3xl font-bold">The Story</h2>
             <p className="text-muted-foreground leading-relaxed">
-              myclever.ai was born from frustration. Our founder Rob spent years running multiple businesses and seeing the same problem over and over: smart owners making average decisions not because they lacked intelligence, but because they were managing too much information manually.
+              Goal Pilot was born from a simple frustration: setting goals is easy, but achieving them is hard. Our founder Rob spent years running businesses and watching brilliant people set ambitious targets only to lose momentum halfway through.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              He'd connect Xero, Shopify, HubSpot, and half a dozen other tools—then spend hours each week manually pulling data together to figure out what actually mattered. The spreadsheets grew. The insights stayed shallow.
+              The problem wasn't lack of motivation or poor goals. It was the gap between "increase revenue by 30%" and knowing what specific actions to take today, this week, this month to make it happen.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              So he decided to build something different. A tool that connects to all your data sources, synthesizes everything in seconds, and tells you exactly what to work on next. No guesswork. No spreadsheets. Just clarity.
+              So he built Goal Pilot. A system that takes your business goal, analyzes your data from tools like Xero, Shopify, and HubSpot, then tells you exactly what to do next. It's like having a business strategist and analyst working 24/7 to keep you on track.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              That's myclever.ai. It's the business assistant every small business owner deserves.
+              Goal Pilot isn't just another analytics tool. It's your co-pilot to success, ensuring every target you set becomes a target you hit.
             </p>
           </div>
         </section>

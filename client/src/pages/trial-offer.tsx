@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, Zap, Check, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
+import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 export default function TrialOffer() {
   const [, setLocation] = useLocation();
@@ -81,7 +81,10 @@ export default function TrialOffer() {
         <div className="grid md:grid-cols-2">
           <div className="bg-gradient-to-br from-primary/10 to-primary/5 p-8 md:p-12 flex flex-col justify-between rounded-l-lg">
             <div>
-              <img src={logoImage} alt="myclever" className="h-8 mb-8" />
+              <div className="flex items-center gap-2 mb-8">
+                <img src={logoImage} alt="Goal Pilot" className="h-8" />
+                <span className="font-bold text-lg">Goal Pilot</span>
+              </div>
               <div className="mb-4 inline-block">
                 <span className="px-3 py-1 bg-green-100 dark:bg-green-950/50 text-green-700 dark:text-green-300 text-xs font-semibold rounded-full">
                   FREE TRIAL • NO PAYMENT NOW

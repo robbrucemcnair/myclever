@@ -1,10 +1,12 @@
-# myclever.ai - AI-Powered Business Decision Engine
+# Goal Pilot - AI-Powered Goal Achievement Platform
 
 ## Overview
 
-myclever.ai is a goal-driven decision engine designed for small businesses. The platform helps business owners set goals, connect their business tools, and receive AI-generated insights with prioritized action items. The system analyzes connected data sources (accounting, CRM, e-commerce, etc.) using OpenAI's GPT models to provide evidence-based recommendations tailored to each business's specific goals and context.
+Goal Pilot is a goal-driven AI platform designed to help small businesses achieve their targets. The application helps business owners set specific goals, connect their business tools, and receive AI-generated action plans with prioritized steps to hit their targets. The system analyzes connected data sources (accounting, CRM, e-commerce, etc.) using OpenAI's GPT models to provide evidence-based recommendations tailored to each business's specific goals.
 
-The application follows a guided onboarding flow: users define their business type and context, set measurable goals, optionally connect business tools, and then receive AI-generated insights with 3-5 prioritized action items. The platform supports multiple business types (agency, e-commerce, SaaS, etc.) and integrates with 30+ third-party services.
+Tagline: "Hit Your Targets, Every Time"
+
+The application follows a guided onboarding flow: users define their business type and context, set measurable goals with specific targets and timelines, optionally connect business tools, and then receive AI-generated insights with 3-5 prioritized action items to achieve their goals. The platform supports multiple business types (agency, e-commerce, SaaS, etc.) and integrates with 30+ third-party services.
 
 ## User Preferences
 
