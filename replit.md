@@ -178,10 +178,19 @@ Preferred communication style: Simple, everyday language.
 5. **Integrated Trial Payment into Onboarding Flow:**
    - **Issue:** User asked when payment collection happens (trial page existed but wasn't in onboarding)
    - **Change:** Added trial payment page as first step after signup
-   - **New Flow:** Signup → **💳 Trial Payment (add card)** → Business Type → Connections → Goals → Dashboard
-   - **Implementation:** auth-page.tsx now redirects new signups to `/trial` instead of `/app/business-type`
-   - **Impact:** All new users must add payment card (14-day free trial, no charge) before accessing the platform
-   - **Note:** Stripe connector available but not yet set up (connector:ccfg_stripe_01K611P4YQR0SZM11XFRQJC44Y)
+   - **New Flow:** Signup → **💳 Trial Payment (Stripe Checkout)** → Business Type → Connections → Goals → Dashboard
+   - **Implementation:** 
+     - auth-page.tsx redirects new signups to `/trial` instead of `/app/business-type`
+     - trial-offer.tsx now uses real Stripe Checkout (redirects to Stripe for payment)
+     - Created Stripe product: "Goal Pilot Pro" (prod_TTsJZZuoZAnDXj)
+     - Created price: £29/month with 14-day trial (price_1SWuZLKIL7Gkvc82kAZo4DYb)
+     - Seed script available: `server/seed-products.ts` for creating products
+   - **Stripe Integration:**
+     - ✅ Connector set up (connection:conn_stripe_01KATDGGR946504MA02BWWN5MS)
+     - ✅ Webhook route registered at `/api/stripe/webhook/:uuid`
+     - ✅ Stripe migrations and sync initialized in server/index.ts
+     - ✅ Payment processing via `/api/stripe/checkout` endpoint
+   - **Impact:** All new users are redirected to Stripe Checkout to add payment card (14-day free trial, no charge until day 15)
 
 **Route Verification:**
 All 18 navigation paths verified and registered:

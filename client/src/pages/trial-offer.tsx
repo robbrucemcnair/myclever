@@ -79,7 +79,7 @@ export default function TrialOffer() {
                   "100% private data",
                 ].map((feature, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <Check className="h-5 w-5 text-green-600 flex-shrink-0" />
+                    <span className="text-green-600 font-bold flex-shrink-0">✓</span>
                     <span className="text-sm">{feature}</span>
                   </div>
                 ))}

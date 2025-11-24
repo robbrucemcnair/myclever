@@ -77,7 +77,7 @@ app.use((req, res, next) => {
     const databaseUrl = process.env.DATABASE_URL;
     if (databaseUrl) {
       console.log('Initializing Stripe schema...');
-      await runMigrations({ databaseUrl, schema: 'stripe' });
+      await runMigrations({ databaseUrl });
       const stripeSync = await getStripeSync();
       
       // Set up managed webhook
@@ -91,7 +91,7 @@ app.use((req, res, next) => {
       console.log(`Stripe webhook configured: ${webhook.url}`);
 
       // Sync existing Stripe data
-      stripeSync.syncBackfill().catch(err => console.error('Stripe sync error:', err));
+      stripeSync.syncBackfill().catch((err: any) => console.error('Stripe sync error:', err));
     }
   } catch (error: any) {
     console.error('Stripe initialization warning:', error.message);
