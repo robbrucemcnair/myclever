@@ -147,7 +147,7 @@ Preferred communication style: Simple, everyday language.
 - Webhook handling for Stripe events with signature verification
 - Static file serving in production mode
 
-## Recent Changes (Session: Critical Bug Fixes)
+## Recent Changes (Session: Critical Bug Fixes + Onboarding Flow Restoration)
 
 **Emergency Fixes (November 24, 2025):**
 
@@ -163,10 +163,17 @@ Preferred communication style: Simple, everyday language.
    - **Fix:** Added `import { Link } from "wouter";` to insights.tsx
    - **Impact:** Insights page loads without errors, "Go to Dashboard" button works
 
-3. **Fixed TypeScript Error:**
-   - **Issue:** LSP diagnostic error on ProtectedRoute component type
-   - **Fix:** Updated type signature to accept `() => React.JSX.Element | null`
+3. **Fixed TypeScript Errors:**
+   - **Issue:** LSP diagnostic errors on ProtectedRoute and connections.tsx
+   - **Fix:** Updated type signature and used proper type guards for optional properties
    - **Impact:** Clean codebase with no LSP/TypeScript errors
+
+4. **Restored Connections as Required Onboarding Step:**
+   - **Issue:** User feedback indicated connections must be part of onboarding flow
+   - **Change:** Reverted optional connections back to mandatory requirement
+   - **Flow:** Business Type → **Connections (required)** → Goals → Dashboard
+   - **Impact:** Dashboard redirects to connections if no tools connected, users must connect at least one tool to proceed
+   - **Messaging:** Updated to "Connect at least one tool to continue" (removed "skip" option)
 
 **Route Verification:**
 All 18 navigation paths verified and registered:

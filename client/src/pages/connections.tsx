@@ -28,6 +28,11 @@ interface IntegrationConfig {
   category: string;
 }
 
+type Integration = IntegrationConfig & {
+  icon?: any;
+  logoImage?: string;
+};
+
 const INTEGRATION_CATEGORIES = [
   {
     name: "Finance & Accounting",
@@ -128,8 +133,6 @@ export default function Connections() {
   });
 
   const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
-
-  const onboardingComplete = !!workspace?.businessType && connectedCount > 0;
 
   const connectMutation = useMutation({
     mutationFn: async (provider: string) => {
@@ -243,7 +246,7 @@ export default function Connections() {
                                   <CardHeader>
                                     <div className="flex items-start justify-between mb-3">
                                       <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
-                                        {integration.logoImage ? (
+                                        {'logoImage' in integration && integration.logoImage ? (
                                           <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
                                         ) : IconComponent ? (
                                           <IconComponent className="h-8 w-8 text-primary" />
@@ -331,7 +334,7 @@ export default function Connections() {
                           <CardHeader>
                             <div className="flex items-start justify-between mb-3">
                               <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
-                                {integration.logoImage ? (
+                                {'logoImage' in integration && integration.logoImage ? (
                                   <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
                                 ) : IconComponent ? (
                                   <IconComponent className="h-8 w-8 text-primary" />
@@ -409,39 +412,36 @@ export default function Connections() {
             <Card className={connectedCount > 0 ? "bg-primary/5 border-primary/20" : "bg-muted/50 border-muted"}>
               <CardContent className="pt-8 pb-8">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                  <div className="flex-1">
+                  <div>
                     {connectedCount > 0 ? (
                       <>
                         <h3 className="text-xl font-semibold mb-2">Great! {connectedCount} {connectedCount === 1 ? 'tool' : 'tools'} connected</h3>
                         <p className="text-muted-foreground">
-                          You'll get more accurate insights with your connected data. Ready to set your first goal?
+                          Your business data is now connected. Let's set your first goal to get AI-powered recommendations.
                         </p>
                       </>
                     ) : (
                       <>
-                        <h3 className="text-xl font-semibold mb-2">Connections are optional</h3>
+                        <h3 className="text-xl font-semibold mb-2">Connect at least one tool to continue</h3>
                         <p className="text-muted-foreground">
-                          You can set goals and get AI insights without connecting tools. Connect later for data-driven recommendations.
+                          Connect your accounting, CRM, or e-commerce tools to unlock AI-powered insights tailored to your business.
                         </p>
                       </>
                     )}
                   </div>
-                  <div className="flex flex-col sm:flex-row gap-3 md:flex-shrink-0">
-                    {connectedCount === 0 && (
-                      <Link href="/app/goals" onClick={() => window.scrollTo(0, 0)}>
-                        <Button size="lg" variant="outline" className="w-full sm:w-auto gap-2" data-testid="button-skip-connections">
-                          Skip for now
-                          <ArrowRight className="h-4 w-4" />
-                        </Button>
-                      </Link>
-                    )}
-                    <Link href="/app/goals" onClick={() => window.scrollTo(0, 0)}>
-                      <Button size="lg" className="w-full sm:w-auto gap-2" data-testid="button-go-to-goals">
-                        {connectedCount > 0 ? 'Continue' : 'Set Goal Without Tools'}
+                  {connectedCount > 0 ? (
+                    <Link href="/app/goals" className="md:flex-shrink-0" onClick={() => window.scrollTo(0, 0)}>
+                      <Button size="lg" className="w-full md:w-auto gap-2" data-testid="button-go-to-goals">
+                        Next: Set Your Goal
                         <ArrowRight className="h-4 w-4" />
                       </Button>
                     </Link>
-                  </div>
+                  ) : (
+                    <Button size="lg" disabled className="w-full md:w-auto gap-2" data-testid="button-go-to-goals-disabled">
+                      Next: Set Your Goal
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
