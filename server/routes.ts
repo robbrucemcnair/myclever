@@ -58,6 +58,16 @@ export function registerRoutes(app: Express): Server {
   // Goals endpoints
   app.get("/api/goals/current", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
+      // Check for connected integrations before allowing access to goal data with insights
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      
+      if (connectedCount === 0) {
+        return res.status(400).json({ 
+          error: "You must connect at least one business tool to view goals" 
+        });
+      }
+
       const goal = await storage.getCurrentGoal(req.workspace.id);
       if (!goal) {
         return res.json(null);
@@ -80,6 +90,16 @@ export function registerRoutes(app: Express): Server {
 
   app.get("/api/goals", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
+      // Check for connected integrations before allowing access to goals
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      
+      if (connectedCount === 0) {
+        return res.status(400).json({ 
+          error: "You must connect at least one business tool to view goals" 
+        });
+      }
+
       const goals = await storage.getWorkspaceGoals(req.workspace.id);
       res.json(goals);
     } catch (error) {
@@ -110,8 +130,18 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.patch("/api/goals/:id", requireAuth, async (req: any, res, next) => {
+  app.patch("/api/goals/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
+      // Check for connected integrations before allowing goal updates
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      
+      if (connectedCount === 0) {
+        return res.status(400).json({ 
+          error: "You must have at least one connected business tool to update goals" 
+        });
+      }
+
       const goalId = parseInt(req.params.id);
       const updateData = {
         ...req.body,
@@ -249,6 +279,16 @@ export function registerRoutes(app: Express): Server {
   // Insights endpoints
   app.get("/api/insights", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
+      // Check for connected integrations before allowing access to insights
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      
+      if (connectedCount === 0) {
+        return res.status(400).json({ 
+          error: "You must connect at least one business tool to view insights" 
+        });
+      }
+
       const insights = await storage.getWorkspaceInsights(req.workspace.id);
 
       // Enrich with goal and actions
@@ -432,8 +472,18 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Action items endpoints
-  app.patch("/api/actions/:id", requireAuth, async (req: any, res, next) => {
+  app.patch("/api/actions/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
+      // Check for connected integrations before allowing action updates
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      
+      if (connectedCount === 0) {
+        return res.status(400).json({ 
+          error: "You must connect at least one business tool to update actions" 
+        });
+      }
+
       const actionId = parseInt(req.params.id);
       const action = await storage.updateActionItem(actionId, req.body);
       res.json(action);

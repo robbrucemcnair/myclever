@@ -57,38 +57,35 @@ export default function Dashboard() {
     queryKey: ["/api/integrations"],
   });
 
+  const connectedCount = integrations.filter((i) => i.status === "connected").length;
+  const hasConnections = connectedCount > 0;
+
   const { data: currentGoal, isLoading: goalLoading } = useQuery<GoalWithInsights>({
     queryKey: ["/api/goals/current"],
-    enabled: !workspaceLoading && !!workspace?.businessType,
+    enabled: !workspaceLoading && !!workspace?.businessType && !integrationsLoading && hasConnections,
   });
 
   // Gate: Redirect to connections if no integrations connected
   useEffect(() => {
-    if (workspace?.businessType && !integrationsLoading) {
-      const connectedCount = integrations.filter((i) => i.status === "connected").length;
-      if (connectedCount === 0) {
-        navigate("/app/connections");
-      }
+    if (workspace?.businessType && !integrationsLoading && !hasConnections) {
+      navigate("/app/connections");
     }
-  }, [workspace?.businessType, integrations, integrationsLoading, navigate]);
+  }, [workspace?.businessType, hasConnections, integrationsLoading, navigate]);
 
   // Gate: Redirect to goals if integrations connected but no goal exists
   useEffect(() => {
-    if (workspace?.businessType && !integrationsLoading && !goalLoading) {
-      const connectedCount = integrations.filter((i) => i.status === "connected").length;
-      if (connectedCount > 0 && !currentGoal) {
-        navigate("/app/goals");
-      }
+    if (workspace?.businessType && !integrationsLoading && !goalLoading && hasConnections && !currentGoal) {
+      navigate("/app/goals");
     }
-  }, [workspace?.businessType, integrations, integrationsLoading, currentGoal, goalLoading, navigate]);
+  }, [workspace?.businessType, hasConnections, integrationsLoading, currentGoal, goalLoading, navigate]);
 
   const { data: insights, isLoading: insightsLoading } = useQuery<InsightWithDetails[]>({
     queryKey: ["/api/insights"],
+    enabled: !integrationsLoading && hasConnections,
   });
 
   // Show onboarding until all 4 steps are complete: BusinessType → Connections → Goal → Insights
-  const connectedIntegrationCount = integrations.filter((i) => i.status === "connected").length;
-  const onboardingComplete = !!workspace?.businessType && connectedIntegrationCount > 0 && !!currentGoal;
+  const onboardingComplete = !!workspace?.businessType && hasConnections && !!currentGoal;
 
   const connectedIntegrations = integrations.filter((i) => i.status === "connected");
 

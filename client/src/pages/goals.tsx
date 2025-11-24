@@ -181,26 +181,27 @@ export default function Goals() {
     months: 6,
   });
 
+  const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
+    queryKey: ["/api/integrations"],
+  });
+
+  const connectedCount = integrations.filter((i) => i.status === "connected").length;
+  const hasConnections = connectedCount > 0;
+
   const { data: goals, isLoading } = useQuery<Goal[]>({
     queryKey: ["/api/goals"],
+    enabled: !integrationsLoading && hasConnections,
   });
 
   const { data: workspace } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
   });
 
-  const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
-    queryKey: ["/api/integrations"],
-  });
-
   useEffect(() => {
-    if (!integrationsLoading) {
-      const connectedCount = integrations.filter((i) => i.status === "connected").length;
-      if (connectedCount === 0) {
-        navigate("/app/connections");
-      }
+    if (!integrationsLoading && !hasConnections) {
+      navigate("/app/connections");
     }
-  }, [integrations, integrationsLoading, navigate]);
+  }, [hasConnections, integrationsLoading, navigate]);
 
   const createGoalMutation = useMutation({
     mutationFn: async (data: typeof newGoal) => {
