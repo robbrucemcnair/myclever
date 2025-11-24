@@ -55,6 +55,7 @@ function Router() {
         <Route path="/auth" component={AuthPage} />
         <ProtectedRoute path="/trial" component={TrialOffer} />
         <ProtectedRoute path="/app" component={Dashboard} />
+        <ProtectedRoute path="/app/dashboard" component={Dashboard} />
         <ProtectedRoute path="/app/goals" component={Goals} />
         <ProtectedRoute path="/app/connections" component={Connections} />
         <ProtectedRoute path="/app/insights" component={Insights} />

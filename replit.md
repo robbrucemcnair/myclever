@@ -147,7 +147,34 @@ Preferred communication style: Simple, everyday language.
 - Webhook handling for Stripe events with signature verification
 - Static file serving in production mode
 
-## Recent Changes (Session: UX Improvements - Fast Onboarding)
+## Recent Changes (Session: Critical Bug Fixes)
+
+**Emergency Fixes (November 24, 2025):**
+
+1. **Fixed 404 Error on Dashboard Route:**
+   - **Issue:** Clicking "Go to Dashboard" from insights page resulted in 404
+   - **Root Cause:** `/app/dashboard` route was not registered in App.tsx (only `/app` existed)
+   - **Fix:** Added `<ProtectedRoute path="/app/dashboard" component={Dashboard} />` to router
+   - **Impact:** All dashboard navigation now works correctly
+
+2. **Fixed Link Import Error on Insights Page:**
+   - **Issue:** Runtime crash with "Can't find variable: Link" on insights page
+   - **Root Cause:** `<Link>` component used but not imported from wouter
+   - **Fix:** Added `import { Link } from "wouter";` to insights.tsx
+   - **Impact:** Insights page loads without errors, "Go to Dashboard" button works
+
+3. **Fixed TypeScript Error:**
+   - **Issue:** LSP diagnostic error on ProtectedRoute component type
+   - **Fix:** Updated type signature to accept `() => React.JSX.Element | null`
+   - **Impact:** Clean codebase with no LSP/TypeScript errors
+
+**Route Verification:**
+All 18 navigation paths verified and registered:
+- Landing: `/`, `/pricing`, `/features`, `/faq`, `/contact`, `/partners`, `/about-us`  
+- Auth: `/auth`, `/admin-login`, `/admin`
+- App: `/app`, `/app/dashboard`, `/app/goals`, `/app/connections`, `/app/insights`, `/app/business-type`, `/app/metrics`, `/app/settings`, `/trial`
+
+## Previous Changes (Session: UX Improvements - Fast Onboarding)
 
 **Critical UX Fixes to Improve Time to Value (<5 minutes):**
 
