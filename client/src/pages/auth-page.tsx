@@ -26,8 +26,10 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (user && !isLogin) {
-      setLocation("/app/business-type");
+      // New signups go to trial page for payment collection
+      setLocation("/trial");
     } else if (user && isLogin) {
+      // Existing users go straight to app
       setLocation("/app");
     }
   }, [user, setLocation, isLogin]);

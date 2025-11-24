@@ -175,6 +175,14 @@ Preferred communication style: Simple, everyday language.
    - **Impact:** Dashboard redirects to connections if no tools connected, users must connect at least one tool to proceed
    - **Messaging:** Updated to "Connect at least one tool to continue" (removed "skip" option)
 
+5. **Integrated Trial Payment into Onboarding Flow:**
+   - **Issue:** User asked when payment collection happens (trial page existed but wasn't in onboarding)
+   - **Change:** Added trial payment page as first step after signup
+   - **New Flow:** Signup → **💳 Trial Payment (add card)** → Business Type → Connections → Goals → Dashboard
+   - **Implementation:** auth-page.tsx now redirects new signups to `/trial` instead of `/app/business-type`
+   - **Impact:** All new users must add payment card (14-day free trial, no charge) before accessing the platform
+   - **Note:** Stripe connector available but not yet set up (connector:ccfg_stripe_01K611P4YQR0SZM11XFRQJC44Y)
+
 **Route Verification:**
 All 18 navigation paths verified and registered:
 - Landing: `/`, `/pricing`, `/features`, `/faq`, `/contact`, `/partners`, `/about-us`  
