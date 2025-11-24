@@ -6,7 +6,12 @@ Goal Pilot is a goal-driven AI platform designed to help small businesses achiev
 
 Tagline: "Hit Your Targets, Every Time"
 
-The application follows a guided onboarding flow: users define their business type and context, set measurable goals with specific targets and timelines, optionally connect business tools, and then receive AI-generated insights with 3-5 prioritized action items to achieve their goals. The platform supports multiple business types (agency, e-commerce, SaaS, etc.) and integrates with 30+ third-party services.
+The application follows a guided onboarding flow: users define their business type and context, **connect their data sources (required)**, set measurable goals with specific targets and timelines, and then receive AI-generated insights with 3-5 prioritized action items to achieve their goals. The platform supports multiple business types (agency, e-commerce, SaaS, etc.) and integrates with 30+ third-party services.
+
+**Core User Flow:**
+1. **Connect Your Data** (Required) - Connect accounting, CRM, or e-commerce tools
+2. **Set Your Target** - Define business goal with metrics and timeline
+3. **Get Your Action Plan** - AI analyzes data and creates prioritized roadmap
 
 ## User Preferences
 
@@ -171,9 +176,18 @@ Preferred communication style: Simple, everyday language.
 4. **Restored Connections as Required Onboarding Step:**
    - **Issue:** User feedback indicated connections must be part of onboarding flow
    - **Change:** Reverted optional connections back to mandatory requirement
-   - **Flow:** Business Type → **Connections (required)** → Goals → Dashboard
+   - **Flow:** Business Type → **Connections (Step 1 of 2)** → **Goals (Step 2 of 2)** → Dashboard
    - **Impact:** Dashboard redirects to connections if no tools connected, users must connect at least one tool to proceed
    - **Messaging:** Updated to "Connect at least one tool to continue" (removed "skip" option)
+
+6. **Fixed Homepage and Step Indicators to Match Correct Flow:**
+   - **Issue:** Homepage showed incorrect order (Goal first, then Connections)
+   - **Correct Flow:** 1. Connect Your Data (Required) → 2. Set Your Target → 3. Get Your Action Plan
+   - **Changes:**
+     - Landing page updated to show connections as Step 1 with highlighted background
+     - Connections page: Added "Step 1 of 2" badge, title changed to "Connect Your Data"
+     - Goals page: Kept "Step 2 of 2" badge
+     - Business type page: Removed step indicator (it's just setup)
 
 5. **Integrated Trial Payment into Onboarding Flow:**
    - **Issue:** User asked when payment collection happens (trial page existed but wasn't in onboarding)
