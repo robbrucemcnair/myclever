@@ -14,12 +14,6 @@ export default function Pricing() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (user) {
-      setLocation("/app");
-    }
-  }, [user, setLocation]);
-
   const handleCheckout = async (planName: string) => {
     if (!user) {
       setLocation("/auth?signup=true");
