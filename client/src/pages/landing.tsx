@@ -304,16 +304,16 @@ export default function Landing() {
                 <p className="text-sm text-muted-foreground">Define your business goal with specific metrics and timelines</p>
               </div>
               
-              <div className="text-center p-6 rounded-lg border">
+              <div className="text-center p-6 rounded-lg border border-primary/30 bg-primary/5">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/20 text-primary font-bold mb-4">2</div>
-                <h3 className="font-semibold mb-2">Connect Your Tools</h3>
-                <p className="text-sm text-muted-foreground">Link your business tools so AI understands your full picture</p>
+                <h3 className="font-semibold mb-2">Connect Your Data</h3>
+                <p className="text-sm text-muted-foreground"><strong className="text-foreground">Required:</strong> Connect accounting, CRM, or e-commerce tools for AI insights</p>
               </div>
               
               <div className="text-center p-6 rounded-lg border">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/20 text-primary font-bold mb-4">3</div>
                 <h3 className="font-semibold mb-2">Get Your Action Plan</h3>
-                <p className="text-sm text-muted-foreground">AI creates a prioritized roadmap to hit your target</p>
+                <p className="text-sm text-muted-foreground">AI analyzes your data and creates a prioritized roadmap to hit your target</p>
               </div>
             </div>
 
