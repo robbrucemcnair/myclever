@@ -12,6 +12,9 @@ import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 export default function AuthPage() {
   const isSignupMode = window.location.search.includes("signup=true");
+  const urlParams = new URLSearchParams(window.location.search);
+  const selectedPlan = urlParams.get("plan"); // "essential" or "pro"
+  
   const [isLogin, setIsLogin] = useState(!isSignupMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -26,13 +29,44 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (user && !isLogin) {
-      // New signups go to trial page for payment collection
-      setLocation("/trial");
+      // New signups: if plan was selected, redirect directly to Stripe checkout
+      if (selectedPlan === "essential" || selectedPlan === "pro") {
+        const priceIds = {
+          essential: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
+          pro: "price_1SWviwKIL7Gkvc82Eg5lJnil",
+        };
+        
+        // Redirect to Stripe checkout
+        fetch("/api/stripe/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ 
+            priceId: priceIds[selectedPlan], 
+            plan: selectedPlan 
+          }),
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.url) {
+            window.location.href = data.url;
+          } else {
+            // Fallback to trial page if checkout fails
+            setLocation("/trial");
+          }
+        })
+        .catch(() => {
+          // Fallback to trial page on error
+          setLocation("/trial");
+        });
+      } else {
+        // No plan selected: go to trial page to choose
+        setLocation("/trial");
+      }
     } else if (user && isLogin) {
       // Existing users go straight to app
       setLocation("/app");
     }
-  }, [user, setLocation, isLogin]);
+  }, [user, setLocation, isLogin, selectedPlan]);
 
   useEffect(() => {
     if (isDemoMode) {

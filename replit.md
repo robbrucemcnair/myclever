@@ -32,8 +32,11 @@ Preferred communication style: Simple, everyday language.
 - **Mock Data Strategy:** Integration-specific data generators based on business type, stage, and locale.
 
 ### UI/UX Decisions
-- **Onboarding:** Guided flow: Signup → Trial Payment → Business Type → Connections → Goals → Dashboard.
-- **Payment:** Integrated trial payment via Stripe Checkout as the first step after signup.
+- **Onboarding:** Guided flow with plan-specific paths:
+  - **Essential:** Pricing → Signup (plan=essential) → Stripe Checkout → Business Type → Connections → Goals → Dashboard
+  - **Pro:** Pricing → Signup (plan=pro) → Stripe Checkout → Business Type → Connections → Goals → Dashboard
+  - **Fallback:** Trial page allows manual plan selection if no plan parameter is present
+- **Payment:** Integrated trial payment via Stripe Checkout, automatically triggered after signup with selected plan.
 - **Pricing:** Simplified to two tiers:
   - **Essential (£9/month):** 1 goal per month, data used for anonymized benchmarking (helps improve industry insights)
   - **Pro (£29/month):** Up to 3 goals per month, 100% private data (never used for training or benchmarking)
