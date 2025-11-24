@@ -2,71 +2,44 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Loader2, Zap, Check, AlertCircle } from "lucide-react";
+import { Loader2, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+
+// Stripe Price ID for Goal Pilot Pro (£29/month with 14-day trial)
+const TRIAL_PRICE_ID = "price_1SWuZLKIL7Gkvc82kAZo4DYb";
 
 export default function TrialOffer() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [cardNumber, setCardNumber] = useState("");
-  const [expiryDate, setExpiryDate] = useState("");
-  const [cvc, setCvc] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [address, setAddress] = useState("");
-  const [city, setCity] = useState("");
-  const [postalCode, setPostalCode] = useState("");
-  const [country, setCountry] = useState("");
   const [loading, setLoading] = useState(false);
   const [showSkip, setShowSkip] = useState(false);
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
 
   const handleStartTrial = async () => {
-    if (!cardNumber || !expiryDate || !cvc) {
-      toast({
-        title: "Missing card details",
-        description: "Please fill in all card fields",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    if (!fullName || !address || !city || !postalCode || !country) {
-      toast({
-        title: "Missing billing information",
-        description: "Please fill in your complete billing address",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setLoading(true);
     try {
-      // For MVP: Simulate payment capture and proceed to business type
-      // In production, this would call your Stripe checkout endpoint
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Show success message
-      setPaymentSuccess(true);
-      toast({
-        title: "Payment successful! ✓",
-        description: "Your 14-day trial has been activated. No charge until day 15.",
+      // Call Stripe checkout API
+      const response = await apiRequest("POST", "/api/stripe/checkout", {
+        priceId: TRIAL_PRICE_ID,
+        plan: "pro",
       });
-      
-      // Redirect to business type after showing confirmation
-      setTimeout(() => {
-        setLocation("/app/business-type");
-      }, 1500);
-    } catch (error) {
+
+      const data = await response.json();
+
+      if (data.url) {
+        // Redirect to Stripe Checkout
+        window.location.href = data.url;
+      } else {
+        throw new Error("No checkout URL returned");
+      }
+    } catch (error: any) {
       console.error("Trial error:", error);
       toast({
         title: "Payment failed",
-        description: "An error occurred. Please try again.",
+        description: error.message || "An error occurred. Please try again.",
         variant: "destructive",
       });
-    } finally {
       setLoading(false);
     }
   };
@@ -135,150 +108,41 @@ export default function TrialOffer() {
               <div>
                 <h2 className="text-2xl font-bold mb-2">Start Your Free Trial</h2>
                 <p className="text-sm text-muted-foreground">
-                  No charge today. This card will only be used after your trial ends.
+                  Click below to securely add your payment details via Stripe. No charge for 14 days.
                 </p>
               </div>
 
               <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg">
                 <p className="text-sm text-blue-900 dark:text-blue-100">
-                  <strong>✓ This is 100% free</strong> — We're just authorizing your card for after the trial. No charge will be made for 14 days.
+                  <strong>✓ This is 100% free</strong> — Add your card securely with Stripe. No charge will be made for 14 days.
                 </p>
               </div>
 
-              {paymentSuccess && (
-                <div className="p-4 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg flex items-start gap-3">
-                  <Check className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-medium text-green-900 dark:text-green-100">Payment successful!</p>
-                    <p className="text-sm text-green-700 dark:text-green-300">Your 14-day trial is activated. Redirecting...</p>
-                  </div>
-                </div>
-              )}
-
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="fullName" className="text-sm font-medium">
-                    Full Name
-                  </Label>
-                  <Input
-                    id="fullName"
-                    placeholder="John Doe"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    data-testid="input-full-name"
-                    disabled={paymentSuccess}
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="address" className="text-sm font-medium">
-                    Street Address
-                  </Label>
-                  <Input
-                    id="address"
-                    placeholder="123 Main Street"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    data-testid="input-address"
-                    disabled={paymentSuccess}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label htmlFor="city" className="text-sm font-medium">
-                      City
-                    </Label>
-                    <Input
-                      id="city"
-                      placeholder="London"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      data-testid="input-city"
-                      disabled={paymentSuccess}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="postal" className="text-sm font-medium">
-                      Postal Code
-                    </Label>
-                    <Input
-                      id="postal"
-                      placeholder="SW1A 1AA"
-                      value={postalCode}
-                      onChange={(e) => setPostalCode(e.target.value)}
-                      data-testid="input-postal"
-                      disabled={paymentSuccess}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="country" className="text-sm font-medium">
-                    Country
-                  </Label>
-                  <Input
-                    id="country"
-                    placeholder="United Kingdom"
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    data-testid="input-country"
-                    disabled={paymentSuccess}
-                  />
-                </div>
-
-                <div className="border-t pt-4">
-                  <Label className="text-sm font-medium block mb-3">Payment Details</Label>
-                  <div>
-                    <Label htmlFor="card" className="text-sm font-medium">
-                      Card Number
-                    </Label>
-                    <Input
-                      id="card"
-                      placeholder="4242 4242 4242 4242"
-                      value={cardNumber}
-                      onChange={(e) =>
-                        setCardNumber(e.target.value.replace(/\s/g, ""))
-                      }
-                      maxLength="16"
-                      data-testid="input-card-number"
-                      disabled={paymentSuccess}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label htmlFor="expiry" className="text-sm font-medium">
-                      Expires
-                    </Label>
-                    <Input
-                      id="expiry"
-                      placeholder="MM/YY"
-                      value={expiryDate}
-                      onChange={(e) => setExpiryDate(e.target.value)}
-                      data-testid="input-expiry"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="cvc" className="text-sm font-medium">
-                      CVC
-                    </Label>
-                    <Input
-                      id="cvc"
-                      placeholder="123"
-                      value={cvc}
-                      onChange={(e) => setCvc(e.target.value)}
-                      maxLength="4"
-                      data-testid="input-cvc"
-                    />
-                  </div>
-                </div>
+              <div className="space-y-4 border rounded-lg p-6 bg-muted/30">
+                <h3 className="font-semibold mb-3">What happens next:</h3>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary font-bold">1.</span>
+                    <span>You'll be redirected to Stripe's secure checkout</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary font-bold">2.</span>
+                    <span>Add your card details (encrypted by Stripe)</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary font-bold">3.</span>
+                    <span>Return here to set up your business profile</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-primary font-bold">4.</span>
+                    <span>Start using Goal Pilot Pro immediately</span>
+                  </li>
+                </ul>
               </div>
 
               <Button
                 onClick={handleStartTrial}
-                disabled={loading || paymentSuccess}
+                disabled={loading}
                 className="w-full gap-2 h-11"
                 size="lg"
                 data-testid="button-start-trial"
@@ -286,12 +150,7 @@ export default function TrialOffer() {
                 {loading ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Processing payment...
-                  </>
-                ) : paymentSuccess ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    Payment Confirmed
+                    Redirecting to Stripe...
                   </>
                 ) : (
                   <>
@@ -304,7 +163,7 @@ export default function TrialOffer() {
               <button
                 onClick={() => setShowSkip(!showSkip)}
                 className="w-full text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={paymentSuccess}
+                disabled={loading}
                 data-testid="button-show-skip"
               >
                 Prefer free version?
@@ -315,7 +174,7 @@ export default function TrialOffer() {
                   onClick={handleSkip}
                   variant="outline"
                   className="w-full"
-                  disabled={paymentSuccess}
+                  disabled={loading}
                   data-testid="button-skip-trial"
                 >
                   Continue with Free Plan
@@ -325,16 +184,13 @@ export default function TrialOffer() {
 
             <div className="mt-8 pt-6 border-t text-xs text-muted-foreground space-y-2">
               <p>
-                <strong className="text-foreground">Test details:</strong>
+                <strong className="text-foreground">Secure payment powered by Stripe</strong>
               </p>
-              <ul className="space-y-1 ml-3">
-                <li>Card: 4242 4242 4242 4242</li>
-                <li>Expiry: Any future date (e.g., 12/26)</li>
-                <li>CVC: Any 3 digits (e.g., 123)</li>
-                <li>Name & Address: Any values</li>
-              </ul>
+              <p>
+                Your card details are handled entirely by Stripe and never stored on our servers. We use industry-standard encryption to keep your data safe.
+              </p>
               <p className="pt-2">
-                Your information is secure and encrypted with Stripe. We will not charge you until your trial ends.
+                <strong className="text-foreground">For testing:</strong> Use card 4242 4242 4242 4242, any future expiry, and any CVC.
               </p>
             </div>
           </div>
