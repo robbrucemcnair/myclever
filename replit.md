@@ -147,27 +147,47 @@ Preferred communication style: Simple, everyday language.
 - Webhook handling for Stripe events with signature verification
 - Static file serving in production mode
 
-## Recent Changes (Session: OAuth Implementation)
+## Recent Changes (Session: UX Improvements - Fast Onboarding)
 
-**OAuth Infrastructure:**
-- Created `server/oauth.ts` with OAuth flow management for 8+ providers (Xero, Shopify, HubSpot, Mailchimp, Stripe, QuickBooks, Sage, Google Analytics)
-- Implements CSRF protection with state token validation (10-minute expiration)
-- Handles authorization URL generation and authorization code exchange
-- Securely stores access tokens and refresh tokens in database with expiration tracking
+**Critical UX Fixes to Improve Time to Value (<5 minutes):**
 
-**API Routes Updated:**
-- `/api/integrations/:provider/oauth-start` - Initiates OAuth flow, returns authorization URL for popup/redirect
-- `/api/integrations/:provider/oauth-callback` - Handles OAuth provider callback, exchanges code for tokens, saves to database
-- `/api/integrations/providers/list` - Returns list of available OAuth providers with categories
-- OAuth callback automatically creates or updates integration record in workspace
+1. **Made Connections Optional** - Removed the biggest blocker for 30% of users:
+   - Dashboard no longer redirects to `/app/connections` when no integrations are connected
+   - Added "Skip for now" and "Set Goal Without Tools" buttons on connections page
+   - Changed messaging from "You must connect" to "Connections are optional"
+   - Users can now get AI insights without connecting any tools (mock data will be used)
+   - Updated onboarding complete logic: only requires `businessType` + `goal` (connections optional)
 
-**Trial Page Updates:**
-- Added SaaS best-practice messaging: "FREE TRIAL • NO PAYMENT NOW" badge
-- Included complete billing address collection (Full Name, Street, City, Postal Code, Country)
-- Added trust messaging: authorization-only language, "What happens next" timeline, easy cancellation messaging
-- Blue info box clearly stating "100% free" with explicit no-charge language
+2. **Added Step Indicators** - Clear progress visibility:
+   - Business-type page shows "Step 1 of 2" badge
+   - Goals page shows "Step 2 of 2" badge
+   - Removed OnboardingProgress bar from business-type and goals pages (cleaner UX)
+   - OnboardingProgress only shows on dashboard until goal is created
 
-**Next Steps:**
-- User needs to provide OAuth credentials (CLIENT_ID and CLIENT_SECRET) for each provider they want to enable
-- These should be stored as environment variables: XERO_CLIENT_ID, XERO_CLIENT_SECRET, etc.
-- Frontend needs OAuth button/UI in integration settings page to trigger `/api/integrations/:provider/oauth-start`
+3. **Fixed Mobile Landing Page** - CTA above fold on all devices:
+   - Reduced hero section from `min-h-screen` to `min-h-[85vh]` on mobile
+   - Reduced logo size from `h-40` to `h-32` on mobile (still `h-48` on desktop)
+   - Tighter spacing (`space-y-4` on mobile vs `space-y-8` on desktop)
+   - Sign up CTA visible without scrolling on iPhone and Android devices
+
+4. **Simplified Onboarding Copy:**
+   - Business-type page: Changed from locale-specific "Tell us about your business" to clear "This helps us customize your experience (takes 30 seconds)"
+   - Goals page: Changed from generic description to actionable "We'll show you the exact steps to hit your target"
+   - Connections page: Clear messaging when 0 tools connected vs when tools are connected
+
+**Onboarding Flow Updated:**
+- **Old flow:** Business Type → Connections (required) → Goals → Dashboard
+- **New flow:** Business Type → Goals → Dashboard (Connections optional, accessible via nav)
+- Users can connect tools later from the Connections nav item
+- AI analysis still works without connections (uses mock data + business context)
+
+**Impact:**
+- Expected to reduce time to first value from 9m30s to <5 minutes
+- Removes integration dependency blocker affecting 30% of test users
+- Clear step indicators reduce confusion and abandonment
+- Mobile-optimized landing page improves conversion from mobile traffic
+
+**Previous Session (OAuth Implementation):**
+- Created `server/oauth.ts` with OAuth flow management for 8+ providers
+- Implemented real OAuth with CSRF protection and token management
+- Added API routes: `/api/integrations/:provider/oauth-start` and `/api/integrations/:provider/oauth-callback`

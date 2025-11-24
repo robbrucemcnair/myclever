@@ -2,7 +2,6 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { useState, useEffect } from "react";
 import { AppNav } from "@/components/app-nav";
-import OnboardingProgress from "@/components/onboarding-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -207,7 +206,6 @@ export default function Connections() {
             </div>
           </div>
         </section>
-        {!onboardingComplete && <OnboardingProgress />}
 
         {/* Categorized Integrations */}
         <section className="max-w-7xl mx-auto p-4 md:p-8 py-12 md:py-16 space-y-12 md:space-y-16">
