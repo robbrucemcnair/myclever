@@ -33,7 +33,7 @@ export default function Pricing() {
       
       // Real Stripe Price IDs
       const priceIds: Record<string, string> = {
-        essential: "price_1SWvivKIL7Gkvc82Ps6sRnNC",
+        essential: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
         pro: "price_1SWviwKIL7Gkvc82Eg5lJnil",
       };
 
@@ -65,8 +65,8 @@ export default function Pricing() {
   const plans = [
     {
       name: "Essential",
-      price: "£15",
-      monthlyPrice: "£15",
+      price: "£9",
+      monthlyPrice: "£9",
       period: "month",
       description: "Perfect for small businesses",
       features: [
@@ -82,7 +82,7 @@ export default function Pricing() {
       href: "/auth?signup=true",
       highlighted: false,
       dataNote: "Your anonymized data helps improve benchmarking insights for the Goal Pilot community",
-      priceId: "price_1SWvivKIL7Gkvc82Ps6sRnNC",
+      priceId: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
     },
     {
       name: "Pro",
@@ -343,7 +343,7 @@ export default function Pricing() {
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Ready to hit your targets?</h2>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Start with Essential at £15/month. Upgrade to Pro for private data and up to 3 goals per month.
+            Start with Essential at £9/month. Upgrade to Pro for private data and up to 3 goals per month.
           </p>
           <Link href="/auth">
             <Button size="lg" className="gap-2">

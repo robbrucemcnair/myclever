@@ -10,7 +10,7 @@ import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 // Stripe Price IDs
 const PRICE_IDS = {
-  essential: "price_1SWvivKIL7Gkvc82Ps6sRnNC",
+  essential: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
   pro: "price_1SWviwKIL7Gkvc82Eg5lJnil",
 };
 
@@ -81,7 +81,7 @@ export default function TrialOffer() {
 
                 <div className="space-y-1">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-4xl font-bold">£15</span>
+                    <span className="text-4xl font-bold">£9</span>
                     <span className="text-muted-foreground">/month</span>
                   </div>
                   <p className="text-xs text-muted-foreground">After 14-day free trial</p>

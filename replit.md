@@ -35,11 +35,11 @@ Preferred communication style: Simple, everyday language.
 - **Onboarding:** Guided flow: Signup → Trial Payment → Business Type → Connections → Goals → Dashboard.
 - **Payment:** Integrated trial payment via Stripe Checkout as the first step after signup.
 - **Pricing:** Simplified to two tiers:
-  - **Essential (£15/month):** 1 goal per month, data used for anonymized benchmarking (helps improve industry insights)
+  - **Essential (£9/month):** 1 goal per month, data used for anonymized benchmarking (helps improve industry insights)
   - **Pro (£29/month):** Up to 3 goals per month, 100% private data (never used for training or benchmarking)
   - Key differentiator: Pro plan's data privacy (similar to ChatGPT Enterprise guarantee)
   - Both plans: 14-day free trial, connect unlimited tools, AI-powered insights
-  - Stripe Price IDs: Essential (price_1SWvivKIL7Gkvc82Ps6sRnNC), Pro (price_1SWviwKIL7Gkvc82Eg5lJnil)
+  - Stripe Price IDs: Essential (price_1SWvvEKIL7Gkvc82CIyrBWQB), Pro (price_1SWviwKIL7Gkvc82Eg5lJnil)
 - **Navigation:** All 18 navigation paths are verified and registered including landing pages, authentication, and core application routes.
 
 ## External Dependencies
