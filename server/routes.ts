@@ -89,6 +89,16 @@ export function registerRoutes(app: Express): Server {
 
   app.post("/api/goals", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
+      // Check for connected integrations before allowing goal creation
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      
+      if (connectedCount === 0) {
+        return res.status(400).json({ 
+          error: "You must connect at least one business tool before setting a goal" 
+        });
+      }
+
       const goal = await storage.createGoal({
         ...req.body,
         workspaceId: req.workspace.id,
@@ -274,6 +284,14 @@ export function registerRoutes(app: Express): Server {
       // Get connected integrations and fetch REAL data from each provider
       const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
       const connectedIntegrations = integrations.filter((i) => i.status === "connected" && i.accessToken);
+      
+      // Validate that at least one integration is connected
+      if (connectedIntegrations.length === 0) {
+        return res.status(400).json({ 
+          error: "You must connect at least one business tool before generating insights" 
+        });
+      }
+      
       const connectedProviders = connectedIntegrations.map(i => i.provider);
       
       // Fetch real business data from connected OAuth providers
