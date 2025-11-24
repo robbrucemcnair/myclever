@@ -134,17 +134,17 @@ export default function Landing() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center text-sm text-muted-foreground">
             <div className="flex items-center gap-1">
               <CheckCircle2 className="h-4 w-4 text-green-600" />
-              <span>No credit card required</span>
-            </div>
-            <div className="hidden sm:block text-muted-foreground">•</div>
-            <div className="flex items-center gap-1">
-              <CheckCircle2 className="h-4 w-4 text-green-600" />
               <span>5 min setup</span>
             </div>
             <div className="hidden sm:block text-muted-foreground">•</div>
             <div className="flex items-center gap-1">
               <CheckCircle2 className="h-4 w-4 text-green-600" />
-              <span>Free forever</span>
+              <span>14-day free trial</span>
+            </div>
+            <div className="hidden sm:block text-muted-foreground">•</div>
+            <div className="flex items-center gap-1">
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <span>Connect unlimited tools</span>
             </div>
           </div>
           
