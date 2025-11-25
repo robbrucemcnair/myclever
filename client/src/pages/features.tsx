@@ -187,7 +187,7 @@ export default function Features() {
             <div className="mt-12 text-center space-y-4 p-8 rounded-lg bg-card">
               <h2 className="text-2xl font-bold">Ready to get started?</h2>
               <p className="text-muted-foreground">Join hundreds of small businesses using GoalPilot</p>
-              <Link href="/auth">
+              <Link href="/pricing">
                 <Button size="lg" data-testid="button-start-cta">
                   Start Free Today
                 </Button>

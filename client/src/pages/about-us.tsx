@@ -196,7 +196,7 @@ export default function AboutUs() {
         <section className="py-12 md:py-24 px-4 md:px-6">
           <div className="max-w-3xl mx-auto text-center space-y-6">
             <h2 className="text-2xl font-bold">Ready to get clarity on your business?</h2>
-            <Link href="/auth?mode=signup">
+            <Link href="/pricing">
               <Button size="lg" data-testid="button-start-from-about">Start Free Today</Button>
             </Link>
           </div>
