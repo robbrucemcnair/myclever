@@ -44,9 +44,9 @@ export function AppNav() {
     <header className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="flex h-16 items-center px-4 md:px-6 gap-2 md:gap-8">
         <Link href="/app">
-          <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md -ml-3 flex items-center gap-1.5">
+          <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md -ml-3 flex items-center gap-0.5">
             <img src={logoImage} alt="GoalPilot" className="h-10 w-10 md:h-12 md:w-12 object-contain" />
-            <span className="font-bold text-lg md:text-xl hidden sm:block leading-tight translate-y-[2px]">GoalPilot</span>
+            <span className="font-bold text-lg md:text-xl hidden sm:block leading-tight translate-y-[4px]">GoalPilot</span>
           </div>
         </Link>
 
