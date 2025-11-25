@@ -826,14 +826,57 @@ export function registerRoutes(app: Express): Server {
       const session = await stripeService.createCheckoutSession(
         customer.id,
         priceId,
-        `${baseUrl}/app?checkout=success`,
-        `${baseUrl}/pricing?checkout=cancelled`
+        `${baseUrl}/checkout-success`,
+        `${baseUrl}/pricing?checkout=cancelled`,
+        String(req.user.id)
       );
 
       res.json({ url: session.url });
     } catch (error) {
       console.error("Checkout error:", error);
       next(error);
+    }
+  });
+
+  // Stripe checkout success - auto-login route
+  app.get("/checkout-success", async (req: any, res, next) => {
+    try {
+      const sessionId = req.query.session_id as string;
+      
+      if (!sessionId) {
+        return res.redirect("/auth?error=missing_session");
+      }
+
+      const { stripeService } = await import("./stripeService");
+      const checkoutSession = await stripeService.getCheckoutSession(sessionId);
+      
+      // Get user ID from session metadata or customer metadata
+      const userId = checkoutSession.metadata?.userId;
+      
+      if (!userId) {
+        console.error("No userId in checkout session metadata");
+        return res.redirect("/auth?error=no_user");
+      }
+
+      // Get user from database
+      const user = await storage.getUser(parseInt(userId));
+      
+      if (!user) {
+        return res.redirect("/auth?error=user_not_found");
+      }
+
+      // Auto-login the user
+      req.login(user, (err: any) => {
+        if (err) {
+          console.error("Auto-login error:", err);
+          return res.redirect("/auth?error=login_failed");
+        }
+        // Redirect to business type setup (onboarding continues)
+        res.redirect("/app/business-type?payment=success");
+      });
+    } catch (error) {
+      console.error("Checkout success error:", error);
+      res.redirect("/auth?error=checkout_failed");
     }
   });
 
