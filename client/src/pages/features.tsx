@@ -50,8 +50,8 @@ export default function Features() {
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
             <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
-              <img src={logoImage} alt="Goal Pilot" className="h-8" />
-              <span className="font-bold text-lg">Goal Pilot</span>
+              <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
+              <span className="font-bold text-lg leading-none">GoalPilot</span>
             </div>
           </Link>
 
@@ -186,7 +186,7 @@ export default function Features() {
             {/* CTA */}
             <div className="mt-12 text-center space-y-4 p-8 rounded-lg bg-card">
               <h2 className="text-2xl font-bold">Ready to get started?</h2>
-              <p className="text-muted-foreground">Join hundreds of small businesses using Goal Pilot</p>
+              <p className="text-muted-foreground">Join hundreds of small businesses using GoalPilot</p>
               <Link href="/auth">
                 <Button size="lg" data-testid="button-start-cta">
                   Start Free Today

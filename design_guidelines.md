@@ -1,4 +1,4 @@
-# Design Guidelines for Goal Pilot
+# Design Guidelines for GoalPilot
 
 ## Design Approach
 

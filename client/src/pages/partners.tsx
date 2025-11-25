@@ -101,8 +101,8 @@ export default function Partners() {
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
             <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
-              <img src={logoImage} alt="Goal Pilot" className="h-8" />
-              <span className="font-bold text-lg">Goal Pilot</span>
+              <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
+              <span className="font-bold text-lg leading-none">GoalPilot</span>
             </div>
           </Link>
 

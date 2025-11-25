@@ -1,7 +1,7 @@
-# Goal Pilot - AI-Powered Goal Achievement Platform
+# GoalPilot - AI-Powered Goal Achievement Platform
 
 ## Overview
-Goal Pilot is an AI-powered platform designed to help small businesses achieve their targets. It enables users to set specific goals, connect their business tools, and receive AI-generated action plans with prioritized steps. The platform analyzes connected data (accounting, CRM, e-commerce) using OpenAI's GPT models to provide evidence-based, tailored recommendations. The core user flow involves connecting data, setting targets, and receiving an AI-generated action plan. It supports various business types and integrates with over 30 third-party services.
+GoalPilot is an AI-powered platform designed to help small businesses achieve their targets. It enables users to set specific goals, connect their business tools, and receive AI-generated action plans with prioritized steps. The platform analyzes connected data (accounting, CRM, e-commerce) using OpenAI's GPT models to provide evidence-based, tailored recommendations. The core user flow involves connecting data, setting targets, and receiving an AI-generated action plan. It supports various business types and integrates with over 30 third-party services.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

@@ -26,8 +26,8 @@ export default function Landing() {
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
             <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
-              <img src={logoImage} alt="Goal Pilot" className="h-8" />
-              <span className="font-bold text-lg">Goal Pilot</span>
+              <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
+              <span className="font-bold text-lg leading-none">GoalPilot</span>
             </div>
           </Link>
 
@@ -114,7 +114,7 @@ export default function Landing() {
       <section className="relative min-h-[85vh] md:min-h-screen flex flex-col items-center justify-center px-4 md:px-6 py-8 md:py-24">
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-8">
           <div className="mb-4 md:mb-8">
-            <img src={logoImage} alt="Goal Pilot" className="h-32 md:h-48 mx-auto" />
+            <img src={logoImage} alt="GoalPilot" className="h-32 md:h-48 mx-auto object-contain" />
           </div>
           
           <div className="inline-flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium mb-4">
@@ -174,7 +174,7 @@ export default function Landing() {
                 <ShoppingCart className="h-5 w-5 text-primary" />
                 <h3 className="font-semibold">E-Commerce Store</h3>
               </div>
-              <p className="text-sm text-muted-foreground mb-4">Set a revenue growth goal of £5,000/month. Goal Pilot identified pricing optimization opportunity = +£637/month in the first week.</p>
+              <p className="text-sm text-muted-foreground mb-4">Set a revenue growth goal of £5,000/month. GoalPilot identified pricing optimization opportunity = +£637/month in the first week.</p>
               <p className="text-xs text-primary font-medium">✓ Target hit in 8 months</p>
             </div>
             <div className="p-6 rounded-lg border hover-elevate">
@@ -190,17 +190,17 @@ export default function Landing() {
                 <Laptop className="h-5 w-5 text-primary" />
                 <h3 className="font-semibold">SaaS Platform</h3>
               </div>
-              <p className="text-sm text-muted-foreground mb-4">Targeted 10% conversion increase. Goal Pilot found 425 high-propensity users with exact messaging for each segment.</p>
+              <p className="text-sm text-muted-foreground mb-4">Targeted 10% conversion increase. GoalPilot found 425 high-propensity users with exact messaging for each segment.</p>
               <p className="text-xs text-primary font-medium">✓ 12% conversion lift achieved</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Why Goal Pilot Section */}
+      {/* Why GoalPilot Section */}
       <section className="py-16 md:py-24 px-4 md:px-6">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Why teams choose Goal Pilot</h2>
+          <h2 className="text-2xl md:text-3xl font-bold text-center mb-12 md:mb-16">Why teams choose GoalPilot</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
             {/* Benefit 1 */}
             <div className="space-y-3">
@@ -353,7 +353,7 @@ export default function Landing() {
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 Goal Pilot - Hit Your Targets, Every Time</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 GoalPilot - Hit Your Targets, Every Time</p>
           <Link href="/admin-login">
             <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
               Admin Access

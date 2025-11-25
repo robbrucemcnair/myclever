@@ -73,8 +73,8 @@ export default function AdminLogin() {
         <CardHeader className="text-center">
           <div className="flex items-center justify-center mb-4">
             <div className="relative flex items-center gap-2">
-              <img src={logoImage} alt="Goal Pilot" className="h-12" />
-              <span className="font-bold text-xl">Goal Pilot</span>
+              <img src={logoImage} alt="GoalPilot" className="h-12 w-12 object-contain" />
+              <span className="font-bold text-xl leading-none">GoalPilot</span>
               <Lock className="absolute -top-1 -right-1 h-4 w-4 text-primary bg-background rounded-full p-0.5" />
             </div>
           </div>

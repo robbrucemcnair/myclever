@@ -77,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(["/api/user"], user);
       toast({
         title: "Account created!",
-        description: "Welcome to Goal Pilot - Let's hit your targets!",
+        description: "Welcome to GoalPilot - Let's hit your targets!",
       });
     },
     onError: (error: Error) => {

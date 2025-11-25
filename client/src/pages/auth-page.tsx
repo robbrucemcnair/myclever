@@ -108,8 +108,8 @@ export default function AuthPage() {
         <Card className="w-full max-w-md border-0 shadow-none">
           <CardHeader className="text-center">
             <div className="flex flex-col items-center justify-center mb-4 gap-2">
-              <img src={logoImage} alt="Goal Pilot" className="h-16" />
-              <h1 className="text-xl font-bold">Goal Pilot</h1>
+              <img src={logoImage} alt="GoalPilot" className="h-16 w-16 object-contain" />
+              <h1 className="text-xl font-bold leading-none">GoalPilot</h1>
               <p className="text-xs text-muted-foreground">Hit Your Targets, Every Time</p>
             </div>
             <CardTitle className="text-2xl">

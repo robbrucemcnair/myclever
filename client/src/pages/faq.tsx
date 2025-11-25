@@ -89,8 +89,8 @@ export default function FAQ() {
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
             <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
-              <img src={logoImage} alt="Goal Pilot" className="h-8" />
-              <span className="font-bold text-lg">Goal Pilot</span>
+              <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
+              <span className="font-bold text-lg leading-none">GoalPilot</span>
             </div>
           </Link>
 
@@ -200,7 +200,7 @@ export default function FAQ() {
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16 text-center">
             <h1 className="text-3xl md:text-4xl font-bold mb-4">Frequently Asked Questions</h1>
-            <p className="text-lg text-muted-foreground">Find answers to common questions about Goal Pilot</p>
+            <p className="text-lg text-muted-foreground">Find answers to common questions about GoalPilot</p>
           </div>
         </section>
 

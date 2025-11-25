@@ -75,7 +75,7 @@ export default function Pricing() {
       cta: "Start 14-day trial",
       href: "/auth?signup=true&plan=essential",
       highlighted: false,
-      dataNote: "Your anonymized data helps improve benchmarking insights for the Goal Pilot community",
+      dataNote: "Your anonymized data helps improve benchmarking insights for the GoalPilot community",
       priceId: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
     },
     {
@@ -108,8 +108,8 @@ export default function Pricing() {
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
             <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
-              <img src={logoImage} alt="Goal Pilot" className="h-8" />
-              <span className="font-bold text-lg">Goal Pilot</span>
+              <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
+              <span className="font-bold text-lg leading-none">GoalPilot</span>
             </div>
           </Link>
 
@@ -294,7 +294,7 @@ export default function Pricing() {
             <Card className="p-6">
               <h3 className="font-semibold text-lg mb-4">Essential Plan</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Your anonymized business data helps us improve benchmarking insights for the Goal Pilot community. We remove all identifying information before using any data for analysis.
+                Your anonymized business data helps us improve benchmarking insights for the GoalPilot community. We remove all identifying information before using any data for analysis.
               </p>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>✓ Anonymized data used for benchmarking</li>
@@ -351,7 +351,7 @@ export default function Pricing() {
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 Goal Pilot - Hit Your Targets, Every Time</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 GoalPilot - Hit Your Targets, Every Time</p>
           <Link href="/admin-login">
             <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
               Admin Access

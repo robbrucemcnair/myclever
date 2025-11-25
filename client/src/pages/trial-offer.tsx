@@ -51,8 +51,8 @@ export default function TrialOffer() {
       <header className="border-b">
         <div className="max-w-7xl mx-auto p-4 md:p-6">
           <div className="flex items-center gap-2">
-            <img src={logoImage} alt="Goal Pilot" className="h-8" />
-            <span className="font-bold text-lg">Goal Pilot</span>
+            <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
+            <span className="font-bold text-lg leading-none">GoalPilot</span>
           </div>
         </div>
       </header>
@@ -104,7 +104,7 @@ export default function TrialOffer() {
 
                 <div className="pt-4 border-t">
                   <p className="text-xs text-muted-foreground italic">
-                    Your anonymized data helps improve benchmarking insights for the Goal Pilot community
+                    Your anonymized data helps improve benchmarking insights for the GoalPilot community
                   </p>
                 </div>
               </div>
@@ -216,7 +216,7 @@ export default function TrialOffer() {
                 { step: "1", text: "Redirected to Stripe's secure checkout" },
                 { step: "2", text: "Add your card details (encrypted by Stripe)" },
                 { step: "3", text: "Return here to set up your business profile" },
-                { step: "4", text: "Start using Goal Pilot immediately" },
+                { step: "4", text: "Start using GoalPilot immediately" },
               ].map((item) => (
                 <div key={item.step} className="text-center">
                   <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold mx-auto mb-2">
