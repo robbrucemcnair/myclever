@@ -110,7 +110,7 @@ export default function AuthPage() {
             <div className="flex flex-col items-center justify-center mb-4 gap-1">
               <div className="flex items-center gap-1.5">
                 <img src={logoImage} alt="GoalPilot" className="h-12 w-12 object-contain" />
-                <span className="text-xl font-bold leading-tight mt-0.5">GoalPilot</span>
+                <span className="text-xl font-bold leading-tight translate-y-[2px]">GoalPilot</span>
               </div>
               <p className="text-xs text-muted-foreground">Hit Your Targets, Every Time</p>
             </div>

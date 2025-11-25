@@ -27,7 +27,7 @@ export default function Landing() {
           <Link href="/">
             <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-1.5">
               <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
-              <span className="font-bold text-lg leading-tight mt-0.5">GoalPilot</span>
+              <span className="font-bold text-lg leading-tight translate-y-[2px]">GoalPilot</span>
             </div>
           </Link>
 
