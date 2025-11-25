@@ -16,9 +16,9 @@ export default function Blog() {
       <header className="sticky top-0 z-50 w-full border-b bg-background">
         <div className="flex h-16 items-center px-4 md:px-6 justify-between">
           <Link href="/">
-            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
+            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-1.5">
               <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
-              <span className="font-bold text-lg leading-none">GoalPilot</span>
+              <span className="font-bold text-lg leading-tight">GoalPilot</span>
             </div>
           </Link>
 
