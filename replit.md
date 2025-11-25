@@ -43,7 +43,11 @@ Preferred communication style: Simple, everyday language.
   - Key differentiator: Pro plan's data privacy (similar to ChatGPT Enterprise guarantee)
   - Both plans: 14-day free trial, connect unlimited tools, AI-powered insights
   - Stripe Price IDs: Essential (price_1SWvvEKIL7Gkvc82CIyrBWQB), Pro (price_1SWviwKIL7Gkvc82Eg5lJnil)
-- **Navigation:** All 18 navigation paths are verified and registered including landing pages, authentication, and core application routes.
+- **Navigation:** All 20 navigation paths are verified and registered including landing pages, authentication, legal pages, and core application routes.
+- **Legal Pages:** UK GDPR compliant Terms & Conditions and Privacy Policy pages for GoalPilot AI Ltd:
+  - `/terms` - Terms & Conditions with UK law governance
+  - `/privacy` - Data Security & Privacy Policy with full UK GDPR disclosures
+  - Pro plan privacy guarantee is a binding contractual commitment (similar to ChatGPT Enterprise)
 - **Admin Dashboard:** Uses demo/mock data to showcase the new pricing model (Essential £9/mo, Pro £29/mo, 14-day trials). Backend `/api/admin/overview` endpoint is implemented and ready for future connection but not currently consumed by the frontend. This allows the admin interface to demonstrate the pricing structure while real analytics are being developed.
 
 ## External Dependencies

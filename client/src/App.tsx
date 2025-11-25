@@ -17,6 +17,8 @@ import Features from "@/pages/features";
 import Blog from "@/pages/blog";
 import AboutUs from "@/pages/about-us";
 import Partners from "@/pages/partners";
+import Terms from "@/pages/terms";
+import Privacy from "@/pages/privacy";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import Goals from "@/pages/goals";
@@ -53,6 +55,8 @@ function Router() {
         <Route path="/blog" component={Blog} />
         <Route path="/about-us" component={AboutUs} />
         <Route path="/partners" component={Partners} />
+        <Route path="/terms" component={Terms} />
+        <Route path="/privacy" component={Privacy} />
         <Route path="/auth" component={AuthPage} />
         <ProtectedRoute path="/trial" component={TrialOffer} />
         <ProtectedRoute path="/app" component={Dashboard} />

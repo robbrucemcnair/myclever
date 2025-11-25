@@ -88,12 +88,16 @@ export default function Landing() {
                     About Us
                   </Button>
                 </Link>
-                <a href="#" className="px-4 py-2 text-sm hover:bg-muted rounded-md" data-testid="link-terms">
-                  Terms & Conditions
-                </a>
-                <a href="#" className="px-4 py-2 text-sm hover:bg-muted rounded-md" data-testid="link-privacy">
-                  Data Security & Privacy
-                </a>
+                <Link href="/terms" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-terms">
+                    Terms & Conditions
+                  </Button>
+                </Link>
+                <Link href="/privacy" onClick={() => setMenuOpen(false)}>
+                  <Button variant="ghost" className="w-full justify-start" data-testid="link-privacy">
+                    Data Security & Privacy
+                  </Button>
+                </Link>
                 <div className="border-t my-2"></div>
                 <Link href="/auth">
                   <Button variant="outline" className="w-full justify-start" onClick={() => setMenuOpen(false)} data-testid="button-login-mobile">
