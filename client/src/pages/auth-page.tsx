@@ -14,8 +14,12 @@ export default function AuthPage() {
   const isSignupMode = window.location.search.includes("signup=true");
   const urlParams = new URLSearchParams(window.location.search);
   const selectedPlan = urlParams.get("plan"); // "essential" or "pro"
+  const hasError = urlParams.get("error"); // From checkout redirect failures
   
   const [isLogin, setIsLogin] = useState(!isSignupMode);
+  
+  // Show friendly messaging for returning users
+  const isReturningUser = isLogin && !isSignupMode && !hasError;
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -109,11 +113,11 @@ export default function AuthPage() {
               <p className="text-xs text-muted-foreground">Hit Your Targets, Every Time</p>
             </div>
             <CardTitle className="text-2xl">
-              {isLogin ? "Welcome back" : "Create your account"}
+              {isLogin ? (isReturningUser ? "Welcome back" : "Sign in") : "Create your account"}
             </CardTitle>
             <CardDescription>
               {isLogin
-                ? "Sign in to your account"
+                ? (isReturningUser ? "Sign in to continue" : "Sign in to your account")
                 : "Join thousands achieving their business goals"}
             </CardDescription>
           </CardHeader>

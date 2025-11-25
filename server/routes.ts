@@ -851,10 +851,15 @@ export function registerRoutes(app: Express): Server {
       const checkoutSession = await stripeService.getCheckoutSession(sessionId);
       
       // Get user ID from session metadata or customer metadata
-      const userId = checkoutSession.metadata?.userId;
+      let userId = checkoutSession.metadata?.userId;
+      
+      // Fallback to customer metadata if session metadata is missing
+      if (!userId && checkoutSession.customer && typeof checkoutSession.customer === 'object') {
+        userId = (checkoutSession.customer as any).metadata?.userId;
+      }
       
       if (!userId) {
-        console.error("No userId in checkout session metadata");
+        console.error("No userId in checkout session or customer metadata");
         return res.redirect("/auth?error=no_user");
       }
 
@@ -865,14 +870,22 @@ export function registerRoutes(app: Express): Server {
         return res.redirect("/auth?error=user_not_found");
       }
 
-      // Auto-login the user
-      req.login(user, (err: any) => {
-        if (err) {
-          console.error("Auto-login error:", err);
-          return res.redirect("/auth?error=login_failed");
+      // Regenerate session to prevent session fixation
+      req.session.regenerate((regenerateErr: any) => {
+        if (regenerateErr) {
+          console.error("Session regeneration error:", regenerateErr);
+          return res.redirect("/auth?error=session_error");
         }
-        // Redirect to business type setup (onboarding continues)
-        res.redirect("/app/business-type?payment=success");
+        
+        // Auto-login the user with the new session
+        req.login(user, (loginErr: any) => {
+          if (loginErr) {
+            console.error("Auto-login error:", loginErr);
+            return res.redirect("/auth?error=login_failed");
+          }
+          // Redirect to business type setup (onboarding continues)
+          res.redirect("/app/business-type?payment=success");
+        });
       });
     } catch (error) {
       console.error("Checkout success error:", error);
