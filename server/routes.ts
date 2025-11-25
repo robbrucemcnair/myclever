@@ -17,6 +17,42 @@ import {
 } from "./oauth";
 import { fetchIntegrationData } from "./integrationFetchers";
 
+// Helper to detect generic placeholder names that should be filtered out
+function isGenericPlaceholder(name: string): boolean {
+  const genericPatterns = [
+    /^Service [A-Z]$/i,
+    /^Service \d+$/i,
+    /^Product [A-Z]$/i,
+    /^Product \d+$/i,
+    /^Customer [A-Z]$/i,
+    /^Customer \d+$/i,
+    /^Client [A-Z]$/i,
+    /^Client \d+$/i,
+    /^Item [A-Z0-9]+$/i,
+    /^Premium Strategy Consulting$/i,
+    /^Web Development$/i,
+    /^Core Consulting Offer$/i,
+    /^Growth Sprint Package$/i,
+    /^Growth Accelerator Package$/i,
+    /^Basic Service$/i,
+    /^Standard Package$/i,
+    /^Pro Package$/i,
+    /^Enterprise Package$/i,
+    /^Test Service$/i,
+    /^Test Product$/i,
+    /^Sample [A-Z]?$/i,
+    /^Demo [A-Z]?$/i,
+    /^Example [A-Z]?$/i,
+    /^Placeholder/i,
+    /^Default/i,
+    /^Lorem/i,
+    /^Acme/i,
+    /^ABC Corp/i,
+    /^XYZ /i,
+  ];
+  return genericPatterns.some(pattern => pattern.test(name.trim()));
+}
+
 // Middleware to check authentication
 function requireAuth(req: any, res: any, next: any) {
   if (!req.isAuthenticated()) {
@@ -431,6 +467,110 @@ export function registerRoutes(app: Express): Server {
         providerData[provider] = data;
       });
 
+      // Use sector-specific mock data instead of database services (which may have placeholder names)
+      // Route business type determines which mockKPIs fields to use
+      const businessType = (req.workspace.businessType || 'general').toLowerCase();
+      
+      // Build detailed services from sector-specific data, NOT from database
+      let detailedServices: any[] = [];
+      
+      if (businessType === 'agency' && mockKPIs.services?.length > 0) {
+        // Agency: use services catalog (SEO Monthly Retainer, PPC Campaign Management, etc.)
+        detailedServices = mockKPIs.services.map((s: any) => ({
+          name: s.name,
+          price: parseInt((s.avgPrice || s.price || "2500").toString().replace(/[$€£¥,]/g, '')) || 2500,
+          costPerUnit: Math.round(parseInt((s.avgPrice || s.price || "2500").toString().replace(/[$€£¥,]/g, '')) * 0.35),
+          monthlyRevenue: parseInt((s.monthlyRevenue || "10000").toString().replace(/[$€£¥,]/g, '')) || 10000,
+          unitsSold: s.clientsUsing || 5,
+        }));
+        console.log("📊 Using AGENCY services:", detailedServices.map(s => s.name));
+      } else if (businessType === 'coaching' && mockKPIs.programs?.length > 0) {
+        // Coaching: use programs catalog (Executive 1:1 Coaching, Group Leadership, etc.)
+        detailedServices = mockKPIs.programs.map((p: any) => ({
+          name: p.name,
+          price: parseInt((p.price || "2500").toString().replace(/[$€£¥,]/g, '')) || 2500,
+          costPerUnit: Math.round(parseInt((p.price || "2500").toString().replace(/[$€£¥,]/g, '')) * 0.25),
+          monthlyRevenue: (p.activeEnrollments || 5) * parseInt((p.price || "2500").toString().replace(/[$€£¥,]/g, '')),
+          unitsSold: p.activeEnrollments || 5,
+        }));
+        console.log("📊 Using COACHING programs:", detailedServices.map(s => s.name));
+      } else if (businessType === 'local' && mockKPIs.menuPerformance?.length > 0) {
+        // Local: use menu items (Signature Oat Milk Latte, Avocado Toast, etc.)
+        detailedServices = mockKPIs.menuPerformance.map((m: any) => ({
+          name: m.name,
+          price: parseFloat((m.price || "5").toString().replace(/[$€£¥,]/g, '')) || 5,
+          costPerUnit: Math.round(parseFloat((m.price || "5").toString().replace(/[$€£¥,]/g, '')) * 0.22),
+          monthlyRevenue: parseInt((m.monthlyRevenue || "1000").toString().replace(/[$€£¥,]/g, '')) || 1000,
+          unitsSold: m.monthlySales || 500,
+        }));
+        console.log("📊 Using LOCAL menu items:", detailedServices.map(s => s.name));
+      } else if (businessType === 'saas' && mockKPIs.plans?.length > 0) {
+        // SaaS: use subscription plans (Starter, Professional, Enterprise)
+        detailedServices = mockKPIs.plans.map((p: any) => ({
+          name: p.name + " Plan",
+          price: parseInt((p.monthlyPrice || "49").toString().replace(/[$€£¥,]/g, '')) || 49,
+          costPerUnit: Math.round(parseInt((p.monthlyPrice || "49").toString().replace(/[$€£¥,]/g, '')) * 0.15),
+          monthlyRevenue: parseInt((p.mrr || "10000").toString().replace(/[$€£¥,]/g, '')) || 10000,
+          unitsSold: parseInt((p.customers || "100").toString().replace(/[,]/g, '')) || 100,
+        }));
+        console.log("📊 Using SAAS plans:", detailedServices.map(s => s.name));
+      } else if (businessType === 'other' && mockKPIs.services?.length > 0) {
+        // Other (Freelance): use services catalog
+        detailedServices = mockKPIs.services.map((s: any) => ({
+          name: s.name,
+          price: parseInt((s.avgPrice || s.price || "1500").toString().replace(/[$€£¥,]/g, '')) || 1500,
+          costPerUnit: Math.round(parseInt((s.avgPrice || s.price || "1500").toString().replace(/[$€£¥,]/g, '')) * 0.20),
+          monthlyRevenue: parseInt((s.monthlyRevenue || "5000").toString().replace(/[$€£¥,]/g, '')) || 5000,
+          unitsSold: s.bookingsPerMonth || 8,
+        }));
+        console.log("📊 Using OTHER services:", detailedServices.map(s => s.name));
+      } else {
+        // Fallback: filter out placeholder names from database services
+        detailedServices = dbServices
+          .filter(s => !isGenericPlaceholder(s.name))
+          .map(s => ({
+            name: s.name,
+            price: s.price,
+            costPerUnit: s.costPerUnit,
+            monthlyRevenue: s.monthlyRevenue,
+            unitsSold: s.unitsSold,
+          }));
+        console.log("📊 Using FILTERED DB services:", detailedServices.map(s => s.name));
+      }
+      
+      // Build detailed customers from sector-specific data
+      let detailedCustomers: any[] = [];
+      
+      if (businessType === 'agency' && mockKPIs.clients?.length > 0) {
+        // Agency: use clients catalog (TechStart Ltd, Green Gardens Co, etc.)
+        detailedCustomers = mockKPIs.clients
+          .filter((c: any) => c.status === 'active')
+          .map((c: any) => ({
+            name: c.name,
+            monthlySpend: parseInt((c.monthlyRetainer || "5000").toString().replace(/[$€£¥,]/g, '')) || 5000,
+            acquisitionCost: Math.round(parseInt((c.monthlyRetainer || "5000").toString().replace(/[$€£¥,]/g, '')) * 0.5),
+          }));
+        console.log("📊 Using AGENCY clients:", detailedCustomers.map(c => c.name));
+      } else if (businessType === 'other' && mockKPIs.recentClients?.length > 0) {
+        // Other (Freelance): use recent clients
+        detailedCustomers = mockKPIs.recentClients.map((c: any) => ({
+          name: c.name,
+          monthlySpend: parseInt((c.value || "1500").toString().replace(/[$€£¥,]/g, '')) || 1500,
+          acquisitionCost: 200,
+        }));
+        console.log("📊 Using OTHER clients:", detailedCustomers.map(c => c.name));
+      } else {
+        // Fallback: filter out placeholder names from database customers
+        detailedCustomers = dbCustomers
+          .filter(c => !isGenericPlaceholder(c.name))
+          .map(c => ({
+            name: c.name,
+            monthlySpend: c.monthlySpend,
+            acquisitionCost: c.acquisitionCost,
+          }));
+        console.log("📊 Using FILTERED DB customers:", detailedCustomers.map(c => c.name));
+      }
+
       // Call OpenAI for analysis with business context and detailed data
       const analysis = await analyzeGoal({
         goalDescription: goal.title + (goal.description ? ` - ${goal.description}` : ""),
@@ -453,23 +593,13 @@ export function registerRoutes(app: Express): Server {
           country: req.workspace.country,
         },
         detailedData: {
-          services: dbServices.map(s => ({
-            name: s.name,
-            price: s.price,
-            costPerUnit: s.costPerUnit,
-            monthlyRevenue: s.monthlyRevenue,
-            unitsSold: s.unitsSold,
-          })),
-          invoices: dbInvoices.map(i => ({
+          services: detailedServices,
+          invoices: dbInvoices.filter(i => !['Customer A', 'Customer B', 'Customer X', 'Customer Y'].includes(i.customerName)).map(i => ({
             customerName: i.customerName,
             amount: i.amount,
             status: i.status,
           })),
-          customers: dbCustomers.map(c => ({
-            name: c.name,
-            monthlySpend: c.monthlySpend,
-            acquisitionCost: c.acquisitionCost,
-          })),
+          customers: detailedCustomers,
         },
       });
 
