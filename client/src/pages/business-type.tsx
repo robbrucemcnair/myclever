@@ -77,11 +77,11 @@ const TEAM_SIZES = [
 ];
 
 const REVENUE_RANGES = [
-  { value: "under_10k", label: "Under $10k/month" },
-  { value: "10-50k", label: "$10k - $50k/month" },
-  { value: "50-100k", label: "$50k - $100k/month" },
-  { value: "100-250k", label: "$100k - $250k/month" },
-  { value: "250k_plus", label: "$250k+/month" },
+  { value: "under_10k", label: "Under £10k/month" },
+  { value: "10-50k", label: "£10k - £50k/month" },
+  { value: "50-100k", label: "£50k - £100k/month" },
+  { value: "100-250k", label: "£100k - £250k/month" },
+  { value: "250k_plus", label: "£250k+/month" },
 ];
 
 export default function BusinessType() {
@@ -89,6 +89,9 @@ export default function BusinessType() {
   const { toast } = useToast();
   const [businessName, setBusinessName] = useState<string>("");
   const [businessType, setBusinessType] = useState<string>("");
+  const [teamSize, setTeamSize] = useState<string>("");
+  const [businessStage, setBusinessStage] = useState<string>("");
+  const [monthlyRevenue, setMonthlyRevenue] = useState<string>("");
 
   const { data: workspace, isLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
@@ -99,6 +102,9 @@ export default function BusinessType() {
     if (workspace) {
       if (workspace.name) setBusinessName(workspace.name);
       if (workspace.businessType) setBusinessType(workspace.businessType);
+      if (workspace.teamSize) setTeamSize(workspace.teamSize);
+      if (workspace.businessStage) setBusinessStage(workspace.businessStage);
+      if (workspace.monthlyRevenue) setMonthlyRevenue(workspace.monthlyRevenue);
     }
   }, [workspace]);
 
@@ -107,9 +113,9 @@ export default function BusinessType() {
       const res = await apiRequest("PATCH", "/api/workspace", {
         name: businessName,
         businessType,
-        businessStage: "growth",
-        teamSize: "2-5",
-        monthlyRevenue: "10-50k",
+        businessStage,
+        teamSize,
+        monthlyRevenue,
       });
       return await res.json();
     },
@@ -130,13 +136,13 @@ export default function BusinessType() {
     },
   });
 
-  const isComplete = businessName && businessType;
+  const isComplete = businessName && businessType && teamSize && businessStage;
 
   const handleSubmit = () => {
     if (!isComplete) {
       toast({
         title: "Complete all fields",
-        description: "Please enter your business name and select a type",
+        description: "Please fill in all the details about your business",
         variant: "destructive",
       });
       return;
@@ -228,6 +234,64 @@ export default function BusinessType() {
               </div>
             </div>
 
+            {/* Team Size & Business Stage */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <Label htmlFor="team-size" className="text-base font-semibold">
+                  How big is your team?
+                </Label>
+                <Select value={teamSize} onValueChange={setTeamSize}>
+                  <SelectTrigger id="team-size" data-testid="select-team-size">
+                    <SelectValue placeholder="Select team size" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TEAM_SIZES.map((size) => (
+                      <SelectItem key={size.value} value={size.value}>
+                        {size.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="business-stage" className="text-base font-semibold">
+                  What stage is your business at?
+                </Label>
+                <Select value={businessStage} onValueChange={setBusinessStage}>
+                  <SelectTrigger id="business-stage" data-testid="select-business-stage">
+                    <SelectValue placeholder="Select business stage" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {BUSINESS_STAGES.map((stage) => (
+                      <SelectItem key={stage.value} value={stage.value}>
+                        {stage.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Monthly Revenue (Optional) */}
+            <div className="space-y-3">
+              <Label htmlFor="monthly-revenue" className="text-base font-semibold">
+                Approximate monthly revenue <span className="text-muted-foreground font-normal">(optional)</span>
+              </Label>
+              <Select value={monthlyRevenue} onValueChange={setMonthlyRevenue}>
+                <SelectTrigger id="monthly-revenue" data-testid="select-monthly-revenue">
+                  <SelectValue placeholder="Select range (helps with realistic goal setting)" />
+                </SelectTrigger>
+                <SelectContent>
+                  {REVENUE_RANGES.map((range) => (
+                    <SelectItem key={range.value} value={range.value}>
+                      {range.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             {/* Submit Button */}
             <div className="flex justify-end gap-3 pt-6">
               <Button
@@ -244,7 +308,7 @@ export default function BusinessType() {
                   </>
                 ) : (
                   <>
-                    Continue to Goal Setup
+                    Continue to Connect Tools
                     <ChevronRight className="h-4 w-4" />
                   </>
                 )}
