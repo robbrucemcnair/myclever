@@ -166,6 +166,45 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Quick connect endpoint - creates mock connection for demo purposes
+  // (For production, this would redirect to OAuth flow)
+  app.post("/api/integrations/:provider/connect", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const { provider } = req.params;
+      
+      // Check if already connected
+      const existing = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const existingIntegration = existing.find((i) => i.provider === provider);
+
+      if (existingIntegration && existingIntegration.status === "connected") {
+        return res.json(existingIntegration);
+      }
+
+      // Create or update mock connection
+      if (existingIntegration) {
+        const updated = await storage.updateIntegration(existingIntegration.id, {
+          status: "connected",
+          accessToken: `mock_token_${provider}_${Date.now()}`,
+          refreshToken: null,
+          expiresAt: null,
+        });
+        return res.json(updated);
+      } else {
+        const integration = await storage.createIntegration({
+          workspaceId: req.workspace.id,
+          provider,
+          status: "connected",
+          accessToken: `mock_token_${provider}_${Date.now()}`,
+          refreshToken: null,
+          expiresAt: null,
+        });
+        return res.json(integration);
+      }
+    } catch (error) {
+      next(error);
+    }
+  });
+
   // OAuth authorization initiation endpoint
   app.post("/api/integrations/:provider/oauth-start", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
