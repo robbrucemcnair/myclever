@@ -122,17 +122,19 @@ export default function Landing() {
           </div>
           
           <div className="inline-flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium mb-4">
-            <Target className="h-4 w-4" />
-            <span>Hit Your Targets, Every Time</span>
+            <Zap className="h-4 w-4" />
+            <span>AI That Works for Small Business</span>
           </div>
           
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
-            Turn your business goals into <br />
-            <span className="text-primary">actionable success plans</span>
+            Hit Your Targets, <br />
+            <span className="text-primary">Every Time</span>
           </h1>
           
           <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
-            AI-powered goal tracking that shows you exactly what to do next. Get prioritized action items with clear impact metrics to hit your targets faster.
+            Connect the tools you already use. Get one single source of truth for your business. 
+            Make the right decisions with AI-powered insights that turn your goals into 
+            prioritised action plans you can actually execute.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center text-sm text-muted-foreground">
