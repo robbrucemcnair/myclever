@@ -15,7 +15,7 @@ export default function AdminDashboard() {
   const { toast } = useToast();
 
   // Check if user is authenticated as admin
-  const { data: user } = useQuery({
+  const { data: user } = useQuery<{ email?: string } | null>({
     queryKey: ["/api/user"],
   });
 
@@ -50,11 +50,11 @@ export default function AdminDashboard() {
     queryKey: ["/api/admin/overview"],
   });
 
-  const { data: businessData } = useQuery({
+  const { data: businessData } = useQuery<{ predictions?: Array<{ name: string; predicted: number; value: number }> }>({
     queryKey: ["/api/admin/businesses"],
   });
 
-  const { data: npsData } = useQuery({
+  const { data: npsData } = useQuery<{ overall?: { avg?: number } }>({
     queryKey: ["/api/admin/nps-scores"],
   });
 
