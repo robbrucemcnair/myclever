@@ -148,8 +148,99 @@ export default function AboutUs() {
           </div>
         </section>
 
-        {/* The Problem We Solve */}
+        {/* Vision & Mission */}
         <section className="py-16 md:py-24 px-4 md:px-6">
+          <div className="max-w-5xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+              {/* Vision */}
+              <Card className="relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                <CardContent className="relative p-8 md:p-10 space-y-6">
+                  <div className="inline-flex items-center gap-2">
+                    <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <Target className="h-6 w-6 text-primary" />
+                    </div>
+                    <Badge variant="secondary" className="text-xs uppercase tracking-wider">Our Vision</Badge>
+                  </div>
+                  <div className="space-y-4">
+                    <h2 className="text-2xl md:text-3xl font-bold leading-tight">
+                      A World Where Every Small Business 
+                      <span className="text-primary"> Achieves Its Full Potential</span>
+                    </h2>
+                    <p className="text-muted-foreground leading-relaxed">
+                      We envision a future where ambitious business owners are no longer held back by 
+                      uncertainty. Where setting a goal means achieving it. Where AI works alongside 
+                      entrepreneurs to turn vision into reality.
+                    </p>
+                    <p className="text-muted-foreground leading-relaxed">
+                      Small businesses are the backbone of the economy. They deserve the same strategic 
+                      intelligence that Fortune 500 companies have always had access to.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Mission */}
+              <Card className="relative overflow-hidden border-2 border-primary/20 bg-gradient-to-bl from-primary/5 to-transparent">
+                <div className="absolute bottom-0 left-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+                <CardContent className="relative p-8 md:p-10 space-y-6">
+                  <div className="inline-flex items-center gap-2">
+                    <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <Zap className="h-6 w-6 text-primary" />
+                    </div>
+                    <Badge variant="secondary" className="text-xs uppercase tracking-wider">Our Mission</Badge>
+                  </div>
+                  <div className="space-y-4">
+                    <h2 className="text-2xl md:text-3xl font-bold leading-tight">
+                      To Bridge the Gap Between 
+                      <span className="text-primary"> Ambition and Action</span>
+                    </h2>
+                    <p className="text-muted-foreground leading-relaxed">
+                      We exist to transform how small businesses achieve their goals. By connecting 
+                      your business data with AI-powered intelligence, we deliver clear, prioritized 
+                      action plans that drive real results.
+                    </p>
+                    <p className="text-muted-foreground leading-relaxed">
+                      No more drowning in data. No more analysis paralysis. Just tell us your target, 
+                      and we'll show you exactly how to hit it.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Key Beliefs */}
+            <div className="mt-16 text-center">
+              <Badge variant="outline" className="mb-8">What We Believe</Badge>
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="p-6 rounded-xl bg-card border space-y-3">
+                  <div className="text-4xl font-bold text-primary">01</div>
+                  <h3 className="font-semibold text-lg">Goals Should Have Roadmaps</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Every ambitious target deserves a clear, step-by-step plan to achieve it.
+                  </p>
+                </div>
+                <div className="p-6 rounded-xl bg-card border space-y-3">
+                  <div className="text-4xl font-bold text-primary">02</div>
+                  <h3 className="font-semibold text-lg">Data Should Drive Decisions</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Your business generates valuable data. AI should turn it into actionable wisdom.
+                  </p>
+                </div>
+                <div className="p-6 rounded-xl bg-card border space-y-3">
+                  <div className="text-4xl font-bold text-primary">03</div>
+                  <h3 className="font-semibold text-lg">Time Is Your Scarcest Resource</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Busy founders need answers in minutes, not weeks. Speed to insight matters.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* The Problem We Solve */}
+        <section className="py-16 md:py-24 px-4 md:px-6 bg-card border-y">
           <div className="max-w-5xl mx-auto">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div className="space-y-6">
