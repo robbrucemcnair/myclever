@@ -5,6 +5,42 @@ import { formatCurrency } from "./locales";
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 let openai: OpenAI | null = null;
 
+// Helper to detect generic placeholder names that should be ignored
+// This catches any template/placeholder names that aren't from the sector-specific catalogs
+function isGenericPlaceholder(name: string): boolean {
+  const genericPatterns = [
+    /^Service [A-Z]$/i,
+    /^Service \d+$/i,
+    /^Product [A-Z]$/i,
+    /^Product \d+$/i,
+    /^Customer [A-Z]$/i,
+    /^Customer \d+$/i,
+    /^Client [A-Z]$/i,
+    /^Client \d+$/i,
+    /^Item [A-Z0-9]+$/i,
+    /^Premium Strategy Consulting$/i,
+    /^Web Development$/i,
+    /^Core Consulting Offer$/i,
+    /^Growth Sprint Package$/i,
+    /^Basic Service$/i,
+    /^Standard Package$/i,
+    /^Pro Package$/i,
+    /^Enterprise Package$/i,
+    /^Test Service$/i,
+    /^Test Product$/i,
+    /^Sample [A-Z]?$/i,
+    /^Demo [A-Z]?$/i,
+    /^Example [A-Z]?$/i,
+    /^Placeholder/i,
+    /^Default/i,
+    /^Lorem/i,
+    /^Acme/i,
+    /^ABC Corp/i,
+    /^XYZ /i,
+  ];
+  return genericPatterns.some(pattern => pattern.test(name.trim()));
+}
+
 function getOpenAIClient(): OpenAI {
   if (!openai) {
     if (!process.env.AI_INTEGRATIONS_OPENAI_API_KEY) {
@@ -147,23 +183,30 @@ Business Context:
 
   let detailedDataStr = "";
   if (input.detailedData) {
-    if (input.detailedData.services && input.detailedData.services.length > 0) {
+    // Filter out generic placeholder services before including in prompt
+    const validServices = input.detailedData.services?.filter(s => !isGenericPlaceholder(s.name)) || [];
+    if (validServices.length > 0) {
       detailedDataStr += `\n\nDETAILED SERVICES DATA:\n`;
-      input.detailedData.services.forEach((s, i) => {
+      validServices.forEach((s, i) => {
         const margin = s.monthlyRevenue > 0 ? (((s.monthlyRevenue - (s.costPerUnit * s.unitsSold)) / s.monthlyRevenue) * 100).toFixed(1) : 0;
-        const revenueNeeded = s.monthlyRevenue / Math.max(s.unitsSold, 1);
         detailedDataStr += `- ${s.name}: ${s.unitsSold} units/month at $${s.price}/unit = $${s.monthlyRevenue}/month, ${margin}% margin\n`;
       });
     }
     if (input.detailedData.invoices && input.detailedData.invoices.length > 0) {
-      const overdue = input.detailedData.invoices.filter(i => i.status === "overdue");
-      const outstanding = input.detailedData.invoices.filter(i => i.status === "outstanding");
-      detailedDataStr += `\nOUTSTANDING INVOICES:\n`;
-      detailedDataStr += `- Overdue (${overdue.length}): $${overdue.reduce((s, i) => s + i.amount, 0).toFixed(0)} total\n`;
-      detailedDataStr += `- Outstanding (${outstanding.length}): $${outstanding.reduce((s, i) => s + i.amount, 0).toFixed(0)} total\n`;
+      // Filter out invoices with generic customer names
+      const validInvoices = input.detailedData.invoices.filter(i => !isGenericPlaceholder(i.customerName));
+      const overdue = validInvoices.filter(i => i.status === "overdue");
+      const outstanding = validInvoices.filter(i => i.status === "outstanding");
+      if (overdue.length > 0 || outstanding.length > 0) {
+        detailedDataStr += `\nOUTSTANDING INVOICES:\n`;
+        detailedDataStr += `- Overdue (${overdue.length}): $${overdue.reduce((s, i) => s + i.amount, 0).toFixed(0)} total\n`;
+        detailedDataStr += `- Outstanding (${outstanding.length}): $${outstanding.reduce((s, i) => s + i.amount, 0).toFixed(0)} total\n`;
+      }
     }
-    if (input.detailedData.customers && input.detailedData.customers.length > 0) {
-      const topCustomers = [...input.detailedData.customers].sort((a, b) => b.monthlySpend - a.monthlySpend).slice(0, 3);
+    // Filter out generic placeholder customers
+    const validCustomers = input.detailedData.customers?.filter(c => !isGenericPlaceholder(c.name)) || [];
+    if (validCustomers.length > 0) {
+      const topCustomers = [...validCustomers].sort((a, b) => b.monthlySpend - a.monthlySpend).slice(0, 3);
       detailedDataStr += `\nTOP CUSTOMERS:\n`;
       topCustomers.forEach(c => {
         detailedDataStr += `- ${c.name}: $${c.monthlySpend}/month (acquired for $${c.acquisitionCost})\n`;
@@ -178,10 +221,12 @@ Business Context:
   const perActionTarget = twentyPercentTarget / 5;
 
   // Build SPECIFIC ACTION PLAN with ACTUAL product/service numbers
+  // Use sector-specific mock data from mockKPIs, gated by businessType to prevent cross-contamination
   let specificActionPlan = `YOUR ACTUAL BUSINESS PRODUCTS & PRICING STRATEGY:\n`;
+  const businessType = input.businessContext?.businessType?.toLowerCase() || '';
   
-  // For ecommerce: Use topProducts from mock data
-  if (input.mockKPIs.topProducts && input.mockKPIs.topProducts.length > 0) {
+  // E-commerce: Use topProducts from mock data
+  if (businessType === 'ecommerce' && input.mockKPIs.topProducts && input.mockKPIs.topProducts.length > 0) {
     specificActionPlan += `\nPRICING ACTION - Increase prices on top-selling products:\n`;
     const currency = input.mockKPIs.topProducts[0]?.monthlyRevenue.match(/[$€£¥]/)?.[0] || '$';
     input.mockKPIs.topProducts.forEach((prod, idx) => {
@@ -191,32 +236,86 @@ Business Context:
       specificActionPlan += `${idx + 1}. ${prod.name}: Current monthly revenue ${prod.monthlyRevenue}. Increase price by 15% to boost to ${currency}${Math.round(baseRevenue + revBump)} (+${currency}${Math.round(revBump)}, +${pctContrib}% of goal)\n`;
     });
     specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [PRODUCT NAME] price by 15% generating +${currency}[DELTA] monthly revenue by end of week (+X% of 20% goal)"`;
-  } else if (input.detailedData?.services && input.detailedData.services.length > 0) {
-    // Fallback for service-based businesses
-    specificActionPlan += `\nPRICING ACTION - Increase prices on all services:\n`;
-    input.detailedData.services.forEach((svc, idx) => {
-      const newPrice = Math.round(svc.price * 1.15);
-      const revBump = (svc.monthlyRevenue * 0.15);
+  } else if (businessType === 'agency' && input.mockKPIs.services && input.mockKPIs.services.length > 0) {
+    // Agency/service businesses: Use services from mockKPIs
+    specificActionPlan += `\nPRICING ACTION - Increase prices on services:\n`;
+    input.mockKPIs.services.forEach((svc: any, idx: number) => {
+      const currentPrice = parseInt((svc.avgPrice || "$2500").replace(/[$€£¥,]/g, '')) || 2500;
+      const newPrice = Math.round(currentPrice * 1.15);
+      const monthlyRev = parseInt(svc.monthlyRevenue.replace(/[$€£¥,]/g, '')) || 10000;
+      const revBump = monthlyRev * 0.15;
       const pctContrib = (revBump / twentyPercentTarget * 100).toFixed(1);
-      specificActionPlan += `${idx + 1}. ${svc.name}: Raise price from $${svc.price} → $${newPrice}/unit. Current volume: ${svc.unitsSold} units/month = $${svc.monthlyRevenue}/month. After increase: $${Math.round(svc.monthlyRevenue + revBump)}/month (+$${Math.round(revBump)}, +${pctContrib}% of goal)\n`;
+      specificActionPlan += `${idx + 1}. ${svc.name}: Current revenue ${svc.monthlyRevenue}/month. Raise price from ${formatCurrency(currentPrice, input.country)} → ${formatCurrency(newPrice, input.country)}. (+${formatCurrency(Math.round(revBump), input.country)}, +${pctContrib}% of goal)\n`;
     });
-    specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [SERVICE NAME] price from $[OLD] to $[NEW]/unit by end of week = +$[DELTA]/month (+X% of 20% goal)"`;
+    specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [SERVICE NAME] retainer from $[OLD] to $[NEW]/month = +$[DELTA]/month (+X% of 20% goal)"`;
+  } else if (businessType === 'coaching' && input.mockKPIs.programs && input.mockKPIs.programs.length > 0) {
+    // Coaching businesses: Use programs from mockKPIs
+    specificActionPlan += `\nPRICING ACTION - Increase prices on coaching programs:\n`;
+    input.mockKPIs.programs.forEach((prog: any, idx: number) => {
+      const currentPrice = parseInt((prog.price || "$2500").replace(/[$€£¥,]/g, '')) || 2500;
+      const newPrice = Math.round(currentPrice * 1.15);
+      const enrollments = prog.activeEnrollments || 8;
+      const revBump = (newPrice - currentPrice) * enrollments;
+      const pctContrib = (revBump / twentyPercentTarget * 100).toFixed(1);
+      specificActionPlan += `${idx + 1}. ${prog.name}: ${enrollments} active enrollments at ${formatCurrency(currentPrice, input.country)}. Raise to ${formatCurrency(newPrice, input.country)} (+${formatCurrency(revBump, input.country)}/month, +${pctContrib}% of goal)\n`;
+    });
+    specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [PROGRAM NAME] price from $[OLD] to $[NEW] = +$[DELTA]/month (+X% of 20% goal)"`;
+  } else if (businessType === 'local' && input.mockKPIs.menuPerformance && input.mockKPIs.menuPerformance.length > 0) {
+    // Local businesses: Use menu items from mockKPIs
+    specificActionPlan += `\nPRICING ACTION - Increase prices on menu items:\n`;
+    input.mockKPIs.menuPerformance.forEach((item: any, idx: number) => {
+      const currentPrice = parseFloat((item.price || "$5").replace(/[$€£¥,]/g, '')) || 5;
+      const newPrice = Math.round(currentPrice * 1.10 * 100) / 100;
+      const monthlySales = item.monthlySales || 500;
+      const revBump = Math.round((newPrice - currentPrice) * monthlySales);
+      const pctContrib = (revBump / twentyPercentTarget * 100).toFixed(1);
+      specificActionPlan += `${idx + 1}. ${item.name}: ${monthlySales} sales/month at ${formatCurrency(currentPrice, input.country)}. Raise to ${formatCurrency(newPrice, input.country)} (+${formatCurrency(revBump, input.country)}/month, +${pctContrib}% of goal)\n`;
+    });
+    specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [MENU ITEM] price from $[OLD] to $[NEW] = +$[DELTA]/month (+X% of 20% goal)"`;
+  } else if (businessType === 'saas' && input.mockKPIs.plans && input.mockKPIs.plans.length > 0) {
+    // SaaS businesses: Use subscription plans from mockKPIs
+    specificActionPlan += `\nPRICING ACTION - Increase subscription plan prices:\n`;
+    input.mockKPIs.plans.forEach((plan: any, idx: number) => {
+      const currentPrice = parseInt((plan.monthlyPrice || "$49").replace(/[$€£¥,]/g, '')) || 49;
+      const newPrice = Math.round(currentPrice * 1.12);
+      const customerCount = parseInt((plan.customers || "100").replace(/[,]/g, '')) || 100;
+      const revBump = (newPrice - currentPrice) * customerCount;
+      const pctContrib = (revBump / twentyPercentTarget * 100).toFixed(1);
+      specificActionPlan += `${idx + 1}. ${plan.name} Plan: ${plan.customers} subscribers at ${plan.monthlyPrice}/month. Raise to ${formatCurrency(newPrice, input.country)} (+${formatCurrency(revBump, input.country)}/month, +${pctContrib}% of goal)\n`;
+    });
+    specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [PLAN NAME] from $[OLD] to $[NEW]/month = +$[DELTA]/month (+X% of 20% goal)"`;
+  } else if (businessType === 'other' && input.mockKPIs.services && input.mockKPIs.services.length > 0) {
+    // "Other" sector (e.g., freelance photography): Use services from mockKPIs
+    specificActionPlan += `\nPRICING ACTION - Increase prices on services:\n`;
+    input.mockKPIs.services.forEach((svc: any, idx: number) => {
+      const currentPrice = parseInt((svc.avgPrice || svc.monthlyRevenue || "$1500").replace(/[$€£¥,]/g, '')) || 1500;
+      const newPrice = Math.round(currentPrice * 1.15);
+      const monthlyRev = parseInt((svc.monthlyRevenue || "$5000").replace(/[$€£¥,]/g, '')) || 5000;
+      const revBump = monthlyRev * 0.15;
+      const pctContrib = (revBump / twentyPercentTarget * 100).toFixed(1);
+      specificActionPlan += `${idx + 1}. ${svc.name}: Current revenue ${svc.monthlyRevenue}/month. Raise price from ${formatCurrency(currentPrice, input.country)} → ${formatCurrency(newPrice, input.country)}. (+${formatCurrency(Math.round(revBump), input.country)}, +${pctContrib}% of goal)\n`;
+    });
+    specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [SERVICE NAME] price from $[OLD] to $[NEW] = +$[DELTA] (+X% of 20% goal)"`;
   }
 
-  if (input.detailedData?.customers && input.detailedData.customers.length > 0) {
-    specificActionPlan += `\n\nUPSELL ACTION - Increase revenue from top customers:\n`;
-    const topCusts = [...input.detailedData.customers].sort((a, b) => b.monthlySpend - a.monthlySpend).slice(0, 3);
-    topCusts.forEach((cust, idx) => {
-      const targetSpend = Math.round(cust.monthlySpend * 1.25);
-      const upsellAmount = targetSpend - cust.monthlySpend;
+  // For agency clients upsell - only for agency businesses
+  if (businessType === 'agency' && input.mockKPIs.clients && input.mockKPIs.clients.length > 0) {
+    specificActionPlan += `\n\nUPSELL ACTION - Increase revenue from top clients:\n`;
+    const activeClients = input.mockKPIs.clients.filter((c: any) => c.status === 'active').slice(0, 3);
+    activeClients.forEach((client: any, idx: number) => {
+      const currentRetainer = parseInt((client.monthlyRetainer || "$5000").replace(/[$€£¥,]/g, '')) || 5000;
+      const targetRetainer = Math.round(currentRetainer * 1.25);
+      const upsellAmount = targetRetainer - currentRetainer;
       const pct = (upsellAmount / twentyPercentTarget * 100).toFixed(1);
-      specificActionPlan += `${idx + 1}. ${cust.name}: Increase from $${cust.monthlySpend}/month → $${targetSpend}/month (+$${upsellAmount}, +${pct}% of goal)\n`;
+      specificActionPlan += `${idx + 1}. ${client.name} (${client.industry}): Increase from ${client.monthlyRetainer}/month → ${formatCurrency(targetRetainer, input.country)}/month (+${formatCurrency(upsellAmount, input.country)}, +${pct}% of goal)\n`;
     });
-    specificActionPlan += `SUBTASK FORMAT for upsell: "Increase [CUSTOMER NAME] spend from $[OLD] to $[NEW]/month by [DATE] = +$[DELTA] (+X% of 20% goal)"`;
+    specificActionPlan += `SUBTASK FORMAT for upsell: "Upsell [CLIENT NAME] from $[OLD] to $[NEW]/month by [DATE] = +$[DELTA] (+X% of 20% goal)"`;
   }
 
+  // Filter out generic customer names from invoices
   if (input.detailedData?.invoices && input.detailedData.invoices.length > 0) {
-    const overdue = input.detailedData.invoices.filter(i => i.status === 'overdue');
+    const validInvoices = input.detailedData.invoices.filter(i => !isGenericPlaceholder(i.customerName));
+    const overdue = validInvoices.filter(i => i.status === 'overdue');
     if (overdue.length > 0) {
       const overdueTotal = overdue.reduce((s: number, i: any) => s + i.amount, 0);
       const collectAmount = Math.round(overdueTotal * 0.75);
@@ -330,15 +429,33 @@ Now analyze the business and return the full JSON response with hyper-specific s
     result.priorityScore = Math.max(1, Math.min(100, result.priorityScore));
 
     // OVERRIDE: Generate ONLY specific, data-driven actions/subtasks - NO generic AI content allowed
-    console.log("🚀 GENERATING SPECIFIC ACTIONS FROM BUSINESS DATA:", { services: input.detailedData?.services?.length, customers: input.detailedData?.customers?.length, invoices: input.detailedData?.invoices?.length, providers: input.connectedProviders?.length });
+    const businessType = input.businessContext?.businessType || 'general';
+    console.log("🚀 GENERATING SECTOR-SPECIFIC ACTIONS:", { 
+      businessType,
+      topProducts: input.mockKPIs?.topProducts?.length, 
+      services: input.mockKPIs?.services?.length,
+      clients: input.mockKPIs?.clients?.length,
+      programs: input.mockKPIs?.programs?.length,
+      menuPerformance: input.mockKPIs?.menuPerformance?.length,
+      plans: input.mockKPIs?.plans?.length,
+      providers: input.connectedProviders?.length 
+    });
     
     const dataActions: AnalysisOutput['actions'] = [];
     
-    // ACTION 1: PRICING STRATEGY - boost top sellers
-    const topSellers = input.mockKPIs?.topProducts?.filter((p: any) => p.status === 'top_seller') || [];
-    const underperformers = input.mockKPIs?.topProducts?.filter((p: any) => p.status === 'underperforming') || [];
+    // Filter out generic placeholder data from detailedData
+    const validDetailedServices = input.detailedData?.services?.filter(s => !isGenericPlaceholder(s.name)) || [];
+    const validDetailedCustomers = input.detailedData?.customers?.filter(c => !isGenericPlaceholder(c.name)) || [];
     
-    if (topSellers.length > 0) {
+    // ============================================================================
+    // ECOMMERCE ACTIONS - Use topProducts from mockKPIs
+    // Only for e-commerce businesses
+    // ============================================================================
+    const isEcommerce = businessType.toLowerCase() === 'ecommerce';
+    const topSellers = isEcommerce ? (input.mockKPIs?.topProducts?.filter((p: any) => p.status === 'top_seller') || []) : [];
+    const underperformers = isEcommerce ? (input.mockKPIs?.topProducts?.filter((p: any) => p.status === 'underperforming') || []) : [];
+    
+    if (isEcommerce && topSellers.length > 0) {
       const topProduct = topSellers[0];
       const currentPrice = parseInt((topProduct.price || "$60").replace(/[$€£¥,]/g, '')) || 60;
       const newPrice = Math.round(currentPrice * 1.15);
@@ -368,8 +485,8 @@ Now analyze the business and return the full JSON response with hyper-specific s
       });
     }
     
-    // ACTION 2: PUSH UNDERPERFORMING PRODUCTS - revive slow sellers
-    if (underperformers.length > 0) {
+    // ACTION 2: PUSH UNDERPERFORMING PRODUCTS - revive slow sellers (e-commerce only)
+    if (isEcommerce && underperformers.length > 0) {
       const slowProduct = underperformers[0];
       const slowUnitsStr = String(slowProduct.monthlyUnitsString || slowProduct.unitsSold || '20');
       const targetUnits = Math.round(parseInt(slowUnitsStr) * 2);
@@ -405,9 +522,179 @@ Now analyze the business and return the full JSON response with hyper-specific s
       });
     }
     
-    // ACTION 3: CASH COLLECTION - specific per invoice
+    // ============================================================================
+    // AGENCY/SERVICE ACTIONS - Use services and clients from mockKPIs
+    // Only for agency/service businesses
+    // ============================================================================
+    if (businessType === 'agency' && input.mockKPIs?.services && input.mockKPIs.services.length > 0) {
+      const topService = input.mockKPIs.services[0];
+      const currentPrice = parseInt((topService.avgPrice || "$2500").replace(/[$€£¥,]/g, '')) || 2500;
+      const newPrice = Math.round(currentPrice * 1.15);
+      const monthlyRev = parseInt(topService.monthlyRevenue.replace(/[$€£¥,]/g, '')) || 10000;
+      const revBump = Math.round(monthlyRev * 0.15);
+      const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
+      
+      dataActions.push({
+        title: `Increase ${topService.name} retainer from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}/month`,
+        description: `Raise pricing on your highest-revenue service offering`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: Math.min(25, parseFloat(pct)),
+        evidence: `"${topService.name}" generates ${topService.monthlyRevenue}/month with ${topService.profitMargin || '45%'} margin. ${topService.clientsUsing || 5} clients currently use this service. A 15% price increase = +${formatCurrency(revBump, input.country)}/month = +${pct}% of your 20% growth goal. Premium services can absorb 15-20% price increases with <5% client loss.`,
+        subtasks: [
+          {
+            id: `service-price-update`,
+            title: `Update ${topService.name} pricing from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}/month in proposals`,
+            details: `IMMEDIATE ACTION: (1) Open your proposal/contract template for "${topService.name}". (2) Change monthly retainer from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}. (3) Update hourly rate if applicable from ${topService.hourlyRate || formatCurrency(125, input.country)}/hr to ${formatCurrency(Math.round(parseInt((topService.hourlyRate || '$125').replace(/[$€£¥,]/g, '')) * 1.15), input.country)}/hr. (4) Save template. (5) Use new pricing for ALL new clients immediately.`
+          },
+          {
+            id: `service-notify-clients`,
+            title: `Send "rate increase effective next month" email to ${topService.clientsUsing || 5} current ${topService.name} clients`,
+            details: `EMAIL TEMPLATE: Subject: "Important: ${topService.name} Service Update". Body: "Dear [Client], We're reaching out about our ${topService.name} service. Due to increased operational costs and enhanced deliverables, we're adjusting our monthly retainer from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}, effective [Next Month 1st]. This reflects our continued investment in [specific value you provide]. We value our partnership and are happy to discuss. Best, [Your name]". Send to each client individually.`
+          }
+        ]
+      });
+    }
+    
+    // Agency client upsell action - only for agency businesses
+    if (businessType === 'agency' && input.mockKPIs?.clients && input.mockKPIs.clients.length > 0) {
+      const activeClients = input.mockKPIs.clients.filter((c: any) => c.status === 'active');
+      if (activeClients.length > 0) {
+        const topClient = activeClients[0];
+        const currentRetainer = parseInt((topClient.monthlyRetainer || "$5000").replace(/[$€£¥,]/g, '')) || 5000;
+        const targetRetainer = Math.round(currentRetainer * 1.25);
+        const upsellAmount = targetRetainer - currentRetainer;
+        const pct = (upsellAmount / twentyPercentTarget * 100).toFixed(1);
+        
+        dataActions.push({
+          title: `Upsell ${topClient.name} from ${formatCurrency(currentRetainer, input.country)} to ${formatCurrency(targetRetainer, input.country)}/month`,
+          description: `Expand scope with your ${topClient.industry || 'top'} client on a ${topClient.contractLength || '12-month'} contract`,
+          impact: "high" as const,
+          effort: "medium" as const,
+          goalAchievementImpact: Math.min(20, parseFloat(pct)),
+          evidence: `${topClient.name} (${topClient.industry || 'Industry'}) is on a ${topClient.contractLength || '12-month'} contract at ${topClient.monthlyRetainer}/month. They're an active, satisfied client. Adding one more service = +${formatCurrency(upsellAmount, input.country)}/month = +${pct}% of your growth goal.`,
+          subtasks: [
+            {
+              id: `client-review-call`,
+              title: `Schedule quarterly review call with ${topClient.name} this week`,
+              details: `CALL SCRIPT: "Hi [Contact at ${topClient.name}], I'd love to schedule a quick 30-min review of how things are going with our ${topClient.industry || 'marketing'} work. Also want to share some new opportunities we've identified for you." DURING CALL: Present specific upsell proposal for additional service (e.g., if doing SEO, propose PPC; if doing social, propose content). Ask: "Would you be interested in adding [service] to accelerate your results?"`
+            },
+            {
+              id: `client-proposal-send`,
+              title: `Send expanded scope proposal to ${topClient.name} for +${formatCurrency(upsellAmount, input.country)}/month`,
+              details: `PROPOSAL CONTENTS: (1) Current services recap. (2) Results achieved so far. (3) NEW: Additional service recommendation. (4) Investment: +${formatCurrency(upsellAmount, input.country)}/month (bringing total to ${formatCurrency(targetRetainer, input.country)}/month). (5) Expected ROI from new service. (6) Simple "yes" reply to proceed. Send within 24 hours of review call while momentum is hot.`
+            }
+          ]
+        });
+      }
+    }
+    
+    // ============================================================================
+    // COACHING BUSINESS ACTIONS - Use programs from mockKPIs
+    // Only for coaching businesses
+    // ============================================================================
+    if (businessType === 'coaching' && input.mockKPIs?.programs && input.mockKPIs.programs.length > 0) {
+      const topProgram = input.mockKPIs.programs[0];
+      const currentPrice = parseInt((topProgram.price || "$2500").replace(/[$€£¥,]/g, '')) || 2500;
+      const newPrice = Math.round(currentPrice * 1.15);
+      const enrollments = topProgram.activeEnrollments || 8;
+      const revBump = (newPrice - currentPrice) * enrollments;
+      const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
+      
+      dataActions.push({
+        title: `Increase ${topProgram.name} price from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}`,
+        description: `Raise price on your flagship ${topProgram.sessions || 4}-session coaching program`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: Math.min(22, parseFloat(pct)),
+        evidence: `"${topProgram.name}" is your premium ${topProgram.duration || '60-min'} coaching program with ${enrollments} active enrollments and ${topProgram.avgCompletionRate || '92%'} completion rate. Current price: ${formatCurrency(currentPrice, input.country)} for ${topProgram.sessions || 4} sessions. Increasing to ${formatCurrency(newPrice, input.country)} = +${formatCurrency(newPrice - currentPrice, input.country)} per client = +${formatCurrency(revBump, input.country)}/month with current enrollment = +${pct}% of goal.`,
+        subtasks: [
+          {
+            id: `program-update-price`,
+            title: `Update ${topProgram.name} pricing from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)} on website and booking system`,
+            details: `(1) Log into website admin. (2) Find "${topProgram.name}" program page. (3) Change price from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}. (4) Update Stripe/payment link if separate. (5) Update any proposal templates. (6) Price per session: ${formatCurrency(Math.round(newPrice / (topProgram.sessions || 4)), input.country)} (was ${formatCurrency(Math.round(currentPrice / (topProgram.sessions || 4)), input.country)}). (7) New price applies to all new enrollments immediately.`
+          },
+          {
+            id: `program-testimonial-push`,
+            title: `Email past ${topProgram.name} graduates asking for testimonials and referrals`,
+            details: `EMAIL: Subject: "Quick favor - 2 minutes". Body: "Hi [Name], You completed ${topProgram.name} [X months ago]. I'm updating my testimonials page. Would you be willing to share a brief quote about your experience? Also - do you know anyone who might benefit from the program? I'd love an intro. I'm offering a referral bonus of [10% of program fee] for anyone you send my way who enrolls." Send to last 10 program graduates.`
+          }
+        ]
+      });
+    }
+    
+    // ============================================================================
+    // LOCAL BUSINESS ACTIONS - Use menuPerformance from mockKPIs
+    // Only for local businesses
+    // ============================================================================
+    if (businessType === 'local' && input.mockKPIs?.menuPerformance && input.mockKPIs.menuPerformance.length > 0) {
+      const bestSeller = input.mockKPIs.menuPerformance.find((m: any) => m.status === 'bestseller') || input.mockKPIs.menuPerformance[0];
+      const currentPrice = parseFloat((bestSeller.price || "$5.25").replace(/[$€£¥,]/g, '')) || 5.25;
+      const newPrice = Math.round(currentPrice * 1.10 * 100) / 100;
+      const monthlySales = bestSeller.monthlySales || 1860;
+      const revBump = Math.round((newPrice - currentPrice) * monthlySales);
+      const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
+      
+      dataActions.push({
+        title: `Increase ${bestSeller.name} price from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}`,
+        description: `Raise your bestselling ${bestSeller.category || 'menu'} item by 10%`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: Math.min(20, parseFloat(pct)),
+        evidence: `"${bestSeller.name}" sells ${monthlySales.toLocaleString()} units/month at ${formatCurrency(currentPrice, input.country)} = ${bestSeller.monthlyRevenue}/month. Margin: ${bestSeller.margin || '78%'}. A 10% price increase = +${formatCurrency(newPrice - currentPrice, input.country)} per sale × ${monthlySales.toLocaleString()} monthly sales = +${formatCurrency(revBump, input.country)}/month = +${pct}% of goal. Bestsellers can handle 10-15% increases.`,
+        subtasks: [
+          {
+            id: `menu-update-pos`,
+            title: `Update ${bestSeller.name} price from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)} in POS system TODAY`,
+            details: `STEPS: (1) Open Square/Toast/POS system. (2) Go to Menu > Items. (3) Find "${bestSeller.name}". (4) Change price from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}. (5) Save. (6) Verify change on customer-facing display. (7) Update printed menu if applicable. (8) Brief staff on new price before next shift.`
+          },
+          {
+            id: `menu-board-update`,
+            title: `Update menu board and any printed menus with new ${bestSeller.name} price`,
+            details: `CHECKLIST: (1) Update digital menu board in-store. (2) Update website menu page. (3) Update delivery apps (Uber Eats, DoorDash, etc.). (4) Print new paper menus if needed. (5) Update any social media posts with old pricing. Complete by end of day.`
+          }
+        ]
+      });
+    }
+    
+    // ============================================================================
+    // SAAS ACTIONS - Use plans from mockKPIs
+    // Only for SaaS businesses
+    // ============================================================================
+    if (businessType === 'saas' && input.mockKPIs?.plans && input.mockKPIs.plans.length > 0) {
+      const proPlan = input.mockKPIs.plans.find((p: any) => p.name.toLowerCase().includes('pro') || p.name.toLowerCase().includes('professional')) || input.mockKPIs.plans[1] || input.mockKPIs.plans[0];
+      const currentPrice = parseInt((proPlan.monthlyPrice || "$49").replace(/[$€£¥,]/g, '')) || 49;
+      const newPrice = Math.round(currentPrice * 1.12);
+      const customerCount = parseInt((proPlan.customers || "100").replace(/[,]/g, '')) || 100;
+      const revBump = (newPrice - currentPrice) * customerCount;
+      const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
+      
+      dataActions.push({
+        title: `Increase ${proPlan.name} plan from ${formatCurrency(currentPrice, input.country)}/month to ${formatCurrency(newPrice, input.country)}/month`,
+        description: `Raise your mid-tier subscription plan pricing by 12%`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: Math.min(18, parseFloat(pct)),
+        evidence: `"${proPlan.name}" plan has ${proPlan.customers} subscribers at ${proPlan.monthlyPrice}/month = ${proPlan.mrr}/month MRR. Share of revenue: ${proPlan.shareOfRevenue || '40%'}. Features: ${(proPlan.features || []).slice(0, 2).join(', ')}. 12% increase = +${formatCurrency(newPrice - currentPrice, input.country)}/user × ${customerCount} users = +${formatCurrency(revBump, input.country)}/month = +${pct}% of goal.`,
+        subtasks: [
+          {
+            id: `saas-price-update`,
+            title: `Update ${proPlan.name} plan pricing from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}/month in Stripe`,
+            details: `(1) Log into Stripe Dashboard. (2) Go to Products > "${proPlan.name}". (3) Add new price: ${formatCurrency(newPrice, input.country)}/month. (4) Set new price as default. (5) Archive old price (don't delete - keeps existing subscriptions). (6) Update pricing page on website. (7) New price applies to new signups only - existing users stay on old price.`
+          },
+          {
+            id: `saas-announce-value`,
+            title: `Send "new features" email to justify price increase before announcing`,
+            details: `EMAIL: Subject: "3 New Features in ${proPlan.name}". Body: "We've added [Feature 1], [Feature 2], [Feature 3] to make ${proPlan.name} even more valuable. These features help you [benefit]. Starting [next month], new ${proPlan.name} subscriptions will be ${formatCurrency(newPrice, input.country)}/month. Current subscribers keep their current rate." Send 1 week before price change goes live.`
+          }
+        ]
+      });
+    }
+    
+    // ACTION 3: CASH COLLECTION - specific per invoice (filter out generic customer names)
     if (input.detailedData?.invoices && input.detailedData.invoices.length > 0) {
-      const overdue = input.detailedData.invoices.filter(i => i.status === 'overdue');
+      const validInvoices = input.detailedData.invoices.filter(i => !isGenericPlaceholder(i.customerName));
+      const overdue = validInvoices.filter(i => i.status === 'overdue');
       if (overdue.length > 0) {
         const inv = overdue[0];
         const pct = (inv.amount / twentyPercentTarget * 100).toFixed(1);
