@@ -227,6 +227,7 @@ export default function TrialOffer() {
               ))}
             </div>
           </div>
+
         </div>
       </main>
     </div>
