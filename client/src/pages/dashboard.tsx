@@ -22,7 +22,6 @@ type InsightWithDetails = Insight & {
   goal?: Goal;
   actions: (ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>; goalAchievementImpact?: number})[];
 };
-type FilterType = "all" | "quick-wins" | "high-impact" | "high-effort" | "in-progress" | "completed";
 
 const escapeCSV = (str: string | number | undefined) => {
   if (str === undefined || str === null) return '';
@@ -38,8 +37,7 @@ export default function Dashboard() {
   const [, navigate] = useLocation();
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [editedGoal, setEditedGoal] = useState<Partial<Goal>>({});
-  const [selectedFilter, setSelectedFilter] = useState<FilterType>("all");
-  const [autoTriggered, setAutoTriggered] = useState(false);
+    const [autoTriggered, setAutoTriggered] = useState(false);
 
   const { data: workspace, isLoading: workspaceLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
@@ -154,46 +152,7 @@ export default function Dashboard() {
     }
   }, [autoTriggered, insightsLoading, insights, currentGoal]);
 
-  const filterOptions: { value: FilterType; label: string; description: string }[] = [
-    { value: "all", label: "All", description: "View all action items" },
-    { value: "quick-wins", label: "Quick Wins", description: "Low effort, high impact" },
-    { value: "high-impact", label: "High Impact", description: "Maximum business value" },
-    { value: "high-effort", label: "High Effort", description: "Complex tasks" },
-    { value: "in-progress", label: "In Progress", description: "Active tasks" },
-    { value: "completed", label: "Completed", description: "Finished tasks" },
-  ];
-
-  const shouldShowAction = (insight: InsightWithDetails, action: ActionItem): boolean => {
-    switch (selectedFilter) {
-      case "all":
-        return true;
-      case "quick-wins":
-        return action.impact === "high" && action.effort === "low" && action.status !== "done";
-      case "high-impact":
-        return action.impact === "high" && action.status !== "done";
-      case "high-effort":
-        return action.effort === "high" && action.status !== "done";
-      case "in-progress":
-        return action.status === "in_progress" || (action.status !== "done" && action.status !== "in_progress");
-      case "completed":
-        return action.status === "done";
-      default:
-        return true;
-    }
-  };
-
-  const getFilteredInsights = (): InsightWithDetails[] => {
-    if (!insights) return [];
-    
-    return insights
-      .map((insight) => ({
-        ...insight,
-        actions: (insight.actions?.filter((action) => shouldShowAction(insight, action)) || []),
-      }))
-      .filter((insight) => insight.actions.length > 0);
-  };
-
-  const filteredInsights = getFilteredInsights();
+  const filteredInsights = insights || [];
 
   const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>}, subtaskId: string) => {
     if (!action.subtasks) return;
@@ -625,20 +584,6 @@ export default function Dashboard() {
                 </Card>
               </div>
 
-              {/* Filter Buttons */}
-              <div className="flex flex-wrap gap-2">
-                {filterOptions.map((option) => (
-                  <Button
-                    key={option.value}
-                    variant={selectedFilter === option.value ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setSelectedFilter(option.value)}
-                    data-testid={`filter-${option.value}`}
-                  >
-                    {option.label}
-                  </Button>
-                ))}
-              </div>
             </div>
 
             {/* Loading State */}

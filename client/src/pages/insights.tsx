@@ -26,10 +26,7 @@ const escapeCSV = (str: string | number | undefined) => {
   return text;
 };
 
-type FilterType = "all" | "quick-wins" | "high-impact" | "high-effort" | "in-progress" | "completed";
-
 export default function Insights() {
-  const [selectedFilter, setSelectedFilter] = useState<FilterType>("all");
   const [autoTriggered, setAutoTriggered] = useState(false);
 
   const { data: insights, isLoading: insightsLoading, refetch } = useQuery<InsightWithDetails[]>({
@@ -62,34 +59,6 @@ export default function Insights() {
     }
   }, [autoTriggered, insightsLoading, insights, currentGoal]);
 
-  const filterOptions: { value: FilterType; label: string; description: string }[] = [
-    { value: "all", label: "All", description: "View all action items" },
-    { value: "quick-wins", label: "Quick Wins", description: "Low effort, high impact" },
-    { value: "high-impact", label: "High Impact", description: "Maximum business value" },
-    { value: "high-effort", label: "High Effort", description: "Complex tasks" },
-    { value: "in-progress", label: "In Progress", description: "Active tasks" },
-    { value: "completed", label: "Completed", description: "Finished tasks" },
-  ];
-
-  const shouldShowAction = (insight: InsightWithDetails, action: ActionItem): boolean => {
-    switch (selectedFilter) {
-      case "all":
-        return true;
-      case "quick-wins":
-        return action.impact === "high" && action.effort === "low" && action.status !== "done";
-      case "high-impact":
-        return action.impact === "high" && action.status !== "done";
-      case "high-effort":
-        return action.effort === "high" && action.status !== "done";
-      case "in-progress":
-        return action.status === "in_progress" || (action.status !== "done" && action.status !== "in_progress");
-      case "completed":
-        return action.status === "done";
-      default:
-        return true;
-    }
-  };
-
   // Extract revenue impact from action title (e.g., "+$625" or "+$3,375/month")
   const extractRevenueImpact = (title: string): { amount: string; percentage: string } | null => {
     const match = title.match(/\+\$[\d,]+/);
@@ -110,19 +79,7 @@ export default function Insights() {
     return 2; // Upsells last
   };
 
-  const getFilteredInsights = (): InsightWithDetails[] => {
-    if (!insights) return [];
-    
-    return insights
-      .map((insight) => ({
-        ...insight,
-        actions: (insight.actions?.filter((action) => shouldShowAction(insight, action)) || [])
-          .sort((a, b) => getActionPriority(a) - getActionPriority(b)),
-      }))
-      .filter((insight) => insight.actions.length > 0);
-  };
-
-  const filteredInsights = getFilteredInsights();
+  const filteredInsights = insights || [];
 
   const updateActionMutation = useMutation({
     mutationFn: async ({ actionId, subtasks, status }: { actionId: number; subtasks: Array<{id: string; title: string; completed: boolean}>; status: string }) => {
