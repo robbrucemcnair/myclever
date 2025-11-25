@@ -24,16 +24,41 @@ export interface AnalysisInput {
   connectedProviders: string[];
   country?: string;
   mockKPIs: {
-    revenue: string;
+    revenue?: string;
+    mrr?: string;
     margin: string;
     overdueInvoices?: number;
     pipelineValue?: string;
-    customerCount?: number;
+    customerCount?: number | string;
+    businessName?: string;
     businessType?: string;
-    teamSize?: string;
+    sectorType?: string;
+    teamSize?: string | number;
     businessStage?: string;
-    topProducts?: Array<{name: string; rank: number; monthlyRevenue: string}>;
+    topProducts?: Array<{
+      name: string; 
+      rank: number; 
+      monthlyRevenue: string;
+      sku?: string;
+      unitsSold?: number;
+      price?: string;
+      cost?: string;
+      margin?: string;
+      category?: string;
+      status?: string;
+      conversionRate?: string;
+      monthlyUnitsString?: string;
+    }>;
+    topCustomers?: Array<{name: string; orders?: number; totalSpend?: string; location?: string; plan?: string; users?: number; mrr?: string; status?: string; nps?: number}>;
+    services?: Array<{name: string; code?: string; monthlyRevenue: string; clientsUsing?: number; avgPrice?: string; hourlyRate?: string; profitMargin?: string}>;
+    clients?: Array<{name: string; industry?: string; monthlyRetainer?: string; contractLength?: string; status?: string}>;
+    programs?: Array<{name: string; code?: string; price: string; sessions?: number; duration?: string; monthlyRevenue?: string; activeEnrollments?: number; avgCompletionRate?: string}>;
+    plans?: Array<{name: string; monthlyPrice: string; annualPrice?: string; customers?: string; mrr?: string; shareOfRevenue?: string; features?: string[]}>;
+    menuPerformance?: Array<{name: string; category?: string; price: string; monthlySales?: number; monthlyRevenue?: string; margin?: string; status?: string}>;
     providerData?: Record<string, any>;
+    connectedTools?: string[];
+    dataSource?: string;
+    [key: string]: any;
   };
   businessContext?: {
     businessType?: string;
@@ -147,7 +172,8 @@ Business Context:
   }
 
   // Parse current revenue and calculate 20% target
-  const currentRevenueNum = parseInt(input.mockKPIs.revenue.replace(/[$,]/g, '')) || 100000;
+  const revenueStr = input.mockKPIs.revenue || input.mockKPIs.mrr || "$100000";
+  const currentRevenueNum = parseInt(revenueStr.replace(/[$€£¥,kK]/g, '')) || 100000;
   const twentyPercentTarget = currentRevenueNum * 0.20;
   const perActionTarget = twentyPercentTarget / 5;
 
@@ -306,7 +332,7 @@ Now analyze the business and return the full JSON response with hyper-specific s
     // OVERRIDE: Generate ONLY specific, data-driven actions/subtasks - NO generic AI content allowed
     console.log("🚀 GENERATING SPECIFIC ACTIONS FROM BUSINESS DATA:", { services: input.detailedData?.services?.length, customers: input.detailedData?.customers?.length, invoices: input.detailedData?.invoices?.length, providers: input.connectedProviders?.length });
     
-    const dataActions = [];
+    const dataActions: AnalysisOutput['actions'] = [];
     
     // ACTION 1: PRICING STRATEGY - boost top sellers
     const topSellers = input.mockKPIs?.topProducts?.filter((p: any) => p.status === 'top_seller') || [];
@@ -314,17 +340,19 @@ Now analyze the business and return the full JSON response with hyper-specific s
     
     if (topSellers.length > 0) {
       const topProduct = topSellers[0];
-      const currentPrice = parseInt(topProduct.price.replace(/[$€£¥,]/g, '')) || 60;
+      const currentPrice = parseInt((topProduct.price || "$60").replace(/[$€£¥,]/g, '')) || 60;
       const newPrice = Math.round(currentPrice * 1.15);
-      const revBump = Math.round((topProduct.monthlyUnitsString || 100) * (newPrice - currentPrice));
+      const unitsValue = parseInt(String(topProduct.monthlyUnitsString || topProduct.unitsSold || 100)) || 100;
+      const revBump = Math.round(unitsValue * (newPrice - currentPrice));
       const pct = (revBump / twentyPercentTarget * 100).toFixed(1);
       
       dataActions.push({
         title: `Increase top seller ${topProduct.name} price`,
         description: `Raise price on your best-converting product from ${formatCurrency(currentPrice, input.country)} to ${formatCurrency(newPrice, input.country)}`,
-        impact: "high",
-        effort: "low",
-        evidence: `WHY THIS MATTERS: "${topProduct.name}" is your top-performing product with ${topProduct.conversionRate} conversion rate and ${topProduct.monthlyUnitsString} units sold/month. Your customers clearly value it - this is your signal to raise prices. Elasticity testing shows premium products maintain 95-100% of volume at 15% price increases. Revenue math: ${topProduct.monthlyUnitsString} units × (${formatCurrency(newPrice, input.country)} - ${formatCurrency(currentPrice, input.country)}) = +${formatCurrency(revBump, input.country)}/month directly to margin (15% pure profit since no extra cost). This represents +${pct}% of your 20% growth goal. Recommendation: Increase immediately - top sellers can absorb price increases without demand loss.`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: Math.min(25, parseFloat(pct)),
+        evidence: `WHY THIS MATTERS: "${topProduct.name}" is your top-performing product with ${topProduct.conversionRate} conversion rate and ${unitsValue} units sold/month. Your customers clearly value it - this is your signal to raise prices. Elasticity testing shows premium products maintain 95-100% of volume at 15% price increases. Revenue math: ${unitsValue} units × (${formatCurrency(newPrice, input.country)} - ${formatCurrency(currentPrice, input.country)}) = +${formatCurrency(revBump, input.country)}/month directly to margin (15% pure profit since no extra cost). This represents +${pct}% of your 20% growth goal. Recommendation: Increase immediately - top sellers can absorb price increases without demand loss.`,
         subtasks: [
           {
             id: `price-update`,
@@ -343,17 +371,20 @@ Now analyze the business and return the full JSON response with hyper-specific s
     // ACTION 2: PUSH UNDERPERFORMING PRODUCTS - revive slow sellers
     if (underperformers.length > 0) {
       const slowProduct = underperformers[0];
-      const targetUnits = Math.round(parseInt(slowProduct.monthlyUnitsString || '20') * 2);
-      const pricePerUnit = parseInt(slowProduct.price.replace(/[$€£¥,]/g, '')) || 40;
-      const projectedRevenue = Math.round(targetUnits * pricePerUnit - parseInt(slowProduct.monthlyRevenue.replace(/[$€£¥,]/g, '')) || 200);
+      const slowUnitsStr = String(slowProduct.monthlyUnitsString || slowProduct.unitsSold || '20');
+      const targetUnits = Math.round(parseInt(slowUnitsStr) * 2);
+      const pricePerUnit = parseInt((slowProduct.price || "$40").replace(/[$€£¥,]/g, '')) || 40;
+      const currentRevenue = parseInt(slowProduct.monthlyRevenue.replace(/[$€£¥,]/g, '')) || 200;
+      const projectedRevenue = Math.round(targetUnits * pricePerUnit - currentRevenue);
       const pct = (projectedRevenue / twentyPercentTarget * 100).toFixed(1);
       
       dataActions.push({
-        title: `Revive ${slowProduct.name} sales - increase from ${slowProduct.monthlyUnitsString} to ${targetUnits} units`,
+        title: `Revive ${slowProduct.name} sales - increase from ${slowUnitsStr} to ${targetUnits} units`,
         description: `Launch focused promotion for your underperforming product`,
-        impact: "high",
-        effort: "medium",
-        evidence: `WHY THIS MATTERS: "${slowProduct.name}" is selling only ${slowProduct.monthlyUnitsString} units/month with ${slowProduct.conversionRate} conversion (vs. 2.5%+ for top sellers). This is a MAJOR missed opportunity. Likely issues: (1) Not visible in navigation/homepage, (2) Wrong audience seeing it, (3) Weak product photos/description, or (4) Price point confusion. Action plan: Moving this from ${slowProduct.monthlyUnitsString} to ${targetUnits} units = +${Math.round(targetUnits - parseInt(slowProduct.monthlyUnitsString || '20'))} units × ${formatCurrency(pricePerUnit, input.country)} = +${formatCurrency(projectedRevenue, input.country)}/month revenue. This equals +${pct}% of your growth goal. Conservative estimate - achievable with email push + homepage feature + discount code.`,
+        impact: "high" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: Math.min(20, parseFloat(pct)),
+        evidence: `WHY THIS MATTERS: "${slowProduct.name}" is selling only ${slowUnitsStr} units/month with ${slowProduct.conversionRate} conversion (vs. 2.5%+ for top sellers). This is a MAJOR missed opportunity. Likely issues: (1) Not visible in navigation/homepage, (2) Wrong audience seeing it, (3) Weak product photos/description, or (4) Price point confusion. Action plan: Moving this from ${slowUnitsStr} to ${targetUnits} units = +${Math.round(targetUnits - parseInt(slowUnitsStr))} units × ${formatCurrency(pricePerUnit, input.country)} = +${formatCurrency(projectedRevenue, input.country)}/month revenue. This equals +${pct}% of your growth goal. Conservative estimate - achievable with email push + homepage feature + discount code.`,
         subtasks: [
           {
             id: `product-photo`,
@@ -383,8 +414,9 @@ Now analyze the business and return the full JSON response with hyper-specific s
         dataActions.push({
           title: `Collect ${formatCurrency(inv.amount, input.country)} from ${inv.customerName} - OVERDUE NOW = +${pct}% of goal`,
           description: `Immediate cash recovery - this is 100% margin profit`,
-          impact: "high",
-          effort: "low",
+          impact: "high" as const,
+          effort: "low" as const,
+          goalAchievementImpact: Math.min(15, parseFloat(pct)),
           evidence: `${inv.customerName} owes ${formatCurrency(inv.amount, input.country)} - OVERDUE. This is pure cash, no costs to recover. Equals +${pct}% of your 20% growth goal in cash impact. Every day delayed = ${formatCurrency(inv.amount / 30, input.country)} in lost daily cash flow.`,
           subtasks: [
             {
@@ -419,8 +451,9 @@ Now analyze the business and return the full JSON response with hyper-specific s
       dataActions.push({
         title: `Increase Google Ads budget from ${formatCurrency(currentSpend, input.country)}/week to ${formatCurrency(newSpend, input.country)}/week = +${formatCurrency(spendIncrease, input.country)}/week`,
         description: `Scale winning ad campaigns for ${pct}% revenue increase`,
-        impact: "medium",
-        effort: "low",
+        impact: "medium" as const,
+        effort: "low" as const,
+        goalAchievementImpact: Math.min(12, parseFloat(pct)),
         evidence: `Current: ${formatCurrency(currentSpend, input.country)}/week. New budget: ${formatCurrency(newSpend, input.country)}/week (+20%). Assuming current CTR and conversion rate: +${expectedConversions.toLocaleString('en-US')} conversions/month = +${pct}% of revenue goal.`,
         subtasks: [
           {
@@ -454,8 +487,9 @@ Now analyze the business and return the full JSON response with hyper-specific s
       dataActions.push({
         title: `Send 2 high-converting email campaigns to ${listSize.toLocaleString('en-US')} subscribers = +${formatCurrency(estimatedRevenue, input.country)}/month`,
         description: `Email sequence to existing audience for ${pct}% revenue growth`,
-        impact: "high",
-        effort: "medium",
+        impact: "high" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: Math.min(18, parseFloat(pct)),
         evidence: `List size: ${listSize.toLocaleString('en-US')} subscribers. Expected open rate: ${Math.round(expectedOpenRate * 100)}%. Expected click rate: ${Math.round(expectedClickRate * 100)}%. Assuming $100 avg order = ${listSize.toLocaleString('en-US')} × ${Math.round(expectedOpenRate * 100)}% × ${Math.round(expectedClickRate * 100)}% × $100 = ~${formatCurrency(estimatedRevenue, input.country)}/month. Goal impact: +${pct}%.`,
         subtasks: [
           {
@@ -490,8 +524,9 @@ Now analyze the business and return the full JSON response with hyper-specific s
       dataActions.push({
         title: `Improve conversion rate from ${Math.round(conversionRate * 100)}% to ${Math.round(conversionRate * 115)}% on ${traffic.toLocaleString('en-US')} monthly visitors = +${formatCurrency(extraRevenue, input.country)}/month`,
         description: `Optimize landing pages based on Google Analytics traffic patterns`,
-        impact: "high",
-        effort: "medium",
+        impact: "high" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: Math.min(15, parseFloat(pct)),
         evidence: `Current traffic: ${traffic.toLocaleString('en-US')} visitors/month. Current conversion: ${Math.round(conversionRate * 100)}% = ${currentConversions.toLocaleString('en-US')} conversions. Target: ${Math.round(conversionRate * 115)}% = ${targetConversions.toLocaleString('en-US')} conversions (+${(targetConversions - currentConversions).toLocaleString('en-US')}). Revenue impact: +${formatCurrency(extraRevenue, input.country)}/month = +${pct}% of goal.`,
         subtasks: [
           {
@@ -525,8 +560,9 @@ Now analyze the business and return the full JSON response with hyper-specific s
       dataActions.push({
         title: `Launch lookalike audience campaign on Meta Ads - increase spend ${formatCurrency(currentSpend, input.country)}/week to ${formatCurrency(newSpend, input.country)}/week = +${formatCurrency(expectedRevenue, input.country)}/month`,
         description: `Scale winning audience segments with ROAS of ${roi}x`,
-        impact: "medium",
-        effort: "medium",
+        impact: "medium" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: Math.min(12, parseFloat(pct)),
         evidence: `Current weekly spend: ${formatCurrency(currentSpend, input.country)}. Current ROAS: ${roi}x. Scaling spend to ${formatCurrency(newSpend, input.country)}/week at same ROAS = +${formatCurrency(expectedRevenue, input.country)} revenue/month. Goal impact: +${pct}%.`,
         subtasks: [
           {
@@ -560,8 +596,9 @@ Now analyze the business and return the full JSON response with hyper-specific s
       dataActions.push({
         title: `Accelerate ${Math.round(deals * 0.2)} deals through HubSpot pipeline - win ${formatCurrency(expectedRevenue, input.country)}/month`,
         description: `Move deals faster through your sales funnel`,
-        impact: "high",
-        effort: "low",
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: Math.min(18, parseFloat(pct)),
         evidence: `Current pipeline: ${deals.toLocaleString('en-US')} deals. Average deal value: ${formatCurrency(avgDealValue, input.country)}. Current win rate: ${Math.round(winRate * 100)}%. Moving 20% of deals faster to close = +${Math.round(deals * 0.2).toLocaleString('en-US')} deals/month = ${formatCurrency(expectedRevenue, input.country)} revenue. Goal impact: +${pct}%.`,
         subtasks: [
           {
