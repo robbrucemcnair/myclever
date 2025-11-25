@@ -267,44 +267,44 @@ export default function AdminDashboard() {
                 <RotateCcw className="w-5 h-5 text-green-600" />
                 <h3 className="font-semibold text-lg">Saved Customers (Win-Back)</h3>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+              <div className="overflow-x-auto -mx-6 px-6">
+                <table className="w-full text-sm min-w-[600px]">
                   <thead>
                     <tr className="border-b">
-                      <th className="text-left py-2 px-2 font-semibold">Customer</th>
-                      <th className="text-left py-2 px-2 font-semibold">Original MRR</th>
-                      <th className="text-left py-2 px-2 font-semibold">Discount</th>
-                      <th className="text-left py-2 px-2 font-semibold">Recovered MRR</th>
-                      <th className="text-left py-2 px-2 font-semibold">Monthly Savings</th>
-                      <th className="text-left py-2 px-2 font-semibold">Lock-in Period</th>
+                      <th className="text-left py-2 px-2 font-semibold whitespace-nowrap">Customer</th>
+                      <th className="text-left py-2 px-2 font-semibold whitespace-nowrap">Original MRR</th>
+                      <th className="text-left py-2 px-2 font-semibold whitespace-nowrap">Discount</th>
+                      <th className="text-left py-2 px-2 font-semibold whitespace-nowrap">Recovered MRR</th>
+                      <th className="text-left py-2 px-2 font-semibold whitespace-nowrap">Savings</th>
+                      <th className="text-left py-2 px-2 font-semibold whitespace-nowrap">Lock-in</th>
                     </tr>
                   </thead>
                   <tbody>
                     {winBackCustomers.map((customer, idx) => (
                       <tr key={idx} className="border-b hover:bg-muted/50">
-                        <td className="py-2 px-2 font-medium">{customer.name}</td>
-                        <td className="py-2 px-2 text-red-600 line-through">£{customer.originalMRR.toFixed(2)}</td>
+                        <td className="py-2 px-2 font-medium whitespace-nowrap">{customer.name}</td>
+                        <td className="py-2 px-2 text-red-600 line-through whitespace-nowrap">£{customer.originalMRR.toFixed(2)}</td>
                         <td className="py-2 px-2 text-yellow-600 font-medium">{customer.discountPercent}%</td>
-                        <td className="py-2 px-2 text-green-600 font-bold">£{customer.newMRR.toFixed(2)}</td>
-                        <td className="py-2 px-2 text-sm text-muted-foreground">-£{customer.savings.toFixed(2)}</td>
-                        <td className="py-2 px-2 text-xs font-medium">{customer.monthsSaved} months</td>
+                        <td className="py-2 px-2 text-green-600 font-bold whitespace-nowrap">£{customer.newMRR.toFixed(2)}</td>
+                        <td className="py-2 px-2 text-sm text-muted-foreground whitespace-nowrap">-£{customer.savings.toFixed(2)}</td>
+                        <td className="py-2 px-2 text-xs font-medium whitespace-nowrap">{customer.monthsSaved} mo</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <div className="grid grid-cols-3 gap-4 mt-6 pt-6 border-t">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t">
                 <div>
                   <p className="text-xs text-muted-foreground">Total Recovered MRR</p>
-                  <p className="text-2xl font-bold text-green-600">£52.60</p>
+                  <p className="text-xl sm:text-2xl font-bold text-green-600">£52.60</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Total Monthly Discount</p>
-                  <p className="text-2xl font-bold text-yellow-600">-£14.40</p>
+                  <p className="text-xl sm:text-2xl font-bold text-yellow-600">-£14.40</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Net Recovery</p>
-                  <p className="text-2xl font-bold">£38.20/mo</p>
+                  <p className="text-xl sm:text-2xl font-bold">£38.20/mo</p>
                 </div>
               </div>
             </Card>
