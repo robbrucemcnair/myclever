@@ -52,7 +52,7 @@ export default function TrialOffer() {
         <div className="max-w-7xl mx-auto p-4 md:p-6">
           <div className="flex items-center gap-1.5">
             <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
-            <span className="font-bold text-lg leading-tight">GoalPilot</span>
+            <span className="font-bold text-lg leading-tight mt-0.5">GoalPilot</span>
           </div>
         </div>
       </header>
