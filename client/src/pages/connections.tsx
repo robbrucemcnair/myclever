@@ -184,7 +184,7 @@ export default function Connections() {
   return (
     <>
       <AppNav />
-      <main className="w-full">
+      <main className="w-full pb-20">
         {/* Hero Section - Connect Your Business Tools */}
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-7xl mx-auto p-4 md:p-8 py-8 md:py-12">

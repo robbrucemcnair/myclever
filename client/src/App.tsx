@@ -5,7 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme-provider";
-import { AuthProvider } from "@/hooks/use-auth";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AdminLogin from "@/pages/admin-login";
@@ -27,6 +27,7 @@ import Metrics from "@/pages/metrics";
 import Settings from "@/pages/settings";
 import AdminDashboard from "@/pages/admin";
 import TrialOffer from "@/pages/trial-offer";
+import OnboardingAssistant from "@/components/onboarding-assistant";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -69,6 +70,19 @@ function Router() {
   );
 }
 
+function OnboardingAssistantWrapper() {
+  const { user } = useAuth();
+  const [location] = useLocation();
+  
+  const isAppPage = location.startsWith("/app");
+  
+  if (!user || !isAppPage) {
+    return null;
+  }
+  
+  return <OnboardingAssistant />;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -77,6 +91,7 @@ function App() {
           <AuthProvider>
             <Toaster />
             <Router />
+            <OnboardingAssistantWrapper />
           </AuthProvider>
         </TooltipProvider>
       </ThemeProvider>

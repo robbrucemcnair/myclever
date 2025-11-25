@@ -158,7 +158,7 @@ export default function BusinessType() {
   return (
     <>
       <AppNav />
-      <main className="w-full">
+      <main className="w-full pb-20">
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-3xl mx-auto p-4 md:p-8 py-12 md:py-16">
             <div className="text-center space-y-4">

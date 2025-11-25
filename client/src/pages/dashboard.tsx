@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { AppNav } from "@/components/app-nav";
-import OnboardingProgress from "@/components/onboarding-progress";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -83,9 +82,6 @@ export default function Dashboard() {
     queryKey: ["/api/insights"],
     enabled: !integrationsLoading && hasConnections,
   });
-
-  // Show onboarding until all 4 steps are complete: BusinessType → Connections → Goal → Insights
-  const onboardingComplete = !!workspace?.businessType && hasConnections && !!currentGoal;
 
   const connectedIntegrations = integrations.filter((i) => i.status === "connected");
 
@@ -443,8 +439,7 @@ export default function Dashboard() {
   return (
     <>
       <AppNav />
-      {!onboardingComplete && <OnboardingProgress />}
-      <main className="max-w-7xl mx-auto p-4 md:p-8 space-y-6 md:space-y-8">
+      <main className="max-w-7xl mx-auto p-4 md:p-8 pb-20 space-y-6 md:space-y-8">
         {/* Current Goal Panel */}
         <Card>
           <CardHeader>

@@ -329,7 +329,7 @@ export default function Goals() {
   return (
     <>
       <AppNav />
-      <main className="max-w-4xl mx-auto p-4 md:p-8">
+      <main className="max-w-4xl mx-auto p-4 md:p-8 pb-20">
         <div className="space-y-6">
           {/* Header */}
           {(!goals || goals.length === 0) && !editingGoal && (
