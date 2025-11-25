@@ -1,6 +1,8 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Menu, Heart, Target, Zap } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Menu, Heart, Target, Zap, Shield, Users, TrendingUp, Lightbulb, CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/use-auth";
@@ -129,82 +131,308 @@ export default function AboutUs() {
 
       <main className="w-full">
         {/* Hero */}
-        <section className="bg-gradient-to-b from-primary/5 to-background border-b">
-          <div className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16 text-center">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">About GoalPilot</h1>
-            <p className="text-lg text-muted-foreground">Hit Your Targets, Every Time</p>
+        <section className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-primary/5 to-background border-b">
+          <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+          <div className="relative max-w-5xl mx-auto p-4 md:p-8 py-16 md:py-24 text-center">
+            <Badge variant="secondary" className="mb-6">
+              GoalPilot AI Ltd
+            </Badge>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
+              We Help Small Businesses<br />
+              <span className="text-primary">Hit Their Targets</span>
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              AI-powered business intelligence that turns your goals into actionable plans. 
+              No more guesswork. Just clear steps to success.
+            </p>
           </div>
         </section>
 
-        {/* Mission */}
-        <section className="py-12 md:py-24 px-4 md:px-6">
-          <div className="max-w-3xl mx-auto space-y-8">
-            <div className="space-y-4">
-              <h2 className="text-3xl font-bold">Our Mission</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                Business owners set ambitious goals, but struggle to turn them into reality. They know where they want to go, but don't have a clear roadmap of what to do next.
-              </p>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                We're fixing that. GoalPilot connects your business data and uses AI to create actionable plans that guide you to your targets. Not vague suggestions. Not overwhelming data. Just clear, prioritized steps based on your specific goals.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="space-y-3">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10">
-                  <Heart className="h-6 w-6 text-primary" />
-                </div>
-                <h3 className="font-semibold">Built for SMBs</h3>
-                <p className="text-sm text-muted-foreground">We get it. You're lean, moving fast, and can't afford to waste time on analysis.</p>
+        {/* The Problem We Solve */}
+        <section className="py-16 md:py-24 px-4 md:px-6">
+          <div className="max-w-5xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <div className="space-y-6">
+                <Badge variant="outline">The Problem</Badge>
+                <h2 className="text-3xl md:text-4xl font-bold">
+                  Goals Are Easy to Set.<br />
+                  Hard to Achieve.
+                </h2>
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  Business owners set ambitious targets but struggle to turn them into reality. 
+                  They know where they want to go, but don't have a clear roadmap of what to do next.
+                </p>
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  The gap between "increase revenue by 30%" and knowing exactly what actions to take 
+                  today, this week, this month is where most goals die.
+                </p>
               </div>
-
-              <div className="space-y-3">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10">
-                  <Target className="h-6 w-6 text-primary" />
-                </div>
-                <h3 className="font-semibold">Focused on Results</h3>
-                <p className="text-sm text-muted-foreground">We measure success by real business growth, not feature counts.</p>
-              </div>
-
-              <div className="space-y-3">
-                <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10">
-                  <Zap className="h-6 w-6 text-primary" />
-                </div>
-                <h3 className="font-semibold">Privacy First</h3>
-                <p className="text-sm text-muted-foreground">Your data is yours. We use it only to generate insights for you.</p>
+              <div className="space-y-4">
+                <Card className="border-destructive/20 bg-destructive/5">
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4">
+                      <div className="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-destructive font-bold">1</span>
+                      </div>
+                      <div>
+                        <h3 className="font-semibold mb-1">Data Overload</h3>
+                        <p className="text-sm text-muted-foreground">Drowning in dashboards but starving for direction</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="border-destructive/20 bg-destructive/5">
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4">
+                      <div className="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-destructive font-bold">2</span>
+                      </div>
+                      <div>
+                        <h3 className="font-semibold mb-1">Analysis Paralysis</h3>
+                        <p className="text-sm text-muted-foreground">Too many options, no clear priority</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="border-destructive/20 bg-destructive/5">
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-4">
+                      <div className="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-destructive font-bold">3</span>
+                      </div>
+                      <div>
+                        <h3 className="font-semibold mb-1">Lost Momentum</h3>
+                        <p className="text-sm text-muted-foreground">Great intentions fade without a system</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Story */}
-        <section className="py-12 md:py-24 px-4 md:px-6 bg-card">
-          <div className="max-w-3xl mx-auto space-y-6">
-            <h2 className="text-3xl font-bold">The Story</h2>
-            <p className="text-muted-foreground leading-relaxed">
-              GoalPilot was born from a simple frustration: setting goals is easy, but achieving them is hard. Our founder Rob spent years running businesses and watching brilliant people set ambitious targets only to lose momentum halfway through.
+        {/* Our Solution */}
+        <section className="py-16 md:py-24 px-4 md:px-6 bg-card border-y">
+          <div className="max-w-5xl mx-auto text-center">
+            <Badge variant="outline" className="mb-6">Our Solution</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-6">
+              Your AI Business Co-Pilot
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-12">
+              GoalPilot connects to your existing business tools, analyzes your data, 
+              and tells you exactly what to do next to hit your targets.
             </p>
-            <p className="text-muted-foreground leading-relaxed">
-              The problem wasn't lack of motivation or poor goals. It was the gap between "increase revenue by 30%" and knowing what specific actions to take today, this week, this month to make it happen.
-            </p>
-            <p className="text-muted-foreground leading-relaxed">
-              So he built GoalPilot. A system that takes your business goal, analyzes your data from tools like Xero, Shopify, and HubSpot, then tells you exactly what to do next. It's like having a business strategist and analyst working 24/7 to keep you on track.
-            </p>
-            <p className="text-muted-foreground leading-relaxed">
-              GoalPilot isn't just another analytics tool. It's your co-pilot to success, ensuring every target you set becomes a target you hit.
-            </p>
+            
+            <div className="grid md:grid-cols-3 gap-8">
+              <div className="text-center space-y-4">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10">
+                  <TrendingUp className="h-8 w-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold">Connect Your Data</h3>
+                <p className="text-muted-foreground">
+                  Link Xero, Shopify, HubSpot and 30+ tools. One-click setup, instant sync.
+                </p>
+              </div>
+              <div className="text-center space-y-4">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10">
+                  <Target className="h-8 w-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold">Set Your Goal</h3>
+                <p className="text-muted-foreground">
+                  Tell us what you want to achieve. Revenue targets, profitability, growth.
+                </p>
+              </div>
+              <div className="text-center space-y-4">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10">
+                  <Lightbulb className="h-8 w-8 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold">Get Your Plan</h3>
+                <p className="text-muted-foreground">
+                  Receive AI-generated, prioritized actions based on your specific data.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Founder Section */}
+        <section className="py-16 md:py-24 px-4 md:px-6">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-12">
+              <Badge variant="outline" className="mb-6">Meet the Founder</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold">Built by Someone Who Gets It</h2>
+            </div>
+            
+            <Card className="overflow-hidden">
+              <CardContent className="p-0">
+                <div className="grid md:grid-cols-5 gap-0">
+                  <div className="md:col-span-2 bg-gradient-to-br from-primary/20 to-primary/5 p-8 flex items-center justify-center">
+                    <div className="w-48 h-48 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center border-4 border-background">
+                      <Users className="h-20 w-20 text-primary/50" />
+                    </div>
+                  </div>
+                  <div className="md:col-span-3 p-8 space-y-4">
+                    <div>
+                      <h3 className="text-2xl font-bold">Rob McNair</h3>
+                      <p className="text-primary font-medium">Founder & CEO</p>
+                    </div>
+                    <p className="text-muted-foreground leading-relaxed">
+                      After years running businesses and watching brilliant people set ambitious targets 
+                      only to lose momentum halfway through, Rob built GoalPilot to solve a problem he 
+                      lived every day.
+                    </p>
+                    <p className="text-muted-foreground leading-relaxed">
+                      "The problem wasn't motivation or bad goals. It was the gap between the target 
+                      and knowing what specific actions to take. I built GoalPilot to bridge that gap."
+                    </p>
+                    <div className="flex flex-wrap gap-2 pt-2">
+                      <Badge variant="secondary">Serial Entrepreneur</Badge>
+                      <Badge variant="secondary">SMB Advocate</Badge>
+                      <Badge variant="secondary">AI Enthusiast</Badge>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+
+        {/* Values */}
+        <section className="py-16 md:py-24 px-4 md:px-6 bg-card border-y">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-12">
+              <Badge variant="outline" className="mb-6">Our Values</Badge>
+              <h2 className="text-3xl md:text-4xl font-bold">What We Stand For</h2>
+            </div>
+            
+            <div className="grid md:grid-cols-2 gap-8">
+              <Card className="hover-elevate">
+                <CardContent className="p-8 space-y-4">
+                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-primary/10">
+                    <Heart className="h-7 w-7 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold">Built for SMBs</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    We understand you're lean, moving fast, and can't afford to waste time on analysis. 
+                    Every feature is designed for busy business owners who need answers, not more dashboards.
+                  </p>
+                </CardContent>
+              </Card>
+              
+              <Card className="hover-elevate">
+                <CardContent className="p-8 space-y-4">
+                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-primary/10">
+                    <Target className="h-7 w-7 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold">Focused on Results</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    We measure our success by your business growth, not feature counts or vanity metrics. 
+                    If GoalPilot isn't helping you hit targets, we haven't done our job.
+                  </p>
+                </CardContent>
+              </Card>
+              
+              <Card className="hover-elevate">
+                <CardContent className="p-8 space-y-4">
+                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-primary/10">
+                    <Shield className="h-7 w-7 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold">Privacy First</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Your data is yours. Pro plan users get a contractual guarantee that their data is 
+                    never used for AI training or anonymized benchmarking. Full UK GDPR compliance.
+                  </p>
+                </CardContent>
+              </Card>
+              
+              <Card className="hover-elevate">
+                <CardContent className="p-8 space-y-4">
+                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-primary/10">
+                    <Zap className="h-7 w-7 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-semibold">Speed to Value</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Connect your tools in minutes, not days. Get your first actionable insights within 
+                    5 minutes of signing up. No consultants, no lengthy onboarding.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
+        {/* Company Info */}
+        <section className="py-16 md:py-24 px-4 md:px-6">
+          <div className="max-w-4xl mx-auto text-center">
+            <Badge variant="outline" className="mb-6">Company</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-8">GoalPilot AI Ltd</h2>
+            
+            <div className="grid md:grid-cols-3 gap-6 mb-12">
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <CheckCircle2 className="h-8 w-8 text-primary mx-auto mb-3" />
+                  <h4 className="font-semibold mb-1">UK Registered</h4>
+                  <p className="text-sm text-muted-foreground">Companies House</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Shield className="h-8 w-8 text-primary mx-auto mb-3" />
+                  <h4 className="font-semibold mb-1">GDPR Compliant</h4>
+                  <p className="text-sm text-muted-foreground">UK Data Protection</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <Target className="h-8 w-8 text-primary mx-auto mb-3" />
+                  <h4 className="font-semibold mb-1">London Based</h4>
+                  <p className="text-sm text-muted-foreground">United Kingdom</p>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </section>
 
         {/* CTA */}
-        <section className="py-12 md:py-24 px-4 md:px-6">
+        <section className="py-16 md:py-24 px-4 md:px-6 bg-gradient-to-br from-primary/10 to-primary/5 border-t">
           <div className="max-w-3xl mx-auto text-center space-y-6">
-            <h2 className="text-2xl font-bold">Ready to get clarity on your business?</h2>
-            <Link href="/pricing">
-              <Button size="lg" data-testid="button-start-from-about">Start Free Today</Button>
-            </Link>
+            <h2 className="text-3xl md:text-4xl font-bold">Ready to Hit Your Targets?</h2>
+            <p className="text-xl text-muted-foreground">
+              Join business owners who've stopped guessing and started achieving.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+              <Link href="/pricing">
+                <Button size="lg" className="gap-2" data-testid="button-start-from-about">
+                  Start Your Free Trial
+                </Button>
+              </Link>
+              <Link href="/features">
+                <Button size="lg" variant="outline" data-testid="button-features-from-about">
+                  See How It Works
+                </Button>
+              </Link>
+            </div>
           </div>
         </section>
+
+        {/* Footer */}
+        <footer className="border-t py-8 px-4 md:px-6">
+          <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="flex items-center gap-2">
+              <img src={logoImage} alt="GoalPilot" className="h-8 w-8 object-contain" />
+              <span className="font-semibold">GoalPilot AI Ltd</span>
+            </div>
+            <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
+              <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+              <Link href="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
+              <Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              © {new Date().getFullYear()} GoalPilot AI Ltd
+            </p>
+          </div>
+        </footer>
       </main>
     </div>
   );
