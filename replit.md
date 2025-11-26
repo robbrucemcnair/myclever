@@ -80,3 +80,12 @@ Without this key, the app works but verification emails won't be sent.
     - **Payments:** Stripe
 - **Development Tools:** Drizzle Kit, Vite plugins for Replit, ESBuild.
 - **Authentication:** Passport.js, express-session.
+
+### PWA (Progressive Web App)
+- **Installable:** Users can install GoalPilot on their phones and desktops via "Add to Home Screen"
+- **Offline Support:** Service worker caches static assets for offline access
+- **App-like Experience:** Runs in standalone mode without browser chrome
+- **Files:**
+  - `client/public/manifest.json` - Web app manifest with app metadata
+  - `client/public/sw.js` - Service worker for caching
+  - `client/public/icon-192.png` and `icon-512.png` - App icons
