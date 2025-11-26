@@ -758,7 +758,7 @@ export function registerRoutes(app: Express): Server {
       if (resend) {
         try {
           await resend.emails.send({
-            from: "noreply@goalpilot.ai",
+            from: "GoalPilot <onboarding@resend.dev>",
             to: "rob.bruce.mcnair@gmail.com",
             subject: `New Contact Form Submission: ${subject}`,
             html: `

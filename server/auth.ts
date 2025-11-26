@@ -116,7 +116,7 @@ export function setupAuth(app: Express) {
           if (resend) {
             try {
               await resend.emails.send({
-                from: "GoalPilot <noreply@goalpilot.ai>",
+                from: "GoalPilot <onboarding@resend.dev>",
                 to: email,
                 subject: "Verify your email - GoalPilot",
                 html: `
@@ -177,7 +177,7 @@ export function setupAuth(app: Express) {
       if (resend) {
         try {
           await resend.emails.send({
-            from: "GoalPilot <noreply@goalpilot.ai>",
+            from: "GoalPilot <onboarding@resend.dev>",
             to: email,
             subject: "Verify your email - GoalPilot",
             html: `
@@ -288,7 +288,7 @@ export function setupAuth(app: Express) {
       if (resend) {
         try {
           await resend.emails.send({
-            from: "GoalPilot <noreply@goalpilot.ai>",
+            from: "GoalPilot <onboarding@resend.dev>",
             to: user.email,
             subject: "Your new verification code - GoalPilot",
             html: `
