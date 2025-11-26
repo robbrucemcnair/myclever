@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Loader2, Mail, RefreshCw, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
 import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 
 export default function VerifyEmailPage() {
@@ -58,6 +59,10 @@ export default function VerifyEmailPage() {
       }
       
       setIsVerified(true);
+      
+      // Invalidate auth query to update user state
+      await queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      
       toast({
         title: "Email verified!",
         description: "Your email has been verified successfully.",

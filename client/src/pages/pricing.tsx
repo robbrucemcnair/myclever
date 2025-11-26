@@ -255,7 +255,7 @@ export default function Pricing() {
                   )}
                 </div>
 
-                <div className="mt-8 w-full">
+                <div className="mt-8 w-full space-y-3">
                   {user ? (
                     <Button
                       size="lg"
@@ -279,6 +279,9 @@ export default function Pricing() {
                       </Button>
                     </Link>
                   )}
+                  <p className="text-xs text-center text-muted-foreground">
+                    £0 charged today. Cancel anytime during trial.
+                  </p>
                 </div>
               </Card>
             ))}

@@ -38,6 +38,21 @@ export class StripeService {
       success_url: `${successUrl}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: cancelUrl,
       metadata: userId ? { userId } : undefined,
+      subscription_data: {
+        trial_period_days: 14,
+      },
+      payment_method_collection: 'always',
+      custom_text: {
+        submit: {
+          message: 'Your 14-day free trial starts today. You won\'t be charged until the trial ends. Cancel anytime.',
+        },
+        terms_of_service_acceptance: {
+          message: 'I agree to the [Terms of Service](https://goalpilot.ai/terms)',
+        },
+      },
+      consent_collection: {
+        terms_of_service: 'required',
+      },
     });
   }
 
