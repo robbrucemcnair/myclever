@@ -12,6 +12,9 @@ import { Resend } from "resend";
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
+// Log Resend status on startup
+console.log("Resend API configured:", !!resend, resendApiKey ? `(key starts with ${resendApiKey.substring(0, 6)}...)` : "(no key)");
+
 function generateVerificationCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
@@ -192,13 +195,14 @@ export function setupAuth(app: Express) {
               </div>
             `,
           });
-          console.log("Verification email sent to:", email);
-        } catch (emailError) {
-          console.error("Failed to send verification email:", emailError);
+          console.log("Verification email sent successfully to:", email);
+        } catch (emailError: any) {
+          console.error("Failed to send verification email:", emailError?.message || emailError);
+          console.error("Full Resend error:", JSON.stringify(emailError, null, 2));
         }
       } else {
         // For development without Resend, log the code
-        console.log(`[DEV] Verification code for ${email}: ${verificationCode}`);
+        console.log(`[DEV - NO RESEND] Verification code for ${email}: ${verificationCode}`);
       }
 
       // Return user info but don't log in yet - requires verification
