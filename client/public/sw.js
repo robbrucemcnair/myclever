@@ -2,6 +2,8 @@ const CACHE_NAME = 'goalpilot-v1';
 const STATIC_ASSETS = [
   '/',
   '/favicon.png',
+  '/icon-192.png',
+  '/icon-512.png',
   '/manifest.json'
 ];
 
@@ -29,7 +31,21 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch event - network first, then cache
+// Check if URL is a static asset that should be cached
+function isStaticAsset(url) {
+  return url.includes('/assets/') || 
+         url.includes('.png') || 
+         url.includes('.jpg') || 
+         url.includes('.jpeg') || 
+         url.includes('.svg') || 
+         url.includes('.ico') ||
+         url.includes('.woff') ||
+         url.includes('.woff2') ||
+         url.includes('.css') ||
+         url.includes('.js');
+}
+
+// Fetch event - network first for static assets, offline fallback for navigation
 self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
@@ -39,33 +55,33 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Skip Stripe and external requests
+  // Skip external requests (Stripe, fonts, etc.)
   if (!event.request.url.startsWith(self.location.origin)) {
     return;
   }
 
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        // Clone the response before caching
-        const responseClone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseClone);
-        });
-        return response;
-      })
-      .catch(() => {
-        // If network fails, try cache
-        return caches.match(event.request).then((cachedResponse) => {
-          if (cachedResponse) {
-            return cachedResponse;
-          }
-          // If no cache and it's a navigation request, return the cached index
-          if (event.request.mode === 'navigate') {
-            return caches.match('/');
-          }
-          return new Response('Offline', { status: 503 });
-        });
-      })
-  );
+  // Handle navigation requests (HTML pages)
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .catch(() => caches.match('/'))
+    );
+    return;
+  }
+
+  // Handle static assets - network first with cache fallback
+  if (isStaticAsset(event.request.url)) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseClone);
+          });
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
 });
