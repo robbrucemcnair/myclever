@@ -13,12 +13,14 @@ export default function VerifyEmailPage() {
   const userId = urlParams.get("userId");
   const email = urlParams.get("email");
   const plan = urlParams.get("plan");
+  const demoCode = urlParams.get("code");
   
   const [code, setCode] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [error, setError] = useState("");
+  const [displayCode, setDisplayCode] = useState(demoCode || "");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   
@@ -118,13 +120,17 @@ export default function VerifyEmailPage() {
         body: JSON.stringify({ userId: parseInt(userId!) }),
       });
       
+      const data = await response.json();
+      
       if (response.ok) {
+        if (data.demoCode) {
+          setDisplayCode(data.demoCode);
+        }
         toast({
           title: "Code sent!",
           description: "A new verification code has been sent to your email.",
         });
       } else {
-        const data = await response.json();
         setError(data.message || "Failed to resend code");
       }
     } catch (err) {
@@ -172,6 +178,15 @@ export default function VerifyEmailPage() {
               <CardDescription className="text-base">
                 We've sent a 6-digit code to <span className="font-medium text-foreground">{email}</span>
               </CardDescription>
+              
+              {displayCode && (
+                <div className="mt-4 p-4 bg-primary/10 rounded-lg border border-primary/20">
+                  <p className="text-xs text-muted-foreground mb-1">Demo Mode - Your code is:</p>
+                  <p className="text-2xl font-bold tracking-widest text-primary" data-testid="text-demo-code">
+                    {displayCode}
+                  </p>
+                </div>
+              )}
             </>
           )}
         </CardHeader>

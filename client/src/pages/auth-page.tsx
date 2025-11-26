@@ -100,11 +100,13 @@ export default function AuthPage() {
         onSuccess: (result) => {
           // Check if verification is required
           if ('requiresVerification' in result && result.requiresVerification) {
-            const params = new URLSearchParams({
-              userId: String(result.userId),
-              email: result.email || email,
-              ...(selectedPlan && { plan: selectedPlan }),
-            });
+            const params = new URLSearchParams();
+            params.set('userId', String(result.userId));
+            params.set('email', result.email || email);
+            if (selectedPlan) params.set('plan', selectedPlan);
+            if ('demoCode' in result && result.demoCode) {
+              params.set('code', String(result.demoCode));
+            }
             setLocation(`/verify-email?${params.toString()}`);
           }
         }

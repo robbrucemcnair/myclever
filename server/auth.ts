@@ -206,11 +206,13 @@ export function setupAuth(app: Express) {
       }
 
       // Return user info but don't log in yet - requires verification
+      // Include code for demo purposes (email delivery can be unreliable with shared domains)
       res.status(201).json({ 
         requiresVerification: true, 
         userId: user.id,
         email: user.email,
-        message: "Verification code sent to your email" 
+        message: "Verification code sent to your email",
+        demoCode: verificationCode // For demo - remove in production with verified domain
       });
     } catch (error) {
       next(error);
@@ -313,7 +315,11 @@ export function setupAuth(app: Express) {
         console.log(`[DEV] New verification code for ${user.email}: ${verificationCode}`);
       }
 
-      res.json({ message: "Verification code sent" });
+      // Include code for demo purposes (email delivery can be unreliable with shared domains)
+      res.json({ 
+        message: "Verification code sent",
+        demoCode: verificationCode // For demo - remove in production with verified domain
+      });
     } catch (error) {
       next(error);
     }
