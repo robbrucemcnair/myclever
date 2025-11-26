@@ -8,13 +8,20 @@ import { User, InsertUser } from "@shared/schema";
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
+type RegistrationResult = {
+  requiresVerification?: boolean;
+  userId?: number;
+  email?: string;
+  message?: string;
+} | User;
+
 type AuthContextType = {
   user: User | null;
   isLoading: boolean;
   error: Error | null;
   loginMutation: UseMutationResult<User, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
-  registerMutation: UseMutationResult<User, Error, RegisterData>;
+  registerMutation: UseMutationResult<RegistrationResult, Error, RegisterData>;
 };
 
 type LoginData = {
@@ -71,14 +78,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (credentials.country) {
         localStorage.setItem("user-country", credentials.country);
       }
-      return data;
+      return data as RegistrationResult;
     },
-    onSuccess: (user: User) => {
-      queryClient.setQueryData(["/api/user"], user);
-      toast({
-        title: "Account created!",
-        description: "Welcome to GoalPilot - Let's hit your targets!",
-      });
+    onSuccess: (result: RegistrationResult) => {
+      // Check if verification is required
+      if ('requiresVerification' in result && result.requiresVerification) {
+        toast({
+          title: "Check your email",
+          description: "We've sent a verification code to your email.",
+        });
+      } else {
+        // Direct login (legacy path)
+        queryClient.setQueryData(["/api/user"], result);
+        toast({
+          title: "Account created!",
+          description: "Welcome to GoalPilot - Let's hit your targets!",
+        });
+      }
     },
     onError: (error: Error) => {
       toast({

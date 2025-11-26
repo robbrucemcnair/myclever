@@ -7,6 +7,14 @@ import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
 import { User as SelectUser } from "@shared/schema";
+import { Resend } from "resend";
+
+const resendApiKey = process.env.RESEND_API_KEY;
+const resend = resendApiKey ? new Resend(resendApiKey) : null;
+
+function generateVerificationCode(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
 
 declare global {
   namespace Express {
@@ -69,12 +77,7 @@ export function setupAuth(app: Express) {
             return done(null, false);
           }
           
-          // Special case for admin user in development
-          if (email === "rob.bruce.mcnair@gmail.com" && password === "demo123") {
-            return done(null, user);
-          }
-          
-          // Regular password comparison for other users
+          // Password comparison
           if (!(await comparePasswords(password, user.password))) {
             return done(null, false);
           }
@@ -102,14 +105,59 @@ export function setupAuth(app: Express) {
 
       const existingUser = await storage.getUserByEmail(email);
       if (existingUser) {
+        // If user exists but not verified, allow resending code
+        if (!existingUser.emailVerified) {
+          const verificationCode = generateVerificationCode();
+          const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+          
+          await storage.setVerificationCode(existingUser.id, verificationCode, expiresAt);
+          
+          // Send verification email
+          if (resend) {
+            try {
+              await resend.emails.send({
+                from: "GoalPilot <noreply@goalpilot.ai>",
+                to: email,
+                subject: "Verify your email - GoalPilot",
+                html: `
+                  <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
+                    <h2 style="color: #4169E1; margin-bottom: 20px;">Verify your email</h2>
+                    <p style="color: #333; margin-bottom: 20px;">Your verification code is:</p>
+                    <div style="background: #f4f4f5; border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 20px;">
+                      <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #4169E1;">${verificationCode}</span>
+                    </div>
+                    <p style="color: #666; font-size: 14px;">This code expires in 10 minutes.</p>
+                    <p style="color: #666; font-size: 14px; margin-top: 20px;">If you didn't request this, you can safely ignore this email.</p>
+                  </div>
+                `,
+              });
+            } catch (emailError) {
+              console.error("Failed to send verification email:", emailError);
+            }
+          }
+          
+          return res.status(200).json({ 
+            requiresVerification: true, 
+            userId: existingUser.id,
+            email: existingUser.email,
+            message: "Verification code sent to your email" 
+          });
+        }
         return res.status(400).send("Email already exists");
       }
+
+      // Generate verification code
+      const verificationCode = generateVerificationCode();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
       const user = await storage.createUser({
         name,
         email,
         password: await hashPassword(password),
       });
+
+      // Set verification code
+      await storage.setVerificationCode(user.id, verificationCode, expiresAt);
 
       // Create default workspace for the user with country
       const workspace = await storage.createWorkspace({
@@ -125,17 +173,143 @@ export function setupAuth(app: Express) {
         role: "owner",
       });
 
-      // Note: Seed data disabled - can be added later after onboarding
-      // try {
-      //   await storage.seedWorkspaceData(workspace.id);
-      // } catch (seedError) {
-      //   console.warn("Warning: Could not seed workspace data:", seedError);
-      // }
+      // Send verification email
+      if (resend) {
+        try {
+          await resend.emails.send({
+            from: "GoalPilot <noreply@goalpilot.ai>",
+            to: email,
+            subject: "Verify your email - GoalPilot",
+            html: `
+              <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
+                <h2 style="color: #4169E1; margin-bottom: 20px;">Welcome to GoalPilot!</h2>
+                <p style="color: #333; margin-bottom: 20px;">Thanks for signing up. Your verification code is:</p>
+                <div style="background: #f4f4f5; border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 20px;">
+                  <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #4169E1;">${verificationCode}</span>
+                </div>
+                <p style="color: #666; font-size: 14px;">This code expires in 10 minutes.</p>
+                <p style="color: #666; font-size: 14px; margin-top: 20px;">If you didn't create a GoalPilot account, you can safely ignore this email.</p>
+              </div>
+            `,
+          });
+          console.log("Verification email sent to:", email);
+        } catch (emailError) {
+          console.error("Failed to send verification email:", emailError);
+        }
+      } else {
+        // For development without Resend, log the code
+        console.log(`[DEV] Verification code for ${email}: ${verificationCode}`);
+      }
 
+      // Return user info but don't log in yet - requires verification
+      res.status(201).json({ 
+        requiresVerification: true, 
+        userId: user.id,
+        email: user.email,
+        message: "Verification code sent to your email" 
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Verify email endpoint
+  app.post("/api/verify-email", async (req, res, next) => {
+    try {
+      const { userId, code, plan } = req.body;
+
+      if (!userId || !code) {
+        return res.status(400).json({ message: "User ID and verification code are required" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (user.emailVerified) {
+        // Already verified, just log them in
+        req.login(user, (err) => {
+          if (err) return next(err);
+          return res.json({ success: true, user, alreadyVerified: true });
+        });
+        return;
+      }
+
+      if (!user.verificationCode || !user.verificationCodeExpiry) {
+        return res.status(400).json({ message: "No verification code found. Please request a new one." });
+      }
+
+      if (new Date() > user.verificationCodeExpiry) {
+        return res.status(400).json({ message: "Verification code has expired. Please request a new one." });
+      }
+
+      if (user.verificationCode !== code) {
+        return res.status(400).json({ message: "Invalid verification code" });
+      }
+
+      // Mark email as verified
+      await storage.verifyEmail(userId);
+
+      // Log the user in
       req.login(user, (err) => {
         if (err) return next(err);
-        res.status(201).json(user);
+        res.json({ success: true, user, plan });
       });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Resend verification code
+  app.post("/api/resend-verification", async (req, res, next) => {
+    try {
+      const { userId } = req.body;
+
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      if (user.emailVerified) {
+        return res.status(400).json({ message: "Email already verified" });
+      }
+
+      const verificationCode = generateVerificationCode();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+      await storage.setVerificationCode(userId, verificationCode, expiresAt);
+
+      // Send verification email
+      if (resend) {
+        try {
+          await resend.emails.send({
+            from: "GoalPilot <noreply@goalpilot.ai>",
+            to: user.email,
+            subject: "Your new verification code - GoalPilot",
+            html: `
+              <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
+                <h2 style="color: #4169E1; margin-bottom: 20px;">New verification code</h2>
+                <p style="color: #333; margin-bottom: 20px;">Here's your new verification code:</p>
+                <div style="background: #f4f4f5; border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 20px;">
+                  <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #4169E1;">${verificationCode}</span>
+                </div>
+                <p style="color: #666; font-size: 14px;">This code expires in 10 minutes.</p>
+              </div>
+            `,
+          });
+        } catch (emailError) {
+          console.error("Failed to send verification email:", emailError);
+        }
+      } else {
+        console.log(`[DEV] New verification code for ${user.email}: ${verificationCode}`);
+      }
+
+      res.json({ message: "Verification code sent" });
     } catch (error) {
       next(error);
     }

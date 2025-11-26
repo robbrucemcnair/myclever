@@ -61,6 +61,9 @@ export interface IStorage {
   createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
   seedWorkspaceData(workspaceId: number): Promise<void>;
   updateUserPassword(userId: number, hashedPassword: string): Promise<void>;
+  setVerificationCode(userId: number, code: string, expiresAt: Date): Promise<void>;
+  verifyEmail(userId: number): Promise<void>;
+  updateUser(userId: number, data: Partial<User>): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -292,6 +295,28 @@ export class DatabaseStorage implements IStorage {
     const user = this.users.find(u => u.id === userId);
     if (!user) throw new Error("User not found");
     user.password = hashedPassword;
+  }
+
+  async setVerificationCode(userId: number, code: string, expiresAt: Date): Promise<void> {
+    const user = this.users.find(u => u.id === userId);
+    if (!user) throw new Error("User not found");
+    user.verificationCode = code;
+    user.verificationCodeExpiry = expiresAt;
+  }
+
+  async verifyEmail(userId: number): Promise<void> {
+    const user = this.users.find(u => u.id === userId);
+    if (!user) throw new Error("User not found");
+    user.emailVerified = new Date();
+    user.verificationCode = null;
+    user.verificationCodeExpiry = null;
+  }
+
+  async updateUser(userId: number, data: Partial<User>): Promise<User> {
+    const user = this.users.find(u => u.id === userId);
+    if (!user) throw new Error("User not found");
+    Object.assign(user, data);
+    return user as User;
   }
 }
 

@@ -96,7 +96,19 @@ export default function AuthPage() {
         alert("Please select your country");
         return;
       }
-      registerMutation.mutate({ name, email, password, country });
+      registerMutation.mutate({ name, email, password, country }, {
+        onSuccess: (result) => {
+          // Check if verification is required
+          if ('requiresVerification' in result && result.requiresVerification) {
+            const params = new URLSearchParams({
+              userId: String(result.userId),
+              email: result.email || email,
+              ...(selectedPlan && { plan: selectedPlan }),
+            });
+            setLocation(`/verify-email?${params.toString()}`);
+          }
+        }
+      });
     }
   };
 
