@@ -3,6 +3,25 @@ import { getUncachableStripeClient } from './stripeClient';
 export class StripeService {
   async createCustomer(email: string, userId: string) {
     const stripe = await getUncachableStripeClient();
+    
+    // First, try to find an existing customer with this email
+    const existingCustomers = await stripe.customers.list({
+      email: email,
+      limit: 1,
+    });
+    
+    if (existingCustomers.data.length > 0) {
+      // Update metadata if needed and return existing customer
+      const existingCustomer = existingCustomers.data[0];
+      if (!existingCustomer.metadata?.userId) {
+        await stripe.customers.update(existingCustomer.id, {
+          metadata: { userId },
+        });
+      }
+      return existingCustomer;
+    }
+    
+    // Create new customer if none exists
     return await stripe.customers.create({
       email,
       metadata: { userId },

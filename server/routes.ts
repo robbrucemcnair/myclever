@@ -1007,6 +1007,31 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Stripe billing portal endpoint
+  app.post("/api/stripe/portal", requireAuth, async (req: any, res, next) => {
+    try {
+      const { stripeService } = await import("./stripeService");
+
+      // Get or create customer
+      const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
+
+      // Create billing portal session
+      const baseUrl = process.env.REPLIT_DOMAINS
+        ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}`
+        : "http://localhost:5000";
+
+      const portalSession = await stripeService.createCustomerPortalSession(
+        customer.id,
+        `${baseUrl}/app/settings`
+      );
+
+      res.json({ url: portalSession.url });
+    } catch (error) {
+      console.error("Billing portal error:", error);
+      res.status(500).json({ error: "Unable to open billing portal" });
+    }
+  });
+
   // Stripe checkout success - auto-login route
   app.get("/checkout-success", async (req: any, res, next) => {
     try {

@@ -60,6 +60,7 @@ export interface IStorage {
   createCustomer(customer: InsertCustomer): Promise<Customer>;
   createContactMessage(message: InsertContactMessage): Promise<ContactMessage>;
   seedWorkspaceData(workspaceId: number): Promise<void>;
+  updateUserPassword(userId: number, hashedPassword: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -285,6 +286,12 @@ export class DatabaseStorage implements IStorage {
       monthlyRevenue: 8400,
       unitsSold: 56,
     });
+  }
+
+  async updateUserPassword(userId: number, hashedPassword: string): Promise<void> {
+    const user = this.users.find(u => u.id === userId);
+    if (!user) throw new Error("User not found");
+    user.password = hashedPassword;
   }
 }
 

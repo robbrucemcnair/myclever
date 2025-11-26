@@ -1,28 +1,20 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { IntegrationSelector } from "@/components/integration-selector";
 import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Check, Plug2, Edit2, Save, X, Settings as SettingsIcon, Plus, ExternalLink } from "lucide-react";
+import { Loader2, Check, Edit2, Save, X, Settings as SettingsIcon, CreditCard, Lock, ExternalLink, Shield } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup } from "react-icons/si";
-import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
-import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
-import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
-import zohoLogoUrl from "@assets/generated_images/zoho_crm_brand_logo_icon.png";
-import togglLogoUrl from "@assets/generated_images/toggl_track_brand_logo_icon.png";
-import harvestLogoUrl from "@assets/generated_images/harvest_time_tracking_logo_icon.png";
-import clockifyLogoUrl from "@assets/generated_images/clockify_time_tracking_logo_icon.png";
-import mondayLogoUrl from "@assets/generated_images/monday.com_brand_logo_icon.png";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { IntegrationConnection, Workspace } from "@shared/schema";
+import { useAuth } from "@/hooks/use-auth";
+import type { Workspace } from "@shared/schema";
 
 const BUSINESS_TYPES = [
   { value: "agency", label: "Agency" },
@@ -55,11 +47,11 @@ const TEAM_SIZES = [
 ];
 
 const REVENUE_RANGES = [
-  { value: "under_10k", label: "Under $10k/month" },
-  { value: "10-50k", label: "$10k - $50k/month" },
-  { value: "50-100k", label: "$50k - $100k/month" },
-  { value: "100-250k", label: "$100k - $250k/month" },
-  { value: "250k_plus", label: "$250k+/month" },
+  { value: "under_10k", label: "Under £10k/month" },
+  { value: "10-50k", label: "£10k - £50k/month" },
+  { value: "50-100k", label: "£50k - £100k/month" },
+  { value: "100-250k", label: "£100k - £250k/month" },
+  { value: "250k_plus", label: "£250k+/month" },
 ];
 
 const INDUSTRIES = [
@@ -98,86 +90,21 @@ const KEY_KPI_OPTIONS = [
   { value: "engagement", label: "User Engagement" },
 ];
 
-const AVAILABLE_TOOLS = [
-  { provider: "quickbooks", name: "QuickBooks", description: "Track your finances and profit margins", category: "Finance", icon: SiQuickbooks },
-  { provider: "xero", name: "Xero", description: "Cloud accounting for financial insights", category: "Finance", icon: SiXero },
-  { provider: "sage", name: "Sage", description: "Complete business accounting platform", category: "Finance", logoImage: sageLogoUrl },
-  { provider: "hubspot", name: "HubSpot CRM", description: "Manage customer relationships and sales", category: "Sales", icon: SiHubspot },
-  { provider: "pipedrive", name: "Pipedrive", description: "Sales pipeline management and forecasting", category: "Sales", logoImage: pipedriveLogoUrl },
-  { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management system", category: "Sales", logoImage: zohoLogoUrl },
-  { provider: "shopify", name: "Shopify", description: "E-commerce sales and store performance", category: "E-commerce", icon: SiShopify },
-  { provider: "mailchimp", name: "Mailchimp", description: "Email campaigns and customer engagement", category: "Marketing", icon: SiMailchimp },
-  { provider: "ga4", name: "GA4", description: "Website analytics and user behavior", category: "Marketing", icon: SiGoogleanalytics },
-  { provider: "toggl", name: "Toggl Track", description: "Team time tracking and productivity", category: "Time", logoImage: togglLogoUrl },
-  { provider: "harvest", name: "Harvest", description: "Time tracking and project profitability", category: "Time", logoImage: harvestLogoUrl },
-  { provider: "asana", name: "Asana", description: "Team projects and task management", category: "Projects", icon: SiAsana },
-  { provider: "monday", name: "Monday.com", description: "Work management and team collaboration", category: "Projects", logoImage: mondayLogoUrl },
-];
-
 export default function Settings() {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editedProfile, setEditedProfile] = useState<Partial<Workspace>>({});
-  const [connectingProviders, setConnectingProviders] = useState<Set<string>>(new Set());
-
-  const { data: connections, isLoading: connectionsLoading } = useQuery<IntegrationConnection[]>({
-    queryKey: ["/api/integrations"],
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
   });
+  const [billingLoading, setBillingLoading] = useState(false);
 
   const { data: workspace, isLoading: workspaceLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
-  });
-
-  const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
-  const connectedProviders = new Set(connections?.map((c) => c.provider) || []);
-  const unconnectedTools = AVAILABLE_TOOLS.filter((tool) => !connectedProviders.has(tool.provider));
-  const toolsByCategory = unconnectedTools.reduce(
-    (acc, tool) => {
-      if (!acc[tool.category]) acc[tool.category] = [];
-      acc[tool.category].push(tool);
-      return acc;
-    },
-    {} as Record<string, typeof AVAILABLE_TOOLS>
-  );
-
-  const connectMutation = useMutation({
-    mutationFn: async (provider: string) => {
-      const res = await apiRequest("POST", `/api/integrations/${provider}/connect`);
-      return await res.json();
-    },
-    onSuccess: (_, provider) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
-      setConnectingProviders((prev) => {
-        const next = new Set(prev);
-        next.delete(provider);
-        return next;
-      });
-      toast({
-        title: "Connected!",
-        description: `Successfully connected to ${provider}`,
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Connection failed",
-        description: error.message,
-        variant: "destructive",
-      });
-    },
-  });
-
-  const disconnectMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const res = await apiRequest("POST", `/api/integrations/${id}/disconnect`);
-      return await res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
-      toast({
-        title: "Disconnected",
-        description: "Integration has been disconnected.",
-      });
-    },
   });
 
   const updateProfileMutation = useMutation({
@@ -202,7 +129,77 @@ export default function Settings() {
     },
   });
 
-  const isLoading = connectionsLoading || workspaceLoading;
+  const changePasswordMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/user/change-password", {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword,
+      });
+      return await res.json();
+    },
+    onSuccess: () => {
+      setIsChangingPassword(false);
+      setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      toast({
+        title: "Password updated",
+        description: "Your password has been changed successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to change password. Please check your current password.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePasswordChange = () => {
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      toast({
+        title: "Passwords don't match",
+        description: "Please make sure your new passwords match.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (passwordData.newPassword.length < 6) {
+      toast({
+        title: "Password too short",
+        description: "Password must be at least 6 characters long.",
+        variant: "destructive",
+      });
+      return;
+    }
+    changePasswordMutation.mutate();
+  };
+
+  const handleManageBilling = async () => {
+    setBillingLoading(true);
+    try {
+      const response = await apiRequest("POST", "/api/stripe/portal");
+      const data = await response.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        toast({
+          title: "Billing portal unavailable",
+          description: "Please contact support to manage your subscription.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Unable to open billing portal. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setBillingLoading(false);
+    }
+  };
+
+  const isLoading = workspaceLoading;
 
   return (
     <>
@@ -216,9 +213,9 @@ export default function Settings() {
                 <SettingsIcon className="h-8 w-8 text-primary" />
               </div>
               <div className="space-y-2">
-                <h1 className="text-3xl md:text-4xl font-bold">Settings & Profile</h1>
+                <h1 className="text-3xl md:text-4xl font-bold">Settings</h1>
                 <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  Manage your connected tools and business details
+                  Manage your account, subscription, and business profile
                 </p>
               </div>
             </div>
@@ -230,7 +227,201 @@ export default function Settings() {
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : (
-          <section className="max-w-7xl mx-auto p-4 md:p-8 py-12 md:py-16 space-y-12">
+          <section className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16 space-y-12">
+            {/* Billing & Subscription Section */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-semibold mb-1">Billing & Subscription</h2>
+                <p className="text-muted-foreground">Manage your plan and payment details</p>
+              </div>
+
+              <Card>
+                <CardContent className="pt-6 space-y-6">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-start gap-4">
+                      <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <CreditCard className="h-6 w-6 text-primary" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-semibold">Current Plan</h3>
+                          <Badge variant="secondary">Pro</Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          £29/month • 3 goals per month • 100% private data
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Next billing date: December 15, 2025
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={handleManageBilling}
+                      disabled={billingLoading}
+                      className="gap-2"
+                      data-testid="button-manage-billing"
+                    >
+                      {billingLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ExternalLink className="h-4 w-4" />
+                      )}
+                      Manage Billing
+                    </Button>
+                  </div>
+
+                  <div className="border-t pt-4">
+                    <div className="flex items-start gap-3">
+                      <Shield className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-sm font-medium">Data Privacy Guarantee</p>
+                        <p className="text-xs text-muted-foreground">
+                          Your data is 100% private and never used for AI training or benchmarking. This is a binding contractual commitment.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Security Section */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-semibold mb-1">Security</h2>
+                <p className="text-muted-foreground">Manage your password and account security</p>
+              </div>
+
+              <Card>
+                <CardContent className="pt-6">
+                  {isChangingPassword ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3 mb-4">
+                        <Lock className="h-5 w-5 text-primary" />
+                        <h3 className="font-semibold">Change Password</h3>
+                      </div>
+
+                      <div className="space-y-4 max-w-md">
+                        <div className="space-y-2">
+                          <Label htmlFor="currentPassword">Current Password</Label>
+                          <Input
+                            id="currentPassword"
+                            type="password"
+                            placeholder="Enter current password"
+                            value={passwordData.currentPassword}
+                            onChange={(e) =>
+                              setPasswordData({ ...passwordData, currentPassword: e.target.value })
+                            }
+                            data-testid="input-current-password"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="newPassword">New Password</Label>
+                          <Input
+                            id="newPassword"
+                            type="password"
+                            placeholder="Enter new password"
+                            value={passwordData.newPassword}
+                            onChange={(e) =>
+                              setPasswordData({ ...passwordData, newPassword: e.target.value })
+                            }
+                            data-testid="input-new-password"
+                          />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                          <Input
+                            id="confirmPassword"
+                            type="password"
+                            placeholder="Confirm new password"
+                            value={passwordData.confirmPassword}
+                            onChange={(e) =>
+                              setPasswordData({ ...passwordData, confirmPassword: e.target.value })
+                            }
+                            data-testid="input-confirm-new-password"
+                          />
+                        </div>
+
+                        <div className="flex gap-2 pt-2">
+                          <Button
+                            onClick={handlePasswordChange}
+                            disabled={changePasswordMutation.isPending}
+                            className="gap-2"
+                            data-testid="button-save-password"
+                          >
+                            {changePasswordMutation.isPending ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Save className="h-4 w-4" />
+                            )}
+                            Save Password
+                          </Button>
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              setIsChangingPassword(false);
+                              setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+                            }}
+                            className="gap-2"
+                            data-testid="button-cancel-password"
+                          >
+                            <X className="h-4 w-4" />
+                            Cancel
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-start gap-4">
+                        <div className="h-12 w-12 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                          <Lock className="h-6 w-6 text-muted-foreground" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold">Password</h3>
+                          <p className="text-sm text-muted-foreground">
+                            Last changed: Never
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => setIsChangingPassword(true)}
+                        className="gap-2"
+                        data-testid="button-change-password"
+                      >
+                        <Edit2 className="h-4 w-4" />
+                        Change
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Display Settings Section */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-semibold mb-1">Display Settings</h2>
+                <p className="text-muted-foreground">Customize your experience</p>
+              </div>
+
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-base font-medium">Theme</Label>
+                      <p className="text-sm text-muted-foreground mt-1">Choose light or dark mode</p>
+                    </div>
+                    <ThemeToggle />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
             {/* Business Profile Section */}
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -531,172 +722,6 @@ export default function Settings() {
                 </Card>
               )}
             </div>
-
-            {/* Display Settings Section */}
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-2xl font-semibold mb-1">Display Settings</h2>
-                <p className="text-muted-foreground">Customize your experience</p>
-              </div>
-
-              <Card>
-                <CardContent className="pt-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <Label className="text-base font-medium">Theme</Label>
-                      <p className="text-sm text-muted-foreground mt-1">Choose light or dark mode</p>
-                    </div>
-                    <ThemeToggle />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Connected Tools Section */}
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-2xl font-semibold mb-1">Connected Tools</h2>
-                <p className="text-muted-foreground">Manage your connected business tools</p>
-              </div>
-
-              {connectedCount > 0 ? (
-                <div className="space-y-4">
-                  <Badge className="text-base px-4 py-1.5">
-                    <Check className="h-4 w-4 mr-1" />
-                    {connectedCount} {connectedCount === 1 ? "tool" : "tools"} connected
-                  </Badge>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {connections
-                      ?.filter((c) => c.status === "connected")
-                      .map((connection) => (
-                        <Card key={connection.id} className="border-primary/50 bg-primary/5">
-                          <CardHeader>
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <CardTitle className="text-lg">{connection.provider}</CardTitle>
-                              </div>
-                              <Badge variant="default" className="gap-1">
-                                <Check className="h-3 w-3" />
-                                Connected
-                              </Badge>
-                            </div>
-                          </CardHeader>
-                          <CardContent>
-                            <Button
-                              variant="outline"
-                              className="w-full"
-                              onClick={() => disconnectMutation.mutate(connection.id)}
-                              disabled={disconnectMutation.isPending}
-                              data-testid={`button-disconnect-${connection.provider}`}
-                            >
-                              {disconnectMutation.isPending ? (
-                                <>
-                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                  Disconnecting...
-                                </>
-                              ) : (
-                                "Disconnect"
-                              )}
-                            </Button>
-                          </CardContent>
-                        </Card>
-                      ))}
-                  </div>
-                </div>
-              ) : (
-                <Card>
-                  <CardContent className="flex flex-col items-center justify-center py-12">
-                    <Plug2 className="h-12 w-12 text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">No tools connected yet</h3>
-                    <p className="text-muted-foreground text-center max-w-md mb-6">
-                      Connect your business tools to unlock AI-powered insights
-                    </p>
-                  </CardContent>
-                </Card>
-              )}
-            </div>
-
-            {/* Available Tools Section */}
-            {unconnectedTools.length > 0 && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-2xl font-semibold mb-1">Available Tools to Connect</h2>
-                  <p className="text-muted-foreground">Integrate more tools to improve your AI insights</p>
-                </div>
-
-                {Object.entries(toolsByCategory).map(([category, tools]) => (
-                  <div key={category}>
-                    <h3 className="text-lg font-semibold mb-3 text-muted-foreground">{category}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {tools.map((tool) => {
-                        const Icon = tool.icon as any;
-                        const isConnecting = connectingProviders.has(tool.provider);
-                        return (
-                          <Card key={tool.provider} className="hover-elevate">
-                            <CardHeader className="pb-3">
-                              <div className="flex items-start gap-3">
-                                <div className="flex-shrink-0">
-                                  {tool.logoImage ? (
-                                    <img src={tool.logoImage} alt={tool.name} className="h-6 w-6 object-contain" />
-                                  ) : Icon ? (
-                                    <Icon className="h-6 w-6" />
-                                  ) : (
-                                    <Plug2 className="h-6 w-6 text-muted-foreground" />
-                                  )}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <CardTitle className="text-base">{tool.name}</CardTitle>
-                                  <p className="text-xs text-muted-foreground mt-1">{tool.description}</p>
-                                </div>
-                              </div>
-                            </CardHeader>
-                            <CardContent>
-                              <Button
-                                onClick={() => {
-                                  setConnectingProviders((prev) => new Set(prev).add(tool.provider));
-                                  connectMutation.mutate(tool.provider);
-                                }}
-                                disabled={isConnecting}
-                                size="sm"
-                                className="w-full gap-1"
-                                data-testid={`button-connect-${tool.provider}`}
-                              >
-                                {isConnecting ? (
-                                  <>
-                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                    Connecting...
-                                  </>
-                                ) : (
-                                  <>
-                                    <Plus className="h-3.5 w-3.5" />
-                                    Connect
-                                  </>
-                                )}
-                              </Button>
-                            </CardContent>
-                          </Card>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-
-                <Card className="bg-accent/5 border-accent/20">
-                  <CardContent className="pt-6">
-                    <div className="flex gap-4 items-start">
-                      <Plug2 className="h-5 w-5 text-accent flex-shrink-0 mt-0.5" />
-                      <div className="flex-1">
-                        <h4 className="font-semibold mb-1">Why connect more tools?</h4>
-                        <p className="text-sm text-muted-foreground">
-                          The more business data we have access to, the better insights and recommendations our AI can generate. Each new tool unlocks deeper analysis of your business performance.
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
           </section>
         )}
       </main>
