@@ -49,6 +49,10 @@ Preferred communication style: Simple, everyday language.
   - `/privacy` - Data Security & Privacy Policy with full UK GDPR disclosures
   - Pro plan privacy guarantee is a binding contractual commitment (similar to ChatGPT Enterprise)
 - **Admin Dashboard:** Uses demo/mock data to showcase the new pricing model (Essential £9/mo, Pro £29/mo, 14-day trials). Backend `/api/admin/overview` endpoint is implemented and ready for future connection but not currently consumed by the frontend. This allows the admin interface to demonstrate the pricing structure while real analytics are being developed.
+- **Settings Page:** Full account management with:
+  - **Billing & Subscription:** Opens Stripe billing portal for subscription management (cancel, upgrade, payment method changes)
+  - **Security:** Password change functionality with current password verification
+  - **Logo Display:** Full wordmark (icon + "GoalPilot" text) visible on all screen sizes
 
 ## External Dependencies
 
