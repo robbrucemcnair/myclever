@@ -54,11 +54,22 @@ Preferred communication style: Simple, everyday language.
   - **Security:** Password change functionality with current password verification
   - **Logo Display:** Full wordmark (icon + "GoalPilot" text) visible on all screen sizes
 
+## Setup Required
+
+### Email Verification (RESEND_API_KEY)
+Email verification requires a Resend API key. To set up:
+1. Create account at resend.com (free tier: 3,000 emails/month)
+2. Go to API Keys section and create a new key
+3. Add to Replit Secrets: Key = `RESEND_API_KEY`, Value = your API key (starts with `re_`)
+4. (Optional) Verify your domain in Resend for branded emails
+
+Without this key, the app works but verification emails won't be sent.
+
 ## External Dependencies
 
 - **AI Service:** OpenAI API (GPT-4o-mini).
 - **Database:** Neon (PostgreSQL).
-- **Email Service:** Resend (for contact forms).
+- **Email Service:** Resend (for verification emails and contact forms).
 - **Payment Processing:** Stripe (for subscriptions and checkout).
 - **Integration Ecosystem (OAuth):**
     - **Accounting:** Xero, Sage, QuickBooks
