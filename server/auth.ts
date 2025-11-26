@@ -179,7 +179,7 @@ export function setupAuth(app: Express) {
       // Send verification email
       if (resend) {
         try {
-          await resend.emails.send({
+          const emailResult = await resend.emails.send({
             from: "GoalPilot <onboarding@resend.dev>",
             to: email,
             subject: "Verify your email - GoalPilot",
@@ -195,7 +195,7 @@ export function setupAuth(app: Express) {
               </div>
             `,
           });
-          console.log("Verification email sent successfully to:", email);
+          console.log("Verification email sent successfully to:", email, "- Resend response:", JSON.stringify(emailResult));
         } catch (emailError: any) {
           console.error("Failed to send verification email:", emailError?.message || emailError);
           console.error("Full Resend error:", JSON.stringify(emailError, null, 2));
