@@ -13,7 +13,7 @@ export default function Pricing() {
   const [, setLocation] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
-  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("annual");
+  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("monthly");
 
   const handleCheckout = async (planName: string) => {
     if (!user) {
@@ -214,40 +214,30 @@ export default function Pricing() {
               Two plans. 14-day free trials. Cancel anytime.
             </p>
             
-            {/* Billing Toggle */}
-            <div className="flex flex-col items-center gap-3 pt-4">
-              <div className="inline-flex items-center bg-muted p-1 rounded-lg">
-                <button
-                  onClick={() => setBillingPeriod("annual")}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                    billingPeriod === "annual"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover-elevate"
+            {/* Billing Toggle - subtle, monthly default */}
+            <div className="flex items-center justify-center gap-2 pt-4">
+              <span className={`text-sm ${billingPeriod === "monthly" ? "text-foreground font-medium" : "text-muted-foreground"}`}>
+                Monthly
+              </span>
+              <button
+                onClick={() => setBillingPeriod(billingPeriod === "monthly" ? "annual" : "monthly")}
+                className={`relative w-11 h-6 rounded-full transition-colors ${
+                  billingPeriod === "annual" ? "bg-primary" : "bg-muted"
+                }`}
+                data-testid="button-billing-toggle"
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                    billingPeriod === "annual" ? "translate-x-5" : "translate-x-0"
                   }`}
-                  data-testid="button-billing-annual"
-                >
-                  Annual
-                  <span className="ml-1.5 text-xs bg-green-500/20 text-green-600 dark:text-green-400 px-1.5 py-0.5 rounded">
-                    Save 17%
-                  </span>
-                </button>
-                <button
-                  onClick={() => setBillingPeriod("monthly")}
-                  className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                    billingPeriod === "monthly"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover-elevate"
-                  }`}
-                  data-testid="button-billing-monthly"
-                >
-                  Monthly
-                </button>
-              </div>
-              {billingPeriod === "annual" && (
-                <p className="text-sm text-green-600 dark:text-green-400 font-medium">
-                  Pay annually and get 2 months free
-                </p>
-              )}
+                />
+              </button>
+              <span className={`text-sm ${billingPeriod === "annual" ? "text-foreground font-medium" : "text-muted-foreground"}`}>
+                Annual
+                <span className="ml-1 text-xs text-green-600 dark:text-green-400">
+                  (save 17%)
+                </span>
+              </span>
             </div>
           </div>
 

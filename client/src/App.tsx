@@ -30,6 +30,7 @@ import Settings from "@/pages/settings";
 import AdminDashboard from "@/pages/admin";
 import TrialOffer from "@/pages/trial-offer";
 import VerifyEmail from "@/pages/verify-email";
+import ChooseBilling from "@/pages/choose-billing";
 import OnboardingAssistant from "@/components/onboarding-assistant";
 
 function ScrollToTop() {
@@ -60,6 +61,7 @@ function Router() {
         <Route path="/privacy" component={Privacy} />
         <Route path="/auth" component={AuthPage} />
         <Route path="/verify-email" component={VerifyEmail} />
+        <ProtectedRoute path="/choose-billing" component={ChooseBilling} />
         <ProtectedRoute path="/trial" component={TrialOffer} />
         <ProtectedRoute path="/app" component={Dashboard} />
         <ProtectedRoute path="/app/dashboard" component={Dashboard} />

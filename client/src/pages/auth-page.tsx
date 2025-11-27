@@ -14,7 +14,6 @@ export default function AuthPage() {
   const isSignupMode = window.location.search.includes("signup=true");
   const urlParams = new URLSearchParams(window.location.search);
   const selectedPlan = urlParams.get("plan"); // "essential" or "pro"
-  const billingPeriod = urlParams.get("billing") || "annual"; // Default to annual
   const hasError = urlParams.get("error"); // From checkout redirect failures
   
   const [isLogin, setIsLogin] = useState(!isSignupMode);
@@ -34,44 +33,10 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (user && !isLogin) {
-      // New signups: if plan was selected, redirect directly to Stripe checkout
+      // New signups: if plan was selected, go to billing selection page
       if (selectedPlan === "essential" || selectedPlan === "pro") {
-        const priceIds: Record<string, { monthly: string; annual: string }> = {
-          essential: {
-            monthly: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
-            annual: "price_essential_annual", // TODO: Create in Stripe dashboard
-          },
-          pro: {
-            monthly: "price_1SWviwKIL7Gkvc82Eg5lJnil",
-            annual: "price_pro_annual", // TODO: Create in Stripe dashboard
-          },
-        };
-        
-        const selectedBilling = billingPeriod === "annual" ? "annual" : "monthly";
-        const priceId = priceIds[selectedPlan][selectedBilling];
-        
-        // Redirect to Stripe checkout
-        fetch("/api/stripe/checkout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ 
-            priceId, 
-            plan: selectedPlan 
-          }),
-        })
-        .then(res => res.json())
-        .then(data => {
-          if (data.url) {
-            window.location.href = data.url;
-          } else {
-            // Fallback to trial page if checkout fails
-            setLocation("/trial");
-          }
-        })
-        .catch(() => {
-          // Fallback to trial page on error
-          setLocation("/trial");
-        });
+        // Redirect to choose billing page where they can select annual (recommended) or monthly
+        setLocation(`/choose-billing?plan=${selectedPlan}`);
       } else {
         // No plan selected: go to trial page to choose
         setLocation("/trial");
