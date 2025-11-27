@@ -13,6 +13,7 @@ export default function Pricing() {
   const [, setLocation] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
+  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("monthly");
 
   const handleCheckout = async (planName: string) => {
     if (!user) {
@@ -25,13 +26,19 @@ export default function Pricing() {
       // Normalize plan name to lowercase for backend
       const normalizedPlan = planName.toLowerCase();
       
-      // Real Stripe Price IDs
-      const priceIds: Record<string, string> = {
-        essential: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
-        pro: "price_1SWviwKIL7Gkvc82Eg5lJnil",
+      // Real Stripe Price IDs (monthly and annual)
+      const priceIds: Record<string, { monthly: string; annual: string }> = {
+        essential: {
+          monthly: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
+          annual: "price_essential_annual", // TODO: Create in Stripe dashboard
+        },
+        pro: {
+          monthly: "price_1SWviwKIL7Gkvc82Eg5lJnil",
+          annual: "price_pro_annual", // TODO: Create in Stripe dashboard
+        },
       };
 
-      const priceId = priceIds[normalizedPlan];
+      const priceId = priceIds[normalizedPlan]?.[billingPeriod];
       if (!priceId) {
         console.error("Price ID not found for plan:", planName);
         return;
@@ -59,9 +66,8 @@ export default function Pricing() {
   const plans = [
     {
       name: "Essential",
-      price: "£9",
-      monthlyPrice: "£9",
-      period: "month",
+      monthlyPrice: 9,
+      annualPrice: 90, // 2 months free (£9 x 10 = £90 instead of £108)
       description: "Perfect for small businesses",
       features: [
         "Connect unlimited tools",
@@ -76,13 +82,13 @@ export default function Pricing() {
       href: "/auth?signup=true&plan=essential",
       highlighted: false,
       dataNote: "Your anonymized data helps improve benchmarking insights for the GoalPilot community",
-      priceId: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
+      monthlySavings: 0,
+      annualSavings: 18, // Save £18/year
     },
     {
       name: "Pro",
-      price: "£29",
-      monthlyPrice: "£29",
-      period: "month",
+      monthlyPrice: 29,
+      annualPrice: 290, // 2 months free (£29 x 10 = £290 instead of £348)
       description: "For businesses that value privacy",
       features: [
         "Everything in Essential",
@@ -97,7 +103,8 @@ export default function Pricing() {
       href: "/auth?signup=true&plan=pro",
       highlighted: true,
       dataNote: "Your data is 100% private and never used for model training or benchmarking. Similar to ChatGPT Enterprise.",
-      priceId: "price_1SWviwKIL7Gkvc82Eg5lJnil",
+      monthlySavings: 0,
+      annualSavings: 58, // Save £58/year
     },
   ];
 
@@ -206,6 +213,35 @@ export default function Pricing() {
             <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
               Two plans. 14-day free trials. Cancel anytime.
             </p>
+            
+            {/* Billing Toggle */}
+            <div className="flex items-center justify-center gap-3 pt-4">
+              <button
+                onClick={() => setBillingPeriod("monthly")}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  billingPeriod === "monthly"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover-elevate"
+                }`}
+                data-testid="button-billing-monthly"
+              >
+                Monthly
+              </button>
+              <button
+                onClick={() => setBillingPeriod("annual")}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  billingPeriod === "annual"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground hover-elevate"
+                }`}
+                data-testid="button-billing-annual"
+              >
+                Annual
+                <span className="ml-1.5 text-xs bg-green-500/20 text-green-600 dark:text-green-400 px-1.5 py-0.5 rounded">
+                  2 months free
+                </span>
+              </button>
+            </div>
           </div>
 
 
@@ -232,11 +268,23 @@ export default function Pricing() {
 
                   <div className="space-y-1">
                     <div className="flex items-baseline gap-1 flex-wrap">
-                      <span className="text-3xl md:text-4xl font-bold">{plan.price}</span>
-                      {plan.period !== "contact us" && (
-                        <span className="text-muted-foreground">/{plan.period}</span>
-                      )}
+                      <span className="text-3xl md:text-4xl font-bold">
+                        £{billingPeriod === "monthly" ? plan.monthlyPrice : plan.annualPrice}
+                      </span>
+                      <span className="text-muted-foreground">
+                        /{billingPeriod === "monthly" ? "month" : "year"}
+                      </span>
                     </div>
+                    {billingPeriod === "annual" && plan.annualSavings > 0 && (
+                      <p className="text-sm text-green-600 dark:text-green-400 font-medium">
+                        Save £{plan.annualSavings}/year
+                      </p>
+                    )}
+                    {billingPeriod === "annual" && (
+                      <p className="text-xs text-muted-foreground">
+                        (£{(plan.annualPrice / 12).toFixed(2)}/month equivalent)
+                      </p>
+                    )}
                   </div>
 
                   <div className="space-y-3 pt-6">
@@ -344,7 +392,7 @@ export default function Pricing() {
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Ready to hit your targets?</h2>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Start with Essential at £9/month. Upgrade to Pro for private data and up to 3 goals per month.
+            Start with Essential at £9/month or save with annual billing. Upgrade to Pro for private data and up to 3 goals per month.
           </p>
           <Link href="/auth">
             <Button size="lg" className="gap-2">

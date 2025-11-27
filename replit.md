@@ -37,12 +37,15 @@ Preferred communication style: Simple, everyday language.
   - **Pro:** Pricing → Signup (plan=pro) → Stripe Checkout → Business Type → Connections → Goals → Dashboard
   - **Fallback:** Trial page allows manual plan selection if no plan parameter is present
 - **Payment:** Integrated trial payment via Stripe Checkout, automatically triggered after signup with selected plan.
-- **Pricing:** Simplified to two tiers:
-  - **Essential (£9/month):** 1 goal per month, data used for anonymized benchmarking (helps improve industry insights)
-  - **Pro (£29/month):** Up to 3 goals per month, 100% private data (never used for training or benchmarking)
+- **Pricing:** Simplified to two tiers with monthly and annual options:
+  - **Essential:** £9/month or £90/year (2 months free, save £18)
+    - 1 goal per month, data used for anonymized benchmarking (helps improve industry insights)
+  - **Pro:** £29/month or £290/year (2 months free, save £58)
+    - Up to 3 goals per month, 100% private data (never used for training or benchmarking)
   - Key differentiator: Pro plan's data privacy (similar to ChatGPT Enterprise guarantee)
   - Both plans: 14-day free trial, connect unlimited tools, AI-powered insights
-  - Stripe Price IDs: Essential (price_1SWvvEKIL7Gkvc82CIyrBWQB), Pro (price_1SWviwKIL7Gkvc82Eg5lJnil)
+  - Stripe Price IDs (Monthly): Essential (price_1SWvvEKIL7Gkvc82CIyrBWQB), Pro (price_1SWviwKIL7Gkvc82Eg5lJnil)
+  - Stripe Price IDs (Annual): Need to be created in Stripe dashboard (currently placeholders)
 - **Navigation:** All 20 navigation paths are verified and registered including landing pages, authentication, legal pages, and core application routes.
 - **Legal Pages:** UK GDPR compliant Terms & Conditions and Privacy Policy pages for GoalPilot AI Ltd:
   - `/terms` - Terms & Conditions with UK law governance
