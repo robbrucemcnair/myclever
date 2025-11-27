@@ -5,8 +5,12 @@ import { Badge } from "@/components/ui/badge";
 import { Heart, Target, Zap, Shield, Users, TrendingUp, Lightbulb, CheckCircle2 } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
 import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import { useLocale } from "@/hooks/use-locale";
 
 export default function AboutUs() {
+  const { locale } = useLocale();
+  const isAmerican = locale?.copy.spellingVariant === 'american';
+
   return (
     <div className="min-h-screen bg-background">
       <PublicHeader />
@@ -79,7 +83,7 @@ export default function AboutUs() {
                     </h2>
                     <p className="text-muted-foreground leading-relaxed">
                       We exist to transform how small businesses achieve their goals. By connecting 
-                      your business data with AI-powered intelligence, we deliver clear, prioritized 
+                      your business data with AI-powered intelligence, we deliver clear, {isAmerican ? 'prioritized' : 'prioritised'} 
                       action plans that drive real results.
                     </p>
                     <p className="text-muted-foreground leading-relaxed">
@@ -222,7 +226,7 @@ export default function AboutUs() {
                 </div>
                 <h3 className="text-xl font-semibold">Get Your Plan</h3>
                 <p className="text-muted-foreground">
-                  Receive AI-generated, prioritized actions based on your specific data.
+                  Receive AI-generated, {isAmerican ? 'prioritized' : 'prioritised'} actions based on your specific data.
                 </p>
               </div>
             </div>

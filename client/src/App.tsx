@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme-provider";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { LocaleProvider } from "@/hooks/use-locale";
 import { ProtectedRoute } from "@/lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AdminLogin from "@/pages/admin-login";
@@ -96,11 +97,13 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider defaultTheme="light" storageKey="goalpilot-theme">
         <TooltipProvider>
-          <AuthProvider>
-            <Toaster />
-            <Router />
-            <OnboardingAssistantWrapper />
-          </AuthProvider>
+          <LocaleProvider>
+            <AuthProvider>
+              <Toaster />
+              <Router />
+              <OnboardingAssistantWrapper />
+            </AuthProvider>
+          </LocaleProvider>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

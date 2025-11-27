@@ -1,22 +1,27 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Target, Plug2, Rocket, TrendingUp, Users, Zap, DollarSign, BarChart3, ThumbsUp, Clock, AlertCircle, Lightbulb, CheckCircle2, Timer, Link2, ShoppingCart, Briefcase, Laptop } from "lucide-react";
+import { Target, Zap, CheckCircle2, ShoppingCart, Briefcase, Laptop, TrendingUp, Link2, Rocket, BarChart3, DollarSign, Plug2 } from "lucide-react";
 import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 import { PublicHeader } from "@/components/public-header";
+import { useLocalizedPricing, useLocale } from "@/hooks/use-locale";
 
 export default function Landing() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const { getPlanPricing, locale } = useLocalizedPricing();
+  const { t } = useLocale();
 
   useEffect(() => {
     if (user) {
       setLocation("/app");
     }
   }, [user, setLocation]);
+
+  const corePricing = getPlanPricing('core', 'monthly');
 
   return (
     <div className="min-h-screen bg-background">
@@ -41,7 +46,7 @@ export default function Landing() {
           <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
             Connect the tools you already use. Get one single source of truth for your business. 
             Make the right decisions with AI-powered insights that turn your goals into 
-            prioritised action plans you can actually execute.
+            {locale?.copy.spellingVariant === 'american' ? ' prioritized' : ' prioritised'} action plans you can actually execute.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center text-sm text-muted-foreground">
@@ -130,7 +135,7 @@ export default function Landing() {
                 <CheckCircle2 className="h-6 w-6 text-primary" />
               </div>
               <h3 className="font-semibold">Clear Action Steps</h3>
-              <p className="text-sm text-muted-foreground">Every goal gets a roadmap with prioritized actions ranked by impact.</p>
+              <p className="text-sm text-muted-foreground">Every goal gets a roadmap with {locale?.copy.spellingVariant === 'american' ? 'prioritized' : 'prioritised'} actions ranked by impact.</p>
             </div>
             
             {/* Benefit 3 */}
@@ -226,7 +231,7 @@ export default function Landing() {
               <div className="text-center p-6 rounded-lg border">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/20 text-primary font-bold mb-4">3</div>
                 <h3 className="font-semibold mb-2">Get Your Action Plan</h3>
-                <p className="text-sm text-muted-foreground">AI analyzes your data and creates a prioritized roadmap to hit your target</p>
+                <p className="text-sm text-muted-foreground">AI {locale?.copy.spellingVariant === 'american' ? 'analyzes' : 'analyses'} your data and creates a {locale?.copy.spellingVariant === 'american' ? 'prioritized' : 'prioritised'} roadmap to hit your target</p>
               </div>
             </div>
 
@@ -251,7 +256,9 @@ export default function Landing() {
       <section className="py-24 md:py-32 px-4 md:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Simple, transparent pricing</h2>
-          <p className="text-base md:text-lg text-muted-foreground">Try free for 14 days. Plans from just £9/month.</p>
+          <p className="text-base md:text-lg text-muted-foreground">
+            Try free for 14 days. Plans from just {corePricing.formattedPrice}/month.
+          </p>
           <div className="pt-2 md:pt-3">
             <Link href="/pricing">
               <Button size="lg" variant="outline" data-testid="button-view-pricing">

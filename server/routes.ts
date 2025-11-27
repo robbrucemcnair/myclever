@@ -16,6 +16,7 @@ import {
   getAvailableProviders,
 } from "./oauth";
 import { fetchIntegrationData } from "./integrationFetchers";
+import { locales, getLocaleFromCountryCode, defaultLocale, type LocaleCode } from "@shared/locales";
 
 // Helper to detect generic placeholder names that should be filtered out
 function isGenericPlaceholder(name: string): boolean {
@@ -1084,6 +1085,116 @@ export function registerRoutes(app: Express): Server {
     } catch (error) {
       console.error("Checkout success error:", error);
       res.redirect("/auth?error=checkout_failed");
+    }
+  });
+
+  // Public locale detection endpoint - detects country from IP and returns locale config
+  app.get("/api/public/locale", async (req: any, res, next) => {
+    try {
+      // Check if user has a locale preference cookie
+      const cookieLocale = req.cookies?.locale as LocaleCode;
+      if (cookieLocale && locales[cookieLocale]) {
+        return res.json({
+          locale: locales[cookieLocale],
+          source: 'cookie',
+          detected: cookieLocale,
+        });
+      }
+
+      // Try to detect country from various headers
+      let countryCode: string | null = null;
+      
+      // Cloudflare header
+      countryCode = req.headers['cf-ipcountry'] as string;
+      
+      // Vercel/Next.js header
+      if (!countryCode) {
+        countryCode = req.headers['x-vercel-ip-country'] as string;
+      }
+      
+      // Generic header used by many CDNs
+      if (!countryCode) {
+        countryCode = req.headers['x-country-code'] as string;
+      }
+      
+      // Replit header (if available)
+      if (!countryCode) {
+        countryCode = req.headers['x-replit-user-country'] as string;
+      }
+
+      // Fallback: Try to detect from Accept-Language header
+      if (!countryCode) {
+        const acceptLanguage = req.headers['accept-language'] as string;
+        if (acceptLanguage) {
+          // Parse Accept-Language header to extract region
+          const match = acceptLanguage.match(/[a-z]{2}-([A-Z]{2})/);
+          if (match) {
+            countryCode = match[1];
+          }
+        }
+      }
+
+      // Get locale from country code or use default
+      const localeCode = countryCode 
+        ? getLocaleFromCountryCode(countryCode)
+        : defaultLocale;
+
+      const locale = locales[localeCode];
+
+      res.json({
+        locale,
+        source: countryCode ? 'detected' : 'default',
+        detected: countryCode || null,
+      });
+    } catch (error) {
+      console.error("Locale detection error:", error);
+      res.json({
+        locale: locales[defaultLocale],
+        source: 'fallback',
+        detected: null,
+      });
+    }
+  });
+
+  // Set locale preference cookie
+  app.post("/api/public/locale", async (req: any, res, next) => {
+    try {
+      const { locale: localeCode } = req.body;
+      
+      if (!localeCode || !locales[localeCode as LocaleCode]) {
+        return res.status(400).json({ error: "Invalid locale code" });
+      }
+
+      // Set cookie for 1 year
+      res.cookie('locale', localeCode, {
+        maxAge: 365 * 24 * 60 * 60 * 1000,
+        httpOnly: false,
+        sameSite: 'lax',
+      });
+
+      res.json({
+        locale: locales[localeCode as LocaleCode],
+        source: 'manual',
+      });
+    } catch (error) {
+      console.error("Locale set error:", error);
+      res.status(500).json({ error: "Failed to set locale" });
+    }
+  });
+
+  // Get all available locales
+  app.get("/api/public/locales", async (req: any, res, next) => {
+    try {
+      const localeList = Object.values(locales).map(locale => ({
+        code: locale.code,
+        name: locale.name,
+        currency: locale.currency,
+      }));
+      
+      res.json({ locales: localeList });
+    } catch (error) {
+      console.error("Locales list error:", error);
+      res.status(500).json({ error: "Failed to get locales" });
     }
   });
 

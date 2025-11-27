@@ -1,17 +1,22 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Globe } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { PublicHeader } from "@/components/public-header";
+import { useLocalizedPricing, useLocale } from "@/hooks/use-locale";
+import type { LocaleCode } from "@shared/locales";
 
 export default function Pricing() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("monthly");
+  const { locale, isLoading: localeLoading, isReady: localeReady, getPlanPricing, getStripePriceId, formatPrice } = useLocalizedPricing();
+  const { setLocale } = useLocale();
+  const [showLocaleMenu, setShowLocaleMenu] = useState(false);
 
   const handleCheckout = async (planName: string) => {
     if (!user) {
@@ -19,28 +24,14 @@ export default function Pricing() {
       return;
     }
 
+    if (!localeReady) {
+      return;
+    }
+
     setCheckoutLoading(planName);
     try {
-      // Normalize plan name to lowercase for backend
-      const normalizedPlan = planName.toLowerCase();
-      
-      // Real Stripe Price IDs (monthly and annual)
-      const priceIds: Record<string, { monthly: string; annual: string }> = {
-        essential: {
-          monthly: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
-          annual: "price_essential_annual", // TODO: Create in Stripe dashboard
-        },
-        pro: {
-          monthly: "price_1SWviwKIL7Gkvc82Eg5lJnil",
-          annual: "price_pro_annual", // TODO: Create in Stripe dashboard
-        },
-      };
-
-      const priceId = priceIds[normalizedPlan]?.[billingPeriod];
-      if (!priceId) {
-        console.error("Price ID not found for plan:", planName);
-        return;
-      }
+      const normalizedPlan = planName.toLowerCase() as 'core' | 'pro';
+      const priceId = getStripePriceId(normalizedPlan, billingPeriod);
 
       const response = await fetch("/api/stripe/checkout", {
         method: "POST",
@@ -61,11 +52,16 @@ export default function Pricing() {
     }
   };
 
+  const corePricing = getPlanPricing('core', billingPeriod);
+  const proPricing = getPlanPricing('pro', billingPeriod);
+  const coreAnnualPricing = getPlanPricing('core', 'annual');
+  const proAnnualPricing = getPlanPricing('pro', 'annual');
+
   const plans = [
     {
       name: "Core",
-      monthlyPrice: 9,
-      annualPrice: 90, // 2 months free (£9 x 10 = £90 instead of £108)
+      pricing: corePricing,
+      annualSavings: coreAnnualPricing.savings,
       description: "Perfect for small businesses",
       features: [
         "Connect unlimited tools",
@@ -80,13 +76,11 @@ export default function Pricing() {
       href: "/auth?signup=true&plan=essential",
       highlighted: false,
       dataNote: "Your anonymized data helps improve benchmarking insights for the GoalPilot community",
-      monthlySavings: 0,
-      annualSavings: 18, // Save £18/year
     },
     {
       name: "Pro",
-      monthlyPrice: 29,
-      annualPrice: 290, // 2 months free (£29 x 10 = £290 instead of £348)
+      pricing: proPricing,
+      annualSavings: proAnnualPricing.savings,
       description: "For businesses that value privacy",
       features: [
         "Everything in Core",
@@ -101,9 +95,15 @@ export default function Pricing() {
       href: "/auth?signup=true&plan=pro",
       highlighted: true,
       dataNote: "Your data is 100% private and never used for model training or benchmarking. Similar to ChatGPT Enterprise.",
-      monthlySavings: 0,
-      annualSavings: 58, // Save £58/year
     },
+  ];
+
+  const availableLocales: { code: LocaleCode; name: string; currency: string }[] = [
+    { code: 'en-GB', name: 'United Kingdom', currency: 'GBP' },
+    { code: 'en-US', name: 'United States', currency: 'USD' },
+    { code: 'en-EU', name: 'Europe', currency: 'EUR' },
+    { code: 'en-AU', name: 'Australia', currency: 'AUD' },
+    { code: 'en-CA', name: 'Canada', currency: 'CAD' },
   ];
 
   return (
@@ -120,7 +120,7 @@ export default function Pricing() {
               Two plans. 14-day free trials. Cancel anytime.
             </p>
             
-            {/* Billing Toggle - subtle, monthly default */}
+            {/* Billing Toggle */}
             <div className="flex items-center justify-center gap-2 pt-4">
               <span className={`text-sm ${billingPeriod === "monthly" ? "text-foreground font-medium" : "text-muted-foreground"}`}>
                 Monthly
@@ -144,6 +144,39 @@ export default function Pricing() {
                   (save 17%)
                 </span>
               </span>
+            </div>
+
+            {/* Locale Selector */}
+            <div className="relative inline-block">
+              <button
+                onClick={() => setShowLocaleMenu(!showLocaleMenu)}
+                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-1.5 rounded-md hover-elevate"
+                data-testid="button-locale-selector"
+              >
+                <Globe className="h-4 w-4" />
+                <span>
+                  {locale ? `${locale.name} (${locale.currency.code})` : 'Loading...'}
+                </span>
+              </button>
+              {showLocaleMenu && (
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-card border rounded-lg shadow-lg z-50 min-w-[200px]">
+                  {availableLocales.map((loc) => (
+                    <button
+                      key={loc.code}
+                      onClick={() => {
+                        setLocale(loc.code);
+                        setShowLocaleMenu(false);
+                      }}
+                      className={`w-full text-left px-4 py-2 text-sm hover-elevate first:rounded-t-lg last:rounded-b-lg ${
+                        locale?.code === loc.code ? 'bg-primary/10 text-primary' : ''
+                      }`}
+                      data-testid={`button-locale-${loc.code}`}
+                    >
+                      {loc.name} ({loc.currency})
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -172,7 +205,7 @@ export default function Pricing() {
                   <div className="space-y-1">
                     <div className="flex items-baseline gap-1 flex-wrap">
                       <span className="text-3xl md:text-4xl font-bold">
-                        £{billingPeriod === "monthly" ? plan.monthlyPrice : plan.annualPrice}
+                        {localeLoading ? '...' : plan.pricing.formattedPrice}
                       </span>
                       <span className="text-muted-foreground">
                         /{billingPeriod === "monthly" ? "month" : "year"}
@@ -180,12 +213,12 @@ export default function Pricing() {
                     </div>
                     {billingPeriod === "annual" && plan.annualSavings > 0 && (
                       <p className="text-sm text-green-600 dark:text-green-400 font-medium">
-                        Save £{plan.annualSavings}/year
+                        Save {formatPrice(plan.annualSavings)}/year
                       </p>
                     )}
                     {billingPeriod === "annual" && (
                       <p className="text-xs text-muted-foreground">
-                        (£{(plan.annualPrice / 12).toFixed(2)}/month equivalent)
+                        ({formatPrice(Math.round(plan.pricing.price / 12))}/month equivalent)
                       </p>
                     )}
                   </div>
@@ -214,9 +247,9 @@ export default function Pricing() {
                       className="w-full"
                       data-testid={`button-plan-${plan.name.toLowerCase()}`}
                       onClick={() => handleCheckout(plan.name)}
-                      disabled={checkoutLoading === plan.name}
+                      disabled={checkoutLoading === plan.name || !localeReady}
                     >
-                      {checkoutLoading === plan.name ? "Loading..." : plan.cta}
+                      {checkoutLoading === plan.name ? "Processing..." : (!localeReady ? "Loading..." : plan.cta)}
                     </Button>
                   ) : (
                     <Link href={`${plan.href}&billing=${billingPeriod}`} className="w-full">
@@ -225,13 +258,14 @@ export default function Pricing() {
                         variant={plan.highlighted ? "default" : "outline"}
                         className="w-full"
                         data-testid={`button-plan-${plan.name.toLowerCase()}`}
+                        disabled={!localeReady}
                       >
-                        {plan.cta}
+                        {!localeReady ? "Loading..." : plan.cta}
                       </Button>
                     </Link>
                   )}
                   <p className="text-xs text-center text-muted-foreground">
-                    £0 charged today. Cancel anytime during trial.
+                    {locale?.currency.symbol}0 charged today. Cancel anytime during trial.
                   </p>
                 </div>
               </Card>
@@ -252,13 +286,13 @@ export default function Pricing() {
             <Card className="p-6">
               <h3 className="font-semibold text-lg mb-4">Core Plan</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Your anonymized business data helps us improve benchmarking insights for the GoalPilot community. We remove all identifying information before using any data for analysis.
+                Your {locale?.copy.spellingVariant === 'american' ? 'anonymized' : 'anonymised'} business data helps us improve benchmarking insights for the GoalPilot community. We remove all identifying information before using any data for analysis.
               </p>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>✓ Anonymized data used for benchmarking</li>
-                <li>✓ No personal identifiable information shared</li>
-                <li>✓ All sensitive data encrypted</li>
-                <li>✓ Helps improve industry insights</li>
+                <li>&#10003; {locale?.copy.spellingVariant === 'american' ? 'Anonymized' : 'Anonymised'} data used for benchmarking</li>
+                <li>&#10003; No personal identifiable information shared</li>
+                <li>&#10003; All sensitive data encrypted</li>
+                <li>&#10003; Helps improve industry insights</li>
               </ul>
             </Card>
 
@@ -269,19 +303,19 @@ export default function Pricing() {
               </p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-start gap-2">
-                  <span className="text-primary font-bold flex-shrink-0">✓</span>
+                  <span className="text-primary font-bold flex-shrink-0">&#10003;</span>
                   <span className="text-sm"><strong className="text-foreground">Your data is never used for model training</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-primary font-bold flex-shrink-0">✓</span>
+                  <span className="text-primary font-bold flex-shrink-0">&#10003;</span>
                   <span className="text-sm"><strong className="text-foreground">No data sharing with third parties</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-primary font-bold flex-shrink-0">✓</span>
+                  <span className="text-primary font-bold flex-shrink-0">&#10003;</span>
                   <span className="text-sm">Full compliance with GDPR & data protection</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="text-primary font-bold flex-shrink-0">✓</span>
+                  <span className="text-primary font-bold flex-shrink-0">&#10003;</span>
                   <span className="text-sm">Data deletion on request</span>
                 </li>
               </ul>
@@ -292,10 +326,10 @@ export default function Pricing() {
 
       {/* CTA Section */}
       <section className="py-12 md:py-16 px-4 md:px-6 bg-card border-t">
-        <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-6">
+        <div className="max-w-3xl mx-auto text-center space-y-4 md:space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Ready to hit your targets?</h2>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Start with Core at £9/month or save with annual billing. Upgrade to Pro for private data and up to 3 goals per month.
+            Start with Core at {getPlanPricing('core', 'monthly').formattedPrice}/month or save with annual billing. Upgrade to Pro for private data and up to 3 goals per month.
           </p>
           <Link href="/auth?signup=true">
             <Button size="lg" className="gap-2">
@@ -308,10 +342,12 @@ export default function Pricing() {
 
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
-        <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 GoalPilot - Hit Your Targets, Every Time</p>
+        <div className="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-sm text-muted-foreground">
+            &copy; {new Date().getFullYear()} GoalPilot - Hit Your Targets, Every Time
+          </p>
           <Link href="/admin-login">
-            <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
+            <Button variant="ghost" size="sm" className="text-muted-foreground" data-testid="link-admin">
               Admin Access
             </Button>
           </Link>

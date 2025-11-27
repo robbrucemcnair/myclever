@@ -2,41 +2,45 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Lightbulb, Zap, BarChart3, Lock, Users, Sliders } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
-
-const features = [
-  {
-    icon: Lightbulb,
-    title: "AI-Powered Insights",
-    description: "Our AI analyzes your business data across all connected tools to identify the highest-impact opportunities and growth levers.",
-  },
-  {
-    icon: Zap,
-    title: "Instant Action Plans",
-    description: "Get prioritized, actionable recommendations with step-by-step guidance on how to implement each suggestion.",
-  },
-  {
-    icon: BarChart3,
-    title: "Real-Time Analytics",
-    description: "Live connections to your business tools mean insights always reflect your current data.",
-  },
-  {
-    icon: Lock,
-    title: "Enterprise Security",
-    description: "Military-grade encryption, GDPR compliance, and SOC 2 certification protect your sensitive business data.",
-  },
-  {
-    icon: Users,
-    title: "Team Collaboration",
-    description: "Share insights with your team and collaborate on executing AI-generated recommendations.",
-  },
-  {
-    icon: Sliders,
-    title: "Customizable Goals",
-    description: "Set your own business objectives and get tailored insights specific to your goals.",
-  },
-];
+import { useLocale } from "@/hooks/use-locale";
 
 export default function Features() {
+  const { locale } = useLocale();
+  const isAmerican = locale?.copy.spellingVariant === 'american';
+
+  const features = [
+    {
+      icon: Lightbulb,
+      title: "AI-Powered Insights",
+      description: `Our AI ${isAmerican ? 'analyzes' : 'analyses'} your business data across all connected tools to identify the highest-impact opportunities and growth levers.`,
+    },
+    {
+      icon: Zap,
+      title: "Instant Action Plans",
+      description: `Get ${isAmerican ? 'prioritized' : 'prioritised'}, actionable recommendations with step-by-step guidance on how to implement each suggestion.`,
+    },
+    {
+      icon: BarChart3,
+      title: "Real-Time Analytics",
+      description: "Live connections to your business tools mean insights always reflect your current data.",
+    },
+    {
+      icon: Lock,
+      title: "Enterprise Security",
+      description: "Military-grade encryption, GDPR compliance, and SOC 2 certification protect your sensitive business data.",
+    },
+    {
+      icon: Users,
+      title: "Team Collaboration",
+      description: `Share insights with your team and collaborate on executing AI-generated recommendations.`,
+    },
+    {
+      icon: Sliders,
+      title: `${isAmerican ? 'Customizable' : 'Customisable'} Goals`,
+      description: "Set your own business objectives and get tailored insights specific to your goals.",
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <PublicHeader />
@@ -73,8 +77,8 @@ export default function Features() {
               <h2 className="text-2xl font-bold">Ready to get started?</h2>
               <p className="text-muted-foreground">Join hundreds of small businesses using GoalPilot</p>
               <Link href="/pricing">
-                <Button size="lg" data-testid="button-start-cta">
-                  Start Free Today
+                <Button size="lg" data-testid="button-view-pricing">
+                  View Pricing
                 </Button>
               </Link>
             </div>
