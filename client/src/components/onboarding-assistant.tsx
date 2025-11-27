@@ -222,6 +222,7 @@ export default function OnboardingAssistant() {
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8"
+                  aria-label="Minimize setup guide"
                   onClick={(e) => {
                     e.stopPropagation();
                     setIsMinimized(true);

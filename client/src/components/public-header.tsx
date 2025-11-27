@@ -35,7 +35,7 @@ export function PublicHeader() {
         {/* Mobile Menu */}
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger asChild className="md:hidden">
-            <Button variant="ghost" size="icon" data-testid="button-mobile-menu">
+            <Button variant="ghost" size="icon" aria-label="Open menu" data-testid="button-mobile-menu">
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>

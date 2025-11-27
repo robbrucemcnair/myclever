@@ -458,7 +458,7 @@ export default function Dashboard() {
                 )}
               </div>
               {!isEditingGoal ? (
-                <Button variant="ghost" size="icon" onClick={handleEditGoal} data-testid="button-edit-goal">
+                <Button variant="ghost" size="icon" aria-label="Edit goal" onClick={handleEditGoal} data-testid="button-edit-goal">
                   <Edit2 className="h-4 w-4" />
                 </Button>
               ) : (

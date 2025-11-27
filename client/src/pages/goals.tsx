@@ -411,6 +411,7 @@ export default function Goals() {
                         <Button
                           size="icon"
                           variant="ghost"
+                          aria-label="Cancel editing"
                           onClick={handleCancelEdit}
                           data-testid="button-cancel-edit"
                         >
