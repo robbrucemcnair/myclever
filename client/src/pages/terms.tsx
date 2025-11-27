@@ -151,7 +151,7 @@ export default function Terms() {
                 </p>
                 
                 <div className="p-4 bg-muted/30 rounded-lg mb-4">
-                  <h3 className="font-semibold mb-2">Essential Plan</h3>
+                  <h3 className="font-semibold mb-2">Core Plan</h3>
                   <p className="text-muted-foreground text-sm">
                     Anonymised business data may be used for aggregate benchmarking insights to improve industry-wide analytics. 
                     All personally identifiable information is removed before any such use. Your data helps improve insights for the GoalPilot community.

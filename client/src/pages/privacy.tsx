@@ -205,7 +205,7 @@ export default function Privacy() {
 
                 <div className="space-y-6">
                   <div>
-                    <h3 className="font-semibold text-lg mb-2">Essential Plan</h3>
+                    <h3 className="font-semibold text-lg mb-2">Core Plan</h3>
                     <p className="text-muted-foreground mb-3">
                       Your anonymised business data may be used to improve aggregate benchmarking insights for the GoalPilot community.
                     </p>

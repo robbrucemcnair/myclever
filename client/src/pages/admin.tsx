@@ -79,12 +79,12 @@ export default function AdminDashboard() {
   ];
 
   const retentionTrend = [
-    { month: "Jan", essential: 68, pro: 78 },
-    { month: "Feb", essential: 70, pro: 80 },
-    { month: "Mar", essential: 72, pro: 82 },
-    { month: "Apr", essential: 73, pro: 83 },
-    { month: "May", essential: 74, pro: 84 },
-    { month: "Jun", essential: 75, pro: 85 },
+    { month: "Jan", core: 68, pro: 78 },
+    { month: "Feb", core: 70, pro: 80 },
+    { month: "Mar", core: 72, pro: 82 },
+    { month: "Apr", core: 73, pro: 83 },
+    { month: "May", core: 74, pro: 84 },
+    { month: "Jun", core: 75, pro: 85 },
   ];
 
   const npsTrend = [
@@ -112,7 +112,7 @@ export default function AdminDashboard() {
   const riskCustomers = [
     { name: "TechStart Inc", plan: "Pro", risk: "Critical", mrr: 29, days: 18 },
     { name: "Creative Hub Co", plan: "Pro", risk: "High", mrr: 29, days: 12 },
-    { name: "Digital Solutions Ltd", plan: "Essential", risk: "Medium", mrr: 9, days: 8 },
+    { name: "Digital Solutions Ltd", plan: "Core", risk: "Medium", mrr: 9, days: 8 },
   ];
 
   const getRiskColor = (risk: string) => {
@@ -176,7 +176,7 @@ export default function AdminDashboard() {
               <ArrowUp className="w-3 h-3 text-green-600" />
               <span className="text-green-600 font-medium">+18% vs last month</span>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">600 Essential (£5.4k) + 250 Pro (£7.25k)</p>
+            <p className="text-xs text-muted-foreground mt-2">600 Core (£5.4k) + 250 Pro (£7.25k)</p>
           </Card>
 
           {/* Projected Revenue */}
@@ -206,7 +206,7 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center gap-3 text-xs mt-4">
               <div>
-                <span className="text-blue-600 font-medium">600 Essential</span>
+                <span className="text-blue-600 font-medium">600 Core</span>
                 <p className="text-muted-foreground">60%</p>
               </div>
               <div>
@@ -233,7 +233,7 @@ export default function AdminDashboard() {
               <ArrowUp className="w-3 h-3 text-green-600" />
               <span className="text-green-600 font-medium">+10% improvement YoY</span>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">Weighted avg: Essential 75% • Pro 85%</p>
+            <p className="text-xs text-muted-foreground mt-2">Weighted avg: Core 75% • Pro 85%</p>
           </Card>
         </div>
 
@@ -348,10 +348,10 @@ export default function AdminDashboard() {
                     <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
                       <div className="flex items-center gap-2 mb-1">
                         <div className="w-3 h-3 bg-blue-500 rounded-sm"></div>
-                        <p className="text-sm font-semibold">Essential Retention</p>
+                        <p className="text-sm font-semibold">Core Retention</p>
                       </div>
                       <p className="text-2xl font-bold text-blue-600">75%</p>
-                      <p className="text-xs text-muted-foreground mt-1">% of Essential users retained monthly</p>
+                      <p className="text-xs text-muted-foreground mt-1">% of Core users retained monthly</p>
                     </div>
                     <div className="p-3 bg-purple-50 dark:bg-purple-950/30 rounded-lg border border-purple-200 dark:border-purple-800">
                       <div className="flex items-center gap-2 mb-1">
@@ -369,7 +369,7 @@ export default function AdminDashboard() {
                       <YAxis stroke="var(--muted-foreground)" label={{ value: "Retention %", angle: -90, position: "insideLeft" }} />
                       <Tooltip formatter={(value) => `${value}%`} />
                       <Legend />
-                      <Bar dataKey="essential" fill="#3b82f6" name="Essential %" />
+                      <Bar dataKey="core" fill="#3b82f6" name="Core %" />
                       <Bar dataKey="pro" fill="#8b5cf6" name="Pro %" />
                     </BarChart>
                   </ResponsiveContainer>
@@ -412,7 +412,7 @@ export default function AdminDashboard() {
                 <div className="space-y-4">
                   <div>
                     <div className="flex justify-between items-center mb-2">
-                      <span className="font-medium text-sm">Essential Plan</span>
+                      <span className="font-medium text-sm">Core Plan</span>
                       <span className="text-blue-600 font-bold">£648k LTV</span>
                     </div>
                     <div className="w-full bg-muted rounded-full h-2">

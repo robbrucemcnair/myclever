@@ -65,7 +65,7 @@ export default function Pricing() {
 
   const plans = [
     {
-      name: "Essential",
+      name: "Core",
       monthlyPrice: 9,
       annualPrice: 90, // 2 months free (£9 x 10 = £90 instead of £108)
       description: "Perfect for small businesses",
@@ -91,7 +91,7 @@ export default function Pricing() {
       annualPrice: 290, // 2 months free (£29 x 10 = £290 instead of £348)
       description: "For businesses that value privacy",
       features: [
-        "Everything in Essential",
+        "Everything in Core",
         "Up to 3 goals per month",
         "100% private data",
         "Advanced insights & analytics",
@@ -344,7 +344,7 @@ export default function Pricing() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 max-w-4xl mx-auto">
             <Card className="p-6">
-              <h3 className="font-semibold text-lg mb-4">Essential Plan</h3>
+              <h3 className="font-semibold text-lg mb-4">Core Plan</h3>
               <p className="text-sm text-muted-foreground mb-4">
                 Your anonymized business data helps us improve benchmarking insights for the GoalPilot community. We remove all identifying information before using any data for analysis.
               </p>
@@ -389,7 +389,7 @@ export default function Pricing() {
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Ready to hit your targets?</h2>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Start with Essential at £9/month or save with annual billing. Upgrade to Pro for private data and up to 3 goals per month.
+            Start with Core at £9/month or save with annual billing. Upgrade to Pro for private data and up to 3 goals per month.
           </p>
           <Link href="/auth">
             <Button size="lg" className="gap-2">

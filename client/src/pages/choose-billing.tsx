@@ -14,7 +14,7 @@ export default function ChooseBilling() {
 
   const pricing = {
     essential: {
-      name: "Essential",
+      name: "Core",
       monthlyPrice: 9,
       annualPrice: 90,
       annualSavings: 18,

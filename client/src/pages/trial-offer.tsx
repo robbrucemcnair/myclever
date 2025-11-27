@@ -71,11 +71,11 @@ export default function TrialOffer() {
 
           {/* Pricing Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            {/* Essential Plan */}
+            {/* Core Plan */}
             <Card className="flex flex-col p-8 relative">
               <div className="space-y-4 flex-1">
                 <div>
-                  <h3 className="text-2xl font-bold">Essential</h3>
+                  <h3 className="text-2xl font-bold">Core</h3>
                   <p className="text-sm text-muted-foreground mt-1">Perfect for small businesses</p>
                 </div>
 
@@ -123,7 +123,7 @@ export default function TrialOffer() {
                     Loading...
                   </>
                 ) : (
-                  "Start Essential Trial"
+                  "Start Core Trial"
                 )}
               </Button>
             </Card>
@@ -150,7 +150,7 @@ export default function TrialOffer() {
 
                 <div className="space-y-3 pt-6">
                   {[
-                    "Everything in Essential",
+                    "Everything in Core",
                     "Up to 3 goals per month",
                     "100% private data",
                     "Advanced insights & analytics",
