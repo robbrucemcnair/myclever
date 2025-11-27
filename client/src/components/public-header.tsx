@@ -20,6 +20,21 @@ export function PublicHeader() {
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-2">
+          <Link href="/features">
+            <Button variant="ghost" size="sm" data-testid="link-features-nav">
+              Features
+            </Button>
+          </Link>
+          <Link href="/pricing">
+            <Button variant="ghost" size="sm" data-testid="link-pricing-nav">
+              Pricing
+            </Button>
+          </Link>
+          <Link href="/blog">
+            <Button variant="ghost" size="sm" data-testid="link-blog-nav">
+              Blog
+            </Button>
+          </Link>
           <Link href="/auth">
             <Button variant="outline" size="sm" data-testid="button-login-nav">
               Log In
@@ -67,6 +82,11 @@ export function PublicHeader() {
               <Link href="/partners" onClick={() => setMenuOpen(false)}>
                 <Button variant="ghost" className="w-full justify-start" data-testid="link-partners">
                   Partners
+                </Button>
+              </Link>
+              <Link href="/blog" onClick={() => setMenuOpen(false)}>
+                <Button variant="ghost" className="w-full justify-start" data-testid="link-blog">
+                  Blog
                 </Button>
               </Link>
               <div className="border-t my-2"></div>
