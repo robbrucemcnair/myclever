@@ -1,4 +1,4 @@
-export type LocaleCode = 'en-GB' | 'en-US' | 'en-EU' | 'en-AU' | 'en-CA';
+export type LocaleCode = 'en-GB' | 'en-US' | 'en-EU' | 'en-AU' | 'en-CA' | 'en-DE' | 'en-FR' | 'en-ES' | 'en-IT' | 'en-NL' | 'en-PL' | 'en-RO';
 
 export interface LocaleConfig {
   code: LocaleCode;
@@ -54,6 +54,40 @@ export interface LocaleConfig {
   };
 }
 
+const britishTerms = {
+  analyze: 'analyse',
+  prioritize: 'prioritise',
+  optimize: 'optimise',
+  customize: 'customise',
+  organize: 'organise',
+  realize: 'realise',
+  recognize: 'recognise',
+  maximize: 'maximise',
+  utilize: 'utilise',
+  color: 'colour',
+  behaviour: 'behaviour',
+  favourite: 'favourite',
+  centre: 'centre',
+  licence: 'licence',
+};
+
+const americanTerms = {
+  analyze: 'analyze',
+  prioritize: 'prioritize',
+  optimize: 'optimize',
+  customize: 'customize',
+  organize: 'organize',
+  realize: 'realize',
+  recognize: 'recognize',
+  maximize: 'maximize',
+  utilize: 'utilize',
+  color: 'color',
+  behaviour: 'behavior',
+  favourite: 'favorite',
+  centre: 'center',
+  licence: 'license',
+};
+
 export const locales: Record<LocaleCode, LocaleConfig> = {
   'en-GB': {
     code: 'en-GB',
@@ -90,22 +124,7 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     copy: {
       spellingVariant: 'british',
-      terms: {
-        analyze: 'analyse',
-        prioritize: 'prioritise',
-        optimize: 'optimise',
-        customize: 'customise',
-        organize: 'organise',
-        realize: 'realise',
-        recognize: 'recognise',
-        maximize: 'maximise',
-        utilize: 'utilise',
-        color: 'colour',
-        behaviour: 'behaviour',
-        favourite: 'favourite',
-        centre: 'centre',
-        licence: 'licence',
-      },
+      terms: britishTerms,
     },
   },
   'en-US': {
@@ -143,22 +162,7 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     copy: {
       spellingVariant: 'american',
-      terms: {
-        analyze: 'analyze',
-        prioritize: 'prioritize',
-        optimize: 'optimize',
-        customize: 'customize',
-        organize: 'organize',
-        realize: 'realize',
-        recognize: 'recognize',
-        maximize: 'maximize',
-        utilize: 'utilize',
-        color: 'color',
-        behaviour: 'behavior',
-        favourite: 'favorite',
-        centre: 'center',
-        licence: 'license',
-      },
+      terms: americanTerms,
     },
   },
   'en-EU': {
@@ -196,22 +200,273 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     copy: {
       spellingVariant: 'british',
-      terms: {
-        analyze: 'analyse',
-        prioritize: 'prioritise',
-        optimize: 'optimise',
-        customize: 'customise',
-        organize: 'organise',
-        realize: 'realise',
-        recognize: 'recognise',
-        maximize: 'maximise',
-        utilize: 'utilise',
-        color: 'colour',
-        behaviour: 'behaviour',
-        favourite: 'favourite',
-        centre: 'centre',
-        licence: 'licence',
+      terms: britishTerms,
+    },
+  },
+  'en-DE': {
+    code: 'en-DE',
+    name: 'Germany',
+    country: 'DE',
+    currency: {
+      code: 'EUR',
+      symbol: '€',
+      position: 'before',
+    },
+    pricing: {
+      core: {
+        monthly: 10,
+        annual: 100,
+        monthlySavings: 0,
+        annualSavings: 20,
       },
+      pro: {
+        monthly: 35,
+        annual: 350,
+        monthlySavings: 0,
+        annualSavings: 70,
+      },
+    },
+    stripePriceIds: {
+      core: {
+        monthly: 'price_core_monthly_eur',
+        annual: 'price_core_annual_eur',
+      },
+      pro: {
+        monthly: 'price_pro_monthly_eur',
+        annual: 'price_pro_annual_eur',
+      },
+    },
+    copy: {
+      spellingVariant: 'british',
+      terms: britishTerms,
+    },
+  },
+  'en-FR': {
+    code: 'en-FR',
+    name: 'France',
+    country: 'FR',
+    currency: {
+      code: 'EUR',
+      symbol: '€',
+      position: 'before',
+    },
+    pricing: {
+      core: {
+        monthly: 10,
+        annual: 100,
+        monthlySavings: 0,
+        annualSavings: 20,
+      },
+      pro: {
+        monthly: 35,
+        annual: 350,
+        monthlySavings: 0,
+        annualSavings: 70,
+      },
+    },
+    stripePriceIds: {
+      core: {
+        monthly: 'price_core_monthly_eur',
+        annual: 'price_core_annual_eur',
+      },
+      pro: {
+        monthly: 'price_pro_monthly_eur',
+        annual: 'price_pro_annual_eur',
+      },
+    },
+    copy: {
+      spellingVariant: 'british',
+      terms: britishTerms,
+    },
+  },
+  'en-ES': {
+    code: 'en-ES',
+    name: 'Spain',
+    country: 'ES',
+    currency: {
+      code: 'EUR',
+      symbol: '€',
+      position: 'before',
+    },
+    pricing: {
+      core: {
+        monthly: 10,
+        annual: 100,
+        monthlySavings: 0,
+        annualSavings: 20,
+      },
+      pro: {
+        monthly: 35,
+        annual: 350,
+        monthlySavings: 0,
+        annualSavings: 70,
+      },
+    },
+    stripePriceIds: {
+      core: {
+        monthly: 'price_core_monthly_eur',
+        annual: 'price_core_annual_eur',
+      },
+      pro: {
+        monthly: 'price_pro_monthly_eur',
+        annual: 'price_pro_annual_eur',
+      },
+    },
+    copy: {
+      spellingVariant: 'british',
+      terms: britishTerms,
+    },
+  },
+  'en-IT': {
+    code: 'en-IT',
+    name: 'Italy',
+    country: 'IT',
+    currency: {
+      code: 'EUR',
+      symbol: '€',
+      position: 'before',
+    },
+    pricing: {
+      core: {
+        monthly: 10,
+        annual: 100,
+        monthlySavings: 0,
+        annualSavings: 20,
+      },
+      pro: {
+        monthly: 35,
+        annual: 350,
+        monthlySavings: 0,
+        annualSavings: 70,
+      },
+    },
+    stripePriceIds: {
+      core: {
+        monthly: 'price_core_monthly_eur',
+        annual: 'price_core_annual_eur',
+      },
+      pro: {
+        monthly: 'price_pro_monthly_eur',
+        annual: 'price_pro_annual_eur',
+      },
+    },
+    copy: {
+      spellingVariant: 'british',
+      terms: britishTerms,
+    },
+  },
+  'en-NL': {
+    code: 'en-NL',
+    name: 'Netherlands',
+    country: 'NL',
+    currency: {
+      code: 'EUR',
+      symbol: '€',
+      position: 'before',
+    },
+    pricing: {
+      core: {
+        monthly: 10,
+        annual: 100,
+        monthlySavings: 0,
+        annualSavings: 20,
+      },
+      pro: {
+        monthly: 35,
+        annual: 350,
+        monthlySavings: 0,
+        annualSavings: 70,
+      },
+    },
+    stripePriceIds: {
+      core: {
+        monthly: 'price_core_monthly_eur',
+        annual: 'price_core_annual_eur',
+      },
+      pro: {
+        monthly: 'price_pro_monthly_eur',
+        annual: 'price_pro_annual_eur',
+      },
+    },
+    copy: {
+      spellingVariant: 'british',
+      terms: britishTerms,
+    },
+  },
+  'en-PL': {
+    code: 'en-PL',
+    name: 'Poland',
+    country: 'PL',
+    currency: {
+      code: 'PLN',
+      symbol: 'zł',
+      position: 'after',
+    },
+    pricing: {
+      core: {
+        monthly: 45,
+        annual: 450,
+        monthlySavings: 0,
+        annualSavings: 90,
+      },
+      pro: {
+        monthly: 145,
+        annual: 1450,
+        monthlySavings: 0,
+        annualSavings: 290,
+      },
+    },
+    stripePriceIds: {
+      core: {
+        monthly: 'price_core_monthly_pln',
+        annual: 'price_core_annual_pln',
+      },
+      pro: {
+        monthly: 'price_pro_monthly_pln',
+        annual: 'price_pro_annual_pln',
+      },
+    },
+    copy: {
+      spellingVariant: 'british',
+      terms: britishTerms,
+    },
+  },
+  'en-RO': {
+    code: 'en-RO',
+    name: 'Romania',
+    country: 'RO',
+    currency: {
+      code: 'RON',
+      symbol: 'lei',
+      position: 'after',
+    },
+    pricing: {
+      core: {
+        monthly: 50,
+        annual: 500,
+        monthlySavings: 0,
+        annualSavings: 100,
+      },
+      pro: {
+        monthly: 160,
+        annual: 1600,
+        monthlySavings: 0,
+        annualSavings: 320,
+      },
+    },
+    stripePriceIds: {
+      core: {
+        monthly: 'price_core_monthly_ron',
+        annual: 'price_core_annual_ron',
+      },
+      pro: {
+        monthly: 'price_pro_monthly_ron',
+        annual: 'price_pro_annual_ron',
+      },
+    },
+    copy: {
+      spellingVariant: 'british',
+      terms: britishTerms,
     },
   },
   'en-AU': {
@@ -249,22 +504,7 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     copy: {
       spellingVariant: 'british',
-      terms: {
-        analyze: 'analyse',
-        prioritize: 'prioritise',
-        optimize: 'optimise',
-        customize: 'customise',
-        organize: 'organise',
-        realize: 'realise',
-        recognize: 'recognise',
-        maximize: 'maximise',
-        utilize: 'utilise',
-        color: 'colour',
-        behaviour: 'behaviour',
-        favourite: 'favourite',
-        centre: 'centre',
-        licence: 'licence',
-      },
+      terms: britishTerms,
     },
   },
   'en-CA': {
@@ -302,22 +542,7 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     copy: {
       spellingVariant: 'american',
-      terms: {
-        analyze: 'analyze',
-        prioritize: 'prioritize',
-        optimize: 'optimize',
-        customize: 'customize',
-        organize: 'organize',
-        realize: 'realize',
-        recognize: 'recognize',
-        maximize: 'maximize',
-        utilize: 'utilize',
-        color: 'color',
-        behaviour: 'behavior',
-        favourite: 'favorite',
-        centre: 'center',
-        licence: 'license',
-      },
+      terms: americanTerms,
     },
   },
 };
@@ -332,6 +557,13 @@ export function getLocaleFromCountryCode(countryCode: string): LocaleCode {
     'AU': 'en-AU',
     'CA': 'en-CA',
     'NZ': 'en-AU',
+    'DE': 'en-DE',
+    'FR': 'en-FR',
+    'ES': 'en-ES',
+    'IT': 'en-IT',
+    'NL': 'en-NL',
+    'PL': 'en-PL',
+    'RO': 'en-RO',
     'AT': 'en-EU',
     'BE': 'en-EU',
     'BG': 'en-EU',
@@ -341,23 +573,16 @@ export function getLocaleFromCountryCode(countryCode: string): LocaleCode {
     'DK': 'en-EU',
     'EE': 'en-EU',
     'FI': 'en-EU',
-    'FR': 'en-EU',
-    'DE': 'en-EU',
     'GR': 'en-EU',
     'HU': 'en-EU',
     'IE': 'en-EU',
-    'IT': 'en-EU',
     'LV': 'en-EU',
     'LT': 'en-EU',
     'LU': 'en-EU',
     'MT': 'en-EU',
-    'NL': 'en-EU',
-    'PL': 'en-EU',
     'PT': 'en-EU',
-    'RO': 'en-EU',
     'SK': 'en-EU',
     'SI': 'en-EU',
-    'ES': 'en-EU',
     'SE': 'en-EU',
     'CH': 'en-EU',
     'NO': 'en-EU',
@@ -373,7 +598,7 @@ export function formatPrice(amount: number, locale: LocaleConfig): string {
   if (position === 'before') {
     return `${symbol}${formatted}`;
   }
-  return `${formatted}${symbol}`;
+  return `${formatted} ${symbol}`;
 }
 
 export function getLocalizedTerm(term: keyof LocaleConfig['copy']['terms'], locale: LocaleConfig): string {

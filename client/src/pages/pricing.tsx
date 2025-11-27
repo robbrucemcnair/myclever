@@ -101,7 +101,14 @@ export default function Pricing() {
   const availableLocales: { code: LocaleCode; name: string; currency: string }[] = [
     { code: 'en-GB', name: 'United Kingdom', currency: 'GBP' },
     { code: 'en-US', name: 'United States', currency: 'USD' },
-    { code: 'en-EU', name: 'Europe', currency: 'EUR' },
+    { code: 'en-DE', name: 'Germany', currency: 'EUR' },
+    { code: 'en-FR', name: 'France', currency: 'EUR' },
+    { code: 'en-ES', name: 'Spain', currency: 'EUR' },
+    { code: 'en-IT', name: 'Italy', currency: 'EUR' },
+    { code: 'en-NL', name: 'Netherlands', currency: 'EUR' },
+    { code: 'en-PL', name: 'Poland', currency: 'PLN' },
+    { code: 'en-RO', name: 'Romania', currency: 'RON' },
+    { code: 'en-EU', name: 'Other Europe', currency: 'EUR' },
     { code: 'en-AU', name: 'Australia', currency: 'AUD' },
     { code: 'en-CA', name: 'Canada', currency: 'CAD' },
   ];
