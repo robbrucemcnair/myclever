@@ -1,7 +1,9 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { LocaleConfig, LocaleCode } from "@shared/locales";
+
+const LOCALE_STORAGE_KEY = "goalpilot-locale";
 
 interface LocaleContextType {
   locale: LocaleConfig | null;
@@ -10,6 +12,8 @@ interface LocaleContextType {
   source: string | null;
   setLocale: (code: LocaleCode) => void;
   formatPrice: (amount: number) => string;
+  formatNumber: (num: number) => string;
+  formatDate: (date: Date | string) => string;
   t: (term: keyof LocaleConfig['copy']['terms']) => string;
 }
 
@@ -21,23 +25,50 @@ interface LocaleResponse {
   detected: string | null;
 }
 
+function getStoredLocale(): LocaleCode | null {
+  try {
+    const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
+    return stored as LocaleCode | null;
+  } catch {
+    return null;
+  }
+}
+
+function storeLocale(code: LocaleCode): void {
+  try {
+    localStorage.setItem(LOCALE_STORAGE_KEY, code);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const [manualLocale, setManualLocale] = useState<LocaleConfig | null>(null);
+  const [storedLocaleCode] = useState<LocaleCode | null>(() => getStoredLocale());
 
   const { data, isLoading, isFetched } = useQuery<LocaleResponse>({
-    queryKey: ['/api/public/locale'],
+    queryKey: ['/api/public/locale', storedLocaleCode],
+    queryFn: async () => {
+      const url = storedLocaleCode 
+        ? `/api/public/locale?preferred=${storedLocaleCode}`
+        : '/api/public/locale';
+      const response = await fetch(url, { credentials: 'include' });
+      if (!response.ok) throw new Error('Failed to fetch locale');
+      return response.json();
+    },
     staleTime: 1000 * 60 * 60,
     gcTime: 1000 * 60 * 60 * 24,
   });
 
   const setLocaleMutation = useMutation({
     mutationFn: async (code: LocaleCode) => {
+      storeLocale(code);
       const response = await apiRequest("POST", "/api/public/locale", { locale: code });
       return response.json();
     },
     onSuccess: (data: LocaleResponse) => {
       setManualLocale(data.locale);
-      queryClient.setQueryData(['/api/public/locale'], data);
+      queryClient.setQueryData(['/api/public/locale', data.locale.code], data);
     },
   });
 
@@ -51,7 +82,39 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
       minimumFractionDigits: 0, 
       maximumFractionDigits: 0 
     });
-    return position === 'before' ? `${symbol}${formatted}` : `${formatted}${symbol}`;
+    return position === 'before' ? `${symbol}${formatted}` : `${formatted} ${symbol}`;
+  };
+
+  const formatNumber = (num: number): string => {
+    if (!locale) return num.toLocaleString('en-GB');
+    const localeMap: Record<string, string> = {
+      'en-GB': 'en-GB',
+      'en-US': 'en-US',
+      'en-DE': 'de-DE',
+      'en-FR': 'fr-FR',
+      'en-ES': 'es-ES',
+      'en-IT': 'it-IT',
+      'en-NL': 'nl-NL',
+      'en-PL': 'pl-PL',
+      'en-RO': 'ro-RO',
+      'en-AU': 'en-AU',
+      'en-CA': 'en-CA',
+      'en-EU': 'en-GB',
+    };
+    return num.toLocaleString(localeMap[locale.code] || 'en-GB');
+  };
+
+  const formatDate = (date: Date | string): string => {
+    const d = typeof date === 'string' ? new Date(date) : date;
+    if (!locale) return d.toLocaleDateString('en-GB');
+    
+    const usesUSFormat = ['en-US', 'en-CA'].includes(locale.code);
+    
+    return d.toLocaleDateString(usesUSFormat ? 'en-US' : 'en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
   };
 
   const t = (term: keyof LocaleConfig['copy']['terms']): string => {
@@ -72,6 +135,8 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
         source: data?.source || null,
         setLocale,
         formatPrice,
+        formatNumber,
+        formatDate,
         t,
       }}
     >

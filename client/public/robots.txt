@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# Disallow admin and app routes
+Disallow: /admin
+Disallow: /admin-login
+Disallow: /app/
+Disallow: /verify-email
+Disallow: /choose-billing
+Disallow: /trial
+
+# Sitemap
+Sitemap: https://goalpilot.app/sitemap.xml

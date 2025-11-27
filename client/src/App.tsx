@@ -8,6 +8,8 @@ import { ThemeProvider } from "@/lib/theme-provider";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { LocaleProvider } from "@/hooks/use-locale";
 import { ProtectedRoute } from "@/lib/protected-route";
+import { CookieConsent } from "@/components/cookie-consent";
+import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 import NotFound from "@/pages/not-found";
 import AdminLogin from "@/pages/admin-login";
 import Landing from "@/pages/landing";
@@ -20,6 +22,7 @@ import AboutUs from "@/pages/about-us";
 import Partners from "@/pages/partners";
 import Terms from "@/pages/terms";
 import Privacy from "@/pages/privacy";
+import Accessibility from "@/pages/accessibility";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import Goals from "@/pages/goals";
@@ -60,6 +63,7 @@ function Router() {
         <Route path="/partners" component={Partners} />
         <Route path="/terms" component={Terms} />
         <Route path="/privacy" component={Privacy} />
+        <Route path="/accessibility" component={Accessibility} />
         <Route path="/auth" component={AuthPage} />
         <Route path="/verify-email" component={VerifyEmail} />
         <ProtectedRoute path="/choose-billing" component={ChooseBilling} />
@@ -102,6 +106,8 @@ function App() {
               <Toaster />
               <Router />
               <OnboardingAssistantWrapper />
+              <CookieConsent />
+              <PWAInstallPrompt />
             </AuthProvider>
           </LocaleProvider>
         </TooltipProvider>

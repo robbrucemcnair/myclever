@@ -1,13 +1,13 @@
-const CACHE_NAME = 'goalpilot-v1';
+const CACHE_NAME = 'goalpilot-v2';
 const STATIC_ASSETS = [
   '/',
+  '/offline.html',
   '/favicon.png',
   '/icon-192.png',
   '/icon-512.png',
   '/manifest.json'
 ];
 
-// Install event - cache static assets
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -17,7 +17,6 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -31,7 +30,6 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Check if URL is a static asset that should be cached
 function isStaticAsset(url) {
   return url.includes('/assets/') || 
          url.includes('.png') || 
@@ -45,43 +43,64 @@ function isStaticAsset(url) {
          url.includes('.js');
 }
 
-// Fetch event - network first for static assets, offline fallback for navigation
 self.addEventListener('fetch', (event) => {
-  // Skip non-GET requests
   if (event.request.method !== 'GET') return;
 
-  // Skip API requests - always go to network
   if (event.request.url.includes('/api/')) {
+    event.respondWith(
+      fetch(event.request)
+        .catch(() => {
+          return new Response(
+            JSON.stringify({ error: 'You are offline', offline: true }),
+            { 
+              status: 503,
+              headers: { 'Content-Type': 'application/json' }
+            }
+          );
+        })
+    );
     return;
   }
 
-  // Skip external requests (Stripe, fonts, etc.)
   if (!event.request.url.startsWith(self.location.origin)) {
     return;
   }
 
-  // Handle navigation requests (HTML pages)
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
-        .catch(() => caches.match('/'))
+        .catch(() => {
+          return caches.match('/offline.html');
+        })
     );
     return;
   }
 
-  // Handle static assets - network first with cache fallback
   if (isStaticAsset(event.request.url)) {
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-          return response;
+      caches.match(event.request)
+        .then((cachedResponse) => {
+          const fetchPromise = fetch(event.request)
+            .then((networkResponse) => {
+              if (networkResponse.ok) {
+                const responseClone = networkResponse.clone();
+                caches.open(CACHE_NAME).then((cache) => {
+                  cache.put(event.request, responseClone);
+                });
+              }
+              return networkResponse;
+            })
+            .catch(() => cachedResponse);
+          
+          return cachedResponse || fetchPromise;
         })
-        .catch(() => caches.match(event.request))
     );
     return;
+  }
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
   }
 });
