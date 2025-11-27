@@ -286,6 +286,89 @@ export default function Pricing() {
           </div>
         </div>
 
+        {/* Feature Comparison Table */}
+        <div className="mt-16 md:mt-24 pt-12 md:pt-16 border-t space-y-6">
+          <div className="text-center space-y-2">
+            <h2 className="text-2xl md:text-3xl font-bold">Compare plans</h2>
+            <p className="text-base text-muted-foreground max-w-2xl mx-auto">
+              See which plan is right for your business
+            </p>
+          </div>
+
+          <div className="max-w-3xl mx-auto mt-8 overflow-x-auto">
+            <table className="w-full text-sm" data-testid="table-plan-comparison">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-4 px-4 font-semibold">Feature</th>
+                  <th className="text-center py-4 px-4 font-semibold">Core</th>
+                  <th className="text-center py-4 px-4 font-semibold text-primary">Pro</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Goals per month</td>
+                  <td className="py-3 px-4 text-center">1</td>
+                  <td className="py-3 px-4 text-center font-medium">3</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">AI-powered action plans</td>
+                  <td className="py-3 px-4 text-center text-green-600">
+                    <Check className="h-4 w-4 mx-auto" />
+                  </td>
+                  <td className="py-3 px-4 text-center text-green-600">
+                    <Check className="h-4 w-4 mx-auto" />
+                  </td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Tool connections</td>
+                  <td className="py-3 px-4 text-center">Unlimited</td>
+                  <td className="py-3 px-4 text-center">Unlimited</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Email summaries</td>
+                  <td className="py-3 px-4 text-center text-green-600">
+                    <Check className="h-4 w-4 mx-auto" />
+                  </td>
+                  <td className="py-3 px-4 text-center text-green-600">
+                    <Check className="h-4 w-4 mx-auto" />
+                  </td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">100% private data</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground">-</td>
+                  <td className="py-3 px-4 text-center text-green-600">
+                    <Check className="h-4 w-4 mx-auto" />
+                  </td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Advanced insights</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground">Basic</td>
+                  <td className="py-3 px-4 text-center font-medium">Advanced</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Priority support</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground">-</td>
+                  <td className="py-3 px-4 text-center text-green-600">
+                    <Check className="h-4 w-4 mx-auto" />
+                  </td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Goal history & tracking</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground">-</td>
+                  <td className="py-3 px-4 text-center text-green-600">
+                    <Check className="h-4 w-4 mx-auto" />
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-medium">Monthly price</td>
+                  <td className="py-3 px-4 text-center font-medium">{getPlanPricing('core', 'monthly').formattedPrice}</td>
+                  <td className="py-3 px-4 text-center font-medium text-primary">{getPlanPricing('pro', 'monthly').formattedPrice}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         {/* Data Privacy Section */}
         <div className="mt-16 md:mt-24 pt-12 md:pt-16 border-t space-y-6">
           <div className="text-center space-y-2">
