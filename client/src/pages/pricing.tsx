@@ -297,7 +297,7 @@ export default function Pricing() {
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Start with Core at £9/month or save with annual billing. Upgrade to Pro for private data and up to 3 goals per month.
           </p>
-          <Link href="/auth">
+          <Link href="/auth?signup=true">
             <Button size="lg" className="gap-2">
               Get started
               <ArrowRight className="h-4 w-4" />
