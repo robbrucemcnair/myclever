@@ -23,6 +23,14 @@ import type {
   InsertCustomer,
   ContactMessage,
   InsertContactMessage,
+  CrmCompany,
+  InsertCrmCompany,
+  CrmContact,
+  InsertCrmContact,
+  CrmDeal,
+  InsertCrmDeal,
+  CrmActivity,
+  InsertCrmActivity,
 } from "@shared/schema";
 
 const MemorySessionStore = MemoryStore(session);
@@ -64,6 +72,31 @@ export interface IStorage {
   setVerificationCode(userId: number, code: string, expiresAt: Date): Promise<void>;
   verifyEmail(userId: number): Promise<void>;
   updateUser(userId: number, data: Partial<User>): Promise<User>;
+  
+  // CRM Methods
+  getCrmCompanies(workspaceId: number): Promise<CrmCompany[]>;
+  getCrmCompany(id: number): Promise<CrmCompany | undefined>;
+  createCrmCompany(company: InsertCrmCompany): Promise<CrmCompany>;
+  updateCrmCompany(id: number, data: Partial<CrmCompany>): Promise<CrmCompany>;
+  deleteCrmCompany(id: number): Promise<void>;
+  
+  getCrmContacts(workspaceId: number): Promise<CrmContact[]>;
+  getCrmContact(id: number): Promise<CrmContact | undefined>;
+  createCrmContact(contact: InsertCrmContact): Promise<CrmContact>;
+  updateCrmContact(id: number, data: Partial<CrmContact>): Promise<CrmContact>;
+  deleteCrmContact(id: number): Promise<void>;
+  
+  getCrmDeals(workspaceId: number): Promise<CrmDeal[]>;
+  getCrmDeal(id: number): Promise<CrmDeal | undefined>;
+  createCrmDeal(deal: InsertCrmDeal): Promise<CrmDeal>;
+  updateCrmDeal(id: number, data: Partial<CrmDeal>): Promise<CrmDeal>;
+  deleteCrmDeal(id: number): Promise<void>;
+  
+  getCrmActivities(workspaceId: number): Promise<CrmActivity[]>;
+  getCrmActivity(id: number): Promise<CrmActivity | undefined>;
+  createCrmActivity(activity: InsertCrmActivity): Promise<CrmActivity>;
+  updateCrmActivity(id: number, data: Partial<CrmActivity>): Promise<CrmActivity>;
+  deleteCrmActivity(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -80,6 +113,10 @@ export class DatabaseStorage implements IStorage {
   private invoices: (Invoice & { id: number })[] = [];
   private customers: (Customer & { id: number })[] = [];
   private contactMessages: (ContactMessage & { id: number })[] = [];
+  private crmCompanies: (CrmCompany & { id: number })[] = [];
+  private crmContacts: (CrmContact & { id: number })[] = [];
+  private crmDeals: (CrmDeal & { id: number })[] = [];
+  private crmActivities: (CrmActivity & { id: number })[] = [];
   
   private nextIds = {
     users: 1,
@@ -93,6 +130,10 @@ export class DatabaseStorage implements IStorage {
     invoices: 1,
     customers: 1,
     contactMessages: 1,
+    crmCompanies: 1,
+    crmContacts: 1,
+    crmDeals: 1,
+    crmActivities: 1,
   };
 
   constructor() {
@@ -317,6 +358,114 @@ export class DatabaseStorage implements IStorage {
     if (!user) throw new Error("User not found");
     Object.assign(user, data);
     return user as User;
+  }
+
+  // CRM Companies
+  async getCrmCompanies(workspaceId: number): Promise<CrmCompany[]> {
+    return this.crmCompanies.filter(c => c.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async getCrmCompany(id: number): Promise<CrmCompany | undefined> {
+    return this.crmCompanies.find(c => c.id === id);
+  }
+
+  async createCrmCompany(insertCompany: InsertCrmCompany): Promise<CrmCompany> {
+    const company = { ...insertCompany, id: this.nextIds.crmCompanies++, createdAt: new Date(), updatedAt: new Date() } as CrmCompany & { id: number };
+    this.crmCompanies.push(company);
+    return company;
+  }
+
+  async updateCrmCompany(id: number, data: Partial<CrmCompany>): Promise<CrmCompany> {
+    const company = this.crmCompanies.find(c => c.id === id);
+    if (!company) throw new Error("Company not found");
+    Object.assign(company, data, { updatedAt: new Date() });
+    return company as CrmCompany;
+  }
+
+  async deleteCrmCompany(id: number): Promise<void> {
+    const index = this.crmCompanies.findIndex(c => c.id === id);
+    if (index !== -1) this.crmCompanies.splice(index, 1);
+  }
+
+  // CRM Contacts
+  async getCrmContacts(workspaceId: number): Promise<CrmContact[]> {
+    return this.crmContacts.filter(c => c.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async getCrmContact(id: number): Promise<CrmContact | undefined> {
+    return this.crmContacts.find(c => c.id === id);
+  }
+
+  async createCrmContact(insertContact: InsertCrmContact): Promise<CrmContact> {
+    const contact = { ...insertContact, id: this.nextIds.crmContacts++, createdAt: new Date(), updatedAt: new Date() } as CrmContact & { id: number };
+    this.crmContacts.push(contact);
+    return contact;
+  }
+
+  async updateCrmContact(id: number, data: Partial<CrmContact>): Promise<CrmContact> {
+    const contact = this.crmContacts.find(c => c.id === id);
+    if (!contact) throw new Error("Contact not found");
+    Object.assign(contact, data, { updatedAt: new Date() });
+    return contact as CrmContact;
+  }
+
+  async deleteCrmContact(id: number): Promise<void> {
+    const index = this.crmContacts.findIndex(c => c.id === id);
+    if (index !== -1) this.crmContacts.splice(index, 1);
+  }
+
+  // CRM Deals
+  async getCrmDeals(workspaceId: number): Promise<CrmDeal[]> {
+    return this.crmDeals.filter(d => d.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async getCrmDeal(id: number): Promise<CrmDeal | undefined> {
+    return this.crmDeals.find(d => d.id === id);
+  }
+
+  async createCrmDeal(insertDeal: InsertCrmDeal): Promise<CrmDeal> {
+    const deal = { ...insertDeal, id: this.nextIds.crmDeals++, createdAt: new Date(), updatedAt: new Date() } as CrmDeal & { id: number };
+    this.crmDeals.push(deal);
+    return deal;
+  }
+
+  async updateCrmDeal(id: number, data: Partial<CrmDeal>): Promise<CrmDeal> {
+    const deal = this.crmDeals.find(d => d.id === id);
+    if (!deal) throw new Error("Deal not found");
+    Object.assign(deal, data, { updatedAt: new Date() });
+    return deal as CrmDeal;
+  }
+
+  async deleteCrmDeal(id: number): Promise<void> {
+    const index = this.crmDeals.findIndex(d => d.id === id);
+    if (index !== -1) this.crmDeals.splice(index, 1);
+  }
+
+  // CRM Activities
+  async getCrmActivities(workspaceId: number): Promise<CrmActivity[]> {
+    return this.crmActivities.filter(a => a.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async getCrmActivity(id: number): Promise<CrmActivity | undefined> {
+    return this.crmActivities.find(a => a.id === id);
+  }
+
+  async createCrmActivity(insertActivity: InsertCrmActivity): Promise<CrmActivity> {
+    const activity = { ...insertActivity, id: this.nextIds.crmActivities++, createdAt: new Date() } as CrmActivity & { id: number };
+    this.crmActivities.push(activity);
+    return activity;
+  }
+
+  async updateCrmActivity(id: number, data: Partial<CrmActivity>): Promise<CrmActivity> {
+    const activity = this.crmActivities.find(a => a.id === id);
+    if (!activity) throw new Error("Activity not found");
+    Object.assign(activity, data);
+    return activity as CrmActivity;
+  }
+
+  async deleteCrmActivity(id: number): Promise<void> {
+    const index = this.crmActivities.findIndex(a => a.id === id);
+    if (index !== -1) this.crmActivities.splice(index, 1);
   }
 }
 

@@ -1198,6 +1198,250 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // ===================
+  // CRM Endpoints
+  // ===================
+
+  // CRM Companies
+  app.get("/api/crm/companies", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const companies = await storage.getCrmCompanies(req.workspace.id);
+      res.json(companies);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/crm/companies/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const company = await storage.getCrmCompany(parseInt(req.params.id));
+      if (!company || company.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Company not found" });
+      }
+      res.json(company);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/crm/companies", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const company = await storage.createCrmCompany({
+        ...req.body,
+        workspaceId: req.workspace.id,
+      });
+      res.status(201).json(company);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch("/api/crm/companies/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const existing = await storage.getCrmCompany(parseInt(req.params.id));
+      if (!existing || existing.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Company not found" });
+      }
+      const company = await storage.updateCrmCompany(parseInt(req.params.id), req.body);
+      res.json(company);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/api/crm/companies/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const existing = await storage.getCrmCompany(parseInt(req.params.id));
+      if (!existing || existing.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Company not found" });
+      }
+      await storage.deleteCrmCompany(parseInt(req.params.id));
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // CRM Contacts
+  app.get("/api/crm/contacts", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const contacts = await storage.getCrmContacts(req.workspace.id);
+      res.json(contacts);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/crm/contacts/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const contact = await storage.getCrmContact(parseInt(req.params.id));
+      if (!contact || contact.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      res.json(contact);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/crm/contacts", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const contact = await storage.createCrmContact({
+        ...req.body,
+        workspaceId: req.workspace.id,
+      });
+      res.status(201).json(contact);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch("/api/crm/contacts/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const existing = await storage.getCrmContact(parseInt(req.params.id));
+      if (!existing || existing.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      const contact = await storage.updateCrmContact(parseInt(req.params.id), req.body);
+      res.json(contact);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/api/crm/contacts/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const existing = await storage.getCrmContact(parseInt(req.params.id));
+      if (!existing || existing.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Contact not found" });
+      }
+      await storage.deleteCrmContact(parseInt(req.params.id));
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // CRM Deals
+  app.get("/api/crm/deals", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const deals = await storage.getCrmDeals(req.workspace.id);
+      res.json(deals);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/crm/deals/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const deal = await storage.getCrmDeal(parseInt(req.params.id));
+      if (!deal || deal.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Deal not found" });
+      }
+      res.json(deal);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/crm/deals", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const deal = await storage.createCrmDeal({
+        ...req.body,
+        workspaceId: req.workspace.id,
+      });
+      res.status(201).json(deal);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch("/api/crm/deals/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const existing = await storage.getCrmDeal(parseInt(req.params.id));
+      if (!existing || existing.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Deal not found" });
+      }
+      const deal = await storage.updateCrmDeal(parseInt(req.params.id), req.body);
+      res.json(deal);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/api/crm/deals/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const existing = await storage.getCrmDeal(parseInt(req.params.id));
+      if (!existing || existing.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Deal not found" });
+      }
+      await storage.deleteCrmDeal(parseInt(req.params.id));
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // CRM Activities
+  app.get("/api/crm/activities", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const activities = await storage.getCrmActivities(req.workspace.id);
+      res.json(activities);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/crm/activities/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const activity = await storage.getCrmActivity(parseInt(req.params.id));
+      if (!activity || activity.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+      res.json(activity);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/crm/activities", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const activity = await storage.createCrmActivity({
+        ...req.body,
+        workspaceId: req.workspace.id,
+      });
+      res.status(201).json(activity);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch("/api/crm/activities/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const existing = await storage.getCrmActivity(parseInt(req.params.id));
+      if (!existing || existing.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+      const activity = await storage.updateCrmActivity(parseInt(req.params.id), req.body);
+      res.json(activity);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/api/crm/activities/:id", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const existing = await storage.getCrmActivity(parseInt(req.params.id));
+      if (!existing || existing.workspaceId !== req.workspace.id) {
+        return res.status(404).json({ error: "Activity not found" });
+      }
+      await storage.deleteCrmActivity(parseInt(req.params.id));
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -395,10 +395,7 @@ export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
 export type ContactMessage = typeof contactMessages.$inferSelect;
 export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;
 
-export const insertContactMessageSchema = createInsertSchema(contactMessages).omit({
-  id: true,
-  createdAt: true,
-});
+export const insertContactMessageSchema = createInsertSchema(contactMessages);
 
 // Blog posts table
 export const blogPosts = pgTable("blog_posts", {
@@ -418,11 +415,7 @@ export const blogPosts = pgTable("blog_posts", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertBlogPostSchema = createInsertSchema(blogPosts).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export const insertBlogPostSchema = createInsertSchema(blogPosts);
 
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
@@ -558,28 +551,13 @@ export const crmActivitiesRelations = relations(crmActivities, ({ one }) => ({
 }));
 
 // CRM Insert Schemas
-export const insertCrmCompanySchema = createInsertSchema(crmCompanies).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export const insertCrmCompanySchema = createInsertSchema(crmCompanies);
 
-export const insertCrmContactSchema = createInsertSchema(crmContacts).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export const insertCrmContactSchema = createInsertSchema(crmContacts);
 
-export const insertCrmDealSchema = createInsertSchema(crmDeals).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
+export const insertCrmDealSchema = createInsertSchema(crmDeals);
 
-export const insertCrmActivitySchema = createInsertSchema(crmActivities).omit({
-  id: true,
-  createdAt: true,
-});
+export const insertCrmActivitySchema = createInsertSchema(crmActivities);
 
 // CRM Types
 export type CrmCompany = typeof crmCompanies.$inferSelect;
