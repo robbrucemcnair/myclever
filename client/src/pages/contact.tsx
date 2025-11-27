@@ -4,17 +4,13 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Menu, Mail, MessageSquare, Phone } from "lucide-react";
+import { Mail, MessageSquare, Phone } from "lucide-react";
 import { useState } from "react";
-import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
-import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import { PublicHeader } from "@/components/public-header";
 
 export default function Contact() {
-  const { user } = useAuth();
   const { toast } = useToast();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -58,120 +54,7 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background">
-        <div className="flex h-16 items-center px-4 md:px-6 justify-between">
-          <Link href="/">
-            <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center">
-              <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
-              <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">GoalPilot</span>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-2">
-            {user ? (
-              <Link href="/app">
-                <Button size="sm" data-testid="button-dashboard">
-                  Dashboard
-                </Button>
-              </Link>
-            ) : (
-              <>
-                <Link href="/auth">
-                  <Button variant="outline" size="sm" data-testid="button-login-nav">
-                    Log In
-                  </Button>
-                </Link>
-                <Link href="/auth">
-                  <Button size="sm" data-testid="button-signup-nav">
-                    Sign Up
-                  </Button>
-                </Link>
-              </>
-            )}
-          </div>
-
-          {/* Mobile Menu */}
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-            <SheetTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="icon" data-testid="button-mobile-menu">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-64">
-              <SheetHeader className="mb-6">
-                <h2 className="text-lg font-semibold">Menu</h2>
-              </SheetHeader>
-              <nav className="flex flex-col gap-2">
-                <Link href="/pricing" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start" data-testid="link-pricing">
-                    Pricing
-                  </Button>
-                </Link>
-                <Link href="/features" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start" data-testid="link-features">
-                    Features
-                  </Button>
-                </Link>
-                <Link href="/faq" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start" data-testid="link-faq">
-                    FAQ
-                  </Button>
-                </Link>
-                <Link href="/contact" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start" data-testid="link-contact">
-                    Contact
-                  </Button>
-                </Link>
-                <Link href="/partners" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start" data-testid="link-partners">
-                    Partners
-                  </Button>
-                </Link>
-                <div className="border-t my-2"></div>
-                <Link href="/about-us" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start" data-testid="link-about">
-                    About Us
-                  </Button>
-                </Link>
-                <Link href="/terms" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start" data-testid="link-terms">
-                    Terms & Conditions
-                  </Button>
-                </Link>
-                <Link href="/privacy" onClick={() => setMenuOpen(false)}>
-                  <Button variant="ghost" className="w-full justify-start" data-testid="link-privacy">
-                    Data Security & Privacy
-                  </Button>
-                </Link>
-                <div className="border-t my-2"></div>
-                {!user && (
-                  <>
-                    <Link href="/auth">
-                      <Button variant="outline" className="w-full justify-start" onClick={() => setMenuOpen(false)} data-testid="button-login-mobile">
-                        Log In
-                      </Button>
-                    </Link>
-                    <Link href="/auth">
-                      <Button className="w-full justify-start" onClick={() => setMenuOpen(false)} data-testid="button-signup-mobile">
-                        Sign Up
-                      </Button>
-                    </Link>
-                  </>
-                )}
-                {user && (
-                  <Link href="/app">
-                    <Button className="w-full justify-start" onClick={() => setMenuOpen(false)} data-testid="button-dashboard-mobile">
-                      Dashboard
-                    </Button>
-                  </Link>
-                )}
-              </nav>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </header>
+      <PublicHeader />
 
       <main className="w-full">
         {/* Hero */}
