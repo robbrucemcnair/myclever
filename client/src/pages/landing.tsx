@@ -344,7 +344,7 @@ export default function Landing() {
       <section className="py-24 md:py-32 px-4 md:px-6">
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Simple, transparent pricing</h2>
-          <p className="text-base md:text-lg text-muted-foreground">Start free forever. Scale only when you're ready.</p>
+          <p className="text-base md:text-lg text-muted-foreground">Try free for 14 days. Plans from just £9/month.</p>
           <div className="pt-2 md:pt-3">
             <Link href="/pricing">
               <Button size="lg" variant="outline" data-testid="button-view-pricing">
