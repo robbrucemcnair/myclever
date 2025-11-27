@@ -345,7 +345,7 @@ export const insertServiceSchema = createInsertSchema(services).pick({
 export const insertInvoiceSchema = createInsertSchema(invoices).pick({
   workspaceId: true,
   invoiceNumber: true,
-  customerId: true,
+  customerName: true,
   amount: true,
   status: true,
   dueDate: true,
@@ -355,11 +355,10 @@ export const insertInvoiceSchema = createInsertSchema(invoices).pick({
 export const insertCustomerSchema = createInsertSchema(customers).pick({
   workspaceId: true,
   name: true,
-  email: true,
-  phone: true,
+  monthlySpend: true,
+  acquisitionCost: true,
+  monthsAsCustomer: true,
   status: true,
-  lifetimeValue: true,
-  lastPurchaseDate: true,
 });
 
 // Types
@@ -427,3 +426,170 @@ export const insertBlogPostSchema = createInsertSchema(blogPosts).omit({
 
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
+
+// ===================
+// CRM Tables
+// ===================
+
+// CRM Companies table
+export const crmCompanies = pgTable("crm_companies", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  name: text("name").notNull(),
+  website: text("website"),
+  industry: text("industry"),
+  size: text("size"), // 1-10, 11-50, 51-200, 201-500, 500+
+  phone: text("phone"),
+  email: text("email"),
+  address: text("address"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// CRM Contacts table
+export const crmContacts = pgTable("crm_contacts", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  companyId: integer("company_id").references(() => crmCompanies.id),
+  firstName: text("first_name").notNull(),
+  lastName: text("last_name").notNull(),
+  email: text("email"),
+  phone: text("phone"),
+  jobTitle: text("job_title"),
+  status: text("status").notNull().default("active"), // active, inactive, lead
+  source: text("source"), // website, referral, cold_outreach, event, other
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// CRM Deals/Opportunities table
+export const crmDeals = pgTable("crm_deals", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  companyId: integer("company_id").references(() => crmCompanies.id),
+  contactId: integer("contact_id").references(() => crmContacts.id),
+  title: text("title").notNull(),
+  value: real("value"), // deal value in currency
+  currency: text("currency").default("GBP"),
+  stage: text("stage").notNull().default("lead"), // lead, qualified, proposal, negotiation, won, lost
+  probability: integer("probability").default(0), // 0-100%
+  expectedCloseDate: timestamp("expected_close_date"),
+  actualCloseDate: timestamp("actual_close_date"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// CRM Activities table
+export const crmActivities = pgTable("crm_activities", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  contactId: integer("contact_id").references(() => crmContacts.id),
+  companyId: integer("company_id").references(() => crmCompanies.id),
+  dealId: integer("deal_id").references(() => crmDeals.id),
+  type: text("type").notNull(), // call, email, meeting, task, note
+  subject: text("subject").notNull(),
+  description: text("description"),
+  dueDate: timestamp("due_date"),
+  completedAt: timestamp("completed_at"),
+  status: text("status").notNull().default("pending"), // pending, completed, cancelled
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// CRM Relations
+export const crmCompaniesRelations = relations(crmCompanies, ({ one, many }) => ({
+  workspace: one(workspaces, {
+    fields: [crmCompanies.workspaceId],
+    references: [workspaces.id],
+  }),
+  contacts: many(crmContacts),
+  deals: many(crmDeals),
+  activities: many(crmActivities),
+}));
+
+export const crmContactsRelations = relations(crmContacts, ({ one, many }) => ({
+  workspace: one(workspaces, {
+    fields: [crmContacts.workspaceId],
+    references: [workspaces.id],
+  }),
+  company: one(crmCompanies, {
+    fields: [crmContacts.companyId],
+    references: [crmCompanies.id],
+  }),
+  deals: many(crmDeals),
+  activities: many(crmActivities),
+}));
+
+export const crmDealsRelations = relations(crmDeals, ({ one, many }) => ({
+  workspace: one(workspaces, {
+    fields: [crmDeals.workspaceId],
+    references: [workspaces.id],
+  }),
+  company: one(crmCompanies, {
+    fields: [crmDeals.companyId],
+    references: [crmCompanies.id],
+  }),
+  contact: one(crmContacts, {
+    fields: [crmDeals.contactId],
+    references: [crmContacts.id],
+  }),
+  activities: many(crmActivities),
+}));
+
+export const crmActivitiesRelations = relations(crmActivities, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [crmActivities.workspaceId],
+    references: [workspaces.id],
+  }),
+  contact: one(crmContacts, {
+    fields: [crmActivities.contactId],
+    references: [crmContacts.id],
+  }),
+  company: one(crmCompanies, {
+    fields: [crmActivities.companyId],
+    references: [crmCompanies.id],
+  }),
+  deal: one(crmDeals, {
+    fields: [crmActivities.dealId],
+    references: [crmDeals.id],
+  }),
+}));
+
+// CRM Insert Schemas
+export const insertCrmCompanySchema = createInsertSchema(crmCompanies).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCrmContactSchema = createInsertSchema(crmContacts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCrmDealSchema = createInsertSchema(crmDeals).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCrmActivitySchema = createInsertSchema(crmActivities).omit({
+  id: true,
+  createdAt: true,
+});
+
+// CRM Types
+export type CrmCompany = typeof crmCompanies.$inferSelect;
+export type InsertCrmCompany = z.infer<typeof insertCrmCompanySchema>;
+
+export type CrmContact = typeof crmContacts.$inferSelect;
+export type InsertCrmContact = z.infer<typeof insertCrmContactSchema>;
+
+export type CrmDeal = typeof crmDeals.$inferSelect;
+export type InsertCrmDeal = z.infer<typeof insertCrmDealSchema>;
+
+export type CrmActivity = typeof crmActivities.$inferSelect;
+export type InsertCrmActivity = z.infer<typeof insertCrmActivitySchema>;
