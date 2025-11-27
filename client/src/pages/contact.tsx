@@ -8,6 +8,7 @@ import { Mail, MessageSquare, Phone } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { PublicHeader } from "@/components/public-header";
+import { PageMeta } from "@/components/page-meta";
 
 export default function Contact() {
   const { toast } = useToast();
@@ -54,6 +55,11 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta 
+        title="Contact Us" 
+        description="Get in touch with GoalPilot. We're here to help with questions about our AI-powered business insights platform."
+        path="/contact"
+      />
       <PublicHeader />
 
       <main className="w-full">

@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Target, Zap, Shield, Users, TrendingUp, Lightbulb, CheckCircle2 } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
+import { PageMeta } from "@/components/page-meta";
 import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 import { useLocale } from "@/hooks/use-locale";
 
@@ -13,6 +14,11 @@ export default function AboutUs() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta 
+        title="About Us" 
+        description="Learn about GoalPilot AI Ltd. We help small businesses hit their targets with AI-powered business intelligence and actionable plans."
+        path="/about-us"
+      />
       <PublicHeader />
 
       <main className="w-full">

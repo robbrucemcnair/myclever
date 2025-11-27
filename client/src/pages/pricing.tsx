@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { PublicHeader } from "@/components/public-header";
+import { PageMeta } from "@/components/page-meta";
 import { useLocalizedPricing, useLocale } from "@/hooks/use-locale";
 import type { LocaleCode } from "@shared/locales";
 
@@ -115,6 +116,11 @@ export default function Pricing() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta 
+        title="Pricing Plans" 
+        description="GoalPilot pricing - Core plan from £9/month, Pro plan from £29/month. 14-day free trial on all plans. AI-powered insights for small business goals."
+        path="/pricing"
+      />
       <PublicHeader />
 
       {/* Pricing Section */}

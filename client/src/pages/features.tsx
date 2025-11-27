@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Lightbulb, Zap, BarChart3, Lock, Users, Sliders } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
+import { PageMeta } from "@/components/page-meta";
 import { useLocale } from "@/hooks/use-locale";
 
 export default function Features() {
@@ -43,6 +44,11 @@ export default function Features() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta 
+        title="Features" 
+        description="Discover GoalPilot's powerful features: AI insights, instant action plans, real-time analytics, enterprise security, and team collaboration for small businesses."
+        path="/features"
+      />
       <PublicHeader />
 
       <main className="w-full">

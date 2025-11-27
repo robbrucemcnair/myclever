@@ -1,10 +1,16 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { PublicHeader } from "@/components/public-header";
+import { PageMeta } from "@/components/page-meta";
 
 export default function Blog() {
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta 
+        title="Blog & Resources" 
+        description="Tips, insights, and strategies for small business growth. Learn how to use AI-powered insights to hit your business targets."
+        path="/blog"
+      />
       <PublicHeader />
 
       <main className="w-full">

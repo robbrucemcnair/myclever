@@ -7,6 +7,8 @@ import { useEffect } from "react";
 import { useLocation } from "wouter";
 import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 import { PublicHeader } from "@/components/public-header";
+import { PageMeta } from "@/components/page-meta";
+import { Testimonials } from "@/components/testimonials";
 import { useLocalizedPricing, useLocale } from "@/hooks/use-locale";
 
 export default function Landing() {
@@ -25,6 +27,11 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta 
+        title="AI-Powered Business Goals" 
+        description="GoalPilot turns your business goals into prioritised action plans. Connect your tools, set targets, and get AI insights to hit your goals every time. Start your 14-day free trial."
+        path="/"
+      />
       <PublicHeader />
       {/* Hero Section */}
       <section className="relative min-h-[85vh] md:min-h-screen flex flex-col items-center justify-center px-4 md:px-6 py-8 md:py-24">
@@ -269,6 +276,8 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Testimonials */}
+      <Testimonials />
 
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">

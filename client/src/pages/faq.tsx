@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { PublicHeader } from "@/components/public-header";
+import { PageMeta } from "@/components/page-meta";
 
 const faqItems = [
   {
@@ -80,6 +81,11 @@ export default function FAQ() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageMeta 
+        title="FAQ - Frequently Asked Questions" 
+        description="Find answers to common questions about GoalPilot. Learn about setup, pricing, data security, integrations, and how our AI helps your business."
+        path="/faq"
+      />
       <PublicHeader />
 
       <main className="w-full">
