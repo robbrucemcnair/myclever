@@ -18,6 +18,7 @@ import FAQ from "@/pages/faq";
 import Contact from "@/pages/contact";
 import Features from "@/pages/features";
 import Blog from "@/pages/blog";
+import BlogPost from "@/pages/blog-post";
 import AboutUs from "@/pages/about-us";
 import Partners from "@/pages/partners";
 import Terms from "@/pages/terms";
@@ -59,6 +60,7 @@ function Router() {
         <Route path="/contact" component={Contact} />
         <Route path="/features" component={Features} />
         <Route path="/blog" component={Blog} />
+        <Route path="/blog/:slug" component={BlogPost} />
         <Route path="/about-us" component={AboutUs} />
         <Route path="/partners" component={Partners} />
         <Route path="/terms" component={Terms} />

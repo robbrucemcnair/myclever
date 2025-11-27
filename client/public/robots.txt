@@ -1,13 +1,79 @@
+# GoalPilot - robots.txt
+# https://goalpilot.app
+
+# Allow all major search engines
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 1
+
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 2
+
+User-agent: Slurp
+Allow: /
+Crawl-delay: 2
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+Crawl-delay: 5
+
+User-agent: YandexBot
+Allow: /
+Crawl-delay: 2
+
+# Default rules for all other bots
 User-agent: *
 Allow: /
 
-# Disallow admin and app routes
+# Public pages - explicitly allowed
+Allow: /
+Allow: /pricing
+Allow: /features
+Allow: /about-us
+Allow: /faq
+Allow: /contact
+Allow: /blog
+Allow: /blog/*
+Allow: /partners
+Allow: /terms
+Allow: /privacy
+Allow: /accessibility
+
+# Authentication and user account areas - disallow
+Disallow: /auth
 Disallow: /admin
 Disallow: /admin-login
 Disallow: /app/
+Disallow: /app/*
 Disallow: /verify-email
 Disallow: /choose-billing
 Disallow: /trial
 
-# Sitemap
+# API endpoints - disallow
+Disallow: /api/
+Disallow: /api/*
+
+# Static assets that don't need indexing
+Disallow: /*.json$
+Disallow: /sw.js
+Disallow: /manifest.json
+
+# Block common bad bots and scrapers
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+# Sitemap location
 Sitemap: https://goalpilot.app/sitemap.xml
