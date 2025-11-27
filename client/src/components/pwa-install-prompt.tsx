@@ -55,14 +55,16 @@ export function PWAInstallPrompt() {
       data-testid="pwa-install-prompt"
     >
       <Card className="p-4 shadow-lg border-primary/20">
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={handleDismiss}
-          className="absolute top-2 right-2 p-1 text-muted-foreground hover:text-foreground"
+          className="absolute top-2 right-2 h-7 w-7"
           aria-label="Dismiss install prompt"
           data-testid="button-pwa-dismiss"
         >
           <X className="h-4 w-4" />
-        </button>
+        </Button>
         <div className="flex items-start gap-3">
           <div className="p-2 bg-primary/10 rounded-lg">
             <Download className="h-5 w-5 text-primary" />

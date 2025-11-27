@@ -27,13 +27,22 @@ export function PageMeta({ title, description, path }: PageMetaProps) {
     }
 
     if (path) {
+      const baseUrl = typeof window !== 'undefined' 
+        ? window.location.origin 
+        : 'https://goalpilot.app';
+      
       let canonical = document.querySelector('link[rel="canonical"]');
       if (!canonical) {
         canonical = document.createElement("link");
         canonical.setAttribute("rel", "canonical");
         document.head.appendChild(canonical);
       }
-      canonical.setAttribute("href", `https://goalpilot.app${path}`);
+      canonical.setAttribute("href", `${baseUrl}${path}`);
+
+      let ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) {
+        ogUrl.setAttribute("content", `${baseUrl}${path}`);
+      }
     }
 
     return () => {

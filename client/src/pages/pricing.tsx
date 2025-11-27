@@ -312,11 +312,11 @@ export default function Pricing() {
                 </tr>
                 <tr className="border-b">
                   <td className="py-3 px-4">AI-powered action plans</td>
-                  <td className="py-3 px-4 text-center text-green-600">
-                    <Check className="h-4 w-4 mx-auto" />
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
-                  <td className="py-3 px-4 text-center text-green-600">
-                    <Check className="h-4 w-4 mx-auto" />
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
                 </tr>
                 <tr className="border-b">
@@ -326,18 +326,18 @@ export default function Pricing() {
                 </tr>
                 <tr className="border-b">
                   <td className="py-3 px-4">Email summaries</td>
-                  <td className="py-3 px-4 text-center text-green-600">
-                    <Check className="h-4 w-4 mx-auto" />
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
-                  <td className="py-3 px-4 text-center text-green-600">
-                    <Check className="h-4 w-4 mx-auto" />
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
                 </tr>
                 <tr className="border-b">
                   <td className="py-3 px-4">100% private data</td>
-                  <td className="py-3 px-4 text-center text-muted-foreground">-</td>
-                  <td className="py-3 px-4 text-center text-green-600">
-                    <Check className="h-4 w-4 mx-auto" />
+                  <td className="py-3 px-4 text-center text-muted-foreground" aria-label="Not included">-</td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
                 </tr>
                 <tr className="border-b">
@@ -347,16 +347,16 @@ export default function Pricing() {
                 </tr>
                 <tr className="border-b">
                   <td className="py-3 px-4">Priority support</td>
-                  <td className="py-3 px-4 text-center text-muted-foreground">-</td>
-                  <td className="py-3 px-4 text-center text-green-600">
-                    <Check className="h-4 w-4 mx-auto" />
+                  <td className="py-3 px-4 text-center text-muted-foreground" aria-label="Not included">-</td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
                 </tr>
                 <tr className="border-b">
                   <td className="py-3 px-4">Goal history & tracking</td>
-                  <td className="py-3 px-4 text-center text-muted-foreground">-</td>
-                  <td className="py-3 px-4 text-center text-green-600">
-                    <Check className="h-4 w-4 mx-auto" />
+                  <td className="py-3 px-4 text-center text-muted-foreground" aria-label="Not included">-</td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
                 </tr>
                 <tr>

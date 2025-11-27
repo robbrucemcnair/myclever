@@ -75,14 +75,16 @@ export function CookieConsent() {
               Accept All
             </Button>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={acceptEssential}
-            className="absolute top-2 right-2 md:static p-1 text-muted-foreground hover:text-foreground"
+            className="absolute top-2 right-2 md:static h-8 w-8"
             aria-label="Close cookie banner"
             data-testid="button-cookie-close"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </div>
       </Card>
     </div>

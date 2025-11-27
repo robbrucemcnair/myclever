@@ -26,6 +26,7 @@ interface LocaleResponse {
 }
 
 function getStoredLocale(): LocaleCode | null {
+  if (typeof window === 'undefined') return null;
   try {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
     return stored as LocaleCode | null;
@@ -35,6 +36,7 @@ function getStoredLocale(): LocaleCode | null {
 }
 
 function storeLocale(code: LocaleCode): void {
+  if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(LOCALE_STORAGE_KEY, code);
   } catch {
