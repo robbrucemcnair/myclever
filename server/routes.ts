@@ -1175,6 +1175,123 @@ export function registerRoutes(app: Express): Server {
     ]);
   });
 
+  // =====================
+  // Page Content CMS Routes
+  // =====================
+
+  // Get all page content (admin)
+  app.get("/api/admin/pages", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const content = await storage.getAllPageContent();
+      res.json(content);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Get page content by page slug (admin)
+  app.get("/api/admin/pages/:pageSlug", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const content = await storage.getPageContent(req.params.pageSlug);
+      res.json(content);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Get single page content by id (admin)
+  app.get("/api/admin/pages/content/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const id = parseInt(req.params.id);
+      const content = await storage.getPageContentById(id);
+      if (!content) {
+        return res.status(404).json({ error: "Page content not found" });
+      }
+      res.json(content);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Create page content
+  app.post("/api/admin/pages", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const { pageSlug, sectionId, content, isActive } = req.body;
+      
+      if (!pageSlug || !sectionId || !content) {
+        return res.status(400).json({ error: "Missing required fields: pageSlug, sectionId, content" });
+      }
+
+      const pageContent = await storage.createPageContent({
+        pageSlug,
+        sectionId,
+        content,
+        isActive: isActive ?? 1,
+      });
+
+      res.status(201).json(pageContent);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Update page content
+  app.patch("/api/admin/pages/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const id = parseInt(req.params.id);
+      const existing = await storage.getPageContentById(id);
+      
+      if (!existing) {
+        return res.status(404).json({ error: "Page content not found" });
+      }
+
+      const pageContent = await storage.updatePageContent(id, req.body);
+      res.json(pageContent);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Delete page content
+  app.delete("/api/admin/pages/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const id = parseInt(req.params.id);
+      const existing = await storage.getPageContentById(id);
+      
+      if (!existing) {
+        return res.status(404).json({ error: "Page content not found" });
+      }
+
+      await storage.deletePageContent(id);
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Public page content API - get active content for a page
+  app.get("/api/pages/:pageSlug", async (req, res, next) => {
+    try {
+      const content = await storage.getPageContent(req.params.pageSlug);
+      res.json(content);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Public page content API - get specific section
+  app.get("/api/pages/:pageSlug/:sectionId", async (req, res, next) => {
+    try {
+      const content = await storage.getPageContent(req.params.pageSlug, req.params.sectionId);
+      if (content.length === 0) {
+        return res.status(404).json({ error: "Section not found" });
+      }
+      res.json(content[0]);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   // Stripe checkout endpoint
   app.post("/api/stripe/checkout", requireAuth, async (req: any, res, next) => {
     try {
