@@ -1,4 +1,5 @@
 import { useRoute, Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -6,13 +7,66 @@ import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { Clock, Calendar, User, ArrowLeft, ArrowRight, Share2, Twitter, Linkedin, Link2, ChevronUp } from "lucide-react";
 import { getBlogPostBySlug, getRelatedPosts, getCategoriesWithCounts, type BlogPost } from "@/lib/blog-data";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
+
+interface CMSBlogPost {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  tags: string[];
+  author: string;
+  authorRole: string;
+  featuredImage?: string;
+  readingTime: number;
+  status: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  publishedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+function normalizeCMSPost(post: CMSBlogPost): BlogPost {
+  return {
+    id: post.id,
+    slug: post.slug,
+    title: post.title,
+    excerpt: post.excerpt,
+    content: post.content,
+    category: post.category,
+    tags: post.tags,
+    author: post.author,
+    authorRole: post.authorRole,
+    featuredImage: post.featuredImage,
+    readingTime: post.readingTime,
+    published: post.publishedAt || post.createdAt,
+  };
+}
 
 export default function BlogPostPage() {
   const [, params] = useRoute("/blog/:slug");
   const slug = params?.slug || "";
-  const post = getBlogPostBySlug(slug);
+  
+  // Try to fetch from CMS API first
+  const { data: cmsPost } = useQuery<CMSBlogPost>({
+    queryKey: ["/api/blog/posts", slug],
+    staleTime: 60000,
+    enabled: !!slug,
+  });
+  
+  // Use CMS post if available, otherwise fall back to static
+  const post = useMemo(() => {
+    if (cmsPost && cmsPost.status === "published") {
+      return normalizeCMSPost(cmsPost);
+    }
+    return getBlogPostBySlug(slug);
+  }, [cmsPost, slug]);
+  
   const relatedPosts = getRelatedPosts(slug);
   const categories = getCategoriesWithCounts();
   const { toast } = useToast();

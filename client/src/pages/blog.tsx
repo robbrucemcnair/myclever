@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -7,14 +8,78 @@ import { Input } from "@/components/ui/input";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { Clock, Search, ArrowRight, Calendar, User } from "lucide-react";
-import { getBlogPosts, getCategoriesWithCounts, type BlogPost } from "@/lib/blog-data";
+import { getBlogPosts, getCategoriesWithCounts, SAMPLE_POSTS, BLOG_CATEGORIES, type BlogPost } from "@/lib/blog-data";
+
+interface CMSBlogPost {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  tags: string[];
+  author: string;
+  authorRole: string;
+  featuredImage?: string;
+  readingTime: number;
+  status: string;
+  publishedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+function normalizeCMSPost(post: CMSBlogPost): BlogPost {
+  return {
+    id: post.id,
+    slug: post.slug,
+    title: post.title,
+    excerpt: post.excerpt,
+    content: post.content,
+    category: post.category,
+    tags: post.tags,
+    author: post.author,
+    authorRole: post.authorRole,
+    featuredImage: post.featuredImage,
+    readingTime: post.readingTime,
+    published: post.publishedAt || post.createdAt,
+  };
+}
 
 export default function Blog() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const allPosts = getBlogPosts();
-  const categories = getCategoriesWithCounts();
+  // Try to fetch from CMS API first
+  const { data: cmsPosts } = useQuery<CMSBlogPost[]>({
+    queryKey: ["/api/blog/posts"],
+    staleTime: 60000,
+  });
+
+  // Combine CMS posts with static posts, CMS takes priority by slug
+  const allPosts = useMemo(() => {
+    const staticPosts = getBlogPosts();
+    if (!cmsPosts || cmsPosts.length === 0) {
+      return staticPosts;
+    }
+    
+    // Normalize CMS posts and merge with static
+    const normalizedCMS = cmsPosts.map(normalizeCMSPost);
+    const cmsSlugs = new Set(normalizedCMS.map(p => p.slug));
+    
+    // Filter out static posts that have CMS versions
+    const uniqueStatic = staticPosts.filter(p => !cmsSlugs.has(p.slug));
+    
+    // CMS posts first, then unique static posts
+    return [...normalizedCMS, ...uniqueStatic];
+  }, [cmsPosts]);
+
+  // Calculate categories dynamically
+  const categories = useMemo(() => {
+    return BLOG_CATEGORIES.map(cat => ({
+      ...cat,
+      count: cat.id === 'all' ? allPosts.length : allPosts.filter(p => p.category === cat.id).length
+    }));
+  }, [allPosts]);
 
   const filteredPosts = allPosts.filter(post => {
     const matchesCategory = selectedCategory === "all" || post.category === selectedCategory;
