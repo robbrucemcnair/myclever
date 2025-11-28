@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 
 interface BlogPost {
   id: number;
@@ -49,30 +50,208 @@ interface PageContent {
 }
 
 // Page sections configuration - defines what can be edited on each page
-const PAGE_SECTIONS = {
+interface SectionField {
+  name: string;
+  label: string;
+  type: 'text' | 'richtext' | 'image' | 'url';
+  placeholder?: string;
+}
+
+interface PageSection {
+  id: string;
+  name: string;
+  fields: SectionField[];
+}
+
+const PAGE_SECTIONS: Record<string, PageSection[]> = {
   landing: [
-    { id: "hero", name: "Hero Section", fields: ["title", "subtitle", "ctaText", "ctaLink", "image"] },
-    { id: "features", name: "Features Section", fields: ["title", "subtitle", "feature1Title", "feature1Description", "feature2Title", "feature2Description", "feature3Title", "feature3Description"] },
-    { id: "howItWorks", name: "How It Works", fields: ["title", "step1Title", "step1Description", "step2Title", "step2Description", "step3Title", "step3Description"] },
-    { id: "testimonials", name: "Testimonials", fields: ["title", "testimonial1Quote", "testimonial1Author", "testimonial1Role", "testimonial2Quote", "testimonial2Author", "testimonial2Role"] },
-    { id: "cta", name: "CTA Section", fields: ["title", "subtitle", "ctaText", "ctaLink"] },
+    { 
+      id: "hero", 
+      name: "Hero Section", 
+      fields: [
+        { name: "title", label: "Title", type: "text", placeholder: "Main headline" },
+        { name: "subtitle", label: "Subtitle", type: "richtext", placeholder: "Supporting text with formatting..." },
+        { name: "ctaText", label: "Button Text", type: "text", placeholder: "Get Started" },
+        { name: "ctaLink", label: "Button Link", type: "url", placeholder: "/signup" },
+        { name: "image", label: "Hero Image URL", type: "image", placeholder: "https://..." },
+      ] 
+    },
+    { 
+      id: "features", 
+      name: "Features Section", 
+      fields: [
+        { name: "title", label: "Section Title", type: "text", placeholder: "Our Features" },
+        { name: "subtitle", label: "Section Subtitle", type: "richtext", placeholder: "Brief description..." },
+        { name: "feature1Title", label: "Feature 1 Title", type: "text", placeholder: "Feature name" },
+        { name: "feature1Description", label: "Feature 1 Description", type: "richtext", placeholder: "Feature description..." },
+        { name: "feature2Title", label: "Feature 2 Title", type: "text", placeholder: "Feature name" },
+        { name: "feature2Description", label: "Feature 2 Description", type: "richtext", placeholder: "Feature description..." },
+        { name: "feature3Title", label: "Feature 3 Title", type: "text", placeholder: "Feature name" },
+        { name: "feature3Description", label: "Feature 3 Description", type: "richtext", placeholder: "Feature description..." },
+      ] 
+    },
+    { 
+      id: "howItWorks", 
+      name: "How It Works", 
+      fields: [
+        { name: "title", label: "Section Title", type: "text", placeholder: "How It Works" },
+        { name: "step1Title", label: "Step 1 Title", type: "text", placeholder: "Step name" },
+        { name: "step1Description", label: "Step 1 Description", type: "richtext", placeholder: "Step details..." },
+        { name: "step2Title", label: "Step 2 Title", type: "text", placeholder: "Step name" },
+        { name: "step2Description", label: "Step 2 Description", type: "richtext", placeholder: "Step details..." },
+        { name: "step3Title", label: "Step 3 Title", type: "text", placeholder: "Step name" },
+        { name: "step3Description", label: "Step 3 Description", type: "richtext", placeholder: "Step details..." },
+      ] 
+    },
+    { 
+      id: "testimonials", 
+      name: "Testimonials", 
+      fields: [
+        { name: "title", label: "Section Title", type: "text", placeholder: "What Our Users Say" },
+        { name: "testimonial1Quote", label: "Testimonial 1 Quote", type: "richtext", placeholder: "Customer quote..." },
+        { name: "testimonial1Author", label: "Testimonial 1 Author", type: "text", placeholder: "John Doe" },
+        { name: "testimonial1Role", label: "Testimonial 1 Role", type: "text", placeholder: "CEO, Company" },
+        { name: "testimonial2Quote", label: "Testimonial 2 Quote", type: "richtext", placeholder: "Customer quote..." },
+        { name: "testimonial2Author", label: "Testimonial 2 Author", type: "text", placeholder: "Jane Smith" },
+        { name: "testimonial2Role", label: "Testimonial 2 Role", type: "text", placeholder: "Founder, Startup" },
+      ] 
+    },
+    { 
+      id: "cta", 
+      name: "CTA Section", 
+      fields: [
+        { name: "title", label: "Title", type: "text", placeholder: "Ready to Get Started?" },
+        { name: "subtitle", label: "Subtitle", type: "richtext", placeholder: "Compelling call to action..." },
+        { name: "ctaText", label: "Button Text", type: "text", placeholder: "Start Free Trial" },
+        { name: "ctaLink", label: "Button Link", type: "url", placeholder: "/signup" },
+      ] 
+    },
   ],
   pricing: [
-    { id: "header", name: "Page Header", fields: ["title", "subtitle"] },
-    { id: "corePlan", name: "Core Plan", fields: ["name", "price", "description", "feature1", "feature2", "feature3", "ctaText"] },
-    { id: "proPlan", name: "Pro Plan", fields: ["name", "price", "description", "feature1", "feature2", "feature3", "ctaText"] },
-    { id: "faq", name: "FAQ Section", fields: ["title", "question1", "answer1", "question2", "answer2", "question3", "answer3"] },
+    { 
+      id: "header", 
+      name: "Page Header", 
+      fields: [
+        { name: "title", label: "Title", type: "text", placeholder: "Simple, Transparent Pricing" },
+        { name: "subtitle", label: "Subtitle", type: "richtext", placeholder: "Pricing description..." },
+      ] 
+    },
+    { 
+      id: "corePlan", 
+      name: "Core Plan", 
+      fields: [
+        { name: "name", label: "Plan Name", type: "text", placeholder: "Core" },
+        { name: "price", label: "Price", type: "text", placeholder: "£9/month" },
+        { name: "description", label: "Description", type: "richtext", placeholder: "Plan description..." },
+        { name: "feature1", label: "Feature 1", type: "text", placeholder: "Feature benefit" },
+        { name: "feature2", label: "Feature 2", type: "text", placeholder: "Feature benefit" },
+        { name: "feature3", label: "Feature 3", type: "text", placeholder: "Feature benefit" },
+        { name: "ctaText", label: "Button Text", type: "text", placeholder: "Get Started" },
+      ] 
+    },
+    { 
+      id: "proPlan", 
+      name: "Pro Plan", 
+      fields: [
+        { name: "name", label: "Plan Name", type: "text", placeholder: "Pro" },
+        { name: "price", label: "Price", type: "text", placeholder: "£29/month" },
+        { name: "description", label: "Description", type: "richtext", placeholder: "Plan description..." },
+        { name: "feature1", label: "Feature 1", type: "text", placeholder: "Feature benefit" },
+        { name: "feature2", label: "Feature 2", type: "text", placeholder: "Feature benefit" },
+        { name: "feature3", label: "Feature 3", type: "text", placeholder: "Feature benefit" },
+        { name: "ctaText", label: "Button Text", type: "text", placeholder: "Get Started" },
+      ] 
+    },
+    { 
+      id: "faq", 
+      name: "FAQ Section", 
+      fields: [
+        { name: "title", label: "Section Title", type: "text", placeholder: "Frequently Asked Questions" },
+        { name: "question1", label: "Question 1", type: "text", placeholder: "Common question?" },
+        { name: "answer1", label: "Answer 1", type: "richtext", placeholder: "Detailed answer..." },
+        { name: "question2", label: "Question 2", type: "text", placeholder: "Common question?" },
+        { name: "answer2", label: "Answer 2", type: "richtext", placeholder: "Detailed answer..." },
+        { name: "question3", label: "Question 3", type: "text", placeholder: "Common question?" },
+        { name: "answer3", label: "Answer 3", type: "richtext", placeholder: "Detailed answer..." },
+      ] 
+    },
   ],
   about: [
-    { id: "hero", name: "Hero Section", fields: ["title", "subtitle", "image"] },
-    { id: "mission", name: "Mission Statement", fields: ["title", "content"] },
-    { id: "team", name: "Team Section", fields: ["title", "member1Name", "member1Role", "member1Bio", "member2Name", "member2Role", "member2Bio"] },
-    { id: "values", name: "Company Values", fields: ["title", "value1Title", "value1Description", "value2Title", "value2Description", "value3Title", "value3Description"] },
+    { 
+      id: "hero", 
+      name: "Hero Section", 
+      fields: [
+        { name: "title", label: "Title", type: "text", placeholder: "About Us" },
+        { name: "subtitle", label: "Subtitle", type: "richtext", placeholder: "Our story..." },
+        { name: "image", label: "Hero Image URL", type: "image", placeholder: "https://..." },
+      ] 
+    },
+    { 
+      id: "mission", 
+      name: "Mission Statement", 
+      fields: [
+        { name: "title", label: "Title", type: "text", placeholder: "Our Mission" },
+        { name: "content", label: "Mission Content", type: "richtext", placeholder: "Your mission statement..." },
+      ] 
+    },
+    { 
+      id: "team", 
+      name: "Team Section", 
+      fields: [
+        { name: "title", label: "Section Title", type: "text", placeholder: "Meet Our Team" },
+        { name: "member1Name", label: "Member 1 Name", type: "text", placeholder: "Full Name" },
+        { name: "member1Role", label: "Member 1 Role", type: "text", placeholder: "Job Title" },
+        { name: "member1Bio", label: "Member 1 Bio", type: "richtext", placeholder: "Brief biography..." },
+        { name: "member2Name", label: "Member 2 Name", type: "text", placeholder: "Full Name" },
+        { name: "member2Role", label: "Member 2 Role", type: "text", placeholder: "Job Title" },
+        { name: "member2Bio", label: "Member 2 Bio", type: "richtext", placeholder: "Brief biography..." },
+      ] 
+    },
+    { 
+      id: "values", 
+      name: "Company Values", 
+      fields: [
+        { name: "title", label: "Section Title", type: "text", placeholder: "Our Values" },
+        { name: "value1Title", label: "Value 1 Title", type: "text", placeholder: "Value name" },
+        { name: "value1Description", label: "Value 1 Description", type: "richtext", placeholder: "Value description..." },
+        { name: "value2Title", label: "Value 2 Title", type: "text", placeholder: "Value name" },
+        { name: "value2Description", label: "Value 2 Description", type: "richtext", placeholder: "Value description..." },
+        { name: "value3Title", label: "Value 3 Title", type: "text", placeholder: "Value name" },
+        { name: "value3Description", label: "Value 3 Description", type: "richtext", placeholder: "Value description..." },
+      ] 
+    },
   ],
   features: [
-    { id: "hero", name: "Hero Section", fields: ["title", "subtitle"] },
-    { id: "mainFeatures", name: "Main Features", fields: ["title", "feature1Title", "feature1Description", "feature2Title", "feature2Description", "feature3Title", "feature3Description"] },
-    { id: "integrations", name: "Integrations", fields: ["title", "subtitle", "description"] },
+    { 
+      id: "hero", 
+      name: "Hero Section", 
+      fields: [
+        { name: "title", label: "Title", type: "text", placeholder: "Features" },
+        { name: "subtitle", label: "Subtitle", type: "richtext", placeholder: "Feature overview..." },
+      ] 
+    },
+    { 
+      id: "mainFeatures", 
+      name: "Main Features", 
+      fields: [
+        { name: "title", label: "Section Title", type: "text", placeholder: "Key Features" },
+        { name: "feature1Title", label: "Feature 1 Title", type: "text", placeholder: "Feature name" },
+        { name: "feature1Description", label: "Feature 1 Description", type: "richtext", placeholder: "Feature description..." },
+        { name: "feature2Title", label: "Feature 2 Title", type: "text", placeholder: "Feature name" },
+        { name: "feature2Description", label: "Feature 2 Description", type: "richtext", placeholder: "Feature description..." },
+        { name: "feature3Title", label: "Feature 3 Title", type: "text", placeholder: "Feature name" },
+        { name: "feature3Description", label: "Feature 3 Description", type: "richtext", placeholder: "Feature description..." },
+      ] 
+    },
+    { 
+      id: "integrations", 
+      name: "Integrations", 
+      fields: [
+        { name: "title", label: "Title", type: "text", placeholder: "Integrations" },
+        { name: "subtitle", label: "Subtitle", type: "text", placeholder: "Connect your tools" },
+        { name: "description", label: "Description", type: "richtext", placeholder: "Integration details..." },
+      ] 
+    },
   ],
 };
 
@@ -1512,26 +1691,47 @@ export default function AdminDashboard() {
                     </p>
                     
                     {getSectionConfig(editingSection.pageSlug, editingSection.sectionId)?.fields.map((field) => (
-                      <div key={field} className="space-y-2">
-                        <Label htmlFor={field} className="capitalize">
-                          {field.replace(/([A-Z])/g, ' $1').replace(/(\d+)/g, ' $1')}
+                      <div key={field.name} className="space-y-2">
+                        <Label htmlFor={field.name}>
+                          {field.label}
+                          {field.type === 'richtext' && (
+                            <Badge variant="outline" className="ml-2 text-xs">Rich Text</Badge>
+                          )}
                         </Label>
-                        {field.includes("Description") || field.includes("content") || field.includes("Bio") || field.includes("Quote") || field.includes("answer") ? (
-                          <Textarea
-                            id={field}
-                            placeholder={`Enter ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`}
-                            rows={3}
-                            value={pageFormData[field] || ""}
-                            onChange={(e) => setPageFormData(prev => ({ ...prev, [field]: e.target.value }))}
-                            data-testid={`input-page-${field}`}
+                        {field.type === 'richtext' ? (
+                          <RichTextEditor
+                            value={pageFormData[field.name] || ""}
+                            onChange={(value) => setPageFormData(prev => ({ ...prev, [field.name]: value }))}
+                            placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
+                            minHeight="120px"
                           />
+                        ) : field.type === 'image' ? (
+                          <div className="space-y-2">
+                            <Input
+                              id={field.name}
+                              placeholder={field.placeholder || "https://..."}
+                              value={pageFormData[field.name] || ""}
+                              onChange={(e) => setPageFormData(prev => ({ ...prev, [field.name]: e.target.value }))}
+                              data-testid={`input-page-${field.name}`}
+                            />
+                            {pageFormData[field.name] && (
+                              <div className="mt-2 border rounded-md overflow-hidden">
+                                <img 
+                                  src={pageFormData[field.name]} 
+                                  alt="Preview" 
+                                  className="w-full h-32 object-cover"
+                                  onError={(e) => (e.target as HTMLImageElement).style.display = 'none'}
+                                />
+                              </div>
+                            )}
+                          </div>
                         ) : (
                           <Input
-                            id={field}
-                            placeholder={`Enter ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`}
-                            value={pageFormData[field] || ""}
-                            onChange={(e) => setPageFormData(prev => ({ ...prev, [field]: e.target.value }))}
-                            data-testid={`input-page-${field}`}
+                            id={field.name}
+                            placeholder={field.placeholder || `Enter ${field.label.toLowerCase()}`}
+                            value={pageFormData[field.name] || ""}
+                            onChange={(e) => setPageFormData(prev => ({ ...prev, [field.name]: e.target.value }))}
+                            data-testid={`input-page-${field.name}`}
                           />
                         )}
                       </div>
@@ -1616,7 +1816,7 @@ export default function AdminDashboard() {
                     
                     <div className="text-xs text-muted-foreground mb-4">
                       <span className="font-medium">Fields: </span>
-                      {section.fields.slice(0, 3).map(f => f.replace(/([A-Z])/g, ' $1').trim()).join(", ")}
+                      {section.fields.slice(0, 3).map(f => f.label).join(", ")}
                       {section.fields.length > 3 && `, +${section.fields.length - 3} more`}
                     </div>
 
