@@ -1681,9 +1681,42 @@ export default function AdminDashboard() {
         </Tabs>
 
         {/* Footer */}
-        <div className="mt-12 pt-6 border-t text-xs text-muted-foreground text-center">
+        <div className="mt-12 pt-6 border-t text-xs text-muted-foreground text-center pb-20 md:pb-6">
           <p>Last updated: Real-time • All metrics based on 1,000+ active users</p>
         </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Navigation - Always visible on mobile */}
+      <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg md:hidden z-50">
+        <div className="grid grid-cols-3 gap-1 p-2">
+          <Button
+            variant={activeTab === "overview" ? "default" : "ghost"}
+            className="flex flex-col items-center gap-1 h-auto py-2"
+            onClick={() => setActiveTab("overview")}
+            data-testid="mobile-nav-overview"
+          >
+            <Activity className="w-5 h-5" />
+            <span className="text-xs">Dashboard</span>
+          </Button>
+          <Button
+            variant={activeTab === "pages" ? "default" : "ghost"}
+            className="flex flex-col items-center gap-1 h-auto py-2"
+            onClick={() => setActiveTab("pages")}
+            data-testid="mobile-nav-pages"
+          >
+            <Globe className="w-5 h-5" />
+            <span className="text-xs">Edit Pages</span>
+          </Button>
+          <Button
+            variant={activeTab === "blog" ? "default" : "ghost"}
+            className="flex flex-col items-center gap-1 h-auto py-2"
+            onClick={() => setActiveTab("blog")}
+            data-testid="mobile-nav-blog"
+          >
+            <FileText className="w-5 h-5" />
+            <span className="text-xs">Blog CMS</span>
+          </Button>
         </div>
       </div>
     </div>
