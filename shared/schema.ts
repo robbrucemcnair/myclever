@@ -442,6 +442,27 @@ export const insertBlogPostSchema = createInsertSchema(blogPosts).pick({
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
 
+// Page content table for CMS
+export const pageContent = pgTable("page_content", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  pageSlug: text("page_slug").notNull(), // landing, pricing, about, features, etc.
+  sectionId: text("section_id").notNull(), // hero, features, testimonials, cta, etc.
+  content: json("content").$type<Record<string, any>>().notNull(), // Flexible JSON for section content
+  isActive: integer("is_active").notNull().default(1), // 1 = active, 0 = inactive
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertPageContentSchema = createInsertSchema(pageContent).pick({
+  pageSlug: true,
+  sectionId: true,
+  content: true,
+  isActive: true,
+});
+
+export type PageContent = typeof pageContent.$inferSelect;
+export type InsertPageContent = z.infer<typeof insertPageContentSchema>;
+
 // ===================
 // CRM Tables
 // ===================

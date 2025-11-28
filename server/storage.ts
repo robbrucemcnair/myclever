@@ -33,6 +33,8 @@ import type {
   InsertCrmActivity,
   BlogPost,
   InsertBlogPost,
+  PageContent,
+  InsertPageContent,
 } from "@shared/schema";
 
 const MemorySessionStore = MemoryStore(session);
@@ -108,6 +110,14 @@ export interface IStorage {
   updateBlogPost(id: number, data: Partial<BlogPost>): Promise<BlogPost>;
   deleteBlogPost(id: number): Promise<void>;
   checkSlugExists(slug: string, excludeId?: number): Promise<boolean>;
+  
+  // Page Content CMS Methods
+  getPageContent(pageSlug: string, sectionId?: string): Promise<PageContent[]>;
+  getPageContentById(id: number): Promise<PageContent | undefined>;
+  getAllPageContent(): Promise<PageContent[]>;
+  createPageContent(content: InsertPageContent): Promise<PageContent>;
+  updatePageContent(id: number, data: Partial<PageContent>): Promise<PageContent>;
+  deletePageContent(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -129,6 +139,7 @@ export class DatabaseStorage implements IStorage {
   private crmDeals: (CrmDeal & { id: number })[] = [];
   private crmActivities: (CrmActivity & { id: number })[] = [];
   private blogPosts: (BlogPost & { id: number })[] = [];
+  private pageContents: (PageContent & { id: number })[] = [];
   
   private nextIds = {
     users: 1,
@@ -147,6 +158,7 @@ export class DatabaseStorage implements IStorage {
     crmDeals: 1,
     crmActivities: 1,
     blogPosts: 1,
+    pageContents: 1,
   };
 
   constructor() {
@@ -524,6 +536,50 @@ export class DatabaseStorage implements IStorage {
 
   async checkSlugExists(slug: string, excludeId?: number): Promise<boolean> {
     return this.blogPosts.some(p => p.slug === slug && p.id !== excludeId);
+  }
+
+  // Page Content CMS Methods
+  async getPageContent(pageSlug: string, sectionId?: string): Promise<PageContent[]> {
+    let content = this.pageContents.filter(c => c.pageSlug === pageSlug && c.isActive === 1);
+    if (sectionId) {
+      content = content.filter(c => c.sectionId === sectionId);
+    }
+    return content;
+  }
+
+  async getPageContentById(id: number): Promise<PageContent | undefined> {
+    return this.pageContents.find(c => c.id === id);
+  }
+
+  async getAllPageContent(): Promise<PageContent[]> {
+    return [...this.pageContents].sort((a, b) => {
+      if (a.pageSlug !== b.pageSlug) return a.pageSlug.localeCompare(b.pageSlug);
+      return a.sectionId.localeCompare(b.sectionId);
+    });
+  }
+
+  async createPageContent(insertContent: InsertPageContent): Promise<PageContent> {
+    const content = {
+      ...insertContent,
+      id: this.nextIds.pageContents++,
+      isActive: insertContent.isActive ?? 1,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as PageContent & { id: number };
+    this.pageContents.push(content);
+    return content;
+  }
+
+  async updatePageContent(id: number, data: Partial<PageContent>): Promise<PageContent> {
+    const content = this.pageContents.find(c => c.id === id);
+    if (!content) throw new Error("Page content not found");
+    Object.assign(content, data, { updatedAt: new Date() });
+    return content as PageContent;
+  }
+
+  async deletePageContent(id: number): Promise<void> {
+    const index = this.pageContents.findIndex(c => c.id === id);
+    if (index !== -1) this.pageContents.splice(index, 1);
   }
 }
 
