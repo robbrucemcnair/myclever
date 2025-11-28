@@ -561,13 +561,36 @@ export default function AdminDashboard() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="cohorts">Cohort Analysis</TabsTrigger>
-            <TabsTrigger value="predictions">Forecasts</TabsTrigger>
-            <TabsTrigger value="blog" data-testid="tab-blog-cms">Blog CMS</TabsTrigger>
-            <TabsTrigger value="pages" data-testid="tab-pages-cms">Pages CMS</TabsTrigger>
-          </TabsList>
+          {/* Mobile-friendly scrollable tabs */}
+          <div className="overflow-x-auto -mx-4 px-4 pb-2 md:mx-0 md:px-0">
+            <TabsList className="inline-flex w-max md:grid md:w-full md:grid-cols-5 gap-1">
+              <TabsTrigger value="overview" className="px-4 py-2 whitespace-nowrap">
+                <Activity className="w-4 h-4 mr-2 md:hidden" />
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="cohorts" className="px-4 py-2 whitespace-nowrap">
+                <Users className="w-4 h-4 mr-2 md:hidden" />
+                Cohorts
+              </TabsTrigger>
+              <TabsTrigger value="predictions" className="px-4 py-2 whitespace-nowrap">
+                <TrendingUp className="w-4 h-4 mr-2 md:hidden" />
+                Forecasts
+              </TabsTrigger>
+              <TabsTrigger value="blog" data-testid="tab-blog-cms" className="px-4 py-2 whitespace-nowrap">
+                <FileText className="w-4 h-4 mr-2 md:hidden" />
+                Blog CMS
+              </TabsTrigger>
+              <TabsTrigger value="pages" data-testid="tab-pages-cms" className="px-4 py-2 whitespace-nowrap">
+                <Globe className="w-4 h-4 mr-2 md:hidden" />
+                Pages CMS
+              </TabsTrigger>
+            </TabsList>
+          </div>
+          
+          {/* Mobile hint for scrolling */}
+          <p className="text-xs text-muted-foreground text-center md:hidden -mt-4">
+            Swipe to see all sections
+          </p>
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
