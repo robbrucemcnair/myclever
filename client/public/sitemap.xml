@@ -51,40 +51,96 @@
     <priority>0.8</priority>
   </url>
   
-  <!-- Blog posts - SEO-targeted content -->
+  <!-- Original blog posts -->
   <url>
-    <loc>https://goalpilot.app/blog/7-smart-goals-every-small-business-should-set</loc>
-    <lastmod>2025-11-28</lastmod>
+    <loc>https://goalpilot.app/blog/how-ai-is-transforming-small-business-decision-making</loc>
+    <lastmod>2025-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://goalpilot.app/blog/ai-business-insights-complete-guide</loc>
-    <lastmod>2025-11-28</lastmod>
+    <loc>https://goalpilot.app/blog/5-goal-setting-frameworks-that-actually-work</loc>
+    <lastmod>2025-11-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://goalpilot.app/blog/connecting-business-tools-data-integration</loc>
-    <lastmod>2025-11-28</lastmod>
+    <loc>https://goalpilot.app/blog/case-study-how-a-consulting-firm-increased-profit-by-40-percent</loc>
+    <lastmod>2025-11-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://goalpilot.app/blog/kpi-tracking-small-business</loc>
-    <lastmod>2025-11-28</lastmod>
+    <loc>https://goalpilot.app/blog/the-hidden-cost-of-context-switching</loc>
+    <lastmod>2025-11-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://goalpilot.app/blog/ecommerce-revenue-growth-strategies</loc>
-    <lastmod>2025-11-28</lastmod>
+    <loc>https://goalpilot.app/blog/introducing-goal-tracking-and-progress-insights</loc>
+    <lastmod>2025-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  
+  <!-- Industry-specific blog posts (long-tail SEO) -->
+  <url>
+    <loc>https://goalpilot.app/blog/ecommerce-goal-setting-increase-online-sales-revenue</loc>
+    <lastmod>2025-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://goalpilot.app/blog/customer-retention-strategies</loc>
-    <lastmod>2025-11-28</lastmod>
+    <loc>https://goalpilot.app/blog/consulting-business-goal-setting-billable-hours-profitability</loc>
+    <lastmod>2025-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://goalpilot.app/blog/retail-store-goal-setting-foot-traffic-sales-growth</loc>
+    <lastmod>2025-11-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://goalpilot.app/blog/saas-startup-goal-setting-metrics-founders-track</loc>
+    <lastmod>2025-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://goalpilot.app/blog/restaurant-goal-setting-improve-profit-margins-hospitality</loc>
+    <lastmod>2025-11-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://goalpilot.app/blog/freelancer-goal-setting-build-six-figure-business-solo</loc>
+    <lastmod>2025-11-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://goalpilot.app/blog/marketing-agency-goal-setting-scaling-profitably</loc>
+    <lastmod>2025-11-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://goalpilot.app/blog/healthcare-medical-practice-goal-setting-patient-growth</loc>
+    <lastmod>2025-11-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://goalpilot.app/blog/trades-business-goal-setting-plumber-electrician-growth</loc>
+    <lastmod>2025-11-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://goalpilot.app/blog/real-estate-agent-goal-setting-sales-targets-commission</loc>
+    <lastmod>2025-11-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
