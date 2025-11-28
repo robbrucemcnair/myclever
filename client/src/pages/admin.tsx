@@ -124,6 +124,9 @@ export default function AdminDashboard() {
   const [isPageEditorOpen, setIsPageEditorOpen] = useState(false);
   const [editingSection, setEditingSection] = useState<{ pageSlug: string; sectionId: string; existingId?: number } | null>(null);
   const [pageFormData, setPageFormData] = useState<Record<string, string>>({});
+  
+  // Tab navigation state
+  const [activeTab, setActiveTab] = useState<string>("overview");
 
   // Check if user is authenticated as admin
   const { data: user } = useQuery<{ email?: string } | null>({
@@ -464,10 +467,40 @@ export default function AdminDashboard() {
       <div className="p-3 md:p-6">
         <div className="max-w-7xl mx-auto">
           {/* Header */}
-          <div className="mb-8">
+          <div className="mb-6">
             <h1 className="text-3xl md:text-4xl font-bold mb-1">Admin Dashboard</h1>
             <p className="text-sm text-muted-foreground">Real-time platform metrics & business intelligence</p>
           </div>
+
+          {/* CMS Quick Actions - Prominent Navigation */}
+          <Card className="p-4 mb-6 border-2 border-primary/20 bg-primary/5">
+            <div className="flex items-center gap-2 mb-3">
+              <Globe className="w-5 h-5 text-primary" />
+              <h2 className="font-semibold text-lg">Content Management</h2>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                variant={activeTab === "pages" ? "default" : "outline"}
+                className="h-auto py-4 flex flex-col items-center gap-2"
+                onClick={() => setActiveTab("pages")}
+                data-testid="button-cms-pages"
+              >
+                <Globe className="w-6 h-6" />
+                <span className="font-medium">Edit Pages</span>
+                <span className="text-xs opacity-70">Landing, Pricing, About</span>
+              </Button>
+              <Button
+                variant={activeTab === "blog" ? "default" : "outline"}
+                className="h-auto py-4 flex flex-col items-center gap-2"
+                onClick={() => setActiveTab("blog")}
+                data-testid="button-cms-blog"
+              >
+                <FileText className="w-6 h-6" />
+                <span className="font-medium">Blog Posts</span>
+                <span className="text-xs opacity-70">Create & manage articles</span>
+              </Button>
+            </div>
+          </Card>
 
         {/* Primary KPI Cards - Hero Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -560,7 +593,7 @@ export default function AdminDashboard() {
         </Card>
 
         {/* Main Content Tabs */}
-        <Tabs defaultValue="overview" className="space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           {/* Mobile-friendly scrollable tabs */}
           <div className="overflow-x-auto -mx-4 px-4 pb-2 md:mx-0 md:px-0">
             <TabsList className="inline-flex w-max md:grid md:w-full md:grid-cols-5 gap-1">
