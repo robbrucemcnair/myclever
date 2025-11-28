@@ -38,6 +38,51 @@ interface BlogPost {
   updatedAt: string;
 }
 
+interface PageContent {
+  id: number;
+  pageSlug: string;
+  sectionId: string;
+  content: Record<string, any>;
+  isActive: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Page sections configuration - defines what can be edited on each page
+const PAGE_SECTIONS = {
+  landing: [
+    { id: "hero", name: "Hero Section", fields: ["title", "subtitle", "ctaText", "ctaLink", "image"] },
+    { id: "features", name: "Features Section", fields: ["title", "subtitle", "feature1Title", "feature1Description", "feature2Title", "feature2Description", "feature3Title", "feature3Description"] },
+    { id: "howItWorks", name: "How It Works", fields: ["title", "step1Title", "step1Description", "step2Title", "step2Description", "step3Title", "step3Description"] },
+    { id: "testimonials", name: "Testimonials", fields: ["title", "testimonial1Quote", "testimonial1Author", "testimonial1Role", "testimonial2Quote", "testimonial2Author", "testimonial2Role"] },
+    { id: "cta", name: "CTA Section", fields: ["title", "subtitle", "ctaText", "ctaLink"] },
+  ],
+  pricing: [
+    { id: "header", name: "Page Header", fields: ["title", "subtitle"] },
+    { id: "corePlan", name: "Core Plan", fields: ["name", "price", "description", "feature1", "feature2", "feature3", "ctaText"] },
+    { id: "proPlan", name: "Pro Plan", fields: ["name", "price", "description", "feature1", "feature2", "feature3", "ctaText"] },
+    { id: "faq", name: "FAQ Section", fields: ["title", "question1", "answer1", "question2", "answer2", "question3", "answer3"] },
+  ],
+  about: [
+    { id: "hero", name: "Hero Section", fields: ["title", "subtitle", "image"] },
+    { id: "mission", name: "Mission Statement", fields: ["title", "content"] },
+    { id: "team", name: "Team Section", fields: ["title", "member1Name", "member1Role", "member1Bio", "member2Name", "member2Role", "member2Bio"] },
+    { id: "values", name: "Company Values", fields: ["title", "value1Title", "value1Description", "value2Title", "value2Description", "value3Title", "value3Description"] },
+  ],
+  features: [
+    { id: "hero", name: "Hero Section", fields: ["title", "subtitle"] },
+    { id: "mainFeatures", name: "Main Features", fields: ["title", "feature1Title", "feature1Description", "feature2Title", "feature2Description", "feature3Title", "feature3Description"] },
+    { id: "integrations", name: "Integrations", fields: ["title", "subtitle", "description"] },
+  ],
+};
+
+const PAGES = [
+  { slug: "landing", name: "Landing Page" },
+  { slug: "pricing", name: "Pricing Page" },
+  { slug: "about", name: "About Page" },
+  { slug: "features", name: "Features Page" },
+];
+
 const CATEGORIES = [
   { id: 'growth-strategies', name: 'Growth Strategies' },
   { id: 'ai-insights', name: 'AI & Insights' },
@@ -73,6 +118,12 @@ export default function AdminDashboard() {
     metaKeywords: "",
     status: "draft" as "draft" | "published",
   });
+
+  // Pages CMS state
+  const [selectedPage, setSelectedPage] = useState<string>("landing");
+  const [isPageEditorOpen, setIsPageEditorOpen] = useState(false);
+  const [editingSection, setEditingSection] = useState<{ pageSlug: string; sectionId: string; existingId?: number } | null>(null);
+  const [pageFormData, setPageFormData] = useState<Record<string, string>>({});
 
   // Check if user is authenticated as admin
   const { data: user } = useQuery<{ email?: string } | null>({
@@ -121,6 +172,11 @@ export default function AdminDashboard() {
   // Blog CMS queries
   const { data: blogPosts, isLoading: isBlogLoading } = useQuery<BlogPost[]>({
     queryKey: ["/api/admin/blog/posts"],
+  });
+
+  // Pages CMS queries
+  const { data: pageContents, isLoading: isPagesLoading } = useQuery<PageContent[]>({
+    queryKey: ["/api/admin/pages"],
   });
 
   // Blog mutations
@@ -189,6 +245,59 @@ export default function AdminDashboard() {
       toast({ title: "Error", description: error.message || "Failed to update status", variant: "destructive" });
     },
   });
+
+  // Page Content mutations
+  const savePageContentMutation = useMutation({
+    mutationFn: async ({ pageSlug, sectionId, content, existingId }: { pageSlug: string; sectionId: string; content: Record<string, any>; existingId?: number }) => {
+      if (existingId) {
+        const res = await apiRequest("PATCH", `/api/admin/pages/${existingId}`, { content });
+        return res.json();
+      } else {
+        const res = await apiRequest("POST", "/api/admin/pages", { pageSlug, sectionId, content, isActive: 1 });
+        return res.json();
+      }
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Page content saved successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/pages"] });
+      setIsPageEditorOpen(false);
+      setEditingSection(null);
+      setPageFormData({});
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to save content", variant: "destructive" });
+    },
+  });
+
+  const deletePageContentMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/admin/pages/${id}`, {});
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Page content deleted" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/pages"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to delete content", variant: "destructive" });
+    },
+  });
+
+  // Page Content helper functions
+  const openPageEditor = (pageSlug: string, sectionId: string) => {
+    const existing = pageContents?.find(p => p.pageSlug === pageSlug && p.sectionId === sectionId);
+    setEditingSection({ pageSlug, sectionId, existingId: existing?.id });
+    setPageFormData(existing?.content || {});
+    setIsPageEditorOpen(true);
+  };
+
+  const getSectionConfig = (pageSlug: string, sectionId: string) => {
+    const sections = PAGE_SECTIONS[pageSlug as keyof typeof PAGE_SECTIONS] || [];
+    return sections.find(s => s.id === sectionId);
+  };
+
+  const getPageContentForSection = (pageSlug: string, sectionId: string) => {
+    return pageContents?.find(p => p.pageSlug === pageSlug && p.sectionId === sectionId);
+  };
 
   // Blog helper functions
   const resetForm = () => {
@@ -452,11 +561,12 @@ export default function AdminDashboard() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="cohorts">Cohort Analysis</TabsTrigger>
             <TabsTrigger value="predictions">Forecasts</TabsTrigger>
             <TabsTrigger value="blog" data-testid="tab-blog-cms">Blog CMS</TabsTrigger>
+            <TabsTrigger value="pages" data-testid="tab-pages-cms">Pages CMS</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
@@ -1310,6 +1420,203 @@ export default function AdminDashboard() {
                   <div>
                     <p className="text-2xl font-bold">{blogPosts?.filter(p => p.status === "draft").length || 0}</p>
                     <p className="text-xs text-muted-foreground">Drafts</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Pages CMS Tab */}
+          <TabsContent value="pages" className="space-y-6">
+            {/* Page Editor Dialog */}
+            <Dialog open={isPageEditorOpen} onOpenChange={setIsPageEditorOpen}>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Globe className="h-5 w-5" />
+                    Edit {editingSection ? getSectionConfig(editingSection.pageSlug, editingSection.sectionId)?.name : "Section"}
+                  </DialogTitle>
+                </DialogHeader>
+                
+                {editingSection && (
+                  <div className="space-y-4 py-4">
+                    <p className="text-sm text-muted-foreground">
+                      Page: <span className="font-medium">{PAGES.find(p => p.slug === editingSection.pageSlug)?.name}</span>
+                    </p>
+                    
+                    {getSectionConfig(editingSection.pageSlug, editingSection.sectionId)?.fields.map((field) => (
+                      <div key={field} className="space-y-2">
+                        <Label htmlFor={field} className="capitalize">
+                          {field.replace(/([A-Z])/g, ' $1').replace(/(\d+)/g, ' $1')}
+                        </Label>
+                        {field.includes("Description") || field.includes("content") || field.includes("Bio") || field.includes("Quote") || field.includes("answer") ? (
+                          <Textarea
+                            id={field}
+                            placeholder={`Enter ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`}
+                            rows={3}
+                            value={pageFormData[field] || ""}
+                            onChange={(e) => setPageFormData(prev => ({ ...prev, [field]: e.target.value }))}
+                            data-testid={`input-page-${field}`}
+                          />
+                        ) : (
+                          <Input
+                            id={field}
+                            placeholder={`Enter ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}`}
+                            value={pageFormData[field] || ""}
+                            onChange={(e) => setPageFormData(prev => ({ ...prev, [field]: e.target.value }))}
+                            data-testid={`input-page-${field}`}
+                          />
+                        )}
+                      </div>
+                    ))}
+
+                    <div className="flex justify-end gap-2 pt-4">
+                      <Button variant="outline" onClick={() => {
+                        setIsPageEditorOpen(false);
+                        setEditingSection(null);
+                        setPageFormData({});
+                      }}>
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={() => {
+                          if (editingSection) {
+                            savePageContentMutation.mutate({
+                              pageSlug: editingSection.pageSlug,
+                              sectionId: editingSection.sectionId,
+                              content: pageFormData,
+                              existingId: editingSection.existingId,
+                            });
+                          }
+                        }}
+                        disabled={savePageContentMutation.isPending}
+                        data-testid="button-save-page-content"
+                      >
+                        {savePageContentMutation.isPending ? "Saving..." : "Save Changes"}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
+
+            {/* Pages CMS Header */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-bold flex items-center gap-2">
+                  <Globe className="h-6 w-6 text-primary" />
+                  Page Content Manager
+                </h2>
+                <p className="text-muted-foreground">Edit text and images on your website pages</p>
+              </div>
+            </div>
+
+            {/* Page Selector */}
+            <Card className="p-4">
+              <div className="flex flex-wrap gap-2">
+                {PAGES.map(page => (
+                  <Button
+                    key={page.slug}
+                    variant={selectedPage === page.slug ? "default" : "outline"}
+                    onClick={() => setSelectedPage(page.slug)}
+                    data-testid={`button-select-page-${page.slug}`}
+                  >
+                    {page.name}
+                  </Button>
+                ))}
+              </div>
+            </Card>
+
+            {/* Sections Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {PAGE_SECTIONS[selectedPage as keyof typeof PAGE_SECTIONS]?.map(section => {
+                const existingContent = getPageContentForSection(selectedPage, section.id);
+                const hasContent = !!existingContent;
+                
+                return (
+                  <Card key={section.id} className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <h3 className="font-semibold">{section.name}</h3>
+                        <p className="text-xs text-muted-foreground">
+                          {section.fields.length} editable fields
+                        </p>
+                      </div>
+                      <Badge variant={hasContent ? "default" : "secondary"}>
+                        {hasContent ? "Customized" : "Default"}
+                      </Badge>
+                    </div>
+                    
+                    <div className="text-xs text-muted-foreground mb-4">
+                      <span className="font-medium">Fields: </span>
+                      {section.fields.slice(0, 3).map(f => f.replace(/([A-Z])/g, ' $1').trim()).join(", ")}
+                      {section.fields.length > 3 && `, +${section.fields.length - 3} more`}
+                    </div>
+
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        onClick={() => openPageEditor(selectedPage, section.id)}
+                        data-testid={`button-edit-section-${section.id}`}
+                      >
+                        <Edit className="h-4 w-4 mr-1" />
+                        {hasContent ? "Edit" : "Customize"}
+                      </Button>
+                      {hasContent && existingContent && (
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => {
+                            if (confirm("Reset this section to default content?")) {
+                              deletePageContentMutation.mutate(existingContent.id);
+                            }
+                          }}
+                          data-testid={`button-reset-section-${section.id}`}
+                        >
+                          <RotateCcw className="h-4 w-4 mr-1" />
+                          Reset
+                        </Button>
+                      )}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+
+            {/* Stats Summary */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                    <Globe className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">{PAGES.length}</p>
+                    <p className="text-xs text-muted-foreground">Editable Pages</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-full bg-green-100 dark:bg-green-900/30">
+                    <Edit className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">{pageContents?.length || 0}</p>
+                    <p className="text-xs text-muted-foreground">Customized Sections</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-full bg-purple-100 dark:bg-purple-900/30">
+                    <FileText className="h-5 w-5 text-purple-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">
+                      {Object.values(PAGE_SECTIONS).reduce((acc, sections) => acc + sections.length, 0)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">Total Sections</p>
                   </div>
                 </div>
               </Card>
