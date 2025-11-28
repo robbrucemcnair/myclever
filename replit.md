@@ -52,6 +52,9 @@ Preferred communication style: Simple, everyday language.
   - `/privacy` - Data Security & Privacy Policy with full UK GDPR disclosures
   - Pro plan privacy guarantee is a binding contractual commitment (similar to ChatGPT Enterprise)
 - **Admin Dashboard:** Uses demo/mock data to showcase the new pricing model (Essential £9/mo, Pro £29/mo, 14-day trials). Backend `/api/admin/overview` endpoint is implemented and ready for future connection but not currently consumed by the frontend. This allows the admin interface to demonstrate the pricing structure while real analytics are being developed.
+- **Dual CMS System:** 
+  - **Blog CMS:** Full-featured blog management with SEO metadata controls (metaTitle, metaDescription, metaKeywords), publish/draft status, WYSIWYG editing, and automatic Open Graph tag generation for social sharing.
+  - **Page Content CMS:** Edit text and images on static pages within existing templates. Organized by page (Landing, Pricing, About, FAQ) and section (Hero, Features, Testimonials, etc.). Uses `usePageContent` hook with automatic fallback to static content when no CMS overrides exist.
 - **Settings Page:** Full account management with:
   - **Billing & Subscription:** Opens Stripe billing portal for subscription management (cancel, upgrade, payment method changes)
   - **Security:** Password change functionality with current password verification
