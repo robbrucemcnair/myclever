@@ -23,6 +23,9 @@ interface CMSBlogPost {
   featuredImage?: string;
   readingTime: number;
   status: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
   publishedAt?: string;
   createdAt: string;
   updatedAt: string;
@@ -42,6 +45,9 @@ function normalizeCMSPost(post: CMSBlogPost): BlogPost {
     featuredImage: post.featuredImage,
     readingTime: post.readingTime,
     published: post.publishedAt || post.createdAt,
+    metaTitle: post.metaTitle,
+    metaDescription: post.metaDescription,
+    metaKeywords: post.metaKeywords,
   };
 }
 

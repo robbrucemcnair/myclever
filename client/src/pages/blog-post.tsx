@@ -45,6 +45,9 @@ function normalizeCMSPost(post: CMSBlogPost): BlogPost {
     featuredImage: post.featuredImage,
     readingTime: post.readingTime,
     published: post.publishedAt || post.createdAt,
+    metaTitle: post.metaTitle,
+    metaDescription: post.metaDescription,
+    metaKeywords: post.metaKeywords,
   };
 }
 
@@ -130,10 +133,10 @@ export default function BlogPostPage() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title={post.title} 
-        description={post.excerpt}
+        title={post.metaTitle || post.title} 
+        description={post.metaDescription || post.excerpt}
         path={`/blog/${post.slug}`}
-        keywords={post.tags.join(", ")}
+        keywords={post.metaKeywords || post.tags.join(", ")}
         type="article"
         articleData={{
           author: post.author,

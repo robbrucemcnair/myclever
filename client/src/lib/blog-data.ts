@@ -11,6 +11,9 @@ export interface BlogPost {
   featuredImage?: string;
   readingTime: number;
   published: string;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
 }
 
 export const BLOG_CATEGORIES = [
