@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -127,6 +127,16 @@ export default function AdminDashboard() {
   
   // Tab navigation state
   const [activeTab, setActiveTab] = useState<string>("overview");
+  const tabsRef = useRef<HTMLDivElement>(null);
+  
+  // Handle tab change with scroll
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    // Scroll to tabs section after a small delay to allow state update
+    setTimeout(() => {
+      tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
 
   // Check if user is authenticated as admin
   const { data: user } = useQuery<{ email?: string } | null>({
@@ -482,7 +492,7 @@ export default function AdminDashboard() {
               <Button
                 variant={activeTab === "pages" ? "default" : "outline"}
                 className="h-auto py-4 flex flex-col items-center gap-2"
-                onClick={() => setActiveTab("pages")}
+                onClick={() => handleTabChange("pages")}
                 data-testid="button-cms-pages"
               >
                 <Globe className="w-6 h-6" />
@@ -492,7 +502,7 @@ export default function AdminDashboard() {
               <Button
                 variant={activeTab === "blog" ? "default" : "outline"}
                 className="h-auto py-4 flex flex-col items-center gap-2"
-                onClick={() => setActiveTab("blog")}
+                onClick={() => handleTabChange("blog")}
                 data-testid="button-cms-blog"
               >
                 <FileText className="w-6 h-6" />
@@ -593,6 +603,7 @@ export default function AdminDashboard() {
         </Card>
 
         {/* Main Content Tabs */}
+        <div ref={tabsRef} className="scroll-mt-20">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           {/* Mobile-friendly scrollable tabs */}
           <div className="overflow-x-auto -mx-4 px-4 pb-2 md:mx-0 md:px-0">
@@ -1679,6 +1690,7 @@ export default function AdminDashboard() {
             </div>
           </TabsContent>
         </Tabs>
+        </div>
 
         {/* Footer */}
         <div className="mt-12 pt-6 border-t text-xs text-muted-foreground text-center pb-20 md:pb-6">
@@ -1693,7 +1705,7 @@ export default function AdminDashboard() {
           <Button
             variant={activeTab === "overview" ? "default" : "ghost"}
             className="flex flex-col items-center gap-1 h-auto py-2"
-            onClick={() => setActiveTab("overview")}
+            onClick={() => handleTabChange("overview")}
             data-testid="mobile-nav-overview"
           >
             <Activity className="w-5 h-5" />
@@ -1702,7 +1714,7 @@ export default function AdminDashboard() {
           <Button
             variant={activeTab === "pages" ? "default" : "ghost"}
             className="flex flex-col items-center gap-1 h-auto py-2"
-            onClick={() => setActiveTab("pages")}
+            onClick={() => handleTabChange("pages")}
             data-testid="mobile-nav-pages"
           >
             <Globe className="w-5 h-5" />
@@ -1711,7 +1723,7 @@ export default function AdminDashboard() {
           <Button
             variant={activeTab === "blog" ? "default" : "ghost"}
             className="flex flex-col items-center gap-1 h-auto py-2"
-            onClick={() => setActiveTab("blog")}
+            onClick={() => handleTabChange("blog")}
             data-testid="mobile-nav-blog"
           >
             <FileText className="w-5 h-5" />
