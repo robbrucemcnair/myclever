@@ -975,6 +975,206 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // =====================
+  // Blog CMS Admin Routes
+  // =====================
+
+  // Get all blog posts (admin)
+  app.get("/api/admin/blog/posts", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const status = req.query.status as string | undefined;
+      const posts = await storage.getBlogPosts(status ? { status } : undefined);
+      res.json(posts);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Get single blog post (admin)
+  app.get("/api/admin/blog/posts/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const id = parseInt(req.params.id);
+      const post = await storage.getBlogPost(id);
+      if (!post) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+      res.json(post);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Create blog post
+  app.post("/api/admin/blog/posts", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const { title, slug, excerpt, content, category, tags, author, authorRole, featuredImage, readingTime, metaTitle, metaDescription, metaKeywords, status } = req.body;
+      
+      // Validate required fields
+      if (!title || !slug || !excerpt || !content || !category) {
+        return res.status(400).json({ error: "Missing required fields: title, slug, excerpt, content, category" });
+      }
+
+      // Check slug uniqueness
+      const slugExists = await storage.checkSlugExists(slug);
+      if (slugExists) {
+        return res.status(400).json({ error: "A post with this URL slug already exists" });
+      }
+
+      // Calculate reading time if not provided
+      const wordCount = content.split(/\s+/).length;
+      const calculatedReadingTime = readingTime || Math.ceil(wordCount / 200);
+
+      const post = await storage.createBlogPost({
+        title,
+        slug,
+        excerpt,
+        content,
+        category,
+        tags: tags || [],
+        author: author || "GoalPilot Team",
+        authorRole: authorRole || "Content Team",
+        featuredImage,
+        readingTime: calculatedReadingTime,
+        metaTitle: metaTitle || title,
+        metaDescription: metaDescription || excerpt,
+        metaKeywords,
+        status: status || "draft",
+        publishedAt: status === "published" ? new Date() : null,
+      });
+
+      res.status(201).json(post);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Update blog post
+  app.patch("/api/admin/blog/posts/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const id = parseInt(req.params.id);
+      const existing = await storage.getBlogPost(id);
+      
+      if (!existing) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+
+      const { slug, status, content, readingTime, ...otherFields } = req.body;
+
+      // Check slug uniqueness if changing
+      if (slug && slug !== existing.slug) {
+        const slugExists = await storage.checkSlugExists(slug, id);
+        if (slugExists) {
+          return res.status(400).json({ error: "A post with this URL slug already exists" });
+        }
+      }
+
+      // Calculate reading time if content changed
+      let calculatedReadingTime = readingTime;
+      if (content && !readingTime) {
+        const wordCount = content.split(/\s+/).length;
+        calculatedReadingTime = Math.ceil(wordCount / 200);
+      }
+
+      // Handle publishing
+      let publishedAt = existing.publishedAt;
+      if (status === "published" && existing.status !== "published") {
+        publishedAt = new Date();
+      } else if (status === "draft") {
+        publishedAt = null;
+      }
+
+      const post = await storage.updateBlogPost(id, {
+        ...otherFields,
+        slug,
+        status,
+        content,
+        readingTime: calculatedReadingTime,
+        publishedAt,
+      });
+
+      res.json(post);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Delete blog post
+  app.delete("/api/admin/blog/posts/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const id = parseInt(req.params.id);
+      const existing = await storage.getBlogPost(id);
+      
+      if (!existing) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+
+      await storage.deleteBlogPost(id);
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Toggle publish status
+  app.post("/api/admin/blog/posts/:id/toggle-publish", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const id = parseInt(req.params.id);
+      const existing = await storage.getBlogPost(id);
+      
+      if (!existing) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+
+      const newStatus = existing.status === "published" ? "draft" : "published";
+      const publishedAt = newStatus === "published" ? new Date() : null;
+
+      const post = await storage.updateBlogPost(id, {
+        status: newStatus,
+        publishedAt,
+      });
+
+      res.json(post);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Public blog API - get published posts
+  app.get("/api/blog/posts", async (req, res, next) => {
+    try {
+      const posts = await storage.getBlogPosts({ status: "published" });
+      res.json(posts);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Public blog API - get single published post by slug
+  app.get("/api/blog/posts/:slug", async (req, res, next) => {
+    try {
+      const post = await storage.getBlogPostBySlug(req.params.slug);
+      if (!post || post.status !== "published") {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+      res.json(post);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Blog categories
+  app.get("/api/blog/categories", async (req, res) => {
+    res.json([
+      { id: 'all', name: 'All Posts' },
+      { id: 'growth-strategies', name: 'Growth Strategies' },
+      { id: 'ai-insights', name: 'AI & Insights' },
+      { id: 'case-studies', name: 'Case Studies' },
+      { id: 'product-updates', name: 'Product Updates' },
+      { id: 'small-business', name: 'Small Business' },
+      { id: 'industry-guides', name: 'Industry Guides' },
+    ]);
+  });
+
   // Stripe checkout endpoint
   app.post("/api/stripe/checkout", requireAuth, async (req: any, res, next) => {
     try {

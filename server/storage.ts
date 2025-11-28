@@ -31,6 +31,8 @@ import type {
   InsertCrmDeal,
   CrmActivity,
   InsertCrmActivity,
+  BlogPost,
+  InsertBlogPost,
 } from "@shared/schema";
 
 const MemorySessionStore = MemoryStore(session);
@@ -97,6 +99,15 @@ export interface IStorage {
   createCrmActivity(activity: InsertCrmActivity): Promise<CrmActivity>;
   updateCrmActivity(id: number, data: Partial<CrmActivity>): Promise<CrmActivity>;
   deleteCrmActivity(id: number): Promise<void>;
+  
+  // Blog Post Methods
+  getBlogPosts(options?: { status?: string }): Promise<BlogPost[]>;
+  getBlogPost(id: number): Promise<BlogPost | undefined>;
+  getBlogPostBySlug(slug: string): Promise<BlogPost | undefined>;
+  createBlogPost(post: InsertBlogPost): Promise<BlogPost>;
+  updateBlogPost(id: number, data: Partial<BlogPost>): Promise<BlogPost>;
+  deleteBlogPost(id: number): Promise<void>;
+  checkSlugExists(slug: string, excludeId?: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -117,6 +128,7 @@ export class DatabaseStorage implements IStorage {
   private crmContacts: (CrmContact & { id: number })[] = [];
   private crmDeals: (CrmDeal & { id: number })[] = [];
   private crmActivities: (CrmActivity & { id: number })[] = [];
+  private blogPosts: (BlogPost & { id: number })[] = [];
   
   private nextIds = {
     users: 1,
@@ -134,6 +146,7 @@ export class DatabaseStorage implements IStorage {
     crmContacts: 1,
     crmDeals: 1,
     crmActivities: 1,
+    blogPosts: 1,
   };
 
   constructor() {
@@ -466,6 +479,51 @@ export class DatabaseStorage implements IStorage {
   async deleteCrmActivity(id: number): Promise<void> {
     const index = this.crmActivities.findIndex(a => a.id === id);
     if (index !== -1) this.crmActivities.splice(index, 1);
+  }
+
+  // Blog Post Methods
+  async getBlogPosts(options?: { status?: string }): Promise<BlogPost[]> {
+    let posts = [...this.blogPosts];
+    if (options?.status) {
+      posts = posts.filter(p => p.status === options.status);
+    }
+    return posts.sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+  }
+
+  async getBlogPost(id: number): Promise<BlogPost | undefined> {
+    return this.blogPosts.find(p => p.id === id);
+  }
+
+  async getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
+    return this.blogPosts.find(p => p.slug === slug);
+  }
+
+  async createBlogPost(insertPost: InsertBlogPost): Promise<BlogPost> {
+    const post = { 
+      ...insertPost, 
+      id: this.nextIds.blogPosts++, 
+      createdAt: new Date(), 
+      updatedAt: new Date(),
+      tags: insertPost.tags || [],
+    } as BlogPost & { id: number };
+    this.blogPosts.push(post);
+    return post;
+  }
+
+  async updateBlogPost(id: number, data: Partial<BlogPost>): Promise<BlogPost> {
+    const post = this.blogPosts.find(p => p.id === id);
+    if (!post) throw new Error("Blog post not found");
+    Object.assign(post, data, { updatedAt: new Date() });
+    return post as BlogPost;
+  }
+
+  async deleteBlogPost(id: number): Promise<void> {
+    const index = this.blogPosts.findIndex(p => p.id === id);
+    if (index !== -1) this.blogPosts.splice(index, 1);
+  }
+
+  async checkSlugExists(slug: string, excludeId?: number): Promise<boolean> {
+    return this.blogPosts.some(p => p.slug === slug && p.id !== excludeId);
   }
 }
 

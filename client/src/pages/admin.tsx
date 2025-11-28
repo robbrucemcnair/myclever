@@ -1,18 +1,78 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown, Star, RotateCcw, LogOut, Shield } from "lucide-react";
+import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown, Star, RotateCcw, LogOut, Shield, FileText, Plus, Edit, Trash2, Eye, EyeOff, Search, Save, X, Globe, Tag, Calendar, User } from "lucide-react";
 import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+
+interface BlogPost {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  tags: string[];
+  author: string;
+  authorRole: string;
+  featuredImage?: string;
+  readingTime: number;
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  status: "draft" | "published";
+  publishedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+const CATEGORIES = [
+  { id: 'growth-strategies', name: 'Growth Strategies' },
+  { id: 'ai-insights', name: 'AI & Insights' },
+  { id: 'case-studies', name: 'Case Studies' },
+  { id: 'product-updates', name: 'Product Updates' },
+  { id: 'small-business', name: 'Small Business' },
+  { id: 'industry-guides', name: 'Industry Guides' },
+];
 
 export default function AdminDashboard() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  
+  // Blog CMS state
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
+  const [blogSearchQuery, setBlogSearchQuery] = useState("");
+  const [blogStatusFilter, setBlogStatusFilter] = useState<string>("all");
+  
+  // Blog form state
+  const [formData, setFormData] = useState({
+    title: "",
+    slug: "",
+    excerpt: "",
+    content: "",
+    category: "",
+    tags: "",
+    author: "GoalPilot Team",
+    authorRole: "Content Team",
+    featuredImage: "",
+    metaTitle: "",
+    metaDescription: "",
+    metaKeywords: "",
+    status: "draft" as "draft" | "published",
+  });
 
   // Check if user is authenticated as admin
   const { data: user } = useQuery<{ email?: string } | null>({
@@ -56,6 +116,145 @@ export default function AdminDashboard() {
 
   const { data: npsData } = useQuery<{ overall?: { avg?: number } }>({
     queryKey: ["/api/admin/nps-scores"],
+  });
+
+  // Blog CMS queries
+  const { data: blogPosts, isLoading: isBlogLoading } = useQuery<BlogPost[]>({
+    queryKey: ["/api/admin/blog/posts"],
+  });
+
+  // Blog mutations
+  const createPostMutation = useMutation({
+    mutationFn: async (data: typeof formData) => {
+      const res = await apiRequest("POST", "/api/admin/blog/posts", {
+        ...data,
+        tags: data.tags.split(",").map(t => t.trim()).filter(Boolean),
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Blog post created successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/posts"] });
+      resetForm();
+      setIsEditorOpen(false);
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to create post", variant: "destructive" });
+    },
+  });
+
+  const updatePostMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: typeof formData }) => {
+      const res = await apiRequest("PATCH", `/api/admin/blog/posts/${id}`, {
+        ...data,
+        tags: data.tags.split(",").map(t => t.trim()).filter(Boolean),
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Blog post updated successfully" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/posts"] });
+      resetForm();
+      setIsEditorOpen(false);
+      setEditingPost(null);
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to update post", variant: "destructive" });
+    },
+  });
+
+  const deletePostMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/admin/blog/posts/${id}`, {});
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Blog post deleted" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/posts"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to delete post", variant: "destructive" });
+    },
+  });
+
+  const togglePublishMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await apiRequest("POST", `/api/admin/blog/posts/${id}/toggle-publish`, {});
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({ title: "Success", description: "Post status updated" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/posts"] });
+    },
+    onError: (error: any) => {
+      toast({ title: "Error", description: error.message || "Failed to update status", variant: "destructive" });
+    },
+  });
+
+  // Blog helper functions
+  const resetForm = () => {
+    setFormData({
+      title: "",
+      slug: "",
+      excerpt: "",
+      content: "",
+      category: "",
+      tags: "",
+      author: "GoalPilot Team",
+      authorRole: "Content Team",
+      featuredImage: "",
+      metaTitle: "",
+      metaDescription: "",
+      metaKeywords: "",
+      status: "draft",
+    });
+  };
+
+  const generateSlug = (title: string) => {
+    return title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+  };
+
+  const openCreateEditor = () => {
+    resetForm();
+    setEditingPost(null);
+    setIsEditorOpen(true);
+  };
+
+  const openEditEditor = (post: BlogPost) => {
+    setEditingPost(post);
+    setFormData({
+      title: post.title,
+      slug: post.slug,
+      excerpt: post.excerpt,
+      content: post.content,
+      category: post.category,
+      tags: post.tags.join(", "),
+      author: post.author,
+      authorRole: post.authorRole,
+      featuredImage: post.featuredImage || "",
+      metaTitle: post.metaTitle || "",
+      metaDescription: post.metaDescription || "",
+      metaKeywords: post.metaKeywords || "",
+      status: post.status,
+    });
+    setIsEditorOpen(true);
+  };
+
+  const handleSavePost = () => {
+    if (editingPost) {
+      updatePostMutation.mutate({ id: editingPost.id, data: formData });
+    } else {
+      createPostMutation.mutate(formData);
+    }
+  };
+
+  const filteredBlogPosts = (blogPosts || []).filter(post => {
+    const matchesSearch = post.title.toLowerCase().includes(blogSearchQuery.toLowerCase()) ||
+                          post.excerpt.toLowerCase().includes(blogSearchQuery.toLowerCase());
+    const matchesStatus = blogStatusFilter === "all" || post.status === blogStatusFilter;
+    return matchesSearch && matchesStatus;
   });
 
   const COLORS = ["#ec4899", "#8b5cf6", "#3b82f6", "#10b981", "#f59e0b"];
@@ -253,10 +452,11 @@ export default function AdminDashboard() {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="cohorts">Cohort Analysis</TabsTrigger>
             <TabsTrigger value="predictions">Forecasts</TabsTrigger>
+            <TabsTrigger value="blog" data-testid="tab-blog-cms">Blog CMS</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
@@ -685,6 +885,435 @@ export default function AdminDashboard() {
                 </div>
               </div>
             </Card>
+          </TabsContent>
+
+          {/* Blog CMS Tab */}
+          <TabsContent value="blog" className="space-y-6">
+            {/* Blog Editor Dialog */}
+            <Dialog open={isEditorOpen} onOpenChange={setIsEditorOpen}>
+              <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <FileText className="h-5 w-5" />
+                    {editingPost ? "Edit Blog Post" : "Create New Blog Post"}
+                  </DialogTitle>
+                </DialogHeader>
+                
+                <div className="space-y-6 py-4">
+                  {/* Basic Info */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="title">Title *</Label>
+                      <Input
+                        id="title"
+                        placeholder="Enter post title"
+                        value={formData.title}
+                        onChange={(e) => {
+                          setFormData(prev => ({
+                            ...prev,
+                            title: e.target.value,
+                            slug: prev.slug || generateSlug(e.target.value),
+                            metaTitle: prev.metaTitle || e.target.value,
+                          }));
+                        }}
+                        data-testid="input-blog-title"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="slug">URL Slug *</Label>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">/blog/</span>
+                        <Input
+                          id="slug"
+                          placeholder="url-friendly-slug"
+                          value={formData.slug}
+                          onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
+                          data-testid="input-blog-slug"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="excerpt">Excerpt *</Label>
+                    <Textarea
+                      id="excerpt"
+                      placeholder="Brief summary of the post (shown in previews)"
+                      rows={2}
+                      value={formData.excerpt}
+                      onChange={(e) => {
+                        setFormData(prev => ({
+                          ...prev,
+                          excerpt: e.target.value,
+                          metaDescription: prev.metaDescription || e.target.value,
+                        }));
+                      }}
+                      data-testid="input-blog-excerpt"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="content">Content *</Label>
+                    <Textarea
+                      id="content"
+                      placeholder="Write your blog post content here... (supports Markdown)"
+                      rows={12}
+                      value={formData.content}
+                      onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
+                      className="font-mono text-sm"
+                      data-testid="input-blog-content"
+                    />
+                  </div>
+
+                  <Separator />
+
+                  {/* Categorization */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="category">Category *</Label>
+                      <Select 
+                        value={formData.category} 
+                        onValueChange={(value) => setFormData(prev => ({ ...prev, category: value }))}
+                      >
+                        <SelectTrigger data-testid="select-blog-category">
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {CATEGORIES.map(cat => (
+                            <SelectItem key={cat.id} value={cat.id}>{cat.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="tags">Tags</Label>
+                      <Input
+                        id="tags"
+                        placeholder="tag1, tag2, tag3 (comma separated)"
+                        value={formData.tags}
+                        onChange={(e) => setFormData(prev => ({ ...prev, tags: e.target.value }))}
+                        data-testid="input-blog-tags"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Author */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="author">Author</Label>
+                      <Input
+                        id="author"
+                        placeholder="Author name"
+                        value={formData.author}
+                        onChange={(e) => setFormData(prev => ({ ...prev, author: e.target.value }))}
+                        data-testid="input-blog-author"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="authorRole">Author Role</Label>
+                      <Input
+                        id="authorRole"
+                        placeholder="e.g. Content Team"
+                        value={formData.authorRole}
+                        onChange={(e) => setFormData(prev => ({ ...prev, authorRole: e.target.value }))}
+                        data-testid="input-blog-author-role"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="featuredImage">Featured Image URL</Label>
+                    <Input
+                      id="featuredImage"
+                      placeholder="https://example.com/image.jpg"
+                      value={formData.featuredImage}
+                      onChange={(e) => setFormData(prev => ({ ...prev, featuredImage: e.target.value }))}
+                      data-testid="input-blog-featured-image"
+                    />
+                  </div>
+
+                  <Separator />
+
+                  {/* SEO Section */}
+                  <div className="space-y-4">
+                    <h4 className="font-semibold flex items-center gap-2">
+                      <Globe className="h-4 w-4" />
+                      SEO Settings
+                    </h4>
+                    
+                    <div className="space-y-2">
+                      <Label htmlFor="metaTitle">Meta Title</Label>
+                      <Input
+                        id="metaTitle"
+                        placeholder="SEO title (defaults to post title)"
+                        value={formData.metaTitle}
+                        onChange={(e) => setFormData(prev => ({ ...prev, metaTitle: e.target.value }))}
+                        data-testid="input-blog-meta-title"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {formData.metaTitle.length}/60 characters (recommended max)
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="metaDescription">Meta Description</Label>
+                      <Textarea
+                        id="metaDescription"
+                        placeholder="SEO description (defaults to excerpt)"
+                        rows={2}
+                        value={formData.metaDescription}
+                        onChange={(e) => setFormData(prev => ({ ...prev, metaDescription: e.target.value }))}
+                        data-testid="input-blog-meta-description"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {formData.metaDescription.length}/160 characters (recommended max)
+                      </p>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="metaKeywords">Meta Keywords</Label>
+                      <Input
+                        id="metaKeywords"
+                        placeholder="keyword1, keyword2, keyword3"
+                        value={formData.metaKeywords}
+                        onChange={(e) => setFormData(prev => ({ ...prev, metaKeywords: e.target.value }))}
+                        data-testid="input-blog-meta-keywords"
+                      />
+                    </div>
+
+                    {/* SEO Preview */}
+                    <Card className="p-4 bg-muted/30">
+                      <p className="text-xs text-muted-foreground mb-2">Google Search Preview:</p>
+                      <div className="space-y-1">
+                        <p className="text-blue-600 text-lg hover:underline cursor-pointer">
+                          {formData.metaTitle || formData.title || "Your Page Title"}
+                        </p>
+                        <p className="text-green-700 text-sm">
+                          goalpilot.ai/blog/{formData.slug || "your-url-slug"}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {formData.metaDescription || formData.excerpt || "Your page description will appear here..."}
+                        </p>
+                      </div>
+                    </Card>
+                  </div>
+
+                  <Separator />
+
+                  {/* Actions */}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Label htmlFor="status">Status</Label>
+                      <Select 
+                        value={formData.status} 
+                        onValueChange={(value: "draft" | "published") => setFormData(prev => ({ ...prev, status: value }))}
+                      >
+                        <SelectTrigger className="w-32" data-testid="select-blog-status">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="draft">Draft</SelectItem>
+                          <SelectItem value="published">Published</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setIsEditorOpen(false)}
+                        data-testid="button-blog-cancel"
+                      >
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={handleSavePost}
+                        disabled={createPostMutation.isPending || updatePostMutation.isPending || !formData.title || !formData.slug || !formData.excerpt || !formData.content || !formData.category}
+                        data-testid="button-blog-save"
+                      >
+                        <Save className="h-4 w-4 mr-2" />
+                        {createPostMutation.isPending || updatePostMutation.isPending ? "Saving..." : "Save Post"}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+
+            {/* Blog CMS Header */}
+            <Card className="p-6">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-xl font-semibold flex items-center gap-2">
+                    <FileText className="h-5 w-5" />
+                    Blog Content Management
+                  </h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Create, edit, and manage blog posts with full SEO controls
+                  </p>
+                </div>
+                <Button onClick={openCreateEditor} data-testid="button-create-post">
+                  <Plus className="h-4 w-4 mr-2" />
+                  New Post
+                </Button>
+              </div>
+            </Card>
+
+            {/* Filters */}
+            <Card className="p-4">
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search posts..."
+                    className="pl-10"
+                    value={blogSearchQuery}
+                    onChange={(e) => setBlogSearchQuery(e.target.value)}
+                    data-testid="input-blog-search"
+                  />
+                </div>
+                <Select value={blogStatusFilter} onValueChange={setBlogStatusFilter}>
+                  <SelectTrigger className="w-40" data-testid="select-blog-filter">
+                    <SelectValue placeholder="Filter by status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Posts</SelectItem>
+                    <SelectItem value="published">Published</SelectItem>
+                    <SelectItem value="draft">Drafts</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </Card>
+
+            {/* Blog Posts List */}
+            <Card className="p-0">
+              {isBlogLoading ? (
+                <div className="p-8 text-center text-muted-foreground">
+                  Loading posts...
+                </div>
+              ) : filteredBlogPosts.length === 0 ? (
+                <div className="p-8 text-center">
+                  <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <h4 className="font-semibold mb-2">No blog posts yet</h4>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Create your first blog post to get started with content marketing.
+                  </p>
+                  <Button onClick={openCreateEditor} variant="outline">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create First Post
+                  </Button>
+                </div>
+              ) : (
+                <div className="divide-y">
+                  {filteredBlogPosts.map((post) => (
+                    <div key={post.id} className="p-4 hover:bg-muted/50 transition-colors" data-testid={`blog-post-${post.id}`}>
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h4 className="font-semibold truncate">{post.title}</h4>
+                            <Badge variant={post.status === "published" ? "default" : "secondary"}>
+                              {post.status === "published" ? (
+                                <><Eye className="h-3 w-3 mr-1" /> Published</>
+                              ) : (
+                                <><EyeOff className="h-3 w-3 mr-1" /> Draft</>
+                              )}
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground line-clamp-1 mb-2">{post.excerpt}</p>
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                            <span className="flex items-center gap-1">
+                              <Tag className="h-3 w-3" />
+                              {CATEGORIES.find(c => c.id === post.category)?.name || post.category}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <User className="h-3 w-3" />
+                              {post.author}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              {new Date(post.createdAt).toLocaleDateString()}
+                            </span>
+                            <span>/blog/{post.slug}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button 
+                            size="icon" 
+                            variant="ghost"
+                            onClick={() => togglePublishMutation.mutate(post.id)}
+                            disabled={togglePublishMutation.isPending}
+                            title={post.status === "published" ? "Unpublish" : "Publish"}
+                            data-testid={`button-toggle-publish-${post.id}`}
+                          >
+                            {post.status === "published" ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </Button>
+                          <Button 
+                            size="icon" 
+                            variant="ghost"
+                            onClick={() => openEditEditor(post)}
+                            title="Edit post"
+                            data-testid={`button-edit-post-${post.id}`}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button 
+                            size="icon" 
+                            variant="ghost"
+                            onClick={() => {
+                              if (confirm("Are you sure you want to delete this post?")) {
+                                deletePostMutation.mutate(post.id);
+                              }
+                            }}
+                            disabled={deletePostMutation.isPending}
+                            title="Delete post"
+                            data-testid={`button-delete-post-${post.id}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+
+            {/* Stats Summary */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                    <FileText className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">{blogPosts?.length || 0}</p>
+                    <p className="text-xs text-muted-foreground">Total Posts</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-full bg-green-100 dark:bg-green-900/30">
+                    <Eye className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">{blogPosts?.filter(p => p.status === "published").length || 0}</p>
+                    <p className="text-xs text-muted-foreground">Published</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-full bg-yellow-100 dark:bg-yellow-900/30">
+                    <EyeOff className="h-5 w-5 text-yellow-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">{blogPosts?.filter(p => p.status === "draft").length || 0}</p>
+                    <p className="text-xs text-muted-foreground">Drafts</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
 

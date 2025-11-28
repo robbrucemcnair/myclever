@@ -410,12 +410,34 @@ export const blogPosts = pgTable("blog_posts", {
   authorRole: text("author_role").default("Content Team"),
   featuredImage: text("featured_image"),
   readingTime: integer("reading_time").notNull().default(5),
-  published: timestamp("published"),
+  // SEO fields
+  metaTitle: text("meta_title"),
+  metaDescription: text("meta_description"),
+  metaKeywords: text("meta_keywords"),
+  // Status and publishing
+  status: text("status").notNull().default("draft"), // draft, published
+  publishedAt: timestamp("published_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const insertBlogPostSchema = createInsertSchema(blogPosts);
+export const insertBlogPostSchema = createInsertSchema(blogPosts).pick({
+  slug: true,
+  title: true,
+  excerpt: true,
+  content: true,
+  category: true,
+  tags: true,
+  author: true,
+  authorRole: true,
+  featuredImage: true,
+  readingTime: true,
+  metaTitle: true,
+  metaDescription: true,
+  metaKeywords: true,
+  status: true,
+  publishedAt: true,
+});
 
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
