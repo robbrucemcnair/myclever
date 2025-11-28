@@ -117,9 +117,10 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="Pricing Plans" 
-        description="GoalPilot pricing - Core plan from £9/month, Pro plan from £29/month. 14-day free trial on all plans. AI-powered insights for small business goals."
+        title="AI Goal Setting Software Pricing | Core £9/mo, Pro £29/mo" 
+        description="GoalPilot pricing - AI goal achievement software from £9/month. Core plan includes 1 goal, Pro includes 3 goals. 14-day free trial. No credit card required."
         path="/pricing"
+        keywords="goal setting software pricing, AI business tools cost, affordable goal tracking, business software pricing UK"
       />
       <PublicHeader />
 

@@ -45,9 +45,10 @@ export default function Features() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="Features" 
-        description="Discover GoalPilot's powerful features: AI insights, instant action plans, real-time analytics, enterprise security, and team collaboration for small businesses."
+        title="AI Goal Tracking Features | Business Insights & Action Plans" 
+        description="Discover GoalPilot's AI-powered features: intelligent insights, prioritised action plans, real-time analytics, 50+ integrations, enterprise security, and team collaboration."
         path="/features"
+        keywords="AI business features, goal tracking software features, business intelligence tools, AI action plans, data analytics for small business"
       />
       <PublicHeader />
 

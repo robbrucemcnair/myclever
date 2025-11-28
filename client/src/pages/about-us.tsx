@@ -15,9 +15,10 @@ export default function AboutUs() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="About Us" 
-        description="Learn about GoalPilot AI Ltd. We help small businesses hit their targets with AI-powered business intelligence and actionable plans."
+        title="About GoalPilot | AI Goal Setting Software Company" 
+        description="GoalPilot AI Ltd helps small businesses hit their targets with AI-powered business intelligence. Learn about our mission to democratise AI insights for every business."
         path="/about-us"
+        keywords="GoalPilot company, AI business software, goal setting company, UK business AI, small business intelligence"
       />
       <PublicHeader />
 

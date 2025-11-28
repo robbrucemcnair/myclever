@@ -31,9 +31,10 @@ export default function Blog() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="Blog & Resources" 
-        description="Tips, insights, and strategies for small business growth. Learn how to use AI-powered insights to hit your business targets."
+        title="AI Business Growth Blog | Goal Setting Tips & Strategies" 
+        description="Expert insights on AI-powered business goal setting, growth strategies, and actionable tips to help small businesses hit their targets. Free guides and case studies."
         path="/blog"
+        keywords="business goals blog, AI growth strategies, small business tips, goal setting guide, business KPI tracking, revenue growth strategies"
       />
       <PublicHeader />
 

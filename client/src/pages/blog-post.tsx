@@ -79,6 +79,14 @@ export default function BlogPostPage() {
         title={post.title} 
         description={post.excerpt}
         path={`/blog/${post.slug}`}
+        keywords={post.tags.join(", ")}
+        type="article"
+        articleData={{
+          author: post.author,
+          publishedTime: post.published,
+          section: categories.find(c => c.id === post.category)?.name,
+          tags: post.tags
+        }}
       />
       <PublicHeader />
 

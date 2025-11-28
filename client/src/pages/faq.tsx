@@ -82,9 +82,10 @@ export default function FAQ() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="FAQ - Frequently Asked Questions" 
-        description="Find answers to common questions about GoalPilot. Learn about setup, pricing, data security, integrations, and how our AI helps your business."
+        title="FAQ | AI Goal Setting Software Questions Answered" 
+        description="Find answers to common questions about GoalPilot AI goal setting software. Learn about setup, pricing, integrations, data security, and how AI insights help hit your business targets."
         path="/faq"
+        keywords="goal setting software FAQ, AI business tools questions, GoalPilot help, business goal tracking support"
       />
       <PublicHeader />
 

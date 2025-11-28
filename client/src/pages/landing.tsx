@@ -28,9 +28,10 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="AI-Powered Business Goals" 
-        description="GoalPilot turns your business goals into prioritised action plans. Connect your tools, set targets, and get AI insights to hit your goals every time. Start your 14-day free trial."
+        title="AI Goal Setting Software | Hit Your Business Targets" 
+        description="Transform your business goals into AI-powered action plans. GoalPilot helps small businesses hit their targets with prioritised insights from connected data. 14-day free trial."
         path="/"
+        keywords="AI goal setting software, business goal tracking, AI business insights, goal achievement software, small business goal planning, AI action plan generator, business target achievement, goal tracking software UK"
       />
       <PublicHeader />
       {/* Hero Section */}
