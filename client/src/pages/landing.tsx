@@ -5,7 +5,7 @@ import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { Testimonials } from "@/components/testimonials";

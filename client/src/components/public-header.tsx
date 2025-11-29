@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
-import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false);

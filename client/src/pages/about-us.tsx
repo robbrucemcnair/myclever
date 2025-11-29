@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Heart, Target, Zap, Shield, Users, TrendingUp, Lightbulb, CheckCircle2, Database } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
-import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 import { useLocale } from "@/hooks/use-locale";
 
 export default function AboutUs() {

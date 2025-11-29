@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { LayoutDashboard, LogOut, Menu, Settings, Target, Lightbulb, Plug2, Users } from "lucide-react";
-import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 export function AppNav() {
   const { user, logoutMutation } = useAuth();
