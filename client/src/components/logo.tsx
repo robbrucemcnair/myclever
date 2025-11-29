@@ -1,4 +1,4 @@
-import logoImage from "@assets/IMG_9259_1764415588056.jpeg";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
