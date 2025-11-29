@@ -47,8 +47,8 @@ export default function Landing() {
           </div>
           
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
-            Use 100% of <br />
-            <span className="text-primary">Your Data</span>
+            Unify your data to <br />
+            <span className="text-primary">unlock opportunities</span>
           </h1>
           
           <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
