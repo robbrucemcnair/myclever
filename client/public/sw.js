@@ -1,8 +1,9 @@
-const CACHE_NAME = 'myclever-ai-v1';
+const CACHE_NAME = 'myclever-ai-v2';
 const STATIC_ASSETS = [
   '/',
   '/offline.html',
   '/favicon.png',
+  '/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png',
   '/manifest.json'
