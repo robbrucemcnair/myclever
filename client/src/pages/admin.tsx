@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown, Star, RotateCcw, LogOut, Shield, FileText, Plus, Edit, Trash2, Eye, EyeOff, Search, Save, X, Globe, Tag, Calendar, User } from "lucide-react";
+import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown, Star, RotateCcw, LogOut, Shield, FileText, Plus, Edit, Trash2, Eye, EyeOff, Search, Save, X, Globe, Tag, Calendar, User, BarChart3, Check } from "lucide-react";
 import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
@@ -48,6 +48,75 @@ interface PageContent {
   createdAt: string;
   updatedAt: string;
 }
+
+interface TrackingSettings {
+  id: number;
+  platform: string;
+  trackingId: string | null;
+  conversionLabels: Record<string, string>;
+  isActive: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface TrackingPlatform {
+  id: string;
+  name: string;
+  description: string;
+  idPlaceholder: string;
+  idLabel: string;
+  conversionLabels?: { key: string; label: string; placeholder: string }[];
+}
+
+const TRACKING_PLATFORMS: TrackingPlatform[] = [
+  {
+    id: "ga4",
+    name: "Google Analytics 4",
+    description: "Track page views, user behaviour and custom events",
+    idPlaceholder: "G-XXXXXXXXXX",
+    idLabel: "Measurement ID",
+  },
+  {
+    id: "google_ads",
+    name: "Google Ads",
+    description: "Track conversions from Google Ads campaigns",
+    idPlaceholder: "AW-XXXXXXXXX",
+    idLabel: "Conversion ID",
+    conversionLabels: [
+      { key: "signup", label: "Signup Label", placeholder: "XXXX-XXXXXXXXX" },
+      { key: "trial", label: "Trial Start Label", placeholder: "XXXX-XXXXXXXXX" },
+      { key: "purchase", label: "Purchase Label", placeholder: "XXXX-XXXXXXXXX" },
+    ],
+  },
+  {
+    id: "bing",
+    name: "Microsoft Bing UET",
+    description: "Track conversions from Microsoft/Bing Ads",
+    idPlaceholder: "XXXXXXX",
+    idLabel: "UET Tag ID",
+  },
+  {
+    id: "meta",
+    name: "Meta Pixel (Facebook/Instagram)",
+    description: "Track conversions from Meta Ads (Facebook, Instagram)",
+    idPlaceholder: "XXXXXXXXXXXXXXX",
+    idLabel: "Pixel ID",
+  },
+  {
+    id: "linkedin",
+    name: "LinkedIn Insight Tag",
+    description: "Track conversions from LinkedIn Ads campaigns",
+    idPlaceholder: "XXXXXXX",
+    idLabel: "Partner ID",
+  },
+  {
+    id: "tiktok",
+    name: "TikTok Pixel",
+    description: "Track conversions from TikTok Ads campaigns",
+    idPlaceholder: "XXXXXXXXXXXXXXXXXXXX",
+    idLabel: "Pixel ID",
+  },
+];
 
 // Page sections configuration - defines what can be edited on each page
 interface SectionField {
@@ -370,6 +439,117 @@ export default function AdminDashboard() {
   const { data: pageContents, isLoading: isPagesLoading } = useQuery<PageContent[]>({
     queryKey: ["/api/admin/pages"],
   });
+
+  // Tracking queries
+  const { data: trackingSettings, isLoading: isTrackingLoading } = useQuery<TrackingSettings[]>({
+    queryKey: ["/api/admin/tracking"],
+  });
+
+  // Tracking state
+  const [trackingFormData, setTrackingFormData] = useState<Record<string, { trackingId: string; conversionLabels: Record<string, string>; isActive: boolean }>>({});
+
+  // Initialize tracking form data when settings load - strip unknown conversion label keys
+  const validLabelKeys = ['signup', 'trial', 'purchase', 'lead', 'contact', 'custom'];
+  
+  useEffect(() => {
+    if (trackingSettings) {
+      const formData: Record<string, { trackingId: string; conversionLabels: Record<string, string>; isActive: boolean }> = {};
+      trackingSettings.forEach(setting => {
+        // Only keep known conversion label keys
+        const sanitizedLabels: Record<string, string> = {};
+        if (setting.conversionLabels && typeof setting.conversionLabels === 'object') {
+          for (const [key, value] of Object.entries(setting.conversionLabels)) {
+            if (validLabelKeys.includes(key) && typeof value === 'string' && value.trim()) {
+              sanitizedLabels[key] = value.trim();
+            }
+          }
+        }
+        formData[setting.platform] = {
+          trackingId: setting.trackingId || "",
+          conversionLabels: sanitizedLabels,
+          isActive: setting.isActive === 1,
+        };
+      });
+      setTrackingFormData(formData);
+    }
+  }, [trackingSettings]);
+
+  // Tracking mutations
+  const saveTrackingMutation = useMutation({
+    mutationFn: async ({ platform, trackingId, conversionLabels, isActive }: { platform: string; trackingId: string; conversionLabels: Record<string, string>; isActive: boolean }) => {
+      const res = await apiRequest("PUT", `/api/admin/tracking/${platform}`, {
+        trackingId: trackingId || null,
+        conversionLabels,
+        isActive: isActive ? 1 : 0,
+      });
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Failed to save tracking settings");
+      }
+      return res.json();
+    },
+    onSuccess: async () => {
+      toast({ title: "Success", description: "Tracking settings saved and analytics refreshed" });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tracking"] });
+      // Refresh analytics config so changes take effect immediately
+      const { refreshAnalyticsConfig } = await import("@/lib/analytics");
+      await refreshAnalyticsConfig();
+    },
+    onError: (error: any, variables) => {
+      // Immediately reset the toggle if save failed - sync with server state
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tracking"] });
+      toast({ title: "Error", description: error.message || "Failed to save tracking settings", variant: "destructive" });
+    },
+  });
+
+  const handleTrackingChange = (platform: string, field: string, value: string | boolean) => {
+    setTrackingFormData(prev => {
+      const current = prev[platform] || { trackingId: "", conversionLabels: {}, isActive: false };
+      return {
+        ...prev,
+        [platform]: {
+          ...current,
+          [field]: value,
+        },
+      };
+    });
+  };
+
+  const handleConversionLabelChange = (platform: string, labelKey: string, value: string) => {
+    setTrackingFormData(prev => ({
+      ...prev,
+      [platform]: {
+        ...prev[platform],
+        trackingId: prev[platform]?.trackingId || "",
+        isActive: prev[platform]?.isActive ?? false,
+        conversionLabels: {
+          ...(prev[platform]?.conversionLabels || {}),
+          [labelKey]: value,
+        },
+      },
+    }));
+  };
+
+  const saveTrackingSettings = (platform: string) => {
+    const data = trackingFormData[platform];
+    if (data) {
+      // Client-side validation: can't activate without tracking ID
+      if (data.isActive && !data.trackingId.trim()) {
+        toast({ 
+          title: "Validation Error", 
+          description: "Please enter a tracking ID before activating tracking for this platform", 
+          variant: "destructive" 
+        });
+        return;
+      }
+      saveTrackingMutation.mutate({
+        platform,
+        trackingId: data.trackingId,
+        conversionLabels: data.conversionLabels,
+        isActive: data.isActive,
+      });
+    }
+  };
 
   // Blog mutations
   const createPostMutation = useMutation({
@@ -786,7 +966,7 @@ export default function AdminDashboard() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           {/* Mobile-friendly scrollable tabs */}
           <div className="overflow-x-auto -mx-4 px-4 pb-2 md:mx-0 md:px-0">
-            <TabsList className="inline-flex w-max md:grid md:w-full md:grid-cols-5 gap-1">
+            <TabsList className="inline-flex w-max md:grid md:w-full md:grid-cols-6 gap-1">
               <TabsTrigger value="overview" className="px-4 py-2 whitespace-nowrap">
                 <Activity className="w-4 h-4 mr-2 md:hidden" />
                 Overview
@@ -806,6 +986,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="pages" data-testid="tab-pages-cms" className="px-4 py-2 whitespace-nowrap">
                 <Globe className="w-4 h-4 mr-2 md:hidden" />
                 Pages CMS
+              </TabsTrigger>
+              <TabsTrigger value="tracking" data-testid="tab-tracking" className="px-4 py-2 whitespace-nowrap">
+                <BarChart3 className="w-4 h-4 mr-2 md:hidden" />
+                Tracking
               </TabsTrigger>
             </TabsList>
           </div>
@@ -1884,6 +2068,159 @@ export default function AdminDashboard() {
                       {Object.values(PAGE_SECTIONS).reduce((acc, sections) => acc + sections.length, 0)}
                     </p>
                     <p className="text-xs text-muted-foreground">Total Sections</p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Tracking Tab */}
+          <TabsContent value="tracking" className="space-y-6">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold">Analytics & Tracking</h2>
+                <p className="text-muted-foreground">Configure tracking pixels and conversion tracking for your ad platforms</p>
+              </div>
+            </div>
+
+            {isTrackingLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+            ) : (
+              <div className="grid gap-6">
+                {TRACKING_PLATFORMS.map((platform) => {
+                  const currentData = trackingFormData[platform.id] || { trackingId: "", conversionLabels: {}, isActive: false };
+                  const savedSetting = trackingSettings?.find(s => s.platform === platform.id);
+                  const hasChanges = savedSetting ? (
+                    currentData.trackingId !== (savedSetting.trackingId || "") ||
+                    currentData.isActive !== (savedSetting.isActive === 1) ||
+                    JSON.stringify(currentData.conversionLabels) !== JSON.stringify(savedSetting.conversionLabels || {})
+                  ) : currentData.trackingId !== "" || currentData.isActive;
+
+                  return (
+                    <Card key={platform.id} className="p-6" data-testid={`tracking-card-${platform.id}`}>
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          <div className={`p-2 rounded-lg ${currentData.isActive && currentData.trackingId ? 'bg-green-100 dark:bg-green-900/30' : 'bg-muted'}`}>
+                            <BarChart3 className={`h-5 w-5 ${currentData.isActive && currentData.trackingId ? 'text-green-600' : 'text-muted-foreground'}`} />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold">{platform.name}</h3>
+                            <p className="text-sm text-muted-foreground">{platform.description}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {currentData.isActive && currentData.trackingId && (
+                            <Badge variant="default" className="bg-green-600">
+                              <Check className="h-3 w-3 mr-1" />
+                              Active
+                            </Badge>
+                          )}
+                          <Button
+                            size="sm"
+                            variant={currentData.isActive ? "default" : "outline"}
+                            onClick={() => handleTrackingChange(platform.id, "isActive", !currentData.isActive)}
+                            data-testid={`toggle-${platform.id}`}
+                          >
+                            {currentData.isActive ? "Enabled" : "Disabled"}
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        <div>
+                          <Label htmlFor={`${platform.id}-id`}>{platform.idLabel}</Label>
+                          <Input
+                            id={`${platform.id}-id`}
+                            placeholder={platform.idPlaceholder}
+                            value={currentData.trackingId}
+                            onChange={(e) => handleTrackingChange(platform.id, "trackingId", e.target.value)}
+                            className="mt-1"
+                            data-testid={`input-${platform.id}-id`}
+                          />
+                        </div>
+
+                        {platform.conversionLabels && (
+                          <div className="space-y-3 pt-2 border-t">
+                            <Label className="text-sm font-medium">Conversion Labels</Label>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                              {platform.conversionLabels.map((label) => (
+                                <div key={label.key}>
+                                  <Label htmlFor={`${platform.id}-${label.key}`} className="text-xs text-muted-foreground">
+                                    {label.label}
+                                  </Label>
+                                  <Input
+                                    id={`${platform.id}-${label.key}`}
+                                    placeholder={label.placeholder}
+                                    value={currentData.conversionLabels[label.key] || ""}
+                                    onChange={(e) => handleConversionLabelChange(platform.id, label.key, e.target.value)}
+                                    className="mt-1"
+                                    data-testid={`input-${platform.id}-${label.key}`}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="flex justify-end pt-2">
+                          <Button
+                            onClick={() => saveTrackingSettings(platform.id)}
+                            disabled={!hasChanges || saveTrackingMutation.isPending}
+                            data-testid={`save-${platform.id}`}
+                          >
+                            {saveTrackingMutation.isPending ? (
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                            ) : (
+                              <Save className="h-4 w-4 mr-2" />
+                            )}
+                            Save Changes
+                          </Button>
+                        </div>
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Stats Summary */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-full bg-green-100 dark:bg-green-900/30">
+                    <Check className="h-5 w-5 text-green-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">
+                      {trackingSettings?.filter(s => s.isActive === 1 && s.trackingId).length || 0}
+                    </p>
+                    <p className="text-xs text-muted-foreground">Active Platforms</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                    <BarChart3 className="h-5 w-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">{TRACKING_PLATFORMS.length}</p>
+                    <p className="text-xs text-muted-foreground">Available Platforms</p>
+                  </div>
+                </div>
+              </Card>
+              <Card className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-full bg-purple-100 dark:bg-purple-900/30">
+                    <Target className="h-5 w-5 text-purple-600" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">
+                      {trackingSettings?.reduce((acc, s) => acc + Object.keys(s.conversionLabels || {}).filter(k => s.conversionLabels[k]).length, 0) || 0}
+                    </p>
+                    <p className="text-xs text-muted-foreground">Conversion Events</p>
                   </div>
                 </div>
               </Card>

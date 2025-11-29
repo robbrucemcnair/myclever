@@ -1269,6 +1269,96 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Tracking Settings Admin Routes
+  app.get("/api/admin/tracking", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const settings = await storage.getAllTrackingSettings();
+      res.json(settings);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.put("/api/admin/tracking/:platform", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      const { platform } = req.params;
+      const { trackingId, conversionLabels, isActive } = req.body;
+      
+      // Validation: reject if trying to activate without a tracking ID
+      if (isActive && (!trackingId || !trackingId.trim())) {
+        return res.status(400).json({ 
+          error: "A tracking ID is required to activate tracking for this platform" 
+        });
+      }
+      
+      // Normalize conversionLabels - ensure all values are strings
+      const normalizedLabels: Record<string, string> = {};
+      if (conversionLabels && typeof conversionLabels === 'object') {
+        for (const [key, value] of Object.entries(conversionLabels)) {
+          if (value && typeof value === 'string') {
+            normalizedLabels[key] = value;
+          }
+        }
+      }
+      
+      const settings = await storage.upsertTrackingSettings({
+        platform,
+        trackingId: trackingId?.trim() || null,
+        conversionLabels: normalizedLabels,
+        isActive: isActive ? 1 : 0,
+      });
+      
+      res.json(settings);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/api/admin/tracking/:platform", requireAuth, requireAdmin, async (req: any, res, next) => {
+    try {
+      await storage.deleteTrackingSettings(req.params.platform);
+      res.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Public tracking settings API - for frontend to load tracking IDs
+  app.get("/api/tracking", async (req, res, next) => {
+    try {
+      const settings = await storage.getAllTrackingSettings();
+      const validLabelKeys = ['signup', 'trial', 'purchase', 'lead', 'contact', 'custom'];
+      
+      // Only return active settings with verified non-empty tracking IDs
+      const activeSettings = settings
+        .filter(s => {
+          const hasValidId = s.trackingId && typeof s.trackingId === 'string' && s.trackingId.trim().length > 0;
+          return s.isActive === 1 && hasValidId;
+        })
+        .reduce((acc, s) => {
+          const trackingId = s.trackingId!.trim();
+          // Sanitize conversionLabels: only known keys, non-empty string values
+          const labels: Record<string, string> = {};
+          if (s.conversionLabels && typeof s.conversionLabels === 'object') {
+            for (const [key, value] of Object.entries(s.conversionLabels)) {
+              const trimmedValue = typeof value === 'string' ? value.trim() : '';
+              if (validLabelKeys.includes(key) && trimmedValue) {
+                labels[key] = trimmedValue;
+              }
+            }
+          }
+          acc[s.platform] = {
+            trackingId,
+            conversionLabels: labels,
+          };
+          return acc;
+        }, {} as Record<string, { trackingId: string; conversionLabels: Record<string, string> }>);
+      res.json(activeSettings);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   // Public page content API - get active content for a page
   app.get("/api/pages/:pageSlug", async (req, res, next) => {
     try {

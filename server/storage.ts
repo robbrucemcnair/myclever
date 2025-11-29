@@ -35,6 +35,8 @@ import type {
   InsertBlogPost,
   PageContent,
   InsertPageContent,
+  TrackingSettings,
+  InsertTrackingSettings,
 } from "@shared/schema";
 
 const MemorySessionStore = MemoryStore(session);
@@ -118,6 +120,12 @@ export interface IStorage {
   createPageContent(content: InsertPageContent): Promise<PageContent>;
   updatePageContent(id: number, data: Partial<PageContent>): Promise<PageContent>;
   deletePageContent(id: number): Promise<void>;
+  
+  // Tracking Settings Methods
+  getAllTrackingSettings(): Promise<TrackingSettings[]>;
+  getTrackingSettings(platform: string): Promise<TrackingSettings | undefined>;
+  upsertTrackingSettings(settings: InsertTrackingSettings): Promise<TrackingSettings>;
+  deleteTrackingSettings(platform: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -140,6 +148,7 @@ export class DatabaseStorage implements IStorage {
   private crmActivities: (CrmActivity & { id: number })[] = [];
   private blogPosts: (BlogPost & { id: number })[] = [];
   private pageContents: (PageContent & { id: number })[] = [];
+  private trackingSettings: (TrackingSettings & { id: number })[] = [];
   
   private nextIds = {
     users: 1,
@@ -159,6 +168,7 @@ export class DatabaseStorage implements IStorage {
     crmActivities: 1,
     blogPosts: 1,
     pageContents: 1,
+    trackingSettings: 1,
   };
 
   constructor() {
@@ -580,6 +590,58 @@ export class DatabaseStorage implements IStorage {
   async deletePageContent(id: number): Promise<void> {
     const index = this.pageContents.findIndex(c => c.id === id);
     if (index !== -1) this.pageContents.splice(index, 1);
+  }
+
+  // Tracking Settings Methods
+  async getAllTrackingSettings(): Promise<TrackingSettings[]> {
+    return [...this.trackingSettings];
+  }
+
+  async getTrackingSettings(platform: string): Promise<TrackingSettings | undefined> {
+    return this.trackingSettings.find(t => t.platform === platform);
+  }
+
+  async upsertTrackingSettings(settings: InsertTrackingSettings): Promise<TrackingSettings> {
+    // Validate and normalize conversionLabels - ensure all values are non-empty strings
+    // Only allow known conversion label keys
+    const validLabelKeys = ['signup', 'trial', 'purchase', 'lead', 'contact', 'custom'];
+    const normalizedLabels: Record<string, string> = {};
+    if (settings.conversionLabels && typeof settings.conversionLabels === 'object') {
+      for (const [key, value] of Object.entries(settings.conversionLabels)) {
+        // Only allow valid keys and non-empty string values
+        if (validLabelKeys.includes(key) && value != null) {
+          const trimmedValue = String(value).trim();
+          if (trimmedValue) {
+            normalizedLabels[key] = trimmedValue;
+          }
+        }
+      }
+    }
+    
+    const existing = this.trackingSettings.find(t => t.platform === settings.platform);
+    if (existing) {
+      Object.assign(existing, { 
+        ...settings, 
+        conversionLabels: normalizedLabels,
+        updatedAt: new Date() 
+      });
+      return existing as TrackingSettings;
+    }
+    const newSettings = {
+      ...settings,
+      id: this.nextIds.trackingSettings++,
+      isActive: settings.isActive ?? 1,
+      conversionLabels: normalizedLabels,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as TrackingSettings & { id: number };
+    this.trackingSettings.push(newSettings);
+    return newSettings;
+  }
+
+  async deleteTrackingSettings(platform: string): Promise<void> {
+    const index = this.trackingSettings.findIndex(t => t.platform === platform);
+    if (index !== -1) this.trackingSettings.splice(index, 1);
   }
 }
 

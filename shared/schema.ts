@@ -614,3 +614,24 @@ export type InsertCrmDeal = z.infer<typeof insertCrmDealSchema>;
 
 export type CrmActivity = typeof crmActivities.$inferSelect;
 export type InsertCrmActivity = z.infer<typeof insertCrmActivitySchema>;
+
+// Tracking Settings table - for admin-configurable analytics
+export const trackingSettings = pgTable("tracking_settings", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  platform: text("platform").notNull().unique(), // ga4, google_ads, bing, meta, linkedin, tiktok
+  trackingId: text("tracking_id"), // The main tracking ID
+  conversionLabels: json("conversion_labels").$type<Record<string, string>>().default({}), // For platforms with conversion labels
+  isActive: integer("is_active").notNull().default(1), // 1 = active, 0 = inactive
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertTrackingSettingsSchema = createInsertSchema(trackingSettings).pick({
+  platform: true,
+  trackingId: true,
+  conversionLabels: true,
+  isActive: true,
+});
+
+export type TrackingSettings = typeof trackingSettings.$inferSelect;
+export type InsertTrackingSettings = z.infer<typeof insertTrackingSettingsSchema>;
