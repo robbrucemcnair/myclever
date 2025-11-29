@@ -1,4 +1,4 @@
-import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
+import logoImage from "@assets/myclever_home_logo 2_1763724784318.png";
 
 interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
@@ -7,27 +7,22 @@ interface LogoProps {
 }
 
 const sizeClasses = {
-  sm: { icon: "h-8 w-8", text: "text-lg" },
-  md: { icon: "h-10 w-10", text: "text-xl" },
-  lg: { icon: "h-16 w-16", text: "text-2xl" },
-  xl: { icon: "h-24 w-24", text: "text-3xl" },
+  sm: { logo: "h-10" },
+  md: { logo: "h-12" },
+  lg: { logo: "h-20" },
+  xl: { logo: "h-28" },
 };
 
 export function Logo({ size = "md", showText = true, className = "" }: LogoProps) {
   const sizes = sizeClasses[size];
   
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
+    <div className={`flex items-center ${className}`}>
       <img 
         src={logoImage} 
         alt="myclever AI" 
-        className={`${sizes.icon} object-contain`} 
+        className={`${sizes.logo} object-contain`} 
       />
-      {showText && (
-        <span className={`font-bold ${sizes.text} leading-none`}>
-          myclever AI
-        </span>
-      )}
     </div>
   );
 }
@@ -38,7 +33,7 @@ export function LogoHero({ className = "" }: { className?: string }) {
       <img 
         src={logoImage} 
         alt="myclever AI" 
-        className="h-32 md:h-48 object-contain" 
+        className="h-40 md:h-56 object-contain" 
       />
     </div>
   );
