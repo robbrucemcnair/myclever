@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goalpilot-v2';
+const CACHE_NAME = 'myclever-ai-v1';
 const STATIC_ASSETS = [
   '/',
   '/offline.html',
