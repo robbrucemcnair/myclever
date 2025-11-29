@@ -105,39 +105,79 @@ app.use((req, res, next) => {
     const { promisify } = await import("util");
     const scryptAsync = promisify(scrypt);
     
-    const adminEmail = "rob.bruce.mcnair@gmail.com";
-    const adminPassword = "demo123";
+    // Admin credentials from environment (required in production)
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
     
-    const existingAdmin = await storage.getUserByEmail(adminEmail);
-    if (!existingAdmin) {
-      console.log('Creating admin account...');
-      const salt = randomBytes(16).toString("hex");
-      const buf = (await scryptAsync(adminPassword, salt, 64)) as Buffer;
-      const hashedPassword = `${buf.toString("hex")}.${salt}`;
-      
-      const adminUser = await storage.createUser({
-        name: "Admin",
-        email: adminEmail,
-        password: hashedPassword,
-      });
-      
-      // Create workspace for admin
-      const workspace = await storage.createWorkspace({
-        name: "Admin Workspace",
-        ownerId: adminUser.id,
-        country: "us",
-      });
-      
-      // Add admin as workspace member
-      await storage.addWorkspaceMember({
-        workspaceId: workspace.id,
-        userId: adminUser.id,
-        role: "owner",
-      });
-      
-      console.log('✓ Admin account created successfully');
+    // Skip admin creation if credentials not provided
+    if (!adminEmail || !adminPassword) {
+      if (process.env.NODE_ENV === "production") {
+        console.warn('Warning: ADMIN_EMAIL and ADMIN_PASSWORD not set - no admin account will be created');
+      } else {
+        // In development, use defaults for testing
+        const devAdminEmail = "admin@myclever.ai";
+        const devAdminPassword = "admin123";
+        const existingDevAdmin = await storage.getUserByEmail(devAdminEmail);
+        if (!existingDevAdmin) {
+          console.log('Creating development admin account...');
+          const salt = randomBytes(16).toString("hex");
+          const buf = (await scryptAsync(devAdminPassword, salt, 64)) as Buffer;
+          const hashedPassword = `${buf.toString("hex")}.${salt}`;
+          
+          const adminUser = await storage.createUser({
+            name: "Admin",
+            email: devAdminEmail,
+            password: hashedPassword,
+          });
+          
+          const workspace = await storage.createWorkspace({
+            name: "Admin Workspace",
+            ownerId: adminUser.id,
+            country: "us",
+          });
+          
+          await storage.addWorkspaceMember({
+            workspaceId: workspace.id,
+            userId: adminUser.id,
+            role: "owner",
+          });
+          
+          console.log('✓ Development admin account created (admin@myclever.ai / admin123)');
+        }
+      }
     } else {
-      console.log('✓ Admin account already exists');
+      // Production admin creation with environment credentials
+      const existingAdmin = await storage.getUserByEmail(adminEmail);
+      if (!existingAdmin) {
+        console.log('Creating admin account...');
+        const salt = randomBytes(16).toString("hex");
+        const buf = (await scryptAsync(adminPassword, salt, 64)) as Buffer;
+        const hashedPassword = `${buf.toString("hex")}.${salt}`;
+        
+        const adminUser = await storage.createUser({
+          name: "Admin",
+          email: adminEmail,
+          password: hashedPassword,
+        });
+        
+        // Create workspace for admin
+        const workspace = await storage.createWorkspace({
+          name: "Admin Workspace",
+          ownerId: adminUser.id,
+          country: "us",
+        });
+        
+        // Add admin as workspace member
+        await storage.addWorkspaceMember({
+          workspaceId: workspace.id,
+          userId: adminUser.id,
+          role: "owner",
+        });
+        
+        console.log('✓ Admin account created successfully');
+      } else {
+        console.log('✓ Admin account already exists');
+      }
     }
   } catch (error: any) {
     console.error('Warning: Could not ensure admin account:', error.message);

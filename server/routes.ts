@@ -62,9 +62,20 @@ function requireAuth(req: any, res: any, next: any) {
   next();
 }
 
-// Admin middleware
+// Admin middleware - checks against configured admin email
 function requireAdmin(req: any, res: any, next: any) {
-  if (req.user?.email !== "rob.bruce.mcnair@gmail.com") {
+  const adminEmail = process.env.ADMIN_EMAIL;
+  // In production, ADMIN_EMAIL must be set
+  if (!adminEmail) {
+    if (process.env.NODE_ENV === "production") {
+      console.error("ADMIN_EMAIL environment variable not set - admin access disabled");
+      return res.status(503).json({ error: "Admin not configured" });
+    }
+    // In development, use a default for testing only
+    if (req.user?.email !== "admin@myclever.ai") {
+      return res.status(403).json({ error: "Admin access denied" });
+    }
+  } else if (req.user?.email !== adminEmail) {
     return res.status(403).json({ error: "Admin access denied" });
   }
   next();

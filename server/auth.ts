@@ -3,17 +3,35 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Express } from "express";
 import session from "express-session";
+import rateLimit from "express-rate-limit";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
 import { User as SelectUser } from "@shared/schema";
 import { Resend } from "resend";
 
+// Rate limiters for authentication endpoints
+const authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 5, // 5 attempts per window
+  message: { error: "Too many attempts, please try again in 15 minutes" },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const registerRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10, // 10 registrations per hour per IP
+  message: { error: "Too many registration attempts, please try again later" },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
-// Log Resend status on startup
-console.log("Resend API configured:", !!resend, resendApiKey ? `(key starts with ${resendApiKey.substring(0, 6)}...)` : "(no key)");
+// Log Resend status on startup (without exposing key)
+console.log("Resend API configured:", !!resend);
 
 function generateVerificationCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -52,8 +70,14 @@ async function comparePasswords(supplied: string, stored: string) {
 }
 
 export function setupAuth(app: Express) {
+  // Require SESSION_SECRET in production
+  const sessionSecret = process.env.SESSION_SECRET;
+  if (!sessionSecret && process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET environment variable is required in production");
+  }
+  
   const sessionSettings: session.SessionOptions = {
-    secret: process.env.SESSION_SECRET || "dev-secret-change-in-production",
+    secret: sessionSecret || "dev-secret-for-local-development-only",
     resave: false,
     saveUninitialized: false,
     store: storage.sessionStore,
@@ -102,7 +126,7 @@ export function setupAuth(app: Express) {
     }
   });
 
-  app.post("/api/register", async (req, res, next) => {
+  app.post("/api/register", registerRateLimiter, async (req, res, next) => {
     try {
       const { name, email, password, country } = req.body;
 
@@ -220,7 +244,7 @@ export function setupAuth(app: Express) {
   });
 
   // Verify email endpoint
-  app.post("/api/verify-email", async (req, res, next) => {
+  app.post("/api/verify-email", authRateLimiter, async (req, res, next) => {
     try {
       const { userId, code, plan } = req.body;
 
@@ -268,7 +292,7 @@ export function setupAuth(app: Express) {
   });
 
   // Resend verification code
-  app.post("/api/resend-verification", async (req, res, next) => {
+  app.post("/api/resend-verification", authRateLimiter, async (req, res, next) => {
     try {
       const { userId } = req.body;
 
@@ -325,7 +349,7 @@ export function setupAuth(app: Express) {
     }
   });
 
-  app.post("/api/login", passport.authenticate("local"), (req, res) => {
+  app.post("/api/login", authRateLimiter, passport.authenticate("local"), (req, res) => {
     res.status(200).json(req.user);
   });
 
