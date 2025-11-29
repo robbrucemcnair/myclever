@@ -12,25 +12,25 @@ interface Testimonial {
 
 const testimonials: Testimonial[] = [
   {
-    name: "Sarah Mitchell",
+    name: "Business Owner",
     role: "Founder",
-    company: "Bloom Studio",
+    company: "Creative Agency",
     quote: "myclever AI changed everything. I finally use 100% of my business data instead of guessing. The insights are spot-on and actionable.",
-    initials: "SM",
+    initials: "BO",
   },
   {
-    name: "James Chen",
-    role: "Managing Director",
-    company: "TechFlow Solutions",
+    name: "Managing Director",
+    role: "Director",
+    company: "Tech Company",
     quote: "Finally, a tool that connects all my data and tells me exactly what to do next. The action plans are incredibly practical and specific to my business.",
-    initials: "JC",
+    initials: "MD",
   },
   {
-    name: "Emma Richardson",
+    name: "Consultant",
     role: "Owner",
-    company: "Richardson Consulting",
+    company: "Consulting Firm",
     quote: "I was sceptical about AI tools, but myclever AI proved me wrong. It's like having a business advisor who knows my numbers inside out. Essential for growth.",
-    initials: "ER",
+    initials: "CF",
   },
 ];
 
