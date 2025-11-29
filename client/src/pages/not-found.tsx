@@ -10,8 +10,8 @@ export default function NotFound() {
         <div className="flex h-16 items-center px-4 md:px-6">
           <Link href="/">
             <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center">
-              <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
-              <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">GoalPilot</span>
+              <img src={logoImage} alt="myclever AI" className="h-10 w-10 object-contain" />
+              <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
             </div>
           </Link>
         </div>

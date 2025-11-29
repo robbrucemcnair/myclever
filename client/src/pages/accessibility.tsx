@@ -8,7 +8,7 @@ export default function Accessibility() {
     <div className="min-h-screen bg-background">
       <PageMeta 
         title="Accessibility Statement" 
-        description="GoalPilot's commitment to digital accessibility. Learn about our efforts to make our platform accessible to all users."
+        description="myclever AI's commitment to digital accessibility. Learn about our efforts to make our platform accessible to all users."
         path="/accessibility"
       />
       <PublicHeader />
@@ -21,7 +21,7 @@ export default function Accessibility() {
             <Card className="p-6">
               <h2 className="text-xl font-semibold mb-4">Our Commitment</h2>
               <p className="text-muted-foreground">
-                GoalPilot AI Ltd is committed to ensuring digital accessibility for people with disabilities. 
+                myclever AI Ltd is committed to ensuring digital accessibility for people with disabilities. 
                 We are continually improving the user experience for everyone and applying the relevant 
                 accessibility standards.
               </p>
@@ -56,7 +56,7 @@ export default function Accessibility() {
             <section>
               <h2 className="text-xl font-semibold mb-4">Technical Specifications</h2>
               <p className="text-muted-foreground mb-4">
-                Accessibility of GoalPilot relies on the following technologies to work with the 
+                Accessibility of myclever AI relies on the following technologies to work with the 
                 particular combination of web browser and any assistive technologies or plugins 
                 installed on your computer:
               </p>
@@ -71,7 +71,7 @@ export default function Accessibility() {
             <section>
               <h2 className="text-xl font-semibold mb-4">Known Limitations</h2>
               <p className="text-muted-foreground mb-4">
-                Despite our best efforts to ensure accessibility of GoalPilot, there may be some limitations. 
+                Despite our best efforts to ensure accessibility of myclever AI, there may be some limitations. 
                 Below is a description of known limitations and potential solutions:
               </p>
               <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
@@ -89,11 +89,11 @@ export default function Accessibility() {
             <section>
               <h2 className="text-xl font-semibold mb-4">Feedback</h2>
               <p className="text-muted-foreground mb-4">
-                We welcome your feedback on the accessibility of GoalPilot. Please let us know if you 
+                We welcome your feedback on the accessibility of myclever AI. Please let us know if you 
                 encounter accessibility barriers:
               </p>
               <ul className="list-none space-y-2 text-muted-foreground">
-                <li>Email: <a href="mailto:accessibility@goalpilot.ai" className="text-primary hover:underline">accessibility@goalpilot.ai</a></li>
+                <li>Email: <a href="mailto:accessibility@myclever.ai" className="text-primary hover:underline">accessibility@myclever.ai</a></li>
                 <li>Contact form: <Link href="/contact" className="text-primary hover:underline">Contact Us</Link></li>
               </ul>
               <p className="text-muted-foreground mt-4">
@@ -104,7 +104,7 @@ export default function Accessibility() {
             <section>
               <h2 className="text-xl font-semibold mb-4">Assessment Approach</h2>
               <p className="text-muted-foreground">
-                GoalPilot AI Ltd assessed the accessibility of this website by the following approaches:
+                myclever AI Ltd assessed the accessibility of this website by the following approaches:
               </p>
               <ul className="list-disc pl-6 space-y-2 text-muted-foreground mt-4">
                 <li>Self-evaluation using automated testing tools</li>
@@ -125,7 +125,7 @@ export default function Accessibility() {
       {/* Footer */}
       <footer className="py-8 px-4 md:px-6 border-t">
         <div className="max-w-7xl mx-auto text-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} GoalPilot AI Ltd. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} myclever AI Ltd. All rights reserved.</p>
           <div className="mt-2 space-x-4">
             <Link href="/terms" className="hover:text-foreground">Terms</Link>
             <Link href="/privacy" className="hover:text-foreground">Privacy</Link>

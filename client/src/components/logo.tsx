@@ -1,4 +1,4 @@
-import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
 
 interface LogoProps {
   size?: "sm" | "md" | "lg" | "xl";
@@ -20,12 +20,12 @@ export function Logo({ size = "md", showText = true, className = "" }: LogoProps
     <div className={`flex items-center gap-2 ${className}`}>
       <img 
         src={logoImage} 
-        alt="GoalPilot" 
+        alt="myclever AI" 
         className={`${sizes.icon} object-contain`} 
       />
       {showText && (
         <span className={`font-bold ${sizes.text} leading-none`}>
-          GoalPilot
+          myclever AI
         </span>
       )}
     </div>
@@ -37,7 +37,7 @@ export function LogoHero({ className = "" }: { className?: string }) {
     <div className={`flex flex-col items-center gap-3 ${className}`}>
       <img 
         src={logoImage} 
-        alt="GoalPilot" 
+        alt="myclever AI" 
         className="h-32 md:h-48 object-contain" 
       />
     </div>

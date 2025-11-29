@@ -20,7 +20,7 @@ export default function Terms() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">1. Introduction</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  These Terms and Conditions govern your use of the GoalPilot platform operated by GoalPilot AI Ltd, 
+                  These Terms and Conditions govern your use of the myclever AI platform operated by myclever AI Ltd, 
                   a company registered in England and Wales. By accessing or using our service, you agree to be bound 
                   by these terms in accordance with UK law.
                 </p>
@@ -29,9 +29,9 @@ export default function Terms() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">2. Definitions</h2>
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
-                  <li><strong className="text-foreground">"Service"</strong> refers to the GoalPilot platform, including all features, tools, and functionalities.</li>
+                  <li><strong className="text-foreground">"Service"</strong> refers to the myclever AI platform, including all features, tools, and functionalities.</li>
                   <li><strong className="text-foreground">"User"</strong> refers to any individual or business entity that creates an account and uses the Service.</li>
-                  <li><strong className="text-foreground">"Company", "We", "Us"</strong> refers to GoalPilot AI Ltd.</li>
+                  <li><strong className="text-foreground">"Company", "We", "Us"</strong> refers to myclever AI Ltd.</li>
                   <li><strong className="text-foreground">"Connected Data"</strong> refers to business data accessed through integrations you authorise.</li>
                 </ul>
               </div>
@@ -39,7 +39,7 @@ export default function Terms() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">3. Account Registration</h2>
                 <p className="text-muted-foreground leading-relaxed mb-4">
-                  To use GoalPilot, you must create an account and provide accurate, complete information. You are responsible for:
+                  To use myclever AI, you must create an account and provide accurate, complete information. You are responsible for:
                 </p>
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                   <li>Maintaining the confidentiality of your account credentials</li>
@@ -52,7 +52,7 @@ export default function Terms() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">4. Subscription Plans & Payment</h2>
                 <p className="text-muted-foreground leading-relaxed mb-4">
-                  GoalPilot offers subscription-based access with the following terms:
+                  myclever AI offers subscription-based access with the following terms:
                 </p>
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                   <li><strong className="text-foreground">Free Trial:</strong> 14-day free trial period for new users</li>
@@ -73,7 +73,7 @@ export default function Terms() {
                   <h3 className="font-semibold mb-2">Core Plan</h3>
                   <p className="text-muted-foreground text-sm">
                     Anonymised business data may be used for aggregate benchmarking insights to improve industry-wide analytics. 
-                    All personally identifiable information is removed before any such use. Your data helps improve insights for the GoalPilot community.
+                    All personally identifiable information is removed before any such use. Your data helps improve insights for the myclever AI community.
                   </p>
                 </div>
 
@@ -83,7 +83,7 @@ export default function Terms() {
                     <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full">Binding Commitment</span>
                   </h3>
                   <p className="text-muted-foreground text-sm mb-3">
-                    GoalPilot AI Ltd contractually commits to Pro Plan subscribers that:
+                    myclever AI Ltd contractually commits to Pro Plan subscribers that:
                   </p>
                   <ul className="list-disc pl-6 space-y-1 text-muted-foreground text-sm">
                     <li><strong className="text-foreground">Your data will never be used to train AI models</strong> - We will not use your data to train, improve, or develop any artificial intelligence or machine learning models</li>
@@ -105,10 +105,10 @@ export default function Terms() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">6. Third-Party Integrations</h2>
                 <p className="text-muted-foreground leading-relaxed mb-4">
-                  GoalPilot connects to third-party services (e.g., Xero, Shopify, HubSpot) to provide insights. By connecting these services:
+                  myclever AI connects to third-party services (e.g., Xero, Shopify, HubSpot) to provide insights. By connecting these services:
                 </p>
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
-                  <li>You authorise GoalPilot to access data from these services on your behalf</li>
+                  <li>You authorise myclever AI to access data from these services on your behalf</li>
                   <li>You confirm you have the right to grant such access</li>
                   <li>You understand we are not responsible for the availability or accuracy of third-party services</li>
                   <li>You may disconnect integrations at any time through your account settings</li>
@@ -118,7 +118,7 @@ export default function Terms() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">7. AI-Generated Insights</h2>
                 <p className="text-muted-foreground leading-relaxed mb-4">
-                  GoalPilot uses artificial intelligence to generate business insights and recommendations. You acknowledge that:
+                  myclever AI uses artificial intelligence to generate business insights and recommendations. You acknowledge that:
                 </p>
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                   <li>AI-generated insights are suggestions and should not replace professional business advice</li>
@@ -146,7 +146,7 @@ export default function Terms() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">9. Intellectual Property</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  The GoalPilot platform, including its design, features, and content, is owned by GoalPilot AI Ltd 
+                  The myclever AI platform, including its design, features, and content, is owned by myclever AI Ltd 
                   and protected by UK and international intellectual property laws. You retain ownership of your 
                   business data. We grant you a limited, non-exclusive licence to use the Service for your 
                   internal business purposes.
@@ -156,7 +156,7 @@ export default function Terms() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">10. Limitation of Liability</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  To the maximum extent permitted by UK law, GoalPilot AI Ltd shall not be liable for any indirect, 
+                  To the maximum extent permitted by UK law, myclever AI Ltd shall not be liable for any indirect, 
                   incidental, special, consequential, or punitive damages, including loss of profits, data, or 
                   business opportunities. Our total liability shall not exceed the amount you paid for the Service 
                   in the 12 months preceding the claim.
@@ -199,8 +199,8 @@ export default function Terms() {
                   If you have questions about these Terms, please contact us:
                 </p>
                 <div className="mt-4 p-4 bg-card rounded-lg">
-                  <p className="text-foreground font-semibold">GoalPilot AI Ltd</p>
-                  <p className="text-muted-foreground">Email: legal@goalpilot.ai</p>
+                  <p className="text-foreground font-semibold">myclever AI Ltd</p>
+                  <p className="text-muted-foreground">Email: legal@myclever.ai</p>
                   <p className="text-muted-foreground">United Kingdom</p>
                 </div>
               </div>
@@ -216,7 +216,7 @@ export default function Terms() {
             <Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link>
             <Link href="/contact" className="hover:text-foreground">Contact</Link>
           </div>
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 GoalPilot AI Ltd - Hit Your Targets, Every Time</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI Ltd - Use 100% of Your Data</p>
         </div>
       </footer>
     </div>

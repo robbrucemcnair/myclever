@@ -289,7 +289,7 @@ export default function AdminDashboard() {
     content: "",
     category: "",
     tags: "",
-    author: "GoalPilot Team",
+    author: "myclever AI Team",
     authorRole: "Content Team",
     featuredImage: "",
     metaTitle: "",
@@ -500,7 +500,7 @@ export default function AdminDashboard() {
       content: "",
       category: "",
       tags: "",
-      author: "GoalPilot Team",
+      author: "myclever AI Team",
       authorRole: "Content Team",
       featuredImage: "",
       metaTitle: "",
@@ -631,8 +631,8 @@ export default function AdminDashboard() {
         <div className="flex items-center justify-between px-4 md:px-6 h-16">
           <div className="flex items-center gap-4">
             <div className="flex items-center">
-              <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
-              <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">GoalPilot</span>
+              <img src={logoImage} alt="myclever AI" className="h-10 w-10 object-contain" />
+              <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
             </div>
             <div className="flex items-center gap-2 text-muted-foreground">
               <Shield className="h-4 w-4" />
@@ -1445,7 +1445,7 @@ export default function AdminDashboard() {
                           {formData.metaTitle || formData.title || "Your Page Title"}
                         </p>
                         <p className="text-green-700 text-sm">
-                          goalpilot.ai/blog/{formData.slug || "your-url-slug"}
+                          myclever.ai/blog/{formData.slug || "your-url-slug"}
                         </p>
                         <p className="text-sm text-muted-foreground">
                           {formData.metaDescription || formData.excerpt || "Your page description will appear here..."}

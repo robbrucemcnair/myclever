@@ -17,12 +17,12 @@ interface PageMetaProps {
 
 export function PageMeta({ title, description, path, keywords, type = "website", articleData }: PageMetaProps) {
   useEffect(() => {
-    const fullTitle = title.includes("GoalPilot") ? title : `${title} | GoalPilot`;
+    const fullTitle = title.includes("myclever") ? title : `${title} | myclever AI`;
     document.title = fullTitle;
 
     const baseUrl = typeof window !== 'undefined' 
       ? window.location.origin 
-      : 'https://goalpilot.app';
+      : 'https://myclever.ai';
 
     const updateMeta = (selector: string, attribute: string, value: string) => {
       let element = document.querySelector(selector);
@@ -90,7 +90,7 @@ export function PageMeta({ title, description, path, keywords, type = "website",
     }
 
     return () => {
-      document.title = "AI Goal Setting Software | Hit Your Business Targets | GoalPilot";
+      document.title = "myclever AI | Use 100% of Your Business Data";
     };
   }, [title, description, path, keywords, type, articleData]);
 

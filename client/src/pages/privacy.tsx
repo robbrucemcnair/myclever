@@ -64,14 +64,14 @@ export default function Privacy() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">1. Who We Are</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  GoalPilot AI Ltd is the data controller for personal data collected through the GoalPilot platform. 
+                  myclever AI Ltd is the data controller for personal data collected through the myclever AI platform. 
                   We are registered in England and Wales and comply with the UK General Data Protection Regulation (UK GDPR) 
                   and the Data Protection Act 2018.
                 </p>
                 <div className="mt-4 p-4 bg-card rounded-lg">
                   <p className="text-foreground font-semibold">Data Controller:</p>
-                  <p className="text-muted-foreground">GoalPilot AI Ltd</p>
-                  <p className="text-muted-foreground">Email: privacy@goalpilot.ai</p>
+                  <p className="text-muted-foreground">myclever AI Ltd</p>
+                  <p className="text-muted-foreground">Email: privacy@myclever.ai</p>
                 </div>
               </div>
 
@@ -127,7 +127,7 @@ export default function Privacy() {
                   <div>
                     <h3 className="font-semibold text-lg mb-2">Core Plan</h3>
                     <p className="text-muted-foreground mb-3">
-                      Your anonymised business data may be used to improve aggregate benchmarking insights for the GoalPilot community.
+                      Your anonymised business data may be used to improve aggregate benchmarking insights for the myclever AI community.
                     </p>
                     <ul className="list-disc pl-6 space-y-1 text-muted-foreground text-sm">
                       <li>All identifying information is removed before analysis</li>
@@ -143,7 +143,7 @@ export default function Privacy() {
                       <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full">100% Private</span>
                     </h3>
                     <p className="text-muted-foreground mb-3">
-                      <strong className="text-foreground">Contractual Commitment:</strong> As a Pro Plan subscriber, GoalPilot AI Ltd 
+                      <strong className="text-foreground">Contractual Commitment:</strong> As a Pro Plan subscriber, myclever AI Ltd 
                       contractually commits that your data is completely private and will never be used for any purpose beyond 
                       providing your personal insights. This is a binding commitment forming part of your subscription agreement.
                     </p>
@@ -166,7 +166,7 @@ export default function Privacy() {
                   Under UK GDPR, we process your personal data on the following legal bases:
                 </p>
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
-                  <li><strong className="text-foreground">Contract:</strong> Processing necessary to provide the GoalPilot service you subscribed to</li>
+                  <li><strong className="text-foreground">Contract:</strong> Processing necessary to provide the myclever AI service you subscribed to</li>
                   <li><strong className="text-foreground">Consent:</strong> Where you have given explicit consent (e.g., marketing communications)</li>
                   <li><strong className="text-foreground">Legitimate Interest:</strong> For service improvements and security purposes</li>
                   <li><strong className="text-foreground">Legal Obligation:</strong> Where required by UK law or regulation</li>
@@ -188,7 +188,7 @@ export default function Privacy() {
                   <li><strong className="text-foreground">Right to Withdraw Consent:</strong> Withdraw consent at any time where processing is based on consent</li>
                 </ul>
                 <p className="text-muted-foreground mt-4">
-                  To exercise any of these rights, contact us at privacy@goalpilot.ai. We will respond within 30 days.
+                  To exercise any of these rights, contact us at privacy@myclever.ai. We will respond within 30 days.
                 </p>
               </div>
 
@@ -210,7 +210,7 @@ export default function Privacy() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">8. Third-Party Services</h2>
                 <p className="text-muted-foreground leading-relaxed mb-4">
-                  We use trusted third-party services to provide the GoalPilot platform:
+                  We use trusted third-party services to provide the myclever AI platform:
                 </p>
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                   <li><strong className="text-foreground">Stripe:</strong> Payment processing (PCI DSS compliant)</li>
@@ -245,7 +245,7 @@ export default function Privacy() {
               <div>
                 <h2 className="text-2xl font-bold mb-4">11. Cookies</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  We use essential cookies to provide the GoalPilot service. These are necessary for authentication 
+                  We use essential cookies to provide the myclever AI service. These are necessary for authentication 
                   and security. We do not use advertising or tracking cookies. For more information, see our cookie notice.
                 </p>
               </div>
@@ -278,9 +278,9 @@ export default function Privacy() {
                   For any privacy-related questions or to exercise your rights:
                 </p>
                 <div className="mt-4 p-4 bg-card rounded-lg">
-                  <p className="text-foreground font-semibold">GoalPilot AI Ltd</p>
+                  <p className="text-foreground font-semibold">myclever AI Ltd</p>
                   <p className="text-muted-foreground">Data Protection Officer</p>
-                  <p className="text-muted-foreground">Email: privacy@goalpilot.ai</p>
+                  <p className="text-muted-foreground">Email: privacy@myclever.ai</p>
                   <p className="text-muted-foreground">United Kingdom</p>
                 </div>
               </div>
@@ -296,7 +296,7 @@ export default function Privacy() {
             <Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link>
             <Link href="/contact" className="hover:text-foreground">Contact</Link>
           </div>
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 GoalPilot AI Ltd - Hit Your Targets, Every Time</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI Ltd - Use 100% of Your Data</p>
         </div>
       </footer>
     </div>

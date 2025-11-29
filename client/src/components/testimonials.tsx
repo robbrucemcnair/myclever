@@ -15,7 +15,7 @@ const testimonials: Testimonial[] = [
     name: "Sarah Mitchell",
     role: "Founder",
     company: "Bloom Studio",
-    quote: "GoalPilot transformed how I run my business. The AI insights helped me focus on what actually moves the needle. Hit my revenue target 2 months early.",
+    quote: "myclever AI changed everything. I finally use 100% of my business data instead of guessing. The insights are spot-on and actionable.",
     initials: "SM",
   },
   {
@@ -29,7 +29,7 @@ const testimonials: Testimonial[] = [
     name: "Emma Richardson",
     role: "Owner",
     company: "Richardson Consulting",
-    quote: "I was sceptical about AI tools, but GoalPilot proved me wrong. It's like having a business advisor who knows my numbers inside out. Essential for growth.",
+    quote: "I was sceptical about AI tools, but myclever AI proved me wrong. It's like having a business advisor who knows my numbers inside out. Essential for growth.",
     initials: "ER",
   },
 ];
@@ -46,7 +46,7 @@ export function Testimonials() {
             What our customers say
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Join hundreds of small business owners who are hitting their targets with GoalPilot.
+            Join hundreds of small business owners using 100% of their data with myclever AI.
           </p>
         </div>
 

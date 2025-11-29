@@ -119,9 +119,9 @@ export function setupAuth(app: Express) {
           if (resend) {
             try {
               await resend.emails.send({
-                from: "GoalPilot <onboarding@resend.dev>",
+                from: "myclever AI <onboarding@resend.dev>",
                 to: email,
-                subject: "Verify your email - GoalPilot",
+                subject: "Verify your email - myclever AI",
                 html: `
                   <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
                     <h2 style="color: #4169E1; margin-bottom: 20px;">Verify your email</h2>
@@ -180,18 +180,18 @@ export function setupAuth(app: Express) {
       if (resend) {
         try {
           const emailResult = await resend.emails.send({
-            from: "GoalPilot <onboarding@resend.dev>",
+            from: "myclever AI <onboarding@resend.dev>",
             to: email,
-            subject: "Verify your email - GoalPilot",
+            subject: "Verify your email - myclever AI",
             html: `
               <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
-                <h2 style="color: #4169E1; margin-bottom: 20px;">Welcome to GoalPilot!</h2>
+                <h2 style="color: #4169E1; margin-bottom: 20px;">Welcome to myclever AI!</h2>
                 <p style="color: #333; margin-bottom: 20px;">Thanks for signing up. Your verification code is:</p>
                 <div style="background: #f4f4f5; border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 20px;">
                   <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #4169E1;">${verificationCode}</span>
                 </div>
                 <p style="color: #666; font-size: 14px;">This code expires in 10 minutes.</p>
-                <p style="color: #666; font-size: 14px; margin-top: 20px;">If you didn't create a GoalPilot account, you can safely ignore this email.</p>
+                <p style="color: #666; font-size: 14px; margin-top: 20px;">If you didn't create a myclever AI account, you can safely ignore this email.</p>
               </div>
             `,
           });
@@ -294,9 +294,9 @@ export function setupAuth(app: Express) {
       if (resend) {
         try {
           await resend.emails.send({
-            from: "GoalPilot <onboarding@resend.dev>",
+            from: "myclever AI <onboarding@resend.dev>",
             to: user.email,
-            subject: "Your new verification code - GoalPilot",
+            subject: "Your new verification code - myclever AI",
             html: `
               <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
                 <h2 style="color: #4169E1; margin-bottom: 20px;">New verification code</h2>

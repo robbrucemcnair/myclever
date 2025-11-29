@@ -2,10 +2,10 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Target, Zap, Shield, Users, TrendingUp, Lightbulb, CheckCircle2 } from "lucide-react";
+import { Heart, Target, Zap, Shield, Users, TrendingUp, Lightbulb, CheckCircle2, Database } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
-import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
 import { useLocale } from "@/hooks/use-locale";
 
 export default function AboutUs() {
@@ -15,10 +15,10 @@ export default function AboutUs() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="About GoalPilot | AI Goal Setting Software Company" 
-        description="GoalPilot AI Ltd helps small businesses hit their targets with AI-powered business intelligence. Learn about our mission to democratise AI insights for every business."
+        title="About myclever AI | Use 100% of Your Business Data" 
+        description="myclever AI Ltd helps small businesses use 100% of their data with AI-powered business intelligence. Learn about our mission to democratise data insights for every business."
         path="/about-us"
-        keywords="GoalPilot company, AI business software, goal setting company, UK business AI, small business intelligence"
+        keywords="myclever AI company, AI business software, data intelligence company, UK business AI, small business intelligence"
       />
       <PublicHeader />
 
@@ -28,15 +28,15 @@ export default function AboutUs() {
           <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
           <div className="relative max-w-5xl mx-auto p-4 md:p-8 py-16 md:py-24 text-center">
             <Badge variant="secondary" className="mb-6">
-              GoalPilot AI Ltd
+              myclever AI Ltd
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
               We Help Small Businesses<br />
-              <span className="text-primary">Hit Their Targets</span>
+              <span className="text-primary">Use 100% of Their Data</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              AI-powered business intelligence that turns your goals into actionable plans. 
-              No more guesswork. Just clear steps to success.
+              AI-powered business intelligence that unlocks the full potential of your data. 
+              No more scattered insights. Just complete clarity.
             </p>
           </div>
         </section>
@@ -201,11 +201,11 @@ export default function AboutUs() {
           <div className="max-w-5xl mx-auto text-center">
             <Badge variant="outline" className="mb-6">Our Solution</Badge>
             <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              Your AI Business Co-Pilot
+              Your AI Business Intelligence Partner
             </h2>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-12">
-              GoalPilot connects to your existing business tools, analyzes your data, 
-              and tells you exactly what to do next to hit your targets.
+              myclever AI connects to your existing business tools, analyses 100% of your data, 
+              and tells you exactly what to do next to achieve your goals.
             </p>
             
             <div className="grid md:grid-cols-3 gap-8">
@@ -262,13 +262,12 @@ export default function AboutUs() {
                       <p className="text-primary font-medium">Founder & CEO</p>
                     </div>
                     <p className="text-muted-foreground leading-relaxed">
-                      After years running businesses and watching brilliant people set ambitious targets 
-                      only to lose momentum halfway through, Rob built GoalPilot to solve a problem he 
-                      lived every day.
+                      After years running businesses and watching brilliant people struggle to use their own data effectively, 
+                      Rob built myclever AI to solve a problem he lived every day.
                     </p>
                     <p className="text-muted-foreground leading-relaxed">
-                      "The problem wasn't motivation or bad goals. It was the gap between the target 
-                      and knowing what specific actions to take. I built GoalPilot to bridge that gap."
+                      "The problem wasn't the data itself. It was that businesses only use a fraction of what they collect. 
+                      I built myclever AI to help you use 100% of your data."
                     </p>
                     <div className="flex flex-wrap gap-2 pt-2">
                       <Badge variant="secondary">Serial Entrepreneur</Badge>
@@ -312,7 +311,7 @@ export default function AboutUs() {
                   <h3 className="text-xl font-semibold">Focused on Results</h3>
                   <p className="text-muted-foreground leading-relaxed">
                     We measure our success by your business growth, not feature counts or vanity metrics. 
-                    If GoalPilot isn't helping you hit targets, we haven't done our job.
+                    If myclever AI isn't helping you use 100% of your data, we haven't done our job.
                   </p>
                 </CardContent>
               </Card>
@@ -350,7 +349,7 @@ export default function AboutUs() {
         <section className="py-16 md:py-24 px-4 md:px-6">
           <div className="max-w-4xl mx-auto text-center">
             <Badge variant="outline" className="mb-6">Company</Badge>
-            <h2 className="text-3xl md:text-4xl font-bold mb-8">GoalPilot AI Ltd</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-8">myclever AI Ltd</h2>
             
             <div className="grid md:grid-cols-3 gap-6 mb-12">
               <Card>
@@ -381,9 +380,9 @@ export default function AboutUs() {
         {/* CTA */}
         <section className="py-16 md:py-24 px-4 md:px-6 bg-gradient-to-br from-primary/10 to-primary/5 border-t">
           <div className="max-w-3xl mx-auto text-center space-y-6">
-            <h2 className="text-3xl md:text-4xl font-bold">Ready to Hit Your Targets?</h2>
+            <h2 className="text-3xl md:text-4xl font-bold">Ready to Use 100% of Your Data?</h2>
             <p className="text-xl text-muted-foreground">
-              Join business owners who've stopped guessing and started achieving.
+              Join business owners who've stopped guessing and started using all their data.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
               <Link href="/pricing">
@@ -404,8 +403,8 @@ export default function AboutUs() {
         <footer className="border-t py-8 px-4 md:px-6">
           <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-2">
-              <img src={logoImage} alt="GoalPilot" className="h-8 w-8 object-contain" />
-              <span className="font-semibold">GoalPilot AI Ltd</span>
+              <img src={logoImage} alt="myclever AI" className="h-8 w-8 object-contain" />
+              <span className="font-semibold">myclever AI Ltd</span>
             </div>
             <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
               <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>
@@ -413,7 +412,7 @@ export default function AboutUs() {
               <Link href="/contact" className="hover:text-foreground transition-colors">Contact</Link>
             </div>
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} GoalPilot AI Ltd
+              © {new Date().getFullYear()} myclever AI Ltd
             </p>
           </div>
         </footer>

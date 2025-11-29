@@ -76,7 +76,7 @@ export default function Pricing() {
       cta: "Start 14-day trial",
       href: "/auth?signup=true&plan=essential",
       highlighted: false,
-      dataNote: "Your anonymized data helps improve benchmarking insights for the GoalPilot community",
+      dataNote: "Your anonymised data helps improve benchmarking insights for the myclever AI community",
     },
     {
       name: "Pro",
@@ -117,10 +117,10 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="AI Goal Setting Software Pricing | Core £9/mo, Pro £29/mo" 
-        description="GoalPilot pricing - AI goal achievement software from £9/month. Core plan includes 1 goal, Pro includes 3 goals. 14-day free trial. No credit card required."
+        title="myclever AI Pricing | Use 100% of Your Data | Core £9/mo, Pro £29/mo" 
+        description="myclever AI pricing - Use 100% of your business data from £9/month. Core plan includes 1 goal, Pro includes 3 goals. 14-day free trial. No credit card required."
         path="/pricing"
-        keywords="goal setting software pricing, AI business tools cost, affordable goal tracking, business software pricing UK"
+        keywords="AI business intelligence pricing, data analytics cost, affordable business insights, business software pricing UK"
       />
       <PublicHeader />
 
@@ -383,7 +383,7 @@ export default function Pricing() {
             <Card className="p-6">
               <h3 className="font-semibold text-lg mb-4">Core Plan</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Your {locale?.copy.spellingVariant === 'american' ? 'anonymized' : 'anonymised'} business data helps us improve benchmarking insights for the GoalPilot community. We remove all identifying information before using any data for analysis.
+                Your {locale?.copy.spellingVariant === 'american' ? 'anonymized' : 'anonymised'} business data helps us improve benchmarking insights for the myclever AI community. We remove all identifying information before using any data for analysis.
               </p>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>&#10003; {locale?.copy.spellingVariant === 'american' ? 'Anonymized' : 'Anonymised'} data used for benchmarking</li>
@@ -424,7 +424,7 @@ export default function Pricing() {
       {/* CTA Section */}
       <section className="py-12 md:py-16 px-4 md:px-6 bg-card border-t">
         <div className="max-w-3xl mx-auto text-center space-y-4 md:space-y-6">
-          <h2 className="text-2xl md:text-3xl font-bold">Ready to hit your targets?</h2>
+          <h2 className="text-2xl md:text-3xl font-bold">Ready to use 100% of your data?</h2>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Start with Core at {getPlanPricing('core', 'monthly').formattedPrice}/month or save with annual billing. Upgrade to Pro for private data and up to 3 goals per month.
           </p>
@@ -441,7 +441,7 @@ export default function Pricing() {
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} GoalPilot - Hit Your Targets, Every Time
+            &copy; {new Date().getFullYear()} myclever AI - Use 100% of Your Data
           </p>
           <Link href="/admin-login">
             <Button variant="ghost" size="sm" className="text-muted-foreground" data-testid="link-admin">

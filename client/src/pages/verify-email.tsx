@@ -150,8 +150,8 @@ export default function VerifyEmailPage() {
         <CardHeader className="text-center">
           <div className="flex flex-col items-center justify-center mb-4 gap-1">
             <div className="flex items-center">
-              <img src={logoImage} alt="GoalPilot" className="h-12 w-12 object-contain" />
-              <span className="text-xl font-bold leading-tight translate-y-[4px] -ml-0.5">GoalPilot</span>
+              <img src={logoImage} alt="myclever AI" className="h-12 w-12 object-contain" />
+              <span className="text-xl font-bold leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
             </div>
           </div>
           

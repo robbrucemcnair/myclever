@@ -75,8 +75,8 @@ export default function ChooseBilling() {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b py-4 px-4">
         <div className="max-w-4xl mx-auto flex items-center">
-          <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
-          <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">GoalPilot</span>
+          <img src={logoImage} alt="myclever AI" className="h-10 w-10 object-contain" />
+          <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
         </div>
       </header>
 

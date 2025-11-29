@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "GoalPilot - Hit Your Targets, Every Time",
-  "short_name": "GoalPilot",
-  "description": "AI-powered goal achievement platform for small businesses. Set targets, connect your tools, and get actionable insights.",
+  "name": "myclever AI - Use 100% of Your Data",
+  "short_name": "myclever AI",
+  "description": "AI-powered business intelligence for small businesses. Connect your tools and use 100% of your data for actionable insights.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#4169E1",
+  "theme_color": "#E85B81",
   "orientation": "portrait-primary",
   "icons": [
     {

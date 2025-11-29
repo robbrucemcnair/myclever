@@ -714,7 +714,7 @@ export function registerRoutes(app: Express): Server {
       };
 
       res.setHeader("Content-Type", "application/json");
-      res.setHeader("Content-Disposition", `attachment; filename="goalpilot-analysis-${new Date().toISOString().split('T')[0]}.json"`);
+      res.setHeader("Content-Disposition", `attachment; filename="myclever-analysis-${new Date().toISOString().split('T')[0]}.json"`);
       res.json(exportData);
     } catch (error) {
       next(error);
@@ -759,7 +759,7 @@ export function registerRoutes(app: Express): Server {
       if (resend) {
         try {
           await resend.emails.send({
-            from: "GoalPilot <onboarding@resend.dev>",
+            from: "myclever AI <onboarding@resend.dev>",
             to: "rob.bruce.mcnair@gmail.com",
             subject: `New Contact Form Submission: ${subject}`,
             html: `
@@ -1031,7 +1031,7 @@ export function registerRoutes(app: Express): Server {
         content,
         category,
         tags: tags || [],
-        author: author || "GoalPilot Team",
+        author: author || "myclever AI Team",
         authorRole: authorRole || "Content Team",
         featuredImage,
         readingTime: calculatedReadingTime,

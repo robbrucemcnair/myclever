@@ -165,7 +165,7 @@ What goal will you set this week?
     content: `
 ## The Challenge
 
-When James started using GoalPilot, his consulting firm was stuck in a common trap: busy but not profitable. Despite working 60-hour weeks, his take-home pay barely covered the bills.
+When James started using myclever AI, his consulting firm was stuck in a common trap: busy but not profitable. Despite working 60-hour weeks, his take-home pay barely covered the bills.
 
 "We were doing good work for clients, but something wasn't adding up," James recalls. "I knew we had a problem, but I couldn't pinpoint exactly where."
 
@@ -230,7 +230,7 @@ He implemented a monthly "value call" with each client, discussing results achie
     `,
     category: 'case-studies',
     tags: ['Case Study', 'Consulting', 'Profitability', 'Success Story'],
-    author: 'GoalPilot Team',
+    author: 'myclever AI Team',
     authorRole: 'Content Team',
     readingTime: 8,
     published: '2025-11-18',
@@ -361,13 +361,13 @@ To enable:
 
 ### What's Next
 
-We're already working on our next major feature based on your feedback. Have ideas? We'd love to hear from you at feedback@goalpilot.app.
+We're already working on our next major feature based on your feedback. Have ideas? We'd love to hear from you at feedback@myclever.ai.
 
-Thank you for being part of the GoalPilot community. We're building this for you, and your input shapes every feature we develop.
+Thank you for being part of the myclever AI community. We're building this for you, and your input shapes every feature we develop.
     `,
     category: 'product-updates',
     tags: ['Product Update', 'Features', 'Goal Tracking', 'Announcement'],
-    author: 'GoalPilot Team',
+    author: 'myclever AI Team',
     authorRole: 'Product Team',
     readingTime: 4,
     published: '2025-11-10',
@@ -466,7 +466,7 @@ To get AI-powered recommendations for your store, you'll want to connect:
 - **Email platform (Klaviyo, Mailchimp)** - customer engagement data
 - **Accounting software (Xero, QuickBooks)** - profit margin data
 
-With these connections, tools like [GoalPilot](/features) can analyse patterns across your entire customer journey and identify the highest-impact opportunities.
+With these connections, tools like [myclever AI](/features) can analyse patterns across your entire customer journey and identify the highest-impact opportunities.
 
 ### Your E-commerce Action Plan
 
@@ -585,7 +585,7 @@ By connecting your accounting software, time tracking, and CRM, you get recommen
 3. **Set one 90-day goal** - Pick from the three above
 4. **Track weekly** - Course-correct before problems compound
 
-Ready to build a more profitable consulting practice? [See how GoalPilot works](/features) for professional service firms.
+Ready to build a more profitable consulting practice? [See how myclever AI works](/features) for professional service firms.
     `,
     category: 'industry-guides',
     tags: ['Consulting', 'Professional Services', 'Billable Hours', 'Profitability', 'Goal Setting'],
@@ -853,7 +853,7 @@ By connecting your billing system (Stripe), product analytics, and CRM, you get 
 4. **Build a dashboard** - Track weekly, not just monthly
 5. **Review and adjust** - Course-correct based on data
 
-Ready to set smarter SaaS goals? [See how GoalPilot works](/features) for software companies tracking growth metrics.
+Ready to set smarter SaaS goals? [See how myclever AI works](/features) for software companies tracking growth metrics.
     `,
     category: 'industry-guides',
     tags: ['SaaS', 'Startup', 'MRR', 'Metrics', 'Goal Setting', 'Founders'],
@@ -1004,7 +1004,7 @@ Ready to improve your restaurant's profitability? [Start your free trial](/signu
     `,
     category: 'industry-guides',
     tags: ['Restaurant', 'Hospitality', 'Food Service', 'Profit Margins', 'Goal Setting'],
-    author: 'GoalPilot Team',
+    author: 'myclever AI Team',
     authorRole: 'Content Team',
     readingTime: 9,
     published: '2025-11-19',
@@ -1306,7 +1306,7 @@ Agencies typically sell for 4-8x EBITDA. Improving profitability has multiplicat
 4. **Implement weekly tracking** - Don't wait for monthly financials
 5. **Communicate goals to team** - Alignment drives results
 
-Ready to build a more profitable agency? [See how GoalPilot works](/features) for marketing and creative agencies.
+Ready to build a more profitable agency? [See how myclever AI works](/features) for marketing and creative agencies.
     `,
     category: 'industry-guides',
     tags: ['Marketing Agency', 'Creative Agency', 'Agency Growth', 'Profit Margins', 'Goal Setting'],
@@ -1463,7 +1463,7 @@ Ready to grow your medical practice sustainably? [Start your free trial](/signup
     `,
     category: 'industry-guides',
     tags: ['Healthcare', 'Medical Practice', 'Patient Acquisition', 'Healthcare Business', 'Goal Setting'],
-    author: 'GoalPilot Team',
+    author: 'myclever AI Team',
     authorRole: 'Content Team',
     readingTime: 9,
     published: '2025-11-14',

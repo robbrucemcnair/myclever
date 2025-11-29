@@ -49,7 +49,7 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (isDemoMode) {
-      setEmail("demo@goalpilot.ai");
+      setEmail("demo@myclever.ai");
       setPassword("demo123");
       setIsLogin(true);
     } else if (isSignupMode) {
@@ -98,10 +98,10 @@ export default function AuthPage() {
           <CardHeader className="text-center">
             <div className="flex flex-col items-center justify-center mb-4 gap-1">
               <div className="flex items-center">
-                <img src={logoImage} alt="GoalPilot" className="h-12 w-12 object-contain" />
-                <span className="text-xl font-bold leading-tight translate-y-[4px] -ml-0.5">GoalPilot</span>
+                <img src={logoImage} alt="myclever AI" className="h-12 w-12 object-contain" />
+                <span className="text-xl font-bold leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
               </div>
-              <p className="text-xs text-muted-foreground">Hit Your Targets, Every Time</p>
+              <p className="text-xs text-muted-foreground">Use 100% of Your Data</p>
             </div>
             <CardTitle className="text-2xl">
               {isLogin ? (isReturningUser ? "Welcome back" : "Sign in") : "Create your account"}

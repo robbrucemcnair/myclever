@@ -1,5 +1,5 @@
-# GoalPilot - robots.txt
-# https://goalpilot.app
+# myclever AI - robots.txt
+# https://myclever.ai
 
 # Allow all major search engines
 User-agent: Googlebot
@@ -76,4 +76,4 @@ User-agent: DotBot
 Disallow: /
 
 # Sitemap location
-Sitemap: https://goalpilot.app/sitemap.xml
+Sitemap: https://myclever.ai/sitemap.xml

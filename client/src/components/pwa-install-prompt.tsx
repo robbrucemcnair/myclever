@@ -8,7 +8,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-const PWA_PROMPT_DISMISSED_KEY = "goalpilot-pwa-prompt-dismissed";
+const PWA_PROMPT_DISMISSED_KEY = "myclever-pwa-prompt-dismissed";
 
 export function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -70,7 +70,7 @@ export function PWAInstallPrompt() {
             <Download className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1 space-y-2">
-            <h4 className="font-semibold text-sm">Install GoalPilot</h4>
+            <h4 className="font-semibold text-sm">Install myclever AI</h4>
             <p className="text-xs text-muted-foreground">
               Add to your home screen for quick access and offline support.
             </p>

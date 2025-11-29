@@ -57,7 +57,7 @@ export default function Contact() {
     <div className="min-h-screen bg-background">
       <PageMeta 
         title="Contact Us" 
-        description="Get in touch with GoalPilot. We're here to help with questions about our AI-powered business insights platform."
+        description="Get in touch with myclever AI. We're here to help with questions about our AI-powered business insights platform."
         path="/contact"
       />
       <PublicHeader />
@@ -80,7 +80,7 @@ export default function Contact() {
                   <Mail className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Email</h3>
-                <p className="text-sm text-muted-foreground mb-4">hello@goalpilot.ai</p>
+                <p className="text-sm text-muted-foreground mb-4">hello@myclever.ai</p>
                 <p className="text-xs text-muted-foreground">Typically reply within 24 hours</p>
               </Card>
 
@@ -98,7 +98,7 @@ export default function Contact() {
                   <Phone className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-2">Sales</h3>
-                <p className="text-sm text-muted-foreground mb-4">sales@goalpilot.ai</p>
+                <p className="text-sm text-muted-foreground mb-4">sales@myclever.ai</p>
                 <p className="text-xs text-muted-foreground">For enterprise inquiries</p>
               </Card>
             </div>

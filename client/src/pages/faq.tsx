@@ -82,10 +82,10 @@ export default function FAQ() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="FAQ | AI Goal Setting Software Questions Answered" 
-        description="Find answers to common questions about GoalPilot AI goal setting software. Learn about setup, pricing, integrations, data security, and how AI insights help hit your business targets."
+        title="FAQ | myclever AI Questions Answered" 
+        description="Find answers to common questions about myclever AI business intelligence. Learn about setup, pricing, integrations, data security, and how AI insights help you use 100% of your data."
         path="/faq"
-        keywords="goal setting software FAQ, AI business tools questions, GoalPilot help, business goal tracking support"
+        keywords="business intelligence FAQ, AI data tools questions, myclever AI help, data analytics support"
       />
       <PublicHeader />
 
@@ -94,7 +94,7 @@ export default function FAQ() {
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16 text-center">
             <h1 className="text-3xl md:text-4xl font-bold mb-4">Frequently Asked Questions</h1>
-            <p className="text-lg text-muted-foreground">Find answers to common questions about GoalPilot</p>
+            <p className="text-lg text-muted-foreground">Find answers to common questions about myclever AI</p>
           </div>
         </section>
 

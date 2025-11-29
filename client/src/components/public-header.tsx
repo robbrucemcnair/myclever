@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
-import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import logoImage from "@assets/generated_images/myclever_logo_light_pink_filled_brain.png";
 
 export function PublicHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -12,9 +12,9 @@ export function PublicHeader() {
     <header className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="flex h-16 items-center px-4 md:px-6 justify-between">
         <Link href="/">
-          <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center">
-            <img src={logoImage} alt="GoalPilot" className="h-10 w-10 object-contain" />
-            <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">GoalPilot</span>
+          <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md flex items-center gap-2">
+            <img src={logoImage} alt="myclever AI" className="h-10 w-10 object-contain" />
+            <span className="font-bold text-lg leading-tight">myclever AI</span>
           </div>
         </Link>
 

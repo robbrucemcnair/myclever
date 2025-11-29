@@ -114,7 +114,7 @@ export default function Blog() {
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-6xl mx-auto p-4 md:p-8 py-12 md:py-16">
             <div className="text-center space-y-4 mb-8">
-              <Badge variant="secondary">GoalPilot Blog</Badge>
+              <Badge variant="secondary">myclever AI Blog</Badge>
               <h1 className="text-3xl md:text-5xl font-bold">Insights for Growing Businesses</h1>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                 Practical strategies, real case studies, and expert insights to help you hit your business targets.
@@ -255,7 +255,7 @@ export default function Blog() {
         <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
           <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} GoalPilot AI Ltd - Hit Your Targets, Every Time
+              &copy; {new Date().getFullYear()} myclever AI Ltd - Use 100% of Your Data
             </p>
             <div className="flex gap-4">
               <Link href="/terms">

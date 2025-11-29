@@ -406,7 +406,7 @@ export const blogPosts = pgTable("blog_posts", {
   content: text("content").notNull(),
   category: text("category").notNull(),
   tags: json("tags").$type<string[]>().default([]),
-  author: text("author").notNull().default("GoalPilot Team"),
+  author: text("author").notNull().default("myclever AI Team"),
   authorRole: text("author_role").default("Content Team"),
   featuredImage: text("featured_image"),
   readingTime: integer("reading_time").notNull().default(5),

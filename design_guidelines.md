@@ -1,12 +1,12 @@
-# Design Guidelines for GoalPilot
+# Design Guidelines for myclever AI
 
 ## Design Approach
 
 **Selected Approach:** Design System-Based (Linear + Stripe inspiration)
-**Rationale:** B2B productivity tool requiring clarity, efficiency, and professional credibility for goal achievement tracking.
+**Rationale:** B2B productivity tool requiring clarity, efficiency, and professional credibility for data intelligence and business insights.
 
 **Core Principles:**
-- Precision and focus (target-hitting metaphor throughout)
+- Data unification and clarity (100% data usage metaphor throughout)
 - Results-driven data hierarchy
 - Professional action-oriented design
 - Trust through clarity
@@ -16,35 +16,35 @@
 ## Brand Identity
 
 **Logo Treatment:**
-- Target/bullseye with G shape hitting center
+- Pink brain icon representing intelligence and insights
 - Display in header: h-8 to h-10
-- Tagline "Hit Your Targets, Every Time" in hero sections
+- Tagline "Use 100% of Your Data" in hero sections
 
 **Visual Language:**
-- Target/bullseye motifs as accent graphics
-- Progress indicators styled as target rings
-- Achievement celebration moments (confetti on goal completion)
-- Directional arrows pointing to targets
-- Sharp, precise geometric shapes
+- Brain/intelligence motifs as accent graphics
+- Data connection and unification indicators
+- Achievement celebration moments (insights unlocked)
+- Directional flows showing data coming together
+- Clean, modern geometric shapes
 
 ---
 
 ## Color System
 
-**Primary Colors (Royal Blue - Target Theme):**
-- Primary: `hsl(225, 73%, 57%)` - Vibrant royal blue from logo, used for CTAs, links, target icons
+**Primary Colors (Coral Pink - Brain Theme):**
+- Primary: `hsl(340, 82%, 62%)` - Vibrant coral pink from logo, used for CTAs, links, brain icons
 - Primary Foreground: `hsl(0, 0%, 100%)` - White text on primary backgrounds
-- Primary Hover: `hsl(225, 73%, 52%)` - Darker blue for hover states
-- Primary Light: `hsl(225, 73%, 95%)` - Very light blue for backgrounds
+- Primary Hover: `hsl(340, 82%, 57%)` - Darker pink for hover states
+- Primary Light: `hsl(340, 82%, 95%)` - Very light pink for backgrounds
 
 **Secondary Colors:**
-- Secondary: `hsl(220, 14%, 96%)` - Light gray for secondary buttons (light mode)
-- Secondary Dark: `hsl(220, 13%, 18%)` - Dark gray for secondary buttons (dark mode)
-- Secondary Foreground: `hsl(220, 9%, 46%)` - Text on secondary backgrounds
+- Secondary: `hsl(340, 15%, 92%)` - Light gray-pink for secondary buttons (light mode)
+- Secondary Dark: `hsl(340, 15%, 18%)` - Dark gray-pink for secondary buttons (dark mode)
+- Secondary Foreground: `hsl(340, 8%, 46%)` - Text on secondary backgrounds
 
 **Accent Colors:**
-- Accent: `hsl(215, 20%, 65%)` - Muted blue-gray for subtle highlights
-- Accent Foreground: `hsl(222, 47%, 11%)` - Dark text on accent backgrounds
+- Accent: `hsl(340, 15%, 94%)` - Muted pink-gray for subtle highlights
+- Accent Foreground: `hsl(340, 10%, 15%)` - Dark text on accent backgrounds
 
 **Semantic Colors:**
 - Success: `hsl(142, 71%, 45%)` - Green for completed goals and achievements
@@ -57,16 +57,16 @@
 - Info Foreground: `hsl(0, 0%, 100%)` - White text on info backgrounds
 
 **Chart & Data Visualization:**
-- Chart Blue 1: `hsl(225, 73%, 57%)` - Primary data series
-- Chart Blue 2: `hsl(210, 70%, 50%)` - Secondary data series
-- Chart Blue 3: `hsl(195, 65%, 45%)` - Tertiary data series
-- Chart Blue 4: `hsl(180, 60%, 40%)` - Quaternary data series
+- Chart Pink 1: `hsl(340, 82%, 62%)` - Primary data series
+- Chart Pink 2: `hsl(320, 75%, 55%)` - Secondary data series
+- Chart Pink 3: `hsl(355, 80%, 58%)` - Tertiary data series
+- Chart Pink 4: `hsl(310, 70%, 50%)` - Quaternary data series
 
 **Usage Rules:**
-- Primary blue: All goal-related actions, target icons, progress indicators, primary CTAs
+- Primary pink: All data-related actions, brain icons, progress indicators, primary CTAs
 - Secondary: Alternative actions, cancel buttons, neutral states
 - Semantic colors: Only for their designated purpose (success for achievements, warning for deadlines, etc.)
-- Target metaphor: Use concentric circles in primary blue shades for progress visualization
+- Data metaphor: Use flowing/connecting visuals in primary pink shades for data unification
 - High contrast: Ensure WCAG AA compliance for all text/background combinations
 - Consistency: Primary color should appear on every screen to reinforce brand identity
 
@@ -76,7 +76,7 @@
 
 **Font Families:**
 - Primary: Inter (Google Fonts) - all UI, body, headings
-- Monospace: JetBrains Mono - metrics, data values, goal targets
+- Monospace: JetBrains Mono - metrics, data values, percentages
 
 **Type Scale:**
 - Hero headline: text-5xl lg:text-6xl font-bold
@@ -109,7 +109,7 @@
 ### Navigation
 **Top Bar:**
 - Height: h-16
-- Logo + "Goal Pilot" wordmark (left)
+- Logo + "myclever AI" wordmark (left)
 - Nav links: flex gap-8 (Dashboard, Goals, Insights, Connections)
 - User avatar + dropdown (right)
 - Border bottom separator
@@ -125,10 +125,10 @@
 - Padding: p-6
 - Rounded: rounded-xl
 - Border with shadow-sm
-- Target icon (top-left): h-6 w-6
+- Brain icon (top-left): h-6 w-6
 - Title: text-xl font-bold mb-2
 - Metric: text-4xl font-bold (monospace)
-- Progress bar: h-3 rounded-full (target ring visual metaphor)
+- Progress bar: h-3 rounded-full
 - Deadline badge: absolute top-right
 
 **Insight Card:**
@@ -183,7 +183,7 @@
 - Section title: text-3xl font-bold text-center mb-16
 - Grid: grid-cols-1 md:grid-cols-3 gap-12
 - Each feature: Icon (h-12 w-12 mb-4), Title (text-xl font-bold mb-3), Description (text-base leading-relaxed)
-- Features: "AI-Powered Insights", "Track Everything", "Hit Your Targets"
+- Features: "100% Data Usage", "Unified Insights", "Smarter Decisions"
 
 **How It Works (py-24):**
 - Container: max-w-5xl mx-auto
@@ -193,14 +193,14 @@
 
 **Social Proof (py-16):**
 - Container: max-w-4xl mx-auto text-center
-- Stats row: grid-cols-3 gap-8 (Goals Achieved, Active Users, Success Rate)
+- Stats row: grid-cols-3 gap-8 (Data Connected, Active Users, Insights Generated)
 - Each stat: Large number (text-4xl font-bold), Label below
 
 **CTA Section (py-24):**
 - Centered content: max-w-3xl mx-auto text-center
 - Headline: text-4xl font-bold mb-6
 - Description: text-xl mb-8
-- CTA button: prominent with arrow icon
+- CTA button: prominent with brain icon
 
 ### Auth Pages (/signup, /login)
 
@@ -218,7 +218,7 @@
 - Sidebar navigation (w-72)
 - Main content: max-w-7xl p-8
 - Welcome header: text-2xl font-bold mb-2, subtitle below
-- "Run AI Analysis" button: prominent mb-8 (with target icon)
+- "Run AI Analysis" button: prominent mb-8 (with brain icon)
 - Active goals grid: grid-cols-1 lg:grid-cols-2 gap-6
 - Latest insight card below
 
@@ -253,24 +253,24 @@
 ## Images
 
 **Landing Page Hero Image:**
-- Description: Modern dashboard visualization showing goal tracking interface with target/bullseye elements, progress charts hitting 100%, and AI sparkle indicators. Clean, professional illustration with depth and dimension. Vibrant royal blue accents on neutral background.
+- Description: Modern dashboard visualization showing data unification interface with brain/AI elements, data flowing together from multiple sources, and AI sparkle indicators. Clean, professional illustration with depth and dimension. Vibrant coral pink accents on neutral background.
 - Placement: Right 50% of hero section on desktop, full-width below text on mobile
 - Style: High-quality, modern 3D illustration
 
 **Illustrations:**
-- Empty states: Simple line illustrations with target motifs
-- Success celebrations: Target with checkmark/confetti
-- Error states: Missed target with helpful messaging
+- Empty states: Simple line illustrations with brain/data motifs
+- Success celebrations: Brain with checkmark/sparkles
+- Error states: Disconnected data with helpful messaging
 
 ---
 
 ## Icons
 
-**Library:** Heroicons (CDN)
+**Library:** Lucide React
 - Navigation: outline style, h-5 w-5
 - Buttons: solid style, h-5 w-5
 - Feature icons: h-12 w-12
-- Target icon: Use throughout for goal-related actions
+- Brain icon: Use throughout for AI/data-related actions
 
 ---
 
@@ -285,7 +285,7 @@
 ## Loading & Empty States
 
 **Loading:**
-- Spinner: h-8 w-8 animate-spin (Heroicons arrow-path)
+- Spinner: h-8 w-8 animate-spin (brain icon)
 - Skeleton cards with pulse animation
 
 **Empty States:**

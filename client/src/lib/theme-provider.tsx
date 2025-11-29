@@ -23,12 +23,12 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 export function ThemeProvider({
   children,
   defaultTheme = "system",
-  storageKey = "goalpilot-theme",
+  storageKey = "myclever-theme",
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
     // Migration: Read from legacy key if new key doesn't exist
-    const legacyKey = "myclever-theme";
+    const legacyKey = "goalpilot-theme";
     const newValue = localStorage.getItem(storageKey);
     
     if (!newValue) {
