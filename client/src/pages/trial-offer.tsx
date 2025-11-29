@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { trackTrialStart } from "@/lib/analytics";
 import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 // Stripe Price IDs
@@ -21,6 +22,7 @@ export default function TrialOffer() {
 
   const handleStartTrial = async (plan: "essential" | "pro") => {
     setLoading(plan);
+    
     try {
       const response = await apiRequest("POST", "/api/stripe/checkout", {
         priceId: PRICE_IDS[plan],
@@ -30,6 +32,7 @@ export default function TrialOffer() {
       const data = await response.json();
 
       if (data.url) {
+        trackTrialStart(plan);
         window.location.href = data.url;
       } else {
         throw new Error("No checkout URL returned");

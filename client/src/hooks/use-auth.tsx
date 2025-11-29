@@ -7,6 +7,7 @@ import {
 import { User, InsertUser } from "@shared/schema";
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { trackSignup } from "@/lib/analytics";
 
 type RegistrationResult = {
   requiresVerification?: boolean;
@@ -81,14 +82,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return data as RegistrationResult;
     },
     onSuccess: (result: RegistrationResult) => {
-      // Check if verification is required
+      trackSignup('email');
+      
       if ('requiresVerification' in result && result.requiresVerification) {
         toast({
           title: "Check your email",
           description: "We've sent a verification code to your email.",
         });
       } else {
-        // Direct login (legacy path)
         queryClient.setQueryData(["/api/user"], result);
         toast({
           title: "Account created!",

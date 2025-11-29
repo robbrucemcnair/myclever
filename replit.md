@@ -1,7 +1,7 @@
-# myclever AI - Use 100% of Your Business Data
+# myclever AI - Unify Your Data to Unlock Opportunities
 
 ## Overview
-myclever AI is an AI-powered business intelligence platform designed to help small businesses use 100% of their data. It enables users to connect their business tools, set goals, and receive AI-generated insights with prioritised action plans. The platform analyses connected data (accounting, CRM, e-commerce) using OpenAI's GPT models to provide evidence-based, tailored recommendations. The core USP is "Use 100% of Your Data" - emphasising complete data utilisation across all connected tools.
+myclever AI is an AI-powered business intelligence platform designed to help small businesses unify their data to unlock opportunities. It enables users to connect their business tools, set goals, and receive AI-generated insights with prioritised action plans. The platform analyses connected data (accounting, CRM, e-commerce) using OpenAI's GPT models to provide evidence-based, tailored recommendations. The core USP is "Unify your data to unlock opportunities" - emphasising data unification across all connected tools.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -89,3 +89,23 @@ Without this key, the app works but verification emails won't be sent.
   - `client/public/manifest.json` - Web app manifest with app metadata
   - `client/public/sw.js` - Service worker for caching
   - `client/public/icon-192.png` and `icon-512.png` - App icons
+
+### Analytics & Tracking
+- **Google Analytics 4:** Page view and event tracking via gtag.js
+- **Google Ads:** Conversion tracking for signups, trial starts, and purchases
+- **Microsoft Bing UET:** Universal Event Tracking for Bing Ads conversions
+- **Files:**
+  - `client/src/lib/analytics.ts` - Analytics library with GA4, Google Ads, and Bing UET support
+  - `client/src/hooks/use-analytics.tsx` - Hook for automatic page view tracking on route changes
+- **Environment Variables Required:**
+  - `VITE_GA_MEASUREMENT_ID` - Google Analytics 4 Measurement ID (starts with G-)
+  - `VITE_GOOGLE_ADS_ID` - Google Ads Conversion ID (starts with AW-)
+  - `VITE_GOOGLE_ADS_SIGNUP_LABEL` - Google Ads conversion label for signups
+  - `VITE_GOOGLE_ADS_PURCHASE_LABEL` - Google Ads conversion label for purchases
+  - `VITE_GOOGLE_ADS_TRIAL_LABEL` - Google Ads conversion label for trial starts
+  - `VITE_BING_UET_TAG_ID` - Microsoft Bing UET Tag ID
+- **Tracked Events:**
+  - Page views (automatic on route changes)
+  - Signups (on successful registration)
+  - Trial starts (on checkout initiation)
+  - Purchases (on successful payment)

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Check, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
+import { trackTrialStart } from "@/lib/analytics";
 import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 export default function ChooseBilling() {
@@ -43,6 +44,7 @@ export default function ChooseBilling() {
 
   const handleContinue = async () => {
     setIsLoading(true);
+    
     try {
       const priceId = priceIds[plan]?.[selectedBilling];
       if (!priceId) {
@@ -58,6 +60,7 @@ export default function ChooseBilling() {
 
       const data = await response.json();
       if (data.url) {
+        trackTrialStart(plan);
         window.location.href = data.url;
       } else {
         console.error("No checkout URL");

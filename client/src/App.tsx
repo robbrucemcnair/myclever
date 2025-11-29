@@ -10,6 +10,8 @@ import { LocaleProvider } from "@/hooks/use-locale";
 import { ProtectedRoute } from "@/lib/protected-route";
 import { CookieConsent } from "@/components/cookie-consent";
 import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
+import { initAllAnalytics } from "@/lib/analytics";
+import { useAnalytics } from "@/hooks/use-analytics";
 import NotFound from "@/pages/not-found";
 import AdminLogin from "@/pages/admin-login";
 import Landing from "@/pages/landing";
@@ -50,6 +52,8 @@ function ScrollToTop() {
 }
 
 function Router() {
+  useAnalytics();
+  
   return (
     <>
       <ScrollToTop />
@@ -101,9 +105,13 @@ function OnboardingAssistantWrapper() {
 }
 
 function App() {
+  useEffect(() => {
+    initAllAnalytics();
+  }, []);
+  
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultTheme="light" storageKey="goalpilot-theme">
+      <ThemeProvider defaultTheme="light" storageKey="myclever-theme">
         <TooltipProvider>
           <LocaleProvider>
             <AuthProvider>
