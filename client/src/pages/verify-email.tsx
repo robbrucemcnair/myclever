@@ -6,7 +6,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { Loader2, Mail, RefreshCw, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 export default function VerifyEmailPage() {
   const urlParams = new URLSearchParams(window.location.search);

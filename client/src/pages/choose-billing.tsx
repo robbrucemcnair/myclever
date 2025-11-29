@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Check, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
-import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 export default function ChooseBilling() {
   const urlParams = new URLSearchParams(window.location.search);

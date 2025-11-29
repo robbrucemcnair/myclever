@@ -90,7 +90,7 @@ export function PageMeta({ title, description, path, keywords, type = "website",
     }
 
     return () => {
-      document.title = "myclever AI | Use 100% of Your Business Data";
+      document.title = "myclever AI | Unify Your Data to Unlock Opportunities";
     };
   }, [title, description, path, keywords, type, articleData]);
 

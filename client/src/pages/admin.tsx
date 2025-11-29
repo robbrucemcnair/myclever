@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown, Star, RotateCcw, LogOut, Shield, FileText, Plus, Edit, Trash2, Eye, EyeOff, Search, Save, X, Globe, Tag, Calendar, User } from "lucide-react";
-import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";

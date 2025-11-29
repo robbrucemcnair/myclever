@@ -28,8 +28,8 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="myclever AI | Use 100% of Your Business Data" 
-        description="Finally use 100% of your business data. myclever AI connects all your tools and transforms scattered data into actionable insights that drive real results. 14-day free trial."
+        title="myclever AI | Unify Your Data to Unlock Opportunities" 
+        description="Unify your business data to unlock opportunities. myclever AI connects all your tools and transforms scattered data into actionable insights that drive real results. 14-day free trial."
         path="/"
         keywords="AI business intelligence, data analytics, business data integration, AI insights, small business analytics, data-driven decisions, business intelligence software UK"
       />
@@ -283,7 +283,7 @@ export default function Landing() {
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI - Use 100% of Your Data</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI - Unify your data to unlock opportunities</p>
           <Link href="/admin-login">
             <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
               Admin Access

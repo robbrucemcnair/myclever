@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Globe } from "lucide-react";
 import { COUNTRIES } from "@/lib/locales";
-import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 export default function AuthPage() {
   const isSignupMode = window.location.search.includes("signup=true");
@@ -101,7 +101,7 @@ export default function AuthPage() {
                 <img src={logoImage} alt="myclever AI" className="h-12 w-12 object-contain" />
                 <span className="text-xl font-bold leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
               </div>
-              <p className="text-xs text-muted-foreground">Use 100% of Your Data</p>
+              <p className="text-xs text-muted-foreground">Unify your data to unlock opportunities</p>
             </div>
             <CardTitle className="text-2xl">
               {isLogin ? (isReturningUser ? "Welcome back" : "Sign in") : "Create your account"}

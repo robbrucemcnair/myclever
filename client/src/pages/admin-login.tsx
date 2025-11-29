@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Lock, ArrowRight } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
-import logoImage from "@assets/IMG_1409_1763962839556.jpeg";
+import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("rob.bruce.mcnair@gmail.com");

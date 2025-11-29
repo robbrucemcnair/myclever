@@ -45,7 +45,7 @@ export default function Features() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="myclever AI Features | Use 100% of Your Data" 
+        title="myclever AI Features | Unify Your Data to Unlock Opportunities" 
         description="Discover myclever AI's powerful features: unified data insights, AI-powered action plans, real-time analytics, 50+ integrations, enterprise security, and team collaboration."
         path="/features"
         keywords="AI business features, data analytics features, business intelligence tools, AI insights, data unification for small business"
@@ -56,7 +56,7 @@ export default function Features() {
         {/* Hero */}
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16 text-center">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">Use 100% of Your Business Data</h1>
+            <h1 className="text-3xl md:text-4xl font-bold mb-4">Unify Your Data to Unlock Opportunities</h1>
             <p className="text-lg text-muted-foreground">Everything you need to unlock the power of all your business data</p>
           </div>
         </section>
@@ -81,7 +81,7 @@ export default function Features() {
 
             {/* CTA */}
             <div className="mt-12 text-center space-y-4 p-8 rounded-lg bg-card">
-              <h2 className="text-2xl font-bold">Ready to use 100% of your data?</h2>
+              <h2 className="text-2xl font-bold">Ready to unify your data?</h2>
               <p className="text-muted-foreground">Join hundreds of small businesses using myclever AI</p>
               <Link href="/pricing">
                 <Button size="lg" data-testid="button-view-pricing">

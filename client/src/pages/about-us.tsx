@@ -15,8 +15,8 @@ export default function AboutUs() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="About myclever AI | Use 100% of Your Business Data" 
-        description="myclever AI Ltd helps small businesses use 100% of their data with AI-powered business intelligence. Learn about our mission to democratise data insights for every business."
+        title="About myclever AI | Unify Your Data to Unlock Opportunities" 
+        description="myclever AI Ltd helps small businesses unify their data to unlock opportunities with AI-powered business intelligence. Learn about our mission to democratise data insights for every business."
         path="/about-us"
         keywords="myclever AI company, AI business software, data intelligence company, UK business AI, small business intelligence"
       />
@@ -32,7 +32,7 @@ export default function AboutUs() {
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
               We Help Small Businesses<br />
-              <span className="text-primary">Use 100% of Their Data</span>
+              <span className="text-primary">Unlock Their Full Potential</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               AI-powered business intelligence that unlocks the full potential of your data. 
@@ -380,7 +380,7 @@ export default function AboutUs() {
         {/* CTA */}
         <section className="py-16 md:py-24 px-4 md:px-6 bg-gradient-to-br from-primary/10 to-primary/5 border-t">
           <div className="max-w-3xl mx-auto text-center space-y-6">
-            <h2 className="text-3xl md:text-4xl font-bold">Ready to Use 100% of Your Data?</h2>
+            <h2 className="text-3xl md:text-4xl font-bold">Ready to Unify Your Data?</h2>
             <p className="text-xl text-muted-foreground">
               Join business owners who've stopped guessing and started using all their data.
             </p>

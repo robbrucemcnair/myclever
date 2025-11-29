@@ -117,8 +117,8 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="myclever AI Pricing | Use 100% of Your Data | Core £9/mo, Pro £29/mo" 
-        description="myclever AI pricing - Use 100% of your business data from £9/month. Core plan includes 1 goal, Pro includes 3 goals. 14-day free trial. No credit card required."
+        title="myclever AI Pricing | Unify Your Data | Core £9/mo, Pro £29/mo" 
+        description="myclever AI pricing - Unify your business data from £9/month. Core plan includes 1 goal, Pro includes 3 goals. 14-day free trial. No credit card required."
         path="/pricing"
         keywords="AI business intelligence pricing, data analytics cost, affordable business insights, business software pricing UK"
       />
@@ -424,7 +424,7 @@ export default function Pricing() {
       {/* CTA Section */}
       <section className="py-12 md:py-16 px-4 md:px-6 bg-card border-t">
         <div className="max-w-3xl mx-auto text-center space-y-4 md:space-y-6">
-          <h2 className="text-2xl md:text-3xl font-bold">Ready to use 100% of your data?</h2>
+          <h2 className="text-2xl md:text-3xl font-bold">Ready to unify your data?</h2>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Start with Core at {getPlanPricing('core', 'monthly').formattedPrice}/month or save with annual billing. Upgrade to Pro for private data and up to 3 goals per month.
           </p>
@@ -441,7 +441,7 @@ export default function Pricing() {
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} myclever AI - Use 100% of Your Data
+            &copy; {new Date().getFullYear()} myclever AI - Unify your data to unlock opportunities
           </p>
           <Link href="/admin-login">
             <Button variant="ghost" size="sm" className="text-muted-foreground" data-testid="link-admin">

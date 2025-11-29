@@ -216,7 +216,7 @@ export default function Terms() {
             <Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link>
             <Link href="/contact" className="hover:text-foreground">Contact</Link>
           </div>
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI Ltd - Use 100% of Your Data</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI Ltd - Unify your data to unlock opportunities</p>
         </div>
       </footer>
     </div>
