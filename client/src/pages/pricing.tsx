@@ -38,6 +38,7 @@ export default function Pricing() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ priceId, plan: normalizedPlan }),
+        credentials: "include",
       });
 
       const data = await response.json();

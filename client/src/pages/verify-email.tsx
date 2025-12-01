@@ -49,6 +49,7 @@ export default function VerifyEmailPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: parseInt(userId!), code, plan }),
+        credentials: "include",
       });
       
       const data = await response.json();
@@ -85,6 +86,7 @@ export default function VerifyEmailPage() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ priceId: priceIds[plan], plan }),
+            credentials: "include",
           })
           .then(res => res.json())
           .then(checkoutData => {
@@ -118,6 +120,7 @@ export default function VerifyEmailPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: parseInt(userId!) }),
+        credentials: "include",
       });
       
       const data = await response.json();

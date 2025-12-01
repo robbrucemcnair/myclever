@@ -47,7 +47,7 @@ export class StripeService {
           message: 'Your 14-day free trial starts today. You won\'t be charged until the trial ends. Cancel anytime.',
         },
         terms_of_service_acceptance: {
-          message: 'I agree to the [Terms of Service](https://goalpilot.ai/terms)',
+          message: 'I agree to the [Terms of Service](https://myclever.ai/terms)',
         },
       },
       consent_collection: {
