@@ -78,8 +78,8 @@ export default function VerifyEmailPage() {
         
         if (plan === "essential" || plan === "pro") {
           const priceIds: Record<string, string> = {
-            essential: "price_1SWvvEKIL7Gkvc82CIyrBWQB",
-            pro: "price_1SWviwKIL7Gkvc82Eg5lJnil",
+            essential: "price_1Say98A0aZPRbQbSqkcIcN1k",
+            pro: "price_1Say9uA0aZPRbQbSBu3Hbup3",
           };
           
           fetch("/api/stripe/checkout", {

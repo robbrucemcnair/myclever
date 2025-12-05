@@ -114,11 +114,11 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_1SWvvEKIL7Gkvc82CIyrBWQB',
+        monthly: 'price_1Say98A0aZPRbQbSqkcIcN1k',
         annual: 'price_core_annual_gbp',
       },
       pro: {
-        monthly: 'price_1SWviwKIL7Gkvc82Eg5lJnil',
+        monthly: 'price_1Say9uA0aZPRbQbSBu3Hbup3',
         annual: 'price_pro_annual_gbp',
       },
     },

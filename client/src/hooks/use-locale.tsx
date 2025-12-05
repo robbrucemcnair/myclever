@@ -187,8 +187,8 @@ export function useLocalizedPricing() {
   const getStripePriceId = (plan: 'core' | 'pro', period: 'monthly' | 'annual'): string => {
     if (!locale) {
       return plan === 'core' 
-        ? 'price_1SWvvEKIL7Gkvc82CIyrBWQB' 
-        : 'price_1SWviwKIL7Gkvc82Eg5lJnil';
+        ? 'price_1Say98A0aZPRbQbSqkcIcN1k' 
+        : 'price_1Say9uA0aZPRbQbSBu3Hbup3';
     }
     return locale.stripePriceIds[plan][period];
   };
