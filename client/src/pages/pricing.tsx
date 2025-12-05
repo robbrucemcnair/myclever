@@ -43,7 +43,11 @@ export default function Pricing() {
 
       const data = await response.json();
       if (data.url) {
-        window.location.href = data.url;
+        // Open Stripe checkout in new window to avoid iframe restrictions
+        const stripeWindow = window.open(data.url, '_blank');
+        if (!stripeWindow) {
+          window.location.href = data.url;
+        }
       } else {
         console.error("No checkout URL returned");
       }

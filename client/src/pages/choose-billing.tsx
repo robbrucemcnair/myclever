@@ -62,7 +62,12 @@ export default function ChooseBilling() {
       const data = await response.json();
       if (data.url) {
         trackTrialStart(plan);
-        window.location.href = data.url;
+        // Open Stripe checkout in new window to avoid iframe restrictions
+        const stripeWindow = window.open(data.url, '_blank');
+        if (!stripeWindow) {
+          // Fallback if popup blocked
+          window.location.href = data.url;
+        }
       } else {
         console.error("No checkout URL");
         setLocation("/pricing?error=checkout_failed");

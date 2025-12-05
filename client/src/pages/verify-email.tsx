@@ -91,7 +91,18 @@ export default function VerifyEmailPage() {
           .then(res => res.json())
           .then(checkoutData => {
             if (checkoutData.url) {
-              window.location.href = checkoutData.url;
+              // Open Stripe checkout in new window to avoid iframe restrictions
+              const stripeWindow = window.open(checkoutData.url, '_blank');
+              if (!stripeWindow) {
+                // Fallback if popup blocked
+                window.location.href = checkoutData.url;
+              } else {
+                // Show message that checkout opened in new tab
+                toast({
+                  title: "Checkout opened",
+                  description: "Complete payment in the new tab, then return here.",
+                });
+              }
             } else {
               setLocation("/trial");
             }

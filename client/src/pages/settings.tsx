@@ -180,7 +180,11 @@ export default function Settings() {
       const response = await apiRequest("POST", "/api/stripe/portal");
       const data = await response.json();
       if (data.url) {
-        window.location.href = data.url;
+        // Open Stripe billing portal in new window to avoid iframe restrictions
+        const stripeWindow = window.open(data.url, '_blank');
+        if (!stripeWindow) {
+          window.location.href = data.url;
+        }
       } else {
         toast({
           title: "Billing portal unavailable",

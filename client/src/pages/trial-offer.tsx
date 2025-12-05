@@ -33,7 +33,11 @@ export default function TrialOffer() {
 
       if (data.url) {
         trackTrialStart(plan);
-        window.location.href = data.url;
+        // Open Stripe checkout in new window to avoid iframe restrictions
+        const stripeWindow = window.open(data.url, '_blank');
+        if (!stripeWindow) {
+          window.location.href = data.url;
+        }
       } else {
         throw new Error("No checkout URL returned");
       }
