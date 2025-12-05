@@ -529,7 +529,47 @@ export default function Insights() {
           <div className="flex items-center justify-center min-h-[400px]">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
-        ) : null}
+        ) : (
+          <div className="flex flex-col items-center justify-center min-h-[400px] gap-6">
+            <div className="text-center max-w-md">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                <Lightbulb className="h-8 w-8 text-primary" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2">No Actions Yet</h3>
+              <p className="text-muted-foreground text-sm mb-6">
+                {currentGoal 
+                  ? "Click below to generate AI-powered action items based on your goal and connected data."
+                  : "Set a goal first to get personalized AI-powered action items for your business."}
+              </p>
+              {currentGoal ? (
+                <Button 
+                  onClick={() => analyzeGoalMutation.mutate(currentGoal.id)}
+                  disabled={analyzeGoalMutation.isPending}
+                  data-testid="button-generate-insights"
+                >
+                  {analyzeGoalMutation.isPending ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      Generate Action Plan
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <Link href="/app/goals">
+                  <Button data-testid="button-set-goal">
+                    <Target className="mr-2 h-4 w-4" />
+                    Set a Goal
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
       </main>
     </>
   );
