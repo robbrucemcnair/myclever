@@ -23,7 +23,10 @@ const OAUTH_PROVIDERS: Record<
       "profile",
       "email",
       "offline_access",
-      "accounting",
+      "accounting.transactions.read",
+      "accounting.settings.read",
+      "accounting.contacts.read",
+      "accounting.reports.read",
     ],
   },
   shopify: {

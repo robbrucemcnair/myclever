@@ -137,10 +137,35 @@ export default function Connections() {
   const connectMutation = useMutation({
     mutationFn: async (provider: string) => {
       setConnectingProvider(provider);
+      
+      // Try OAuth first for providers that support it
+      try {
+        const oauthRes = await apiRequest("POST", `/api/integrations/${provider}/oauth-start`);
+        const oauthData = await oauthRes.json();
+        
+        if (oauthData.authUrl) {
+          // Redirect to OAuth provider
+          toast({
+            title: "Redirecting...",
+            description: `Taking you to ${provider} to authorize access`,
+          });
+          window.location.href = oauthData.authUrl;
+          return { redirecting: true };
+        }
+      } catch (oauthError: any) {
+        // OAuth not configured for this provider, fall back to mock connection
+        console.log(`OAuth not available for ${provider}, using mock connection`);
+      }
+      
+      // Fall back to mock connection
       const res = await apiRequest("POST", `/api/integrations/${provider}/connect`);
       return await res.json();
     },
-    onSuccess: (_, provider) => {
+    onSuccess: (data, provider) => {
+      if (data?.redirecting) {
+        // Don't clear connecting state if redirecting
+        return;
+      }
       setConnectingProvider(null);
       queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
       toast({
