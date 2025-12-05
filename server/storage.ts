@@ -1,5 +1,27 @@
 import session from "express-session";
 import MemoryStore from "memorystore";
+import { eq, desc, and, lt } from "drizzle-orm";
+import { db } from "./db";
+import {
+  users,
+  workspaces,
+  workspaceMembers,
+  goals,
+  integrationConnections,
+  insights,
+  actionItems,
+  services,
+  invoices,
+  customers,
+  contactMessages,
+  crmCompanies,
+  crmContacts,
+  crmDeals,
+  crmActivities,
+  blogPosts,
+  pageContent,
+  trackingSettings,
+} from "@shared/schema";
 import type {
   User,
   InsertUser,
@@ -130,46 +152,6 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   sessionStore: session.SessionStore;
-  
-  private users: (User & { id: number })[] = [];
-  private workspaces: (Workspace & { id: number })[] = [];
-  private workspaceMembers: (WorkspaceMember & { id: number })[] = [];
-  private goals: (Goal & { id: number })[] = [];
-  private integrations: (IntegrationConnection & { id: number })[] = [];
-  private insights: (Insight & { id: number })[] = [];
-  private actionItems: (ActionItem & { id: number })[] = [];
-  private services: (Service & { id: number })[] = [];
-  private invoices: (Invoice & { id: number })[] = [];
-  private customers: (Customer & { id: number })[] = [];
-  private contactMessages: (ContactMessage & { id: number })[] = [];
-  private crmCompanies: (CrmCompany & { id: number })[] = [];
-  private crmContacts: (CrmContact & { id: number })[] = [];
-  private crmDeals: (CrmDeal & { id: number })[] = [];
-  private crmActivities: (CrmActivity & { id: number })[] = [];
-  private blogPosts: (BlogPost & { id: number })[] = [];
-  private pageContents: (PageContent & { id: number })[] = [];
-  private trackingSettings: (TrackingSettings & { id: number })[] = [];
-  
-  private nextIds = {
-    users: 1,
-    workspaces: 1,
-    workspaceMembers: 1,
-    goals: 1,
-    integrations: 1,
-    insights: 1,
-    actionItems: 1,
-    services: 1,
-    invoices: 1,
-    customers: 1,
-    contactMessages: 1,
-    crmCompanies: 1,
-    crmContacts: 1,
-    crmDeals: 1,
-    crmActivities: 1,
-    blogPosts: 1,
-    pageContents: 1,
-    trackingSettings: 1,
-  };
 
   constructor() {
     this.sessionStore = new MemorySessionStore({
@@ -178,107 +160,119 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.find(u => u.id === id);
+    const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    return this.users.find(u => u.email === email);
+    const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    return result[0];
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const user = { ...insertUser, id: this.nextIds.users++ } as User & { id: number };
-    this.users.push(user);
-    return user;
+    const result = await db.insert(users).values(insertUser).returning();
+    return result[0];
   }
 
   async getUserWorkspace(userId: number): Promise<Workspace | undefined> {
-    const member = this.workspaceMembers.find(m => m.userId === userId);
-    if (!member) return undefined;
-    return this.workspaces.find(w => w.id === member.workspaceId);
+    const result = await db.select({ workspace: workspaces })
+      .from(workspaceMembers)
+      .leftJoin(workspaces, eq(workspaces.id, workspaceMembers.workspaceId))
+      .where(eq(workspaceMembers.userId, userId))
+      .limit(1);
+    return result[0]?.workspace ?? undefined;
   }
 
   async createWorkspace(insertWorkspace: InsertWorkspace): Promise<Workspace> {
-    const workspace = { ...insertWorkspace, id: this.nextIds.workspaces++, createdAt: new Date() } as Workspace & { id: number };
-    this.workspaces.push(workspace);
-    return workspace;
+    const result = await db.insert(workspaces).values(insertWorkspace).returning();
+    return result[0];
   }
 
   async updateWorkspace(id: number, data: Partial<Workspace>): Promise<Workspace> {
-    const ws = this.workspaces.find(w => w.id === id);
-    if (!ws) throw new Error("Workspace not found");
-    Object.assign(ws, data);
-    return ws as Workspace;
+    const result = await db.update(workspaces).set(data).where(eq(workspaces.id, id)).returning();
+    if (!result[0]) throw new Error("Workspace not found");
+    return result[0];
   }
 
   async addWorkspaceMember(member: InsertWorkspaceMember): Promise<WorkspaceMember> {
-    const wm = { ...member, id: this.nextIds.workspaceMembers++ } as WorkspaceMember & { id: number };
-    this.workspaceMembers.push(wm);
-    return wm;
+    const result = await db.insert(workspaceMembers).values(member).returning();
+    return result[0];
   }
 
   async getWorkspaceGoals(workspaceId: number): Promise<Goal[]> {
-    return this.goals.filter(g => g.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+    return await db.select().from(goals).where(eq(goals.workspaceId, workspaceId)).orderBy(desc(goals.createdAt));
   }
 
   async getCurrentGoal(workspaceId: number): Promise<Goal | undefined> {
-    const active = this.goals.filter(g => g.workspaceId === workspaceId && g.status === "active");
-    return active.sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0))[0];
+    const result = await db.select().from(goals)
+      .where(and(eq(goals.workspaceId, workspaceId), eq(goals.status, "active")))
+      .orderBy(desc(goals.createdAt))
+      .limit(1);
+    return result[0];
   }
 
   async getGoal(id: number): Promise<Goal | undefined> {
-    return this.goals.find(g => g.id === id);
+    const result = await db.select().from(goals).where(eq(goals.id, id)).limit(1);
+    return result[0];
   }
 
   async createGoal(insertGoal: InsertGoal): Promise<Goal> {
-    const goal = { ...insertGoal, id: this.nextIds.goals++, status: "active", createdAt: new Date() } as Goal & { id: number };
-    this.goals.push(goal);
-    return goal;
+    const result = await db.insert(goals).values({ ...insertGoal, status: insertGoal.status ?? "active" }).returning();
+    return result[0];
   }
 
   async updateGoal(id: number, data: Partial<Goal>): Promise<Goal> {
-    const goal = this.goals.find(g => g.id === id);
-    if (!goal) throw new Error("Goal not found");
-    Object.assign(goal, data);
-    return goal as Goal;
+    const result = await db.update(goals).set(data).where(eq(goals.id, id)).returning();
+    if (!result[0]) throw new Error("Goal not found");
+    return result[0];
   }
 
   async getWorkspaceIntegrations(workspaceId: number): Promise<IntegrationConnection[]> {
-    return this.integrations.filter(i => i.workspaceId === workspaceId);
+    return await db.select().from(integrationConnections).where(eq(integrationConnections.workspaceId, workspaceId));
   }
 
   async getIntegration(id: number): Promise<IntegrationConnection | undefined> {
-    return this.integrations.find(i => i.id === id);
+    const result = await db.select().from(integrationConnections).where(eq(integrationConnections.id, id)).limit(1);
+    return result[0];
   }
 
   async createIntegration(insertIntegration: InsertIntegrationConnection): Promise<IntegrationConnection> {
-    const integration = { ...insertIntegration, id: this.nextIds.integrations++, status: "connected", createdAt: new Date(), updatedAt: new Date() } as IntegrationConnection & { id: number };
-    this.integrations.push(integration);
-    return integration;
+    const result = await db.insert(integrationConnections).values({ 
+      ...insertIntegration, 
+      status: insertIntegration.status ?? "connected" 
+    }).returning();
+    return result[0];
   }
 
   async updateIntegration(id: number, data: Partial<IntegrationConnection>): Promise<IntegrationConnection> {
-    const integration = this.integrations.find(i => i.id === id);
-    if (!integration) throw new Error("Integration not found");
-    Object.assign(integration, data, { updatedAt: new Date() });
-    return integration as IntegrationConnection;
+    const result = await db.update(integrationConnections)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(integrationConnections.id, id))
+      .returning();
+    if (!result[0]) throw new Error("Integration not found");
+    return result[0];
   }
 
   async getWorkspaceInsights(workspaceId: number): Promise<Insight[]> {
-    return this.insights.filter(i => i.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+    return await db.select().from(insights).where(eq(insights.workspaceId, workspaceId)).orderBy(desc(insights.createdAt));
   }
 
   async getGoalLatestInsight(goalId: number): Promise<Insight | undefined> {
-    return this.insights.filter(i => i.goalId === goalId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0))[0];
+    const result = await db.select().from(insights)
+      .where(eq(insights.goalId, goalId))
+      .orderBy(desc(insights.createdAt))
+      .limit(1);
+    return result[0];
   }
 
   async createInsight(insertInsight: InsertInsight): Promise<Insight> {
-    const insight = { ...insertInsight, id: this.nextIds.insights++, createdAt: new Date() } as Insight & { id: number };
-    this.insights.push(insight);
-    return insight;
+    const result = await db.insert(insights).values(insertInsight).returning();
+    return result[0];
   }
 
   async getInsightActions(insightId: number): Promise<ActionItem[]> {
-    return this.actionItems.filter(a => a.insightId === insightId).map(action => {
+    const result = await db.select().from(actionItems).where(eq(actionItems.insightId, insightId));
+    return result.map(action => {
       let subtasks = action.subtasks || [];
       if (typeof subtasks === 'string') {
         try {
@@ -293,57 +287,56 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createActionItem(insertAction: InsertActionItem): Promise<ActionItem> {
-    const action = { ...insertAction, id: this.nextIds.actionItems++ } as ActionItem & { id: number };
-    this.actionItems.push(action);
-    return action;
+    const result = await db.insert(actionItems).values(insertAction).returning();
+    return result[0];
   }
 
   async updateActionItem(id: number, data: Partial<ActionItem>): Promise<ActionItem> {
-    const action = this.actionItems.find(a => a.id === id);
-    if (!action) throw new Error("Action not found");
-    Object.assign(action, data);
-    return action as ActionItem;
+    const result = await db.update(actionItems).set(data).where(eq(actionItems.id, id)).returning();
+    if (!result[0]) throw new Error("Action not found");
+    return result[0];
   }
 
   async getWorkspaceServices(workspaceId: number): Promise<Service[]> {
-    return this.services.filter(s => s.workspaceId === workspaceId);
+    return await db.select().from(services).where(eq(services.workspaceId, workspaceId));
   }
 
   async createService(insertService: InsertService): Promise<Service> {
-    const service = { ...insertService, id: this.nextIds.services++ } as Service & { id: number };
-    this.services.push(service);
-    return service;
+    const result = await db.insert(services).values(insertService).returning();
+    return result[0];
   }
 
   async getWorkspaceInvoices(workspaceId: number): Promise<Invoice[]> {
-    return this.invoices.filter(i => i.workspaceId === workspaceId);
+    return await db.select().from(invoices).where(eq(invoices.workspaceId, workspaceId));
   }
 
   async getOverdueInvoices(workspaceId: number): Promise<Invoice[]> {
     const now = new Date();
-    return this.invoices.filter(i => i.workspaceId === workspaceId && i.status === "outstanding" && i.dueDate && i.dueDate < now);
+    return await db.select().from(invoices)
+      .where(and(
+        eq(invoices.workspaceId, workspaceId),
+        eq(invoices.status, "outstanding"),
+        lt(invoices.dueDate, now)
+      ));
   }
 
   async createInvoice(insertInvoice: InsertInvoice): Promise<Invoice> {
-    const invoice = { ...insertInvoice, id: this.nextIds.invoices++ } as Invoice & { id: number };
-    this.invoices.push(invoice);
-    return invoice;
+    const result = await db.insert(invoices).values(insertInvoice).returning();
+    return result[0];
   }
 
   async getWorkspaceCustomers(workspaceId: number): Promise<Customer[]> {
-    return this.customers.filter(c => c.workspaceId === workspaceId);
+    return await db.select().from(customers).where(eq(customers.workspaceId, workspaceId));
   }
 
   async createCustomer(insertCustomer: InsertCustomer): Promise<Customer> {
-    const customer = { ...insertCustomer, id: this.nextIds.customers++ } as Customer & { id: number };
-    this.customers.push(customer);
-    return customer;
+    const result = await db.insert(customers).values(insertCustomer).returning();
+    return result[0];
   }
 
   async createContactMessage(message: InsertContactMessage): Promise<ContactMessage> {
-    const msg = { ...message, id: this.nextIds.contactMessages++, createdAt: new Date() } as ContactMessage & { id: number };
-    this.contactMessages.push(msg);
-    return msg;
+    const result = await db.insert(contactMessages).values(message).returning();
+    return result[0];
   }
 
   async seedWorkspaceData(workspaceId: number): Promise<void> {
@@ -368,247 +361,231 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserPassword(userId: number, hashedPassword: string): Promise<void> {
-    const user = this.users.find(u => u.id === userId);
-    if (!user) throw new Error("User not found");
-    user.password = hashedPassword;
+    await db.update(users).set({ password: hashedPassword }).where(eq(users.id, userId));
   }
 
   async setVerificationCode(userId: number, code: string, expiresAt: Date): Promise<void> {
-    const user = this.users.find(u => u.id === userId);
-    if (!user) throw new Error("User not found");
-    user.verificationCode = code;
-    user.verificationCodeExpiry = expiresAt;
+    await db.update(users).set({ 
+      verificationCode: code, 
+      verificationCodeExpiry: expiresAt 
+    }).where(eq(users.id, userId));
   }
 
   async verifyEmail(userId: number): Promise<void> {
-    const user = this.users.find(u => u.id === userId);
-    if (!user) throw new Error("User not found");
-    user.emailVerified = new Date();
-    user.verificationCode = null;
-    user.verificationCodeExpiry = null;
+    await db.update(users).set({ 
+      emailVerified: new Date(), 
+      verificationCode: null, 
+      verificationCodeExpiry: null 
+    }).where(eq(users.id, userId));
   }
 
   async updateUser(userId: number, data: Partial<User>): Promise<User> {
-    const user = this.users.find(u => u.id === userId);
-    if (!user) throw new Error("User not found");
-    Object.assign(user, data);
-    return user as User;
+    const result = await db.update(users).set(data).where(eq(users.id, userId)).returning();
+    if (!result[0]) throw new Error("User not found");
+    return result[0];
   }
 
   // CRM Companies
   async getCrmCompanies(workspaceId: number): Promise<CrmCompany[]> {
-    return this.crmCompanies.filter(c => c.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+    return await db.select().from(crmCompanies).where(eq(crmCompanies.workspaceId, workspaceId)).orderBy(desc(crmCompanies.createdAt));
   }
 
   async getCrmCompany(id: number): Promise<CrmCompany | undefined> {
-    return this.crmCompanies.find(c => c.id === id);
+    const result = await db.select().from(crmCompanies).where(eq(crmCompanies.id, id)).limit(1);
+    return result[0];
   }
 
   async createCrmCompany(insertCompany: InsertCrmCompany): Promise<CrmCompany> {
-    const company = { ...insertCompany, id: this.nextIds.crmCompanies++, createdAt: new Date(), updatedAt: new Date() } as CrmCompany & { id: number };
-    this.crmCompanies.push(company);
-    return company;
+    const result = await db.insert(crmCompanies).values(insertCompany).returning();
+    return result[0];
   }
 
   async updateCrmCompany(id: number, data: Partial<CrmCompany>): Promise<CrmCompany> {
-    const company = this.crmCompanies.find(c => c.id === id);
-    if (!company) throw new Error("Company not found");
-    Object.assign(company, data, { updatedAt: new Date() });
-    return company as CrmCompany;
+    const result = await db.update(crmCompanies).set({ ...data, updatedAt: new Date() }).where(eq(crmCompanies.id, id)).returning();
+    if (!result[0]) throw new Error("Company not found");
+    return result[0];
   }
 
   async deleteCrmCompany(id: number): Promise<void> {
-    const index = this.crmCompanies.findIndex(c => c.id === id);
-    if (index !== -1) this.crmCompanies.splice(index, 1);
+    await db.delete(crmCompanies).where(eq(crmCompanies.id, id));
   }
 
   // CRM Contacts
   async getCrmContacts(workspaceId: number): Promise<CrmContact[]> {
-    return this.crmContacts.filter(c => c.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+    return await db.select().from(crmContacts).where(eq(crmContacts.workspaceId, workspaceId)).orderBy(desc(crmContacts.createdAt));
   }
 
   async getCrmContact(id: number): Promise<CrmContact | undefined> {
-    return this.crmContacts.find(c => c.id === id);
+    const result = await db.select().from(crmContacts).where(eq(crmContacts.id, id)).limit(1);
+    return result[0];
   }
 
   async createCrmContact(insertContact: InsertCrmContact): Promise<CrmContact> {
-    const contact = { ...insertContact, id: this.nextIds.crmContacts++, createdAt: new Date(), updatedAt: new Date() } as CrmContact & { id: number };
-    this.crmContacts.push(contact);
-    return contact;
+    const result = await db.insert(crmContacts).values(insertContact).returning();
+    return result[0];
   }
 
   async updateCrmContact(id: number, data: Partial<CrmContact>): Promise<CrmContact> {
-    const contact = this.crmContacts.find(c => c.id === id);
-    if (!contact) throw new Error("Contact not found");
-    Object.assign(contact, data, { updatedAt: new Date() });
-    return contact as CrmContact;
+    const result = await db.update(crmContacts).set({ ...data, updatedAt: new Date() }).where(eq(crmContacts.id, id)).returning();
+    if (!result[0]) throw new Error("Contact not found");
+    return result[0];
   }
 
   async deleteCrmContact(id: number): Promise<void> {
-    const index = this.crmContacts.findIndex(c => c.id === id);
-    if (index !== -1) this.crmContacts.splice(index, 1);
+    await db.delete(crmContacts).where(eq(crmContacts.id, id));
   }
 
   // CRM Deals
   async getCrmDeals(workspaceId: number): Promise<CrmDeal[]> {
-    return this.crmDeals.filter(d => d.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+    return await db.select().from(crmDeals).where(eq(crmDeals.workspaceId, workspaceId)).orderBy(desc(crmDeals.createdAt));
   }
 
   async getCrmDeal(id: number): Promise<CrmDeal | undefined> {
-    return this.crmDeals.find(d => d.id === id);
+    const result = await db.select().from(crmDeals).where(eq(crmDeals.id, id)).limit(1);
+    return result[0];
   }
 
   async createCrmDeal(insertDeal: InsertCrmDeal): Promise<CrmDeal> {
-    const deal = { ...insertDeal, id: this.nextIds.crmDeals++, createdAt: new Date(), updatedAt: new Date() } as CrmDeal & { id: number };
-    this.crmDeals.push(deal);
-    return deal;
+    const result = await db.insert(crmDeals).values(insertDeal).returning();
+    return result[0];
   }
 
   async updateCrmDeal(id: number, data: Partial<CrmDeal>): Promise<CrmDeal> {
-    const deal = this.crmDeals.find(d => d.id === id);
-    if (!deal) throw new Error("Deal not found");
-    Object.assign(deal, data, { updatedAt: new Date() });
-    return deal as CrmDeal;
+    const result = await db.update(crmDeals).set({ ...data, updatedAt: new Date() }).where(eq(crmDeals.id, id)).returning();
+    if (!result[0]) throw new Error("Deal not found");
+    return result[0];
   }
 
   async deleteCrmDeal(id: number): Promise<void> {
-    const index = this.crmDeals.findIndex(d => d.id === id);
-    if (index !== -1) this.crmDeals.splice(index, 1);
+    await db.delete(crmDeals).where(eq(crmDeals.id, id));
   }
 
   // CRM Activities
   async getCrmActivities(workspaceId: number): Promise<CrmActivity[]> {
-    return this.crmActivities.filter(a => a.workspaceId === workspaceId).sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+    return await db.select().from(crmActivities).where(eq(crmActivities.workspaceId, workspaceId)).orderBy(desc(crmActivities.createdAt));
   }
 
   async getCrmActivity(id: number): Promise<CrmActivity | undefined> {
-    return this.crmActivities.find(a => a.id === id);
+    const result = await db.select().from(crmActivities).where(eq(crmActivities.id, id)).limit(1);
+    return result[0];
   }
 
   async createCrmActivity(insertActivity: InsertCrmActivity): Promise<CrmActivity> {
-    const activity = { ...insertActivity, id: this.nextIds.crmActivities++, createdAt: new Date() } as CrmActivity & { id: number };
-    this.crmActivities.push(activity);
-    return activity;
+    const result = await db.insert(crmActivities).values(insertActivity).returning();
+    return result[0];
   }
 
   async updateCrmActivity(id: number, data: Partial<CrmActivity>): Promise<CrmActivity> {
-    const activity = this.crmActivities.find(a => a.id === id);
-    if (!activity) throw new Error("Activity not found");
-    Object.assign(activity, data);
-    return activity as CrmActivity;
+    const result = await db.update(crmActivities).set(data).where(eq(crmActivities.id, id)).returning();
+    if (!result[0]) throw new Error("Activity not found");
+    return result[0];
   }
 
   async deleteCrmActivity(id: number): Promise<void> {
-    const index = this.crmActivities.findIndex(a => a.id === id);
-    if (index !== -1) this.crmActivities.splice(index, 1);
+    await db.delete(crmActivities).where(eq(crmActivities.id, id));
   }
 
   // Blog Post Methods
   async getBlogPosts(options?: { status?: string }): Promise<BlogPost[]> {
-    let posts = [...this.blogPosts];
     if (options?.status) {
-      posts = posts.filter(p => p.status === options.status);
+      return await db.select().from(blogPosts)
+        .where(eq(blogPosts.status, options.status))
+        .orderBy(desc(blogPosts.createdAt));
     }
-    return posts.sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
+    return await db.select().from(blogPosts).orderBy(desc(blogPosts.createdAt));
   }
 
   async getBlogPost(id: number): Promise<BlogPost | undefined> {
-    return this.blogPosts.find(p => p.id === id);
+    const result = await db.select().from(blogPosts).where(eq(blogPosts.id, id)).limit(1);
+    return result[0];
   }
 
   async getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
-    return this.blogPosts.find(p => p.slug === slug);
+    const result = await db.select().from(blogPosts).where(eq(blogPosts.slug, slug)).limit(1);
+    return result[0];
   }
 
   async createBlogPost(insertPost: InsertBlogPost): Promise<BlogPost> {
-    const post = { 
-      ...insertPost, 
-      id: this.nextIds.blogPosts++, 
-      createdAt: new Date(), 
-      updatedAt: new Date(),
+    const result = await db.insert(blogPosts).values({
+      ...insertPost,
       tags: insertPost.tags || [],
-    } as BlogPost & { id: number };
-    this.blogPosts.push(post);
-    return post;
+    }).returning();
+    return result[0];
   }
 
   async updateBlogPost(id: number, data: Partial<BlogPost>): Promise<BlogPost> {
-    const post = this.blogPosts.find(p => p.id === id);
-    if (!post) throw new Error("Blog post not found");
-    Object.assign(post, data, { updatedAt: new Date() });
-    return post as BlogPost;
+    const result = await db.update(blogPosts).set({ ...data, updatedAt: new Date() }).where(eq(blogPosts.id, id)).returning();
+    if (!result[0]) throw new Error("Blog post not found");
+    return result[0];
   }
 
   async deleteBlogPost(id: number): Promise<void> {
-    const index = this.blogPosts.findIndex(p => p.id === id);
-    if (index !== -1) this.blogPosts.splice(index, 1);
+    await db.delete(blogPosts).where(eq(blogPosts.id, id));
   }
 
   async checkSlugExists(slug: string, excludeId?: number): Promise<boolean> {
-    return this.blogPosts.some(p => p.slug === slug && p.id !== excludeId);
+    const result = await db.select().from(blogPosts).where(eq(blogPosts.slug, slug)).limit(1);
+    if (!result[0]) return false;
+    if (excludeId && result[0].id === excludeId) return false;
+    return true;
   }
 
   // Page Content CMS Methods
   async getPageContent(pageSlug: string, sectionId?: string): Promise<PageContent[]> {
-    let content = this.pageContents.filter(c => c.pageSlug === pageSlug && c.isActive === 1);
     if (sectionId) {
-      content = content.filter(c => c.sectionId === sectionId);
+      return await db.select().from(pageContent)
+        .where(and(
+          eq(pageContent.pageSlug, pageSlug),
+          eq(pageContent.isActive, 1),
+          eq(pageContent.sectionId, sectionId)
+        ));
     }
-    return content;
+    return await db.select().from(pageContent)
+      .where(and(eq(pageContent.pageSlug, pageSlug), eq(pageContent.isActive, 1)));
   }
 
   async getPageContentById(id: number): Promise<PageContent | undefined> {
-    return this.pageContents.find(c => c.id === id);
+    const result = await db.select().from(pageContent).where(eq(pageContent.id, id)).limit(1);
+    return result[0];
   }
 
   async getAllPageContent(): Promise<PageContent[]> {
-    return [...this.pageContents].sort((a, b) => {
-      if (a.pageSlug !== b.pageSlug) return a.pageSlug.localeCompare(b.pageSlug);
-      return a.sectionId.localeCompare(b.sectionId);
-    });
+    return await db.select().from(pageContent);
   }
 
   async createPageContent(insertContent: InsertPageContent): Promise<PageContent> {
-    const content = {
+    const result = await db.insert(pageContent).values({
       ...insertContent,
-      id: this.nextIds.pageContents++,
       isActive: insertContent.isActive ?? 1,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as PageContent & { id: number };
-    this.pageContents.push(content);
-    return content;
+    }).returning();
+    return result[0];
   }
 
   async updatePageContent(id: number, data: Partial<PageContent>): Promise<PageContent> {
-    const content = this.pageContents.find(c => c.id === id);
-    if (!content) throw new Error("Page content not found");
-    Object.assign(content, data, { updatedAt: new Date() });
-    return content as PageContent;
+    const result = await db.update(pageContent).set({ ...data, updatedAt: new Date() }).where(eq(pageContent.id, id)).returning();
+    if (!result[0]) throw new Error("Page content not found");
+    return result[0];
   }
 
   async deletePageContent(id: number): Promise<void> {
-    const index = this.pageContents.findIndex(c => c.id === id);
-    if (index !== -1) this.pageContents.splice(index, 1);
+    await db.delete(pageContent).where(eq(pageContent.id, id));
   }
 
   // Tracking Settings Methods
   async getAllTrackingSettings(): Promise<TrackingSettings[]> {
-    return [...this.trackingSettings];
+    return await db.select().from(trackingSettings);
   }
 
   async getTrackingSettings(platform: string): Promise<TrackingSettings | undefined> {
-    return this.trackingSettings.find(t => t.platform === platform);
+    const result = await db.select().from(trackingSettings).where(eq(trackingSettings.platform, platform)).limit(1);
+    return result[0];
   }
 
   async upsertTrackingSettings(settings: InsertTrackingSettings): Promise<TrackingSettings> {
-    // Validate and normalize conversionLabels - ensure all values are non-empty strings
-    // Only allow known conversion label keys
     const validLabelKeys = ['signup', 'trial', 'purchase', 'lead', 'contact', 'custom'];
     const normalizedLabels: Record<string, string> = {};
     if (settings.conversionLabels && typeof settings.conversionLabels === 'object') {
       for (const [key, value] of Object.entries(settings.conversionLabels)) {
-        // Only allow valid keys and non-empty string values
         if (validLabelKeys.includes(key) && value != null) {
           const trimmedValue = String(value).trim();
           if (trimmedValue) {
@@ -618,30 +595,29 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
-    const existing = this.trackingSettings.find(t => t.platform === settings.platform);
+    const existing = await this.getTrackingSettings(settings.platform);
     if (existing) {
-      Object.assign(existing, { 
-        ...settings, 
-        conversionLabels: normalizedLabels,
-        updatedAt: new Date() 
-      });
-      return existing as TrackingSettings;
+      const result = await db.update(trackingSettings)
+        .set({ 
+          ...settings, 
+          conversionLabels: normalizedLabels,
+          updatedAt: new Date() 
+        })
+        .where(eq(trackingSettings.platform, settings.platform))
+        .returning();
+      return result[0];
     }
-    const newSettings = {
+    
+    const result = await db.insert(trackingSettings).values({
       ...settings,
-      id: this.nextIds.trackingSettings++,
       isActive: settings.isActive ?? 1,
       conversionLabels: normalizedLabels,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as TrackingSettings & { id: number };
-    this.trackingSettings.push(newSettings);
-    return newSettings;
+    }).returning();
+    return result[0];
   }
 
   async deleteTrackingSettings(platform: string): Promise<void> {
-    const index = this.trackingSettings.findIndex(t => t.platform === platform);
-    if (index !== -1) this.trackingSettings.splice(index, 1);
+    await db.delete(trackingSettings).where(eq(trackingSettings.platform, platform));
   }
 }
 
