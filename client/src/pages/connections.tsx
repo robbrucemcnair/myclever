@@ -1,6 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -119,10 +119,41 @@ export default function Connections() {
   const { toast } = useToast();
   const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
   const [disconnectingId, setDisconnectingId] = useState<number | null>(null);
+  const hasShownOAuthResult = useRef(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  // Handle OAuth success/error from URL params
+  useEffect(() => {
+    if (hasShownOAuthResult.current) return;
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const success = urlParams.get("success");
+    const error = urlParams.get("error");
+    
+    if (success) {
+      hasShownOAuthResult.current = true;
+      toast({
+        title: "Connected!",
+        description: `Successfully connected to ${success}`,
+      });
+      // Clean up URL
+      window.history.replaceState({}, "", window.location.pathname);
+      // Refresh integrations
+      queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
+    } else if (error) {
+      hasShownOAuthResult.current = true;
+      toast({
+        title: "Connection failed",
+        description: error,
+        variant: "destructive",
+      });
+      // Clean up URL
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, [toast]);
 
   const { data: workspace } = useQuery<any>({
     queryKey: ["/api/workspace"],

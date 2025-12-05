@@ -283,18 +283,18 @@ export function registerRoutes(app: Express): Server {
 
       if (oauthError) {
         return res.redirect(
-          `/integrations?error=${encodeURIComponent(oauthError)}`
+          `/app/connections?error=${encodeURIComponent(oauthError)}`
         );
       }
 
       if (!code || !state) {
-        return res.redirect("/integrations?error=Missing authorization code");
+        return res.redirect("/app/connections?error=Missing authorization code");
       }
 
       // Validate state token
       const stateData = validateOAuthState(state as string);
       if (!stateData) {
-        return res.redirect("/integrations?error=Invalid state token");
+        return res.redirect("/app/connections?error=Invalid state token");
       }
 
       const protocol = req.headers["x-forwarded-proto"] || req.protocol;
@@ -305,7 +305,7 @@ export function registerRoutes(app: Express): Server {
       const tokens = await exchangeCodeForTokens(provider, code as string, redirectUri);
       if (!tokens) {
         return res.redirect(
-          "/integrations?error=Failed to exchange authorization code"
+          "/app/connections?error=Failed to exchange authorization code"
         );
       }
 
@@ -331,11 +331,11 @@ export function registerRoutes(app: Express): Server {
         });
       }
 
-      // Redirect back to integrations page with success message
-      res.redirect(`/integrations?success=${provider}`);
+      // Redirect back to connections page with success message
+      res.redirect(`/app/connections?success=${provider}`);
     } catch (error) {
       console.error("OAuth callback error:", error);
-      res.redirect("/integrations?error=Authentication failed");
+      res.redirect("/app/connections?error=Authentication failed");
     }
   });
 
