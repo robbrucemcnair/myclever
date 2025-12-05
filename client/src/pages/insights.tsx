@@ -43,11 +43,21 @@ export default function Insights() {
 
   const analyzeGoalMutation = useMutation({
     mutationFn: async (goalId: number) => {
+      console.log("Starting AI analysis for goal:", goalId);
       const res = await apiRequest("POST", "/api/analyse", { goalId });
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || "Analysis failed");
+      }
       return await res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("AI analysis completed successfully:", data);
       queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
+    },
+    onError: (error: Error) => {
+      console.error("AI analysis failed:", error.message);
+      setAutoTriggered(false);
     },
   });
 
