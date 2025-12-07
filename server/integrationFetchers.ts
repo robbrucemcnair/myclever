@@ -374,6 +374,8 @@ export async function fetchHubSpotData(integration: IntegrationConnection) {
     throw new Error("HubSpot access token not available");
   }
 
+  console.log("🔵 Fetching HubSpot CRM data...");
+
   try {
     const headers = {
       Authorization: `Bearer ${integration.accessToken}`,
@@ -381,38 +383,88 @@ export async function fetchHubSpotData(integration: IntegrationConnection) {
     };
 
     // Fetch contacts
+    console.log("Fetching HubSpot contacts...");
     const contactsResponse = await fetch(
-      "https://api.hubapi.com/crm/v3/objects/contacts?limit=100&properties=firstname,lastname,email,hs_lead_status,lifecyclestage",
+      "https://api.hubapi.com/crm/v3/objects/contacts?limit=100&properties=firstname,lastname,email,hs_lead_status,lifecyclestage,company,phone,city",
       { headers }
     );
+    
+    if (!contactsResponse.ok) {
+      const errorText = await contactsResponse.text();
+      console.error("HubSpot contacts API error:", contactsResponse.status, errorText);
+      throw new Error(`HubSpot API error: ${contactsResponse.status}`);
+    }
+    
     const contacts = await contactsResponse.json();
+    console.log(`✅ HubSpot contacts: ${contacts.results?.length || 0} found`);
 
     // Fetch deals
+    console.log("Fetching HubSpot deals...");
     const dealsResponse = await fetch(
-      "https://api.hubapi.com/crm/v3/objects/deals?limit=100&properties=dealname,dealstage,amount,closedate",
+      "https://api.hubapi.com/crm/v3/objects/deals?limit=100&properties=dealname,dealstage,amount,closedate,pipeline,hs_deal_stage_probability",
       { headers }
     );
+    
+    if (!dealsResponse.ok) {
+      const errorText = await dealsResponse.text();
+      console.error("HubSpot deals API error:", dealsResponse.status, errorText);
+      throw new Error(`HubSpot API error: ${dealsResponse.status}`);
+    }
+    
     const deals = await dealsResponse.json();
+    console.log(`✅ HubSpot deals: ${deals.results?.length || 0} found`);
 
     // Fetch companies
+    console.log("Fetching HubSpot companies...");
     const companiesResponse = await fetch(
-      "https://api.hubapi.com/crm/v3/objects/companies?limit=100&properties=name,industry,numberofemployees,annualrevenue",
+      "https://api.hubapi.com/crm/v3/objects/companies?limit=100&properties=name,industry,numberofemployees,annualrevenue,city,country",
       { headers }
     );
+    
+    if (!companiesResponse.ok) {
+      const errorText = await companiesResponse.text();
+      console.error("HubSpot companies API error:", companiesResponse.status, errorText);
+      throw new Error(`HubSpot API error: ${companiesResponse.status}`);
+    }
+    
     const companies = await companiesResponse.json();
+    console.log(`✅ HubSpot companies: ${companies.results?.length || 0} found`);
 
-    return {
+    const result = {
       contacts: contacts.results || [],
       deals: deals.results || [],
       companies: companies.results || [],
       totalDealValue: (deals.results || []).reduce(
         (sum: number, deal: any) =>
-          sum + (deal.properties?.amount ? parseInt(deal.properties.amount) : 0),
+          sum + (deal.properties?.amount ? parseFloat(deal.properties.amount) || 0 : 0),
         0
       ),
+      totalContacts: contacts.results?.length || 0,
+      totalCompanies: companies.results?.length || 0,
     };
+
+    console.log("✅ HubSpot data fetched successfully:", {
+      contactCount: result.totalContacts,
+      dealCount: result.deals.length,
+      companyCount: result.totalCompanies,
+      totalDealValue: result.totalDealValue,
+    });
+
+    // Log sample contact/company names for verification
+    if (result.contacts.length > 0) {
+      console.log("📋 Sample HubSpot contacts:", result.contacts.slice(0, 3).map((c: any) => 
+        `${c.properties?.firstname || ''} ${c.properties?.lastname || ''} (${c.properties?.email || 'no email'})`
+      ));
+    }
+    if (result.companies.length > 0) {
+      console.log("🏢 Sample HubSpot companies:", result.companies.slice(0, 3).map((c: any) => 
+        c.properties?.name || 'unnamed'
+      ));
+    }
+
+    return result;
   } catch (error) {
-    console.error("Error fetching HubSpot data:", error);
+    console.error("❌ Error fetching HubSpot data:", error);
     throw error;
   }
 }

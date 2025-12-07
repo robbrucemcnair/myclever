@@ -394,6 +394,62 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Connect HubSpot using Private App token from environment variable
+  app.post("/api/integrations/hubspot/connect-private-app", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const hubspotToken = process.env.HUBSPOT_ACCESS_TOKEN;
+      
+      if (!hubspotToken) {
+        return res.status(400).json({ error: "HubSpot access token not configured. Please add HUBSPOT_ACCESS_TOKEN to your environment." });
+      }
+
+      // Test the token by making a simple API call
+      const testResponse = await fetch("https://api.hubapi.com/crm/v3/objects/contacts?limit=1", {
+        headers: {
+          Authorization: `Bearer ${hubspotToken}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!testResponse.ok) {
+        const errorText = await testResponse.text();
+        console.error("HubSpot token validation failed:", testResponse.status, errorText);
+        return res.status(400).json({ error: "HubSpot token is invalid or expired" });
+      }
+
+      console.log("✅ HubSpot Private App token validated successfully");
+
+      // Save integration to database
+      const existing = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const existingIntegration = existing.find((i) => i.provider === "hubspot");
+
+      let integration;
+      if (existingIntegration) {
+        integration = await storage.updateIntegration(existingIntegration.id, {
+          status: "connected",
+          accessToken: hubspotToken,
+          refreshToken: null,
+          expiresAt: null, // Private App tokens don't expire
+        });
+      } else {
+        integration = await storage.createIntegration({
+          workspaceId: req.workspace.id,
+          provider: "hubspot",
+          status: "connected",
+          accessToken: hubspotToken,
+          refreshToken: null,
+          expiresAt: null,
+          tenantId: null,
+        });
+      }
+
+      res.json({ success: true, integration });
+    } catch (error) {
+      console.error("HubSpot connection error:", error);
+      next(error);
+    }
+  });
+
   app.post("/api/integrations/:id/disconnect", requireAuth, async (req: any, res, next) => {
     try {
       const integrationId = parseInt(req.params.id);

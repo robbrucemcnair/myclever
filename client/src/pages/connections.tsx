@@ -228,6 +228,12 @@ export default function Connections() {
     mutationFn: async (provider: string) => {
       setConnectingProvider(provider);
       
+      // HubSpot uses Private App token (no OAuth needed)
+      if (provider === "hubspot") {
+        const res = await apiRequest("POST", `/api/integrations/hubspot/connect-private-app`);
+        return await res.json();
+      }
+      
       // Try OAuth first for providers that support it
       try {
         const oauthRes = await apiRequest("POST", `/api/integrations/${provider}/oauth-start`);
