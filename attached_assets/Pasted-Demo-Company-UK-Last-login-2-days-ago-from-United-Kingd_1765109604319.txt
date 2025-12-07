@@ -1,0 +1,148 @@
+Demo Company (UK)
+Last login: 2 days ago from United Kingdom
+Business Overview
+Customize
+Business Bank Account
+
+99-04-04-987654321
+6,666.79
+Statement balance (Dec 4)
+1,335.60
+Balance in Xero
+Balance difference
+5,331.19
+Reconcile 29 items
+Import bank statement
+Business Savings Account
+
+89-03-03-876543210
+0.00
+Statement balance (Jan 1)
+0.00
+Balance in Xero
+Balance difference
+0.00
+Import bank statement
+Invoices owed to you
+
+20,441.38
+14 awaiting payment
+9,223.08
+7 of 14 overdue
+Chart
+
+Bar chart with 5 bars.
+The chart has 1 X axis displaying categories.
+The chart has 1 Y axis displaying values. Data ranges from 2194.55 to 9223.08.
+2 drafts	1,100.00
+0 awaiting approval	0.00
+New invoice
+View all invoices
+Bills to pay
+
+8,687.14
+16 awaiting payment
+6,117.38
+10 of 16 overdue
+Chart
+
+Bar chart with 5 bars.
+The chart has 1 X axis displaying categories.
+The chart has 1 Y axis displaying values. Data ranges from 242 to 6117.38.
+End of interactive chart.
+0 drafts	0.00
+0 awaiting approval	0.00
+Add bill
+View all bills
+Tasks
+29
+Items to reconcile
+Business Bank Account · 99-04-04-987654321
+7
+Overdue invoices
+10
+Overdue bills
+Recent invoice payments
+
+Invoice #
+Contact
+Date received
+Amount
+INV-0033	
+DIISR - Small Business Services
+Nov 15	250.00
+INV-0032	
+Rex Media Group
+Nov 13	541.25
+INV-0031	
+Port & Philip Freight
+Nov 13	541.25
+INV-0029	
+Hamilton Smith Ltd
+Nov 13	541.25
+INV-0030	
+Young Bros Transport
+Nov 13	541.25
+INV-0027	
+DIISR - Small Business Services
+Nov 12	579.37
+INV-0024	
+Boom FM
+Nov 10	1,000.00
+INV-0022	
+Petrie McLoud Watson & Associates
+Nov 09	1,407.25
+INV-0020	
+Ridgeway University
+Nov 06	6,187.50
+View paid invoices
+Cash in and outLast 6 months
+
+20,318.92
+Cash in
+-17,529.90
+Cash out
+2,789.02
+Difference
+A column chart that shows the total cash in and cash out for the past six months.
+
+Bar chart with 2 data series.
+The chart has 1 X axis displaying months.
+The chart has 1 Y axis displaying amounts. Data ranges from 35 to 11589.12.
+Go to Bank Summary report
+Net profit or lossYear to date
+
+16,455.43
+Apr 1 – Dec 7, 2025
+Up 299% from Apr 1 – Dec 7, 2024 
+A column chart that shows the total income and expenses for the selected date period
+
+Bar chart with 2 bars.
+The chart has 1 X axis displaying categories.
+The chart has 1 Y axis displaying values. Data ranges from 19515 to 35970.
+Go to Profit and Loss report
+Chart of accounts watchlist
+
+
+Code
+
+Account
+
+This month
+
+YTD
+200	
+Sales
+5,369.80	35,970.26
+400	
+Advertising & Marketing
+0.00	8,711.46
+420	
+Entertainment-100% business
+0.00	44.66
+630	
+Inventory
+0.00	0.00
+Go to full chart of accounts
+Apps that connect with Xero
+Explore more apps
