@@ -127,9 +127,11 @@ export async function fetchXeroData(integration: IntegrationConnection) {
 
   try {
     // Xero API endpoints for business data - require xero-tenant-id header
+    // IMPORTANT: Must set Accept header to application/json otherwise Xero returns XML
     const headers: Record<string, string> = {
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
+      "Accept": "application/json",
       "xero-tenant-id": tenantId,
     };
 
