@@ -165,6 +165,65 @@ export default function Connections() {
 
   const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
 
+  const openOAuthPopup = (authUrl: string, provider: string) => {
+    const width = 600;
+    const height = 700;
+    const left = window.screenX + (window.outerWidth - width) / 2;
+    const top = window.screenY + (window.outerHeight - height) / 2;
+    
+    const popup = window.open(
+      authUrl,
+      `oauth-${provider}`,
+      `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`
+    );
+
+    if (!popup) {
+      toast({
+        title: "Popup blocked",
+        description: "Please allow popups for this site to connect integrations",
+        variant: "destructive",
+      });
+      setConnectingProvider(null);
+      return;
+    }
+
+    const checkPopup = setInterval(() => {
+      try {
+        if (popup.closed) {
+          clearInterval(checkPopup);
+          setConnectingProvider(null);
+          queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
+        }
+        
+        if (popup.location.href.includes('/connections')) {
+          const url = new URL(popup.location.href);
+          const success = url.searchParams.get("success");
+          const error = url.searchParams.get("error");
+          
+          popup.close();
+          clearInterval(checkPopup);
+          setConnectingProvider(null);
+          
+          if (success) {
+            toast({
+              title: "Connected!",
+              description: `Successfully connected to ${success}`,
+            });
+            queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
+          } else if (error) {
+            toast({
+              title: "Connection failed",
+              description: error,
+              variant: "destructive",
+            });
+          }
+        }
+      } catch (e) {
+        // Cross-origin - popup is on OAuth provider site, ignore
+      }
+    }, 500);
+  };
+
   const connectMutation = useMutation({
     mutationFn: async (provider: string) => {
       setConnectingProvider(provider);
@@ -175,12 +234,12 @@ export default function Connections() {
         const oauthData = await oauthRes.json();
         
         if (oauthData.authUrl) {
-          // Redirect to OAuth provider
+          // Open OAuth in popup window (required for Xero and other providers that block iframes)
           toast({
-            title: "Redirecting...",
-            description: `Taking you to ${provider} to authorize access`,
+            title: "Authorization window opened",
+            description: `Please complete authorization in the popup window`,
           });
-          window.location.href = oauthData.authUrl;
+          openOAuthPopup(oauthData.authUrl, provider);
           return { redirecting: true };
         }
       } catch (oauthError: any) {
@@ -194,7 +253,7 @@ export default function Connections() {
     },
     onSuccess: (data, provider) => {
       if (data?.redirecting) {
-        // Don't clear connecting state if redirecting
+        // Don't clear connecting state if redirecting to popup
         return;
       }
       setConnectingProvider(null);
