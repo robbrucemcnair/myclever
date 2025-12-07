@@ -15,7 +15,7 @@ import {
   validateOAuthState,
   getAvailableProviders,
 } from "./oauth";
-import { fetchIntegrationData } from "./integrationFetchers";
+import { fetchIntegrationData, setTokenUpdateCallback } from "./integrationFetchers";
 import { locales, getLocaleFromCountryCode, defaultLocale, type LocaleCode } from "@shared/locales";
 
 // Helper to detect generic placeholder names that should be filtered out
@@ -98,6 +98,16 @@ async function attachWorkspace(req: any, res: any, next: any) {
 export function registerRoutes(app: Express): Server {
   // Setup authentication routes
   setupAuth(app);
+
+  // Setup Xero token refresh callback to persist refreshed tokens to database
+  setTokenUpdateCallback(async (integrationId: number, newAccessToken: string, newRefreshToken: string, expiresAt: Date) => {
+    try {
+      await storage.updateIntegrationTokens(integrationId, newAccessToken, newRefreshToken, expiresAt);
+      console.log('✅ Xero tokens updated in database for integration:', integrationId);
+    } catch (error) {
+      console.error('Failed to update Xero tokens in database:', error);
+    }
+  });
 
   // Initialize Resend for email
   const resendApiKey = process.env.RESEND_API_KEY;

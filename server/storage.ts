@@ -81,6 +81,7 @@ export interface IStorage {
   getIntegration(id: number): Promise<IntegrationConnection | undefined>;
   createIntegration(integration: InsertIntegrationConnection): Promise<IntegrationConnection>;
   updateIntegration(id: number, data: Partial<IntegrationConnection>): Promise<IntegrationConnection>;
+  updateIntegrationTokens(id: number, accessToken: string, refreshToken: string, expiresAt: Date): Promise<void>;
   getWorkspaceInsights(workspaceId: number): Promise<Insight[]>;
   getGoalLatestInsight(goalId: number): Promise<Insight | undefined>;
   createInsight(insight: InsertInsight): Promise<Insight>;
@@ -251,6 +252,17 @@ export class DatabaseStorage implements IStorage {
       .returning();
     if (!result[0]) throw new Error("Integration not found");
     return result[0];
+  }
+
+  async updateIntegrationTokens(id: number, accessToken: string, refreshToken: string, expiresAt: Date): Promise<void> {
+    await db.update(integrationConnections)
+      .set({ 
+        accessToken, 
+        refreshToken, 
+        expiresAt, 
+        updatedAt: new Date() 
+      })
+      .where(eq(integrationConnections.id, id));
   }
 
   async getWorkspaceInsights(workspaceId: number): Promise<Insight[]> {

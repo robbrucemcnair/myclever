@@ -7,9 +7,93 @@ type IntegrationConnection = typeof integrationConnections.$inferSelect;
  * Each function takes the user's access token and returns their business data
  */
 
+// Callback to update tokens in database after refresh
+type TokenUpdateCallback = (integrationId: number, newAccessToken: string, newRefreshToken: string, expiresAt: Date) => Promise<void>;
+
+let tokenUpdateCallback: TokenUpdateCallback | null = null;
+
+export function setTokenUpdateCallback(callback: TokenUpdateCallback) {
+  tokenUpdateCallback = callback;
+}
+
+// Refresh Xero access token using refresh token
+async function refreshXeroToken(integration: IntegrationConnection): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date } | null> {
+  if (!integration.refreshToken) {
+    console.error('No refresh token available for Xero');
+    return null;
+  }
+
+  const clientId = process.env.XERO_CLIENT_ID;
+  const clientSecret = process.env.XERO_CLIENT_SECRET;
+
+  if (!clientId || !clientSecret) {
+    console.error('Xero client credentials not configured');
+    return null;
+  }
+
+  try {
+    console.log('🔄 Refreshing Xero access token...');
+    
+    const tokenResponse = await fetch('https://identity.xero.com/connect/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+      },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: integration.refreshToken,
+      }),
+    });
+
+    if (!tokenResponse.ok) {
+      const errorText = await tokenResponse.text();
+      console.error('Xero token refresh failed:', tokenResponse.status, errorText);
+      return null;
+    }
+
+    const tokens = await tokenResponse.json();
+    const expiresAt = new Date(Date.now() + tokens.expires_in * 1000);
+    
+    console.log('✅ Xero token refreshed successfully');
+    
+    // Update tokens in database
+    if (tokenUpdateCallback) {
+      await tokenUpdateCallback(integration.id, tokens.access_token, tokens.refresh_token, expiresAt);
+    }
+
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      expiresAt,
+    };
+  } catch (error) {
+    console.error('Error refreshing Xero token:', error);
+    return null;
+  }
+}
+
 export async function fetchXeroData(integration: IntegrationConnection) {
   if (!integration.accessToken) {
     throw new Error("Xero access token not available");
+  }
+
+  let accessToken = integration.accessToken;
+  
+  // Check if token is expired or about to expire (within 5 minutes)
+  const now = new Date();
+  const expiresAt = integration.expiresAt ? new Date(integration.expiresAt) : null;
+  const isExpired = expiresAt && now >= expiresAt;
+  const isAboutToExpire = expiresAt && (expiresAt.getTime() - now.getTime() < 5 * 60 * 1000);
+  
+  if (isExpired || isAboutToExpire) {
+    console.log('🔄 Xero token expired or expiring soon, refreshing...');
+    const newTokens = await refreshXeroToken(integration);
+    if (newTokens) {
+      accessToken = newTokens.accessToken;
+    } else {
+      throw new Error("Failed to refresh Xero token. Please reconnect Xero.");
+    }
   }
 
   // Get tenant ID - required for Xero API calls
@@ -20,7 +104,7 @@ export async function fetchXeroData(integration: IntegrationConnection) {
     try {
       const connectionsResponse = await fetch('https://api.xero.com/connections', {
         headers: {
-          'Authorization': `Bearer ${integration.accessToken}`,
+          'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
       });
@@ -44,7 +128,7 @@ export async function fetchXeroData(integration: IntegrationConnection) {
   try {
     // Xero API endpoints for business data - require xero-tenant-id header
     const headers: Record<string, string> = {
-      Authorization: `Bearer ${integration.accessToken}`,
+      Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
       "xero-tenant-id": tenantId,
     };
@@ -57,6 +141,42 @@ export async function fetchXeroData(integration: IntegrationConnection) {
       { headers }
     );
     
+    // If we get a 401, try refreshing the token and retry once
+    if (invoicesResponse.status === 401) {
+      console.log('🔄 Xero returned 401, attempting token refresh...');
+      const newTokens = await refreshXeroToken(integration);
+      if (newTokens) {
+        headers.Authorization = `Bearer ${newTokens.accessToken}`;
+        const retryResponse = await fetch("https://api.xero.com/api.xro/2.0/Invoices", { headers });
+        if (!retryResponse.ok) {
+          throw new Error("Xero API error after token refresh. Please reconnect Xero.");
+        }
+        const invoices = await retryResponse.json();
+        console.log('✅ Xero invoices fetched after refresh:', invoices.Invoices?.length || 0);
+        
+        // Continue fetching other data with new token
+        const contactsResponse = await fetch("https://api.xero.com/api.xro/2.0/Contacts", { headers });
+        const contacts = contactsResponse.ok ? await contactsResponse.json() : { Contacts: [] };
+        console.log('Xero contacts fetched:', contacts.Contacts?.length || 0);
+
+        const accountsResponse = await fetch("https://api.xero.com/api.xro/2.0/Accounts", { headers });
+        const accounts = accountsResponse.ok ? await accountsResponse.json() : { Accounts: [] };
+        console.log('Xero accounts fetched:', accounts.Accounts?.length || 0);
+
+        return {
+          invoices: invoices.Invoices || [],
+          contacts: contacts.Contacts || [],
+          accounts: accounts.Accounts || [],
+          totalInvoiceValue: (invoices.Invoices || []).reduce(
+            (sum: number, inv: any) => sum + (inv.Total || 0),
+            0
+          ),
+        };
+      } else {
+        throw new Error("Failed to refresh Xero token. Please reconnect Xero.");
+      }
+    }
+    
     if (!invoicesResponse.ok) {
       const errorText = await invoicesResponse.text();
       console.error('Xero invoices API error:', invoicesResponse.status, errorText);
@@ -64,7 +184,18 @@ export async function fetchXeroData(integration: IntegrationConnection) {
     }
     
     const invoices = await invoicesResponse.json();
-    console.log('Xero invoices fetched:', invoices.Invoices?.length || 0);
+    console.log('✅ Xero invoices fetched:', invoices.Invoices?.length || 0);
+    
+    // Log sample invoice data for verification
+    if (invoices.Invoices && invoices.Invoices.length > 0) {
+      const sampleInvoice = invoices.Invoices[0];
+      console.log('📋 Sample Xero invoice:', {
+        invoiceNumber: sampleInvoice.InvoiceNumber,
+        contact: sampleInvoice.Contact?.Name,
+        total: sampleInvoice.Total,
+        status: sampleInvoice.Status,
+      });
+    }
 
     // Fetch contacts (customers)
     const contactsResponse = await fetch(
@@ -76,7 +207,7 @@ export async function fetchXeroData(integration: IntegrationConnection) {
       console.error('Xero contacts API error:', contactsResponse.status);
     }
     const contacts = contactsResponse.ok ? await contactsResponse.json() : { Contacts: [] };
-    console.log('Xero contacts fetched:', contacts.Contacts?.length || 0);
+    console.log('✅ Xero contacts fetched:', contacts.Contacts?.length || 0);
 
     // Fetch accounts (financial data)
     const accountsResponse = await fetch(
@@ -88,7 +219,7 @@ export async function fetchXeroData(integration: IntegrationConnection) {
       console.error('Xero accounts API error:', accountsResponse.status);
     }
     const accounts = accountsResponse.ok ? await accountsResponse.json() : { Accounts: [] };
-    console.log('Xero accounts fetched:', accounts.Accounts?.length || 0);
+    console.log('✅ Xero accounts fetched:', accounts.Accounts?.length || 0);
 
     return {
       invoices: invoices.Invoices || [],
