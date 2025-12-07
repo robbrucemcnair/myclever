@@ -146,7 +146,7 @@ export async function exchangeCodeForTokens(
   provider: string,
   code: string,
   redirectUri: string
-): Promise<{ accessToken: string; refreshToken?: string; expiresAt?: Date } | null> {
+): Promise<{ accessToken: string; refreshToken?: string; expiresAt?: Date; metadata?: Record<string, any> } | null> {
   const providerConfig = OAUTH_PROVIDERS[provider];
 
   if (!providerConfig || !providerConfig.clientSecret) {
@@ -182,12 +182,37 @@ export async function exchangeCodeForTokens(
 
     const data = await response.json();
 
+    let metadata: Record<string, any> | undefined;
+
+    // For Mailchimp, fetch the metadata endpoint to get the datacenter
+    if (provider === "mailchimp" && data.access_token) {
+      try {
+        const metadataResponse = await fetch("https://login.mailchimp.com/oauth2/metadata", {
+          headers: {
+            Authorization: `OAuth ${data.access_token}`,
+          },
+        });
+        if (metadataResponse.ok) {
+          const metadataData = await metadataResponse.json();
+          console.log("Mailchimp metadata:", metadataData);
+          metadata = {
+            dc: metadataData.dc,
+            accountId: metadataData.accountId,
+            login: metadataData.login,
+          };
+        }
+      } catch (metadataError) {
+        console.error("Error fetching Mailchimp metadata:", metadataError);
+      }
+    }
+
     return {
       accessToken: data.access_token,
       refreshToken: data.refresh_token,
       expiresAt: data.expires_in
         ? new Date(Date.now() + data.expires_in * 1000)
         : undefined,
+      metadata,
     };
   } catch (error) {
     console.error(`OAuth token exchange error for ${provider}:`, error);

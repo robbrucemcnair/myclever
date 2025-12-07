@@ -422,36 +422,88 @@ export async function fetchMailchimpData(integration: IntegrationConnection) {
     throw new Error("Mailchimp access token not available");
   }
 
+  // Datacenter is stored in tenantId field (e.g., "us1", "us2", etc.)
+  const serverPrefix = integration.tenantId || "us1";
+  console.log("Fetching Mailchimp data with datacenter:", serverPrefix);
+
   try {
-    // Mailchimp API uses the token directly, extract server prefix from token
-    const serverPrefix = integration.accessToken?.split("-").pop() || "us1";
     const headers = {
-      Authorization: `Bearer ${integration.accessToken}`,
+      Authorization: `OAuth ${integration.accessToken}`,
       "Content-Type": "application/json",
     };
 
-    // Fetch lists
+    // Fetch lists (audiences)
+    console.log(`Fetching Mailchimp lists from: https://${serverPrefix}.api.mailchimp.com/3.0/lists`);
     const listsResponse = await fetch(
       `https://${serverPrefix}.api.mailchimp.com/3.0/lists?count=10`,
       { headers }
     );
+    
+    if (!listsResponse.ok) {
+      const errorText = await listsResponse.text();
+      console.error("Mailchimp lists API error:", listsResponse.status, errorText);
+      throw new Error(`Mailchimp API error: ${listsResponse.status}`);
+    }
+    
     const lists = await listsResponse.json();
+    console.log("Mailchimp lists response:", JSON.stringify(lists).substring(0, 500));
 
     // Fetch campaigns
+    console.log(`Fetching Mailchimp campaigns from: https://${serverPrefix}.api.mailchimp.com/3.0/campaigns`);
     const campaignsResponse = await fetch(
-      `https://${serverPrefix}.api.mailchimp.com/3.0/campaigns?count=10`,
+      `https://${serverPrefix}.api.mailchimp.com/3.0/campaigns?count=10&sort_field=send_time&sort_dir=DESC`,
       { headers }
     );
+    
+    if (!campaignsResponse.ok) {
+      const errorText = await campaignsResponse.text();
+      console.error("Mailchimp campaigns API error:", campaignsResponse.status, errorText);
+      throw new Error(`Mailchimp API error: ${campaignsResponse.status}`);
+    }
+    
     const campaigns = await campaignsResponse.json();
+    console.log("Mailchimp campaigns response:", JSON.stringify(campaigns).substring(0, 500));
 
-    return {
+    // Fetch campaign reports for sent campaigns (to get open/click rates)
+    const campaignsWithReports = await Promise.all(
+      (campaigns.campaigns || []).slice(0, 5).map(async (campaign: any) => {
+        if (campaign.status === 'sent') {
+          try {
+            const reportResponse = await fetch(
+              `https://${serverPrefix}.api.mailchimp.com/3.0/reports/${campaign.id}`,
+              { headers }
+            );
+            if (reportResponse.ok) {
+              const report = await reportResponse.json();
+              return { ...campaign, report };
+            }
+          } catch (e) {
+            console.error(`Error fetching report for campaign ${campaign.id}:`, e);
+          }
+        }
+        return campaign;
+      })
+    );
+
+    const result = {
       lists: lists.lists || [],
-      campaigns: campaigns.campaigns || [],
+      campaigns: campaignsWithReports || [],
       totalSubscribers: (lists.lists || []).reduce(
         (sum: number, list: any) => sum + (list.stats?.member_count || 0),
         0
       ),
+      totalCampaigns: campaigns.total_items || 0,
+      avgOpenRate: lists.lists?.[0]?.stats?.open_rate || 0,
+      avgClickRate: lists.lists?.[0]?.stats?.click_rate || 0,
     };
+
+    console.log("✅ Mailchimp data fetched successfully:", {
+      listCount: result.lists.length,
+      campaignCount: result.campaigns.length,
+      totalSubscribers: result.totalSubscribers,
+    });
+
+    return result;
   } catch (error) {
     console.error("Error fetching Mailchimp data:", error);
     throw error;

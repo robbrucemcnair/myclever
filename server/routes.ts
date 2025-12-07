@@ -346,6 +346,12 @@ export function registerRoutes(app: Express): Server {
         }
       }
 
+      // For Mailchimp, store the datacenter in tenantId field
+      if (provider === 'mailchimp' && tokens.metadata?.dc) {
+        tenantId = tokens.metadata.dc;
+        console.log('Mailchimp datacenter:', tenantId);
+      }
+
       // Save integration to database
       const existing = await storage.getWorkspaceIntegrations(stateData.workspaceId);
       const existingIntegration = existing.find((i) => i.provider === provider);
