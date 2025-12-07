@@ -127,9 +127,17 @@ export function setupAuth(app: Express) {
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
   
   if (googleClientId && googleClientSecret) {
-    const callbackURL = process.env.NODE_ENV === "production"
-      ? "https://myclever.ai/api/auth/google/callback"
-      : `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER?.toLowerCase()}.repl.co/api/auth/google/callback`;
+    // Use PUBLIC_APP_URL if set, otherwise derive from REPLIT_DEV_DOMAIN, fallback to production
+    let baseUrl: string;
+    if (process.env.PUBLIC_APP_URL) {
+      baseUrl = process.env.PUBLIC_APP_URL;
+    } else if (process.env.REPLIT_DEV_DOMAIN) {
+      baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+    } else {
+      baseUrl = "https://myclever.ai";
+    }
+    const callbackURL = `${baseUrl}/api/auth/google/callback`;
+    console.log("📍 Google OAuth callback URL:", callbackURL);
     
     passport.use(
       new GoogleStrategy(
