@@ -47,12 +47,13 @@ const OAUTH_PROVIDERS: Record<
     name: "HubSpot",
     clientId: process.env.HUBSPOT_CLIENT_ID || "",
     clientSecret: process.env.HUBSPOT_CLIENT_SECRET || "",
-    authUrl: "https://app.hubspot.com/oauth/authorize",
+    authUrl: "https://app-eu1.hubspot.com/oauth/authorize",
     tokenUrl: "https://api.hubapi.com/oauth/v1/token",
     scopes: [
+      "oauth",
       "crm.objects.contacts.read",
+      "crm.objects.companies.read",
       "crm.objects.deals.read",
-      "analytics.behavioral_events.send",
     ],
   },
   mailchimp: {
