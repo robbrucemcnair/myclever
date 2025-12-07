@@ -67,7 +67,10 @@ export interface IStorage {
   sessionStore: session.SessionStore;
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByGoogleId(googleId: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  createUserWithGoogle(user: { name: string; email: string; googleId: string; profilePicture?: string }): Promise<User>;
+  linkGoogleAccount(userId: number, googleId: string, profilePicture?: string): Promise<void>;
   getUserWorkspace(userId: number): Promise<Workspace | undefined>;
   createWorkspace(workspace: InsertWorkspace): Promise<Workspace>;
   updateWorkspace(id: number, data: Partial<Workspace>): Promise<Workspace>;
@@ -170,9 +173,35 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
+  async getUserByGoogleId(googleId: string): Promise<User | undefined> {
+    const result = await db.select().from(users).where(eq(users.googleId, googleId)).limit(1);
+    return result[0];
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const result = await db.insert(users).values(insertUser).returning();
     return result[0];
+  }
+
+  async createUserWithGoogle(user: { name: string; email: string; googleId: string; profilePicture?: string }): Promise<User> {
+    const result = await db.insert(users).values({
+      name: user.name,
+      email: user.email,
+      googleId: user.googleId,
+      profilePicture: user.profilePicture,
+      emailVerified: new Date(),
+    }).returning();
+    return result[0];
+  }
+
+  async linkGoogleAccount(userId: number, googleId: string, profilePicture?: string): Promise<void> {
+    await db.update(users)
+      .set({ 
+        googleId, 
+        profilePicture: profilePicture || undefined,
+        emailVerified: new Date()
+      })
+      .where(eq(users.id, userId));
   }
 
   async getUserWorkspace(userId: number): Promise<Workspace | undefined> {

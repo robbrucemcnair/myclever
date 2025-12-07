@@ -1,6 +1,7 @@
 // Referenced from javascript_auth_all_persistance blueprint
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { Express } from "express";
 import session from "express-session";
 import rateLimit from "express-rate-limit";
@@ -104,6 +105,11 @@ export function setupAuth(app: Express) {
             return done(null, false);
           }
           
+          // Check if user has a password (might be Google-only user)
+          if (!user.password) {
+            return done(null, false);
+          }
+          
           // Password comparison
           if (!(await comparePasswords(password, user.password))) {
             return done(null, false);
@@ -115,6 +121,78 @@ export function setupAuth(app: Express) {
       }
     )
   );
+
+  // Google OAuth Strategy - only configure if credentials are provided
+  const googleClientId = process.env.GOOGLE_CLIENT_ID;
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  
+  if (googleClientId && googleClientSecret) {
+    const callbackURL = process.env.NODE_ENV === "production"
+      ? "https://myclever.ai/api/auth/google/callback"
+      : `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER?.toLowerCase()}.repl.co/api/auth/google/callback`;
+    
+    passport.use(
+      new GoogleStrategy(
+        {
+          clientID: googleClientId,
+          clientSecret: googleClientSecret,
+          callbackURL: callbackURL,
+          scope: ["profile", "email"],
+        },
+        async (accessToken, refreshToken, profile, done) => {
+          try {
+            const email = profile.emails?.[0]?.value;
+            if (!email) {
+              return done(new Error("No email found in Google profile"));
+            }
+
+            // Check if user exists by Google ID
+            let user = await storage.getUserByGoogleId(profile.id);
+            
+            if (!user) {
+              // Check if user exists by email
+              user = await storage.getUserByEmail(email);
+              
+              if (user) {
+                // Link Google account to existing user
+                await storage.linkGoogleAccount(user.id, profile.id, profile.photos?.[0]?.value);
+                user = await storage.getUser(user.id);
+              } else {
+                // Create new user with Google account
+                user = await storage.createUserWithGoogle({
+                  name: profile.displayName || email.split("@")[0],
+                  email: email,
+                  googleId: profile.id,
+                  profilePicture: profile.photos?.[0]?.value,
+                });
+
+                // Create default workspace for the user
+                const workspace = await storage.createWorkspace({
+                  name: `${user.name}'s Workspace`,
+                  ownerId: user.id,
+                  country: "uk", // Default to UK
+                });
+
+                // Add user as workspace member
+                await storage.addWorkspaceMember({
+                  workspaceId: workspace.id,
+                  userId: user.id,
+                  role: "owner",
+                });
+              }
+            }
+
+            return done(null, user);
+          } catch (error) {
+            return done(error as Error);
+          }
+        }
+      )
+    );
+    console.log("✅ Google OAuth strategy configured");
+  } else {
+    console.log("⚠️ Google OAuth not configured - GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET required");
+  }
 
   passport.serializeUser((user, done) => done(null, user.id));
   passport.deserializeUser(async (id: number, done) => {
@@ -372,6 +450,11 @@ export function setupAuth(app: Express) {
       const { currentPassword, newPassword } = req.body;
       const user = req.user as SelectUser;
 
+      // Check if user has a password (Google-only users don't)
+      if (!user.password) {
+        return res.status(400).json({ message: "You signed in with Google. Please set a password first." });
+      }
+
       if (!currentPassword || !newPassword) {
         return res.status(400).json({ message: "Current and new password are required" });
       }
@@ -395,5 +478,43 @@ export function setupAuth(app: Express) {
       console.error("Password change error:", error);
       res.status(500).json({ message: "Failed to change password" });
     }
+  });
+
+  // Google OAuth routes
+  app.get("/api/auth/google", (req, res, next) => {
+    // Store the plan in session for after OAuth completes
+    const plan = req.query.plan as string;
+    if (plan) {
+      (req.session as any).pendingPlan = plan;
+    }
+    passport.authenticate("google", { scope: ["profile", "email"] })(req, res, next);
+  });
+
+  app.get(
+    "/api/auth/google/callback",
+    passport.authenticate("google", { failureRedirect: "/login?error=google_auth_failed" }),
+    (req, res) => {
+      // Get the pending plan from session
+      const pendingPlan = (req.session as any).pendingPlan;
+      delete (req.session as any).pendingPlan;
+
+      // Check if this is a new user (needs onboarding)
+      const user = req.user as SelectUser;
+      
+      // Redirect based on whether user needs onboarding
+      if (pendingPlan) {
+        // New signup with plan - go to checkout
+        res.redirect(`/onboarding/checkout?plan=${pendingPlan}`);
+      } else {
+        // Regular login - go to dashboard
+        res.redirect("/");
+      }
+    }
+  );
+
+  // Check if Google auth is available
+  app.get("/api/auth/google/available", (req, res) => {
+    const available = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+    res.json({ available });
   });
 }
