@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -6,9 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Globe } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { COUNTRIES } from "@/lib/locales";
 import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
+import { SiGoogle } from "react-icons/si";
 
 export default function AuthPage() {
   const isSignupMode = window.location.search.includes("signup=true");
@@ -28,6 +30,20 @@ export default function AuthPage() {
   
   const { user, loginMutation, registerMutation } = useAuth();
   const [, setLocation] = useLocation();
+
+  // Check if Google auth is available
+  const { data: googleAuthData } = useQuery<{ available: boolean }>({
+    queryKey: ["/api/auth/google/available"],
+  });
+  const googleAuthAvailable = googleAuthData?.available ?? false;
+
+  const handleGoogleLogin = () => {
+    // Redirect to Google OAuth with plan parameter if signing up
+    const googleAuthUrl = selectedPlan 
+      ? `/api/auth/google?plan=${selectedPlan}`
+      : `/api/auth/google`;
+    window.location.href = googleAuthUrl;
+  };
 
   const isDemoMode = window.location.search.includes("demo=true");
 
@@ -194,6 +210,32 @@ export default function AuthPage() {
                 {isLogin ? "Sign In" : "Create Account"}
               </Button>
             </form>
+
+            {googleAuthAvailable && (
+              <>
+                <div className="relative my-4">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-muted-foreground">
+                      Or continue with
+                    </span>
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={handleGoogleLogin}
+                  data-testid="button-google-login"
+                >
+                  <SiGoogle className="mr-2 h-4 w-4" />
+                  Continue with Google
+                </Button>
+              </>
+            )}
 
             <div className="mt-4 text-center text-sm">
               <button
