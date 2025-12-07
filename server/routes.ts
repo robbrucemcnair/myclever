@@ -309,6 +309,33 @@ export function registerRoutes(app: Express): Server {
         );
       }
 
+      // For Xero, fetch the tenant ID (organization) 
+      let tenantId: string | null = null;
+      if (provider === 'xero') {
+        try {
+          const connectionsResponse = await fetch('https://api.xero.com/connections', {
+            headers: {
+              'Authorization': `Bearer ${tokens.accessToken}`,
+              'Content-Type': 'application/json',
+            },
+          });
+          
+          if (connectionsResponse.ok) {
+            const connections = await connectionsResponse.json();
+            console.log('Xero connections:', connections);
+            // Get the first connected organization's tenant ID
+            if (connections && connections.length > 0) {
+              tenantId = connections[0].tenantId;
+              console.log('Xero tenant ID:', tenantId);
+            }
+          } else {
+            console.error('Failed to fetch Xero connections:', await connectionsResponse.text());
+          }
+        } catch (error) {
+          console.error('Error fetching Xero tenant ID:', error);
+        }
+      }
+
       // Save integration to database
       const existing = await storage.getWorkspaceIntegrations(stateData.workspaceId);
       const existingIntegration = existing.find((i) => i.provider === provider);
@@ -319,6 +346,7 @@ export function registerRoutes(app: Express): Server {
           accessToken: tokens.accessToken,
           refreshToken: tokens.refreshToken || null,
           expiresAt: tokens.expiresAt || null,
+          tenantId: tenantId,
         });
       } else {
         await storage.createIntegration({
@@ -328,6 +356,7 @@ export function registerRoutes(app: Express): Server {
           accessToken: tokens.accessToken,
           refreshToken: tokens.refreshToken || null,
           expiresAt: tokens.expiresAt || null,
+          tenantId: tenantId,
         });
       }
 
@@ -584,11 +613,15 @@ export function registerRoutes(app: Express): Server {
       }
 
       // Call OpenAI for analysis with business context and detailed data
+      // Pass REAL data from OAuth integrations (Xero, Shopify, etc.)
+      console.log("📊 Real integration data being passed to AI:", JSON.stringify(realData, null, 2).substring(0, 2000));
+      
       const analysis = await analyzeGoal({
         goalDescription: goal.title + (goal.description ? ` - ${goal.description}` : ""),
         goalTarget: `${goal.targetValue} ${goal.targetMetric}`,
         connectedProviders,
         country: req.workspace.country,
+        realIntegrationData: realData, // Pass REAL OAuth data to AI
         mockKPIs: {
           ...mockKPIs,
           overdueInvoices,

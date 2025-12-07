@@ -69,6 +69,7 @@ export const integrationConnections = pgTable("integration_connections", {
   status: text("status").notNull().default("disconnected"), // connected, disconnected
   accessToken: text("access_token"),
   refreshToken: text("refresh_token"),
+  tenantId: text("tenant_id"), // Xero organization tenant ID
   expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -311,6 +312,7 @@ export const insertIntegrationConnectionSchema = createInsertSchema(integrationC
   status: true,
   accessToken: true,
   refreshToken: true,
+  tenantId: true,
   expiresAt: true,
 });
 

@@ -59,6 +59,7 @@ export interface AnalysisInput {
   goalTarget: string;
   connectedProviders: string[];
   country?: string;
+  realIntegrationData?: Record<string, any>; // Real data from OAuth integrations (Xero, Shopify, etc.)
   mockKPIs: {
     revenue?: string;
     mrr?: string;
@@ -342,13 +343,125 @@ Business Context:
     });
   }
 
+  // Add REAL integration data from OAuth providers (Xero, Shopify, etc.)
+  let realDataStr = "";
+  if (input.realIntegrationData && Object.keys(input.realIntegrationData).length > 0) {
+    realDataStr = "\n\n=== REAL DATA FROM CONNECTED INTEGRATIONS (USE THIS DATA FOR RECOMMENDATIONS) ===\n";
+    
+    Object.entries(input.realIntegrationData).forEach(([provider, data]: [string, any]) => {
+      if (data.error) {
+        realDataStr += `\n${provider.toUpperCase()}: Failed to fetch data\n`;
+        return;
+      }
+      
+      realDataStr += `\n${provider.toUpperCase()} (REAL DATA):\n`;
+      
+      // Xero-specific data formatting
+      if (provider.toLowerCase() === 'xero') {
+        // Invoices summary
+        if (data.invoices && data.invoices.length > 0) {
+          const paidInvoices = data.invoices.filter((inv: any) => inv.Status === 'PAID');
+          const overdueInvoices = data.invoices.filter((inv: any) => inv.Status === 'OVERDUE');
+          const draftInvoices = data.invoices.filter((inv: any) => inv.Status === 'DRAFT');
+          const authorisedInvoices = data.invoices.filter((inv: any) => inv.Status === 'AUTHORISED');
+          
+          const totalInvoiceValue = data.invoices.reduce((sum: number, inv: any) => sum + (inv.Total || 0), 0);
+          const totalPaid = paidInvoices.reduce((sum: number, inv: any) => sum + (inv.Total || 0), 0);
+          const totalOverdue = overdueInvoices.reduce((sum: number, inv: any) => sum + (inv.AmountDue || inv.Total || 0), 0);
+          const totalOutstanding = authorisedInvoices.reduce((sum: number, inv: any) => sum + (inv.AmountDue || 0), 0);
+          
+          realDataStr += `  INVOICES:\n`;
+          realDataStr += `    - Total invoices: ${data.invoices.length}\n`;
+          realDataStr += `    - Total invoice value: £${totalInvoiceValue.toFixed(2)}\n`;
+          realDataStr += `    - Paid: ${paidInvoices.length} invoices (£${totalPaid.toFixed(2)})\n`;
+          realDataStr += `    - Overdue: ${overdueInvoices.length} invoices (£${totalOverdue.toFixed(2)} outstanding)\n`;
+          realDataStr += `    - Awaiting payment: ${authorisedInvoices.length} invoices (£${totalOutstanding.toFixed(2)})\n`;
+          realDataStr += `    - Drafts: ${draftInvoices.length}\n`;
+          
+          // Show specific overdue invoices for actionable recommendations
+          if (overdueInvoices.length > 0) {
+            realDataStr += `\n    OVERDUE INVOICES REQUIRING ACTION:\n`;
+            overdueInvoices.slice(0, 10).forEach((inv: any, idx: number) => {
+              const contactName = inv.Contact?.Name || 'Unknown';
+              const amount = inv.AmountDue || inv.Total || 0;
+              const dueDate = inv.DueDateString || inv.DueDate || 'Unknown';
+              realDataStr += `      ${idx + 1}. ${contactName}: £${amount.toFixed(2)} (Due: ${dueDate})\n`;
+            });
+          }
+          
+          // Show awaiting payment invoices
+          if (authorisedInvoices.length > 0) {
+            realDataStr += `\n    INVOICES AWAITING PAYMENT:\n`;
+            authorisedInvoices.slice(0, 10).forEach((inv: any, idx: number) => {
+              const contactName = inv.Contact?.Name || 'Unknown';
+              const amount = inv.AmountDue || 0;
+              const dueDate = inv.DueDateString || inv.DueDate || 'Unknown';
+              realDataStr += `      ${idx + 1}. ${contactName}: £${amount.toFixed(2)} (Due: ${dueDate})\n`;
+            });
+          }
+        }
+        
+        // Contacts/Customers summary
+        if (data.contacts && data.contacts.length > 0) {
+          const customers = data.contacts.filter((c: any) => c.IsCustomer);
+          const suppliers = data.contacts.filter((c: any) => c.IsSupplier);
+          
+          realDataStr += `\n  CONTACTS:\n`;
+          realDataStr += `    - Total contacts: ${data.contacts.length}\n`;
+          realDataStr += `    - Customers: ${customers.length}\n`;
+          realDataStr += `    - Suppliers: ${suppliers.length}\n`;
+          
+          // Show top customers by name
+          if (customers.length > 0) {
+            realDataStr += `\n    YOUR CUSTOMERS:\n`;
+            customers.slice(0, 10).forEach((c: any, idx: number) => {
+              realDataStr += `      ${idx + 1}. ${c.Name}${c.EmailAddress ? ` (${c.EmailAddress})` : ''}\n`;
+            });
+          }
+        }
+        
+        // Accounts summary
+        if (data.accounts && data.accounts.length > 0) {
+          const bankAccounts = data.accounts.filter((a: any) => a.Type === 'BANK');
+          const revenueAccounts = data.accounts.filter((a: any) => a.Type === 'REVENUE');
+          const expenseAccounts = data.accounts.filter((a: any) => a.Type === 'EXPENSE' || a.Type === 'OVERHEADS' || a.Type === 'DIRECTCOSTS');
+          
+          realDataStr += `\n  CHART OF ACCOUNTS:\n`;
+          realDataStr += `    - Bank accounts: ${bankAccounts.length}\n`;
+          realDataStr += `    - Revenue accounts: ${revenueAccounts.length}\n`;
+          realDataStr += `    - Expense accounts: ${expenseAccounts.length}\n`;
+        }
+        
+        // Total invoice value summary
+        if (data.totalInvoiceValue) {
+          realDataStr += `\n  SUMMARY: Total invoice value = £${data.totalInvoiceValue.toFixed(2)}\n`;
+        }
+      } else {
+        // Generic formatting for other providers
+        Object.entries(data).forEach(([key, value]) => {
+          if (typeof value === 'object' && value !== null) {
+            if (Array.isArray(value)) {
+              realDataStr += `  - ${key}: ${value.length} items\n`;
+            } else {
+              realDataStr += `  - ${key}: [object]\n`;
+            }
+          } else {
+            realDataStr += `  - ${key}: ${value}\n`;
+          }
+        });
+      }
+    });
+    
+    realDataStr += `\nIMPORTANT: Use the REAL DATA above for your recommendations. Reference actual customer names, invoice amounts, and overdue payments in your action items.\n`;
+  }
+
   const userPrompt = `BUSINESS GOAL ANALYSIS - GENERATE SUBTASKS THAT DRIVE 20% REVENUE INCREASE
 
 Goal: ${input.goalDescription}
 Target: ${input.goalTarget}${businessContextStr}
 
 Connected data sources: ${input.connectedProviders.join(", ") || "None"}
-
+${realDataStr}
 Current Business Metrics:
 - Monthly Revenue: ${input.mockKPIs.revenue}
 - Profit Margin: ${input.mockKPIs.margin}

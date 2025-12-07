@@ -12,33 +12,83 @@ export async function fetchXeroData(integration: IntegrationConnection) {
     throw new Error("Xero access token not available");
   }
 
+  // Get tenant ID - required for Xero API calls
+  let tenantId = (integration as any).tenantId;
+  
+  // If no tenant ID stored, fetch it from connections API
+  if (!tenantId) {
+    try {
+      const connectionsResponse = await fetch('https://api.xero.com/connections', {
+        headers: {
+          'Authorization': `Bearer ${integration.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (connectionsResponse.ok) {
+        const connections = await connectionsResponse.json();
+        if (connections && connections.length > 0) {
+          tenantId = connections[0].tenantId;
+          console.log('Fetched Xero tenant ID:', tenantId);
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching Xero connections:', error);
+    }
+  }
+
+  if (!tenantId) {
+    throw new Error("Xero tenant ID not available. Please reconnect Xero.");
+  }
+
   try {
-    // Xero API endpoints for business data
-    const headers = {
+    // Xero API endpoints for business data - require xero-tenant-id header
+    const headers: Record<string, string> = {
       Authorization: `Bearer ${integration.accessToken}`,
       "Content-Type": "application/json",
+      "xero-tenant-id": tenantId,
     };
+
+    console.log('Fetching Xero data with tenant ID:', tenantId);
 
     // Fetch invoices
     const invoicesResponse = await fetch(
       "https://api.xero.com/api.xro/2.0/Invoices",
       { headers }
     );
+    
+    if (!invoicesResponse.ok) {
+      const errorText = await invoicesResponse.text();
+      console.error('Xero invoices API error:', invoicesResponse.status, errorText);
+      throw new Error(`Xero API error: ${invoicesResponse.status}`);
+    }
+    
     const invoices = await invoicesResponse.json();
+    console.log('Xero invoices fetched:', invoices.Invoices?.length || 0);
 
     // Fetch contacts (customers)
     const contactsResponse = await fetch(
       "https://api.xero.com/api.xro/2.0/Contacts",
       { headers }
     );
-    const contacts = await contactsResponse.json();
+    
+    if (!contactsResponse.ok) {
+      console.error('Xero contacts API error:', contactsResponse.status);
+    }
+    const contacts = contactsResponse.ok ? await contactsResponse.json() : { Contacts: [] };
+    console.log('Xero contacts fetched:', contacts.Contacts?.length || 0);
 
     // Fetch accounts (financial data)
     const accountsResponse = await fetch(
       "https://api.xero.com/api.xro/2.0/Accounts",
       { headers }
     );
-    const accounts = await accountsResponse.json();
+    
+    if (!accountsResponse.ok) {
+      console.error('Xero accounts API error:', accountsResponse.status);
+    }
+    const accounts = accountsResponse.ok ? await accountsResponse.json() : { Accounts: [] };
+    console.log('Xero accounts fetched:', accounts.Accounts?.length || 0);
 
     return {
       invoices: invoices.Invoices || [],
