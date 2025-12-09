@@ -25,6 +25,7 @@ import {
   removeUnifiedConnection,
   fetchUnifiedData,
   UNIFIED_PROVIDERS,
+  UNIFIED_INTEGRATION_MAP,
 } from "./unified";
 
 // Helper to detect generic placeholder names that should be filtered out
@@ -459,12 +460,12 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.post("/api/integrations/:id/disconnect", requireAuth, async (req: any, res, next) => {
+  app.post("/api/integrations/:id/disconnect", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
       const integrationId = parseInt(req.params.id);
       
       // Get integration to check if it's a Unified.to connection
-      const integrations = await storage.getWorkspaceIntegrations(req.user.id);
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
       const integration = integrations.find(i => i.id === integrationId);
       
       // If it has a Unified.to connection ID, disconnect from Unified.to as well
@@ -533,11 +534,48 @@ export function registerRoutes(app: Express): Server {
         return res.redirect(`/app/connections?error=${encodeURIComponent(callbackError)}`);
       }
 
-      if (!connection_id || !workspaceId) {
-        return res.redirect("/app/connections?error=Missing connection data");
+      if (!workspaceId) {
+        return res.redirect("/app/connections?error=Missing workspace data");
       }
 
       const wsId = parseInt(workspaceId as string);
+      let connectionId = connection_id as string | undefined;
+
+      // If connection_id not in URL, poll Unified.to to find the new connection with retry
+      if (!connectionId) {
+        console.log(`Connection ID not in URL, polling Unified.to for ${provider} connections...`);
+        
+        // Retry up to 5 times with increasing delay (Unified.to may take a moment to register)
+        const maxRetries = 5;
+        const baseDelayMs = 1000;
+        
+        for (let attempt = 1; attempt <= maxRetries && !connectionId; attempt++) {
+          // Wait before polling (skip delay on first attempt)
+          if (attempt > 1) {
+            await new Promise(resolve => setTimeout(resolve, baseDelayMs * attempt));
+          }
+          
+          console.log(`Polling attempt ${attempt}/${maxRetries}...`);
+          const connections = await listUnifiedConnections(wsId);
+          
+          // Find a connection matching the provider
+          const matchingConnection = connections.find((c: any) => {
+            const integrationType = c.integrationType?.toLowerCase();
+            return integrationType === provider.toLowerCase() || 
+                   integrationType === UNIFIED_INTEGRATION_MAP[provider]?.toLowerCase();
+          });
+
+          if (matchingConnection?.id) {
+            connectionId = matchingConnection.id;
+            console.log(`Found Unified.to connection via polling on attempt ${attempt}: ${connectionId}`);
+          }
+        }
+      }
+
+      if (!connectionId) {
+        console.error(`Failed to find Unified.to connection for ${provider}`);
+        return res.redirect("/app/connections?error=Connection not found");
+      }
 
       // Save integration to database with Unified.to connection ID
       const existing = await storage.getWorkspaceIntegrations(wsId);
@@ -546,7 +584,7 @@ export function registerRoutes(app: Express): Server {
       if (existingIntegration) {
         await storage.updateIntegration(existingIntegration.id, {
           status: "connected",
-          unifiedConnectionId: connection_id as string,
+          unifiedConnectionId: connectionId,
           accessToken: null, // Unified.to manages tokens
           refreshToken: null,
           expiresAt: null,
@@ -556,7 +594,7 @@ export function registerRoutes(app: Express): Server {
           workspaceId: wsId,
           provider,
           status: "connected",
-          unifiedConnectionId: connection_id as string,
+          unifiedConnectionId: connectionId,
           accessToken: null,
           refreshToken: null,
           expiresAt: null,

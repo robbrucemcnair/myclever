@@ -34,6 +34,7 @@ export function getUnifiedWorkspaceId(): string | undefined {
 
 // Providers that should use Unified.to (not direct OAuth)
 // Xero and HubSpot are excluded as they have direct OAuth already
+// Google Analytics is excluded as it requires direct Google OAuth for real data
 export const UNIFIED_PROVIDERS = [
   "shopify",
   "mailchimp", 
@@ -46,7 +47,6 @@ export const UNIFIED_PROVIDERS = [
   "wave",
   "klaviyo",
   "activecampaign",
-  "google_analytics",
 ] as const;
 
 export type UnifiedProvider = typeof UNIFIED_PROVIDERS[number];
@@ -68,7 +68,6 @@ export const UNIFIED_INTEGRATION_MAP: Record<string, string> = {
   wave: "wave",
   klaviyo: "klaviyo",
   activecampaign: "activecampaign",
-  google_analytics: "google_analytics",
 };
 
 // Category mapping for Unified.to API calls
@@ -84,7 +83,6 @@ export const UNIFIED_CATEGORY_MAP: Record<string, string> = {
   freshbooks: "accounting",
   wave: "accounting",
   stripe_connect: "payment",
-  google_analytics: "storage",
 };
 
 /**

@@ -751,7 +751,7 @@ export async function fetchIntegrationData(
   // If this integration was connected via Unified.to, use Unified.to to fetch data
   if (integration.unifiedConnectionId && isUnifiedProvider(provider)) {
     console.log(`📡 Fetching ${provider} data via Unified.to (connection: ${integration.unifiedConnectionId})`);
-    return fetchUnifiedData(provider, integration.unifiedConnectionId);
+    return fetchUnifiedData(integration.unifiedConnectionId, provider);
   }
 
   // Otherwise use direct API integration
