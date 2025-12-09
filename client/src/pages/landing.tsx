@@ -28,8 +28,8 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="myclever AI | Unify Your Data to Unlock Opportunities" 
-        description="Unify your business data to unlock opportunities. myclever AI connects all your tools and transforms scattered data into actionable insights that drive real results. 14-day free trial."
+        title="myclever AI | Your business, thinking as one" 
+        description="We unify your data to reveal opportunities and risks. myclever AI connects all your business tools and transforms scattered data into actionable insights. 14-day free trial."
         path="/"
         keywords="AI business intelligence, data analytics, business data integration, AI insights, small business analytics, data-driven decisions, business intelligence software UK"
       />
@@ -41,20 +41,12 @@ export default function Landing() {
             <img src={logoImage} alt="myclever AI" className="h-32 md:h-48 mx-auto object-contain" />
           </div>
           
-          <div className="inline-flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-full bg-primary/10 text-primary text-xs md:text-sm font-medium mb-4">
-            <Sparkles className="h-4 w-4" />
-            <span>AI That Works for Small Business</span>
-          </div>
-          
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
-            Unify your data to <br />
-            <span className="text-primary">unlock opportunities</span>
+            Your business, thinking as one.
           </h1>
           
           <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
-            Your business data is scattered across dozens of tools. myclever AI brings it all together, 
-            giving you a complete picture of your business and AI-powered insights that turn 
-            {locale?.copy.spellingVariant === 'american' ? ' complex data into prioritized' : ' complex data into prioritised'} actions you can actually execute.
+            We unify your data to reveal opportunities and risks.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center text-sm text-muted-foreground">
