@@ -166,16 +166,8 @@ export default function Connections() {
   const connectedCount = connections?.filter((c) => c.status === "connected").length || 0;
 
   const openOAuthPopup = (authUrl: string, provider: string) => {
-    const width = 600;
-    const height = 700;
-    const left = window.screenX + (window.outerWidth - width) / 2;
-    const top = window.screenY + (window.outerHeight - height) / 2;
-    
-    const popup = window.open(
-      authUrl,
-      `oauth-${provider}`,
-      `width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`
-    );
+    // Open in new tab for better compatibility with OAuth flows
+    const popup = window.open(authUrl, '_blank');
 
     if (!popup) {
       toast({
