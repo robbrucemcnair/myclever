@@ -221,7 +221,7 @@ export default function Connections() {
       setConnectingProvider(provider);
       
       // Providers that should use direct OAuth (not Unified.to)
-      const directOAuthProviders = ['xero', 'hubspot'];
+      const directOAuthProviders = ['xero', 'hubspot', 'mailchimp'];
       
       // Try Unified.to first for supported providers
       if (!directOAuthProviders.includes(provider.toLowerCase())) {
