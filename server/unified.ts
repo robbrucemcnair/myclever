@@ -111,8 +111,8 @@ export async function generateUnifiedAuthUrl(
   // The external_xref links this connection to our workspace
   const externalId = `workspace_${workspaceId}`;
   
-  // Unified.to authorization URL format using api.unified.to
-  const authUrl = `https://api.unified.to/unified/integration/auth/${unifiedWorkspaceId}/${integrationName}?external_xref=${externalId}&success_redirect=${encodeURIComponent(successRedirectUrl)}&failure_redirect=${encodeURIComponent(failureRedirectUrl)}`;
+  // Unified.to authorization URL format - redirect=1 is required for proper OAuth redirect
+  const authUrl = `https://api.unified.to/unified/integration/auth/${unifiedWorkspaceId}/${integrationName}?redirect=1&external_xref=${externalId}&success_redirect=${encodeURIComponent(successRedirectUrl)}&failure_redirect=${encodeURIComponent(failureRedirectUrl)}`;
   
   console.log(`Generated Unified.to auth URL for ${provider}:`, authUrl);
   return authUrl;
