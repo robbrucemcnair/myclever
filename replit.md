@@ -1,7 +1,7 @@
-# myclever AI - Unify Your Data to Unlock Opportunities
+# myclever AI - Your business, thinking as one
 
 ## Overview
-myclever AI is an AI-powered business intelligence platform designed to help small businesses unify their data to unlock opportunities. It enables users to connect their business tools, set goals, and receive AI-generated insights with prioritised action plans. The platform analyses connected data (accounting, CRM, e-commerce) using OpenAI's GPT models to provide evidence-based, tailored recommendations. The core USP is "Unify your data to unlock opportunities" - emphasising data unification across all connected tools.
+myclever AI is an AI-powered business intelligence platform. Our slogan is "Your business, thinking as one" with the description "We unify your data to reveal opportunities and risks." The platform enables users to connect their business tools, set goals, and receive AI-generated insights with prioritised action plans. It analyses connected data (accounting, CRM, e-commerce) using OpenAI's GPT models to provide evidence-based, tailored recommendations.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "myclever AI - Unify Your Data",
+  "name": "myclever AI - Your business, thinking as one",
   "short_name": "myclever AI",
-  "description": "Unify your data to unlock opportunities. AI-powered business intelligence that connects all your tools for actionable insights.",
+  "description": "We unify your data to reveal opportunities and risks. AI-powered business intelligence that connects all your tools.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -296,7 +296,7 @@ export default function Privacy() {
             <Link href="/privacy" className="hover:text-foreground">Privacy Policy</Link>
             <Link href="/contact" className="hover:text-foreground">Contact</Link>
           </div>
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI Ltd - Unify your data to unlock opportunities</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI Ltd - Your business, thinking as one.</p>
         </div>
       </footer>
     </div>

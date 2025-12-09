@@ -15,8 +15,8 @@ export default function AboutUs() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="About myclever AI | Unify Your Data to Unlock Opportunities" 
-        description="myclever AI Ltd helps small businesses unify their data to unlock opportunities with AI-powered business intelligence. Learn about our mission to democratise data insights for every business."
+        title="About myclever AI | Your business, thinking as one" 
+        description="myclever AI Ltd unifies your data to reveal opportunities and risks. AI-powered business intelligence for small businesses. Learn about our mission."
         path="/about-us"
         keywords="myclever AI company, AI business software, data intelligence company, UK business AI, small business intelligence"
       />
@@ -31,12 +31,11 @@ export default function AboutUs() {
               myclever AI Ltd
             </Badge>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
-              We Help Small Businesses<br />
-              <span className="text-primary">Unlock Their Full Potential</span>
+              Your business,<br />
+              <span className="text-primary">thinking as one.</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              AI-powered business intelligence that unlocks the full potential of your data. 
-              No more scattered insights. Just complete clarity.
+              We unify your data to reveal opportunities and risks.
             </p>
           </div>
         </section>

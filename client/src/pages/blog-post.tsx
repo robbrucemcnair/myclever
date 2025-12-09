@@ -358,7 +358,7 @@ export default function BlogPostPage() {
         <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
           <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} myclever AI Ltd - Unify your data to unlock opportunities
+              &copy; {new Date().getFullYear()} myclever AI Ltd - Your business, thinking as one.
             </p>
             <div className="flex gap-4">
               <Link href="/terms">

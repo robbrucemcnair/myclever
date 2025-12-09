@@ -275,7 +275,7 @@ export default function Landing() {
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI - Unify your data to unlock opportunities</p>
+          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI - Your business, thinking as one.</p>
           <Link href="/admin-login">
             <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
               Admin Access

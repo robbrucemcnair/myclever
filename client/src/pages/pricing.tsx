@@ -446,7 +446,7 @@ export default function Pricing() {
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} myclever AI - Unify your data to unlock opportunities
+            &copy; {new Date().getFullYear()} myclever AI - Your business, thinking as one.
           </p>
           <Link href="/admin-login">
             <Button variant="ghost" size="sm" className="text-muted-foreground" data-testid="link-admin">
