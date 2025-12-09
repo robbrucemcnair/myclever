@@ -228,13 +228,34 @@ export default function Connections() {
     mutationFn: async (provider: string) => {
       setConnectingProvider(provider);
       
-      // Try OAuth first for providers that support it (including HubSpot)
+      // Providers that should use direct OAuth (not Unified.to)
+      const directOAuthProviders = ['xero', 'hubspot'];
+      
+      // Try Unified.to first for supported providers
+      if (!directOAuthProviders.includes(provider.toLowerCase())) {
+        try {
+          const unifiedRes = await apiRequest("POST", `/api/unified/${provider}/connect`);
+          const unifiedData = await unifiedRes.json();
+          
+          if (unifiedData.authUrl) {
+            toast({
+              title: "Authorization window opened",
+              description: `Please complete authorization in the popup window`,
+            });
+            openOAuthPopup(unifiedData.authUrl, provider);
+            return { redirecting: true };
+          }
+        } catch (unifiedError: any) {
+          console.log(`Unified.to not available for ${provider}, trying direct OAuth`);
+        }
+      }
+      
+      // Try direct OAuth for providers that support it (Xero, HubSpot)
       try {
         const oauthRes = await apiRequest("POST", `/api/integrations/${provider}/oauth-start`);
         const oauthData = await oauthRes.json();
         
         if (oauthData.authUrl) {
-          // Open OAuth in popup window (required for Xero and other providers that block iframes)
           toast({
             title: "Authorization window opened",
             description: `Please complete authorization in the popup window`,
@@ -243,7 +264,6 @@ export default function Connections() {
           return { redirecting: true };
         }
       } catch (oauthError: any) {
-        // OAuth not configured for this provider, fall back to mock connection
         console.log(`OAuth not available for ${provider}, using mock connection`);
       }
       
