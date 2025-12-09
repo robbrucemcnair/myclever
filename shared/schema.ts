@@ -73,6 +73,7 @@ export const integrationConnections = pgTable("integration_connections", {
   refreshToken: text("refresh_token"),
   tenantId: text("tenant_id"), // Xero organization tenant ID
   expiresAt: timestamp("expires_at"),
+  unifiedConnectionId: text("unified_connection_id"), // Unified.to connection ID for managed integrations
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -316,6 +317,7 @@ export const insertIntegrationConnectionSchema = createInsertSchema(integrationC
   refreshToken: true,
   tenantId: true,
   expiresAt: true,
+  unifiedConnectionId: true,
 });
 
 export const insertInsightSchema = createInsertSchema(insights).pick({
