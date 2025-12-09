@@ -17,16 +17,7 @@ import {
 } from "./oauth";
 import { fetchIntegrationData, setTokenUpdateCallback } from "./integrationFetchers";
 import { locales, getLocaleFromCountryCode, defaultLocale, type LocaleCode } from "@shared/locales";
-import {
-  isUnifiedConfigured,
-  isUnifiedProvider,
-  generateUnifiedAuthUrl,
-  listUnifiedConnections,
-  removeUnifiedConnection,
-  fetchUnifiedData,
-  UNIFIED_PROVIDERS,
-  UNIFIED_INTEGRATION_MAP,
-} from "./unified";
+// Unified.to removed - using direct OAuth for all integrations
 
 // Helper to detect generic placeholder names that should be filtered out
 function isGenericPlaceholder(name: string): boolean {
@@ -464,20 +455,10 @@ export function registerRoutes(app: Express): Server {
     try {
       const integrationId = parseInt(req.params.id);
       
-      // Get integration to check if it's a Unified.to connection
-      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
-      const integration = integrations.find(i => i.id === integrationId);
-      
-      // If it has a Unified.to connection ID, disconnect from Unified.to as well
-      if (integration?.unifiedConnectionId) {
-        await removeUnifiedConnection(integration.unifiedConnectionId);
-      }
-      
       const updatedIntegration = await storage.updateIntegration(integrationId, {
         status: "disconnected",
         accessToken: null,
         refreshToken: null,
-        unifiedConnectionId: null,
       });
       res.json(updatedIntegration);
     } catch (error) {
@@ -485,164 +466,6 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Unified.to integration routes
-  // Check if Unified.to is configured
-  app.get("/api/unified/available", async (req: any, res) => {
-    res.json({ 
-      available: isUnifiedConfigured(),
-      providers: UNIFIED_PROVIDERS,
-    });
-  });
-
-  // Start Unified.to OAuth flow for a provider
-  app.post("/api/unified/:provider/connect", requireAuth, attachWorkspace, async (req: any, res, next) => {
-    try {
-      const { provider } = req.params;
-
-      if (!isUnifiedProvider(provider)) {
-        return res.status(400).json({ error: `Provider ${provider} is not supported via Unified.to` });
-      }
-
-      if (!isUnifiedConfigured()) {
-        return res.status(400).json({ error: "Unified.to is not configured" });
-      }
-
-      const protocol = req.headers["x-forwarded-proto"] || req.protocol;
-      const host = req.headers["x-forwarded-host"] || req.get("host");
-      const successUrl = `${protocol}://${host}/api/unified/${provider}/callback?workspaceId=${req.workspace.id}`;
-      const failureUrl = `${protocol}://${host}/app/connections?error=unified_failed`;
-
-      const authUrl = await generateUnifiedAuthUrl(provider, req.workspace.id, successUrl, failureUrl);
-
-      if (!authUrl) {
-        return res.status(500).json({ error: "Failed to generate Unified.to auth URL" });
-      }
-
-      res.json({ authUrl });
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  // Unified.to OAuth callback
-  app.get("/api/unified/:provider/callback", async (req: any, res, next) => {
-    try {
-      const { provider } = req.params;
-      const { workspaceId, connection_id, error: callbackError } = req.query;
-
-      if (callbackError) {
-        return res.redirect(`/app/connections?error=${encodeURIComponent(callbackError)}`);
-      }
-
-      if (!workspaceId) {
-        return res.redirect("/app/connections?error=Missing workspace data");
-      }
-
-      const wsId = parseInt(workspaceId as string);
-      let connectionId = connection_id as string | undefined;
-
-      // If connection_id not in URL, poll Unified.to to find the new connection with retry
-      if (!connectionId) {
-        console.log(`Connection ID not in URL, polling Unified.to for ${provider} connections...`);
-        
-        // Retry up to 5 times with increasing delay (Unified.to may take a moment to register)
-        const maxRetries = 5;
-        const baseDelayMs = 1000;
-        
-        for (let attempt = 1; attempt <= maxRetries && !connectionId; attempt++) {
-          // Wait before polling (skip delay on first attempt)
-          if (attempt > 1) {
-            await new Promise(resolve => setTimeout(resolve, baseDelayMs * attempt));
-          }
-          
-          console.log(`Polling attempt ${attempt}/${maxRetries}...`);
-          const connections = await listUnifiedConnections(wsId);
-          
-          // Find a connection matching the provider
-          const matchingConnection = connections.find((c: any) => {
-            const integrationType = c.integrationType?.toLowerCase();
-            return integrationType === provider.toLowerCase() || 
-                   integrationType === UNIFIED_INTEGRATION_MAP[provider]?.toLowerCase();
-          });
-
-          if (matchingConnection?.id) {
-            connectionId = matchingConnection.id;
-            console.log(`Found Unified.to connection via polling on attempt ${attempt}: ${connectionId}`);
-          }
-        }
-      }
-
-      if (!connectionId) {
-        console.error(`Failed to find Unified.to connection for ${provider}`);
-        return res.redirect("/app/connections?error=Connection not found");
-      }
-
-      // Save integration to database with Unified.to connection ID
-      const existing = await storage.getWorkspaceIntegrations(wsId);
-      const existingIntegration = existing.find((i) => i.provider === provider);
-
-      if (existingIntegration) {
-        await storage.updateIntegration(existingIntegration.id, {
-          status: "connected",
-          unifiedConnectionId: connectionId,
-          accessToken: null, // Unified.to manages tokens
-          refreshToken: null,
-          expiresAt: null,
-        });
-      } else {
-        await storage.createIntegration({
-          workspaceId: wsId,
-          provider,
-          status: "connected",
-          unifiedConnectionId: connectionId,
-          accessToken: null,
-          refreshToken: null,
-          expiresAt: null,
-          tenantId: null,
-        });
-      }
-
-      res.redirect(`/app/connections?success=${provider}`);
-    } catch (error) {
-      console.error("Unified.to callback error:", error);
-      res.redirect("/app/connections?error=Connection failed");
-    }
-  });
-
-  // Sync Unified.to connections with our database
-  app.post("/api/unified/sync", requireAuth, attachWorkspace, async (req: any, res, next) => {
-    try {
-      const connections = await listUnifiedConnections(req.workspace.id);
-      
-      // Update our database with any new Unified.to connections
-      for (const connection of connections) {
-        if (connection.id && connection.integrationType) {
-          const existing = await storage.getWorkspaceIntegrations(req.workspace.id);
-          const existingIntegration = existing.find(
-            (i) => i.unifiedConnectionId === connection.id
-          );
-
-          if (!existingIntegration) {
-            // New connection - create integration record
-            await storage.createIntegration({
-              workspaceId: req.workspace.id,
-              provider: connection.integrationType,
-              status: "connected",
-              unifiedConnectionId: connection.id,
-              accessToken: null,
-              refreshToken: null,
-              expiresAt: null,
-              tenantId: null,
-            });
-          }
-        }
-      }
-
-      res.json({ synced: connections.length });
-    } catch (error) {
-      next(error);
-    }
-  });
 
   // Insights endpoints
   app.get("/api/insights", requireAuth, attachWorkspace, async (req: any, res, next) => {

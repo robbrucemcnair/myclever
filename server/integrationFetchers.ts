@@ -1,5 +1,4 @@
 import type { integrationConnections } from "@shared/schema";
-import { fetchUnifiedData, isUnifiedProvider } from "./unified";
 
 type IntegrationConnection = typeof integrationConnections.$inferSelect;
 
@@ -741,20 +740,12 @@ export async function fetchSageData(integration: IntegrationConnection) {
 
 /**
  * Generic fetcher that dispatches to provider-specific functions
- * If the integration has a unifiedConnectionId, it routes through Unified.to
  */
 export async function fetchIntegrationData(
   provider: string,
   integration: IntegrationConnection,
   additionalParams?: Record<string, any>
 ) {
-  // If this integration was connected via Unified.to, use Unified.to to fetch data
-  if (integration.unifiedConnectionId && isUnifiedProvider(provider)) {
-    console.log(`📡 Fetching ${provider} data via Unified.to (connection: ${integration.unifiedConnectionId})`);
-    return fetchUnifiedData(integration.unifiedConnectionId, provider);
-  }
-
-  // Otherwise use direct API integration
   switch (provider.toLowerCase()) {
     case "xero":
       return fetchXeroData(integration);
