@@ -13,6 +13,11 @@ export function getUnifiedClient(): UnifiedTo | null {
   }
 
   if (!unifiedClient) {
+    // Debug: check API key format
+    console.log(`🔑 UNIFIED_API_KEY starts with: ${UNIFIED_API_KEY.substring(0, 20)}...`);
+    console.log(`🔑 UNIFIED_API_KEY length: ${UNIFIED_API_KEY.length}`);
+    console.log(`🔑 UNIFIED_WORKSPACE_ID: ${UNIFIED_WORKSPACE_ID}`);
+    
     unifiedClient = new UnifiedTo({
       security: {
         jwt: UNIFIED_API_KEY,
