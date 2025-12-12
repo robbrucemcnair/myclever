@@ -5,7 +5,9 @@ import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Check, Plug2, ArrowRight, Clock, Timer, Zap, Briefcase, Square } from "lucide-react";
+import { Loader2, Check, Plug2, ArrowRight, Clock, Timer, Zap, Briefcase, Square, Building2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -124,6 +126,11 @@ export default function Connections() {
   const [connectingProvider, setConnectingProvider] = useState<string | null>(null);
   const [disconnectingId, setDisconnectingId] = useState<number | null>(null);
   const hasShownOAuthResult = useRef(false);
+  const [showGA4PropertyDialog, setShowGA4PropertyDialog] = useState(false);
+  const [ga4Properties, setGa4Properties] = useState<Array<{ id: string; name: string; accountName: string }>>([]);
+  const [selectedGA4Property, setSelectedGA4Property] = useState<string>("");
+  const [loadingGA4Properties, setLoadingGA4Properties] = useState(false);
+  const [savingGA4Property, setSavingGA4Property] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -136,8 +143,17 @@ export default function Connections() {
     const urlParams = new URLSearchParams(window.location.search);
     const success = urlParams.get("success");
     const error = urlParams.get("error");
+    const selectProperty = urlParams.get("selectProperty");
     
-    if (success) {
+    if (selectProperty === "ga4") {
+      hasShownOAuthResult.current = true;
+      // Clean up URL
+      window.history.replaceState({}, "", window.location.pathname);
+      // Show property selection dialog
+      setShowGA4PropertyDialog(true);
+      // Fetch GA4 properties
+      fetchGA4Properties();
+    } else if (success) {
       hasShownOAuthResult.current = true;
       toast({
         title: "Connected!",
@@ -158,6 +174,54 @@ export default function Connections() {
       window.history.replaceState({}, "", window.location.pathname);
     }
   }, [toast]);
+
+  const fetchGA4Properties = async () => {
+    setLoadingGA4Properties(true);
+    try {
+      const res = await apiRequest("GET", "/api/integrations/ga4/properties");
+      const data = await res.json();
+      setGa4Properties(data.properties || []);
+    } catch (error) {
+      console.error("Error fetching GA4 properties:", error);
+      toast({
+        title: "Error",
+        description: "Failed to fetch GA4 properties",
+        variant: "destructive",
+      });
+    } finally {
+      setLoadingGA4Properties(false);
+    }
+  };
+
+  const handleGA4PropertySelect = async () => {
+    if (!selectedGA4Property) return;
+    
+    setSavingGA4Property(true);
+    try {
+      const selectedProp = ga4Properties.find(p => p.id === selectedGA4Property);
+      await apiRequest("POST", "/api/integrations/ga4/select-property", {
+        propertyId: selectedGA4Property,
+        propertyName: selectedProp?.name,
+      });
+      
+      toast({
+        title: "Connected!",
+        description: `Successfully connected to ${selectedProp?.name}`,
+      });
+      
+      setShowGA4PropertyDialog(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/integrations"] });
+    } catch (error) {
+      console.error("Error saving GA4 property:", error);
+      toast({
+        title: "Error",
+        description: "Failed to save GA4 property selection",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingGA4Property(false);
+    }
+  };
 
   const { data: workspace } = useQuery<any>({
     queryKey: ["/api/workspace"],
@@ -314,6 +378,70 @@ export default function Connections() {
 
   return (
     <>
+      {/* GA4 Property Selection Dialog */}
+      <Dialog open={showGA4PropertyDialog} onOpenChange={setShowGA4PropertyDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <SiGoogleanalytics className="h-5 w-5 text-primary" />
+              Select GA4 Property
+            </DialogTitle>
+            <DialogDescription>
+              Choose which Google Analytics property you want to connect.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {loadingGA4Properties ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                <span className="ml-2 text-muted-foreground">Loading properties...</span>
+              </div>
+            ) : ga4Properties.length === 0 ? (
+              <div className="text-center py-8">
+                <Building2 className="h-12 w-12 mx-auto text-muted-foreground mb-2" />
+                <p className="text-muted-foreground">No GA4 properties found.</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Make sure you have access to at least one GA4 property.
+                </p>
+              </div>
+            ) : (
+              <>
+                <Select value={selectedGA4Property} onValueChange={setSelectedGA4Property}>
+                  <SelectTrigger data-testid="select-ga4-property">
+                    <SelectValue placeholder="Select a property..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ga4Properties.map((prop) => (
+                      <SelectItem key={prop.id} value={prop.id}>
+                        <div className="flex flex-col">
+                          <span>{prop.name}</span>
+                          <span className="text-xs text-muted-foreground">{prop.accountName}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button
+                  onClick={handleGA4PropertySelect}
+                  disabled={!selectedGA4Property || savingGA4Property}
+                  className="w-full"
+                  data-testid="button-confirm-ga4-property"
+                >
+                  {savingGA4Property ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Connecting...
+                    </>
+                  ) : (
+                    "Connect Property"
+                  )}
+                </Button>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <AppNav />
       <main className="w-full pb-20">
         {/* Hero Section - Connect Your Business Tools */}

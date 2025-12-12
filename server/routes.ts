@@ -353,6 +353,34 @@ export function registerRoutes(app: Express): Server {
         console.log('Mailchimp datacenter:', tenantId);
       }
 
+      // For GA4, we need to let user select a property - store tokens temporarily and redirect to selection
+      if (provider === 'ga4') {
+        // Save integration with pending status - user needs to select a property
+        const existing = await storage.getWorkspaceIntegrations(stateData.workspaceId);
+        const existingIntegration = existing.find((i) => i.provider === provider);
+
+        if (existingIntegration) {
+          await storage.updateIntegration(existingIntegration.id, {
+            status: "pending_selection",
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken || null,
+            expiresAt: tokens.expiresAt || null,
+          });
+        } else {
+          await storage.createIntegration({
+            workspaceId: stateData.workspaceId,
+            provider,
+            status: "pending_selection",
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken || null,
+            expiresAt: tokens.expiresAt || null,
+          });
+        }
+
+        // Redirect to property selection page
+        return res.redirect(`/app/connections?selectProperty=ga4`);
+      }
+
       // Save integration to database
       const existing = await storage.getWorkspaceIntegrations(stateData.workspaceId);
       const existingIntegration = existing.find((i) => i.provider === provider);
@@ -447,6 +475,100 @@ export function registerRoutes(app: Express): Server {
       res.json({ success: true, integration });
     } catch (error) {
       console.error("HubSpot connection error:", error);
+      next(error);
+    }
+  });
+
+  // Get GA4 accounts/properties for selection
+  app.get("/api/integrations/ga4/properties", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      // Get the pending GA4 integration
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const ga4Integration = integrations.find((i) => i.provider === 'ga4' && i.accessToken);
+
+      if (!ga4Integration || !ga4Integration.accessToken) {
+        return res.status(400).json({ error: "GA4 not connected. Please authenticate first." });
+      }
+
+      // Use Google Analytics Admin API to list accounts and properties
+      const accountsResponse = await fetch(
+        'https://analyticsadmin.googleapis.com/v1beta/accounts',
+        {
+          headers: {
+            Authorization: `Bearer ${ga4Integration.accessToken}`,
+          },
+        }
+      );
+
+      if (!accountsResponse.ok) {
+        const errorText = await accountsResponse.text();
+        console.error('GA4 accounts fetch failed:', errorText);
+        return res.status(400).json({ error: "Failed to fetch GA4 accounts. Token may be invalid." });
+      }
+
+      const accountsData = await accountsResponse.json();
+      const accounts = accountsData.accounts || [];
+
+      // For each account, get properties
+      const properties: Array<{ id: string; name: string; accountName: string }> = [];
+      
+      for (const account of accounts) {
+        const accountId = account.name; // e.g., "accounts/12345"
+        const propertiesResponse = await fetch(
+          `https://analyticsadmin.googleapis.com/v1beta/${accountId}/properties`,
+          {
+            headers: {
+              Authorization: `Bearer ${ga4Integration.accessToken}`,
+            },
+          }
+        );
+
+        if (propertiesResponse.ok) {
+          const propertiesData = await propertiesResponse.json();
+          for (const prop of propertiesData.properties || []) {
+            properties.push({
+              id: prop.name, // e.g., "properties/12345"
+              name: prop.displayName,
+              accountName: account.displayName,
+            });
+          }
+        }
+      }
+
+      res.json({ properties });
+    } catch (error) {
+      console.error("Error fetching GA4 properties:", error);
+      next(error);
+    }
+  });
+
+  // Save selected GA4 property
+  app.post("/api/integrations/ga4/select-property", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const { propertyId, propertyName } = req.body;
+
+      if (!propertyId) {
+        return res.status(400).json({ error: "Property ID is required" });
+      }
+
+      // Get the pending GA4 integration
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const ga4Integration = integrations.find((i) => i.provider === 'ga4');
+
+      if (!ga4Integration) {
+        return res.status(400).json({ error: "GA4 integration not found" });
+      }
+
+      // Update with selected property
+      const updated = await storage.updateIntegration(ga4Integration.id, {
+        status: "connected",
+        tenantId: propertyId,
+      });
+
+      console.log(`GA4 property selected: ${propertyId} (${propertyName})`);
+      res.json({ success: true, integration: updated });
+    } catch (error) {
+      console.error("Error selecting GA4 property:", error);
       next(error);
     }
   });
