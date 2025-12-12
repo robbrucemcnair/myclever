@@ -22,7 +22,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import type { IntegrationConnection, Goal, Workspace } from "@shared/schema";
+import type { IntegrationConnection, Goal, Workspace, Insight } from "@shared/schema";
 
 interface OnboardingStep {
   id: string;
@@ -96,6 +96,10 @@ export default function OnboardingAssistant() {
     queryKey: ["/api/goals/current"],
   });
 
+  const { data: insights = [] } = useQuery<Insight[]>({
+    queryKey: ["/api/insights"],
+  });
+
   const connectedCount = integrations.filter((i) => i.status === "connected").length;
 
   const getStepStatus = (stepId: string): "completed" | "current" | "upcoming" => {
@@ -115,7 +119,7 @@ export default function OnboardingAssistant() {
         if (connectedCount > 0) return "current";
         return "upcoming";
       case "insights":
-        if (location.startsWith("/app/insights") || location.startsWith("/app/dashboard")) return "completed";
+        if (insights.length > 0) return "completed";
         if (goals.length > 0 || currentGoal) return "current";
         return "upcoming";
       default:
