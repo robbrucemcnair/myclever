@@ -33,6 +33,10 @@ type Integration = IntegrationConfig & {
   logoImage?: string;
 };
 
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp"];
+
+const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
+
 const INTEGRATION_CATEGORIES = [
   {
     name: "Finance & Accounting",
@@ -362,6 +366,7 @@ export default function Connections() {
                               const connection = getConnection(integration.provider);
                               const isConnected = connection?.status === "connected";
                               const IconComponent = integration.icon;
+                              const oauthAvailable = hasOAuth(integration.provider);
 
                               return (
                                 <Card
@@ -416,7 +421,7 @@ export default function Connections() {
                                           )}
                                         </Button>
                                       </div>
-                                    ) : (
+                                    ) : oauthAvailable ? (
                                       <Button
                                         className="w-full"
                                         onClick={() => connectMutation.mutate(integration.provider)}
@@ -435,6 +440,16 @@ export default function Connections() {
                                           </>
                                         )}
                                       </Button>
+                                    ) : (
+                                      <Button
+                                        variant="secondary"
+                                        className="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                                        disabled
+                                        data-testid={`button-connect-${integration.provider}`}
+                                      >
+                                        <Clock className="mr-2 h-4 w-4" />
+                                        Coming Soon
+                                      </Button>
                                     )}
                                   </CardContent>
                                 </Card>
@@ -450,6 +465,7 @@ export default function Connections() {
                         const connection = getConnection(integration.provider);
                         const isConnected = connection?.status === "connected";
                         const IconComponent = integration.icon;
+                        const oauthAvailable = hasOAuth(integration.provider);
 
                         return (
                         <Card
@@ -504,7 +520,7 @@ export default function Connections() {
                                   )}
                                 </Button>
                               </div>
-                            ) : (
+                            ) : oauthAvailable ? (
                               <Button
                                 className="w-full"
                                 onClick={() => connectMutation.mutate(integration.provider)}
@@ -522,6 +538,16 @@ export default function Connections() {
                                     Connect
                                   </>
                                 )}
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="secondary"
+                                className="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                                disabled
+                                data-testid={`button-connect-${integration.provider}`}
+                              >
+                                <Clock className="mr-2 h-4 w-4" />
+                                Coming Soon
                               </Button>
                             )}
                           </CardContent>
