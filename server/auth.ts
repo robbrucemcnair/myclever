@@ -34,6 +34,75 @@ const resend = resendApiKey ? new Resend(resendApiKey) : null;
 // Log Resend status on startup (without exposing key)
 console.log("Resend API configured:", !!resend);
 
+// Branded email template helper
+function createBrandedEmail(title: string, content: string): string {
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; background-color: #f5f5f5; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f5f5f5; padding: 40px 20px;">
+        <tr>
+          <td align="center">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 500px; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+              <!-- Header with Logo -->
+              <tr>
+                <td style="padding: 32px 40px 24px 40px; text-align: center; border-bottom: 1px solid #f0f0f0;">
+                  <table role="presentation" cellspacing="0" cellpadding="0" style="margin: 0 auto;">
+                    <tr>
+                      <td style="width: 44px; height: 44px; background: linear-gradient(135deg, #E84C88 0%, #d63384 100%); border-radius: 10px; text-align: center; vertical-align: middle;">
+                        <span style="color: #ffffff; font-size: 20px; font-weight: 700; line-height: 44px;">M</span>
+                      </td>
+                      <td style="padding-left: 10px;">
+                        <span style="font-size: 20px; font-weight: 700; color: #1a1a1a; letter-spacing: -0.5px;">myclever AI</span>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              <!-- Content -->
+              <tr>
+                <td style="padding: 32px 40px;">
+                  <h1 style="margin: 0 0 16px 0; font-size: 24px; font-weight: 600; color: #1a1a1a; text-align: center;">${title}</h1>
+                  ${content}
+                </td>
+              </tr>
+              <!-- Footer -->
+              <tr>
+                <td style="padding: 24px 40px; background-color: #fafafa; border-top: 1px solid #f0f0f0;">
+                  <p style="margin: 0; font-size: 12px; color: #888888; text-align: center; line-height: 1.5;">
+                    myclever AI - Your business, thinking as one.<br>
+                    <a href="https://myclever.ai" style="color: #E84C88; text-decoration: none;">myclever.ai</a>
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `;
+}
+
+function createVerificationCodeContent(code: string, isWelcome: boolean): string {
+  const greeting = isWelcome 
+    ? `<p style="margin: 0 0 24px 0; font-size: 16px; color: #444444; text-align: center; line-height: 1.6;">Thanks for signing up! Enter this code to verify your email:</p>`
+    : `<p style="margin: 0 0 24px 0; font-size: 16px; color: #444444; text-align: center; line-height: 1.6;">Here's your verification code:</p>`;
+  
+  return `
+    ${greeting}
+    <div style="background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%); border-radius: 12px; padding: 28px; text-align: center; margin-bottom: 24px; border: 1px solid #fbcfe8;">
+      <span style="font-size: 36px; font-weight: 700; letter-spacing: 10px; color: #E84C88; font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;">${code}</span>
+    </div>
+    <p style="margin: 0 0 8px 0; font-size: 14px; color: #666666; text-align: center;">This code expires in <strong>10 minutes</strong>.</p>
+    <p style="margin: 16px 0 0 0; font-size: 13px; color: #999999; text-align: center;">If you didn't request this, you can safely ignore this email.</p>
+  `;
+}
+
 function generateVerificationCode(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
@@ -232,17 +301,7 @@ export function setupAuth(app: Express) {
                 from: "myclever AI <onboarding@resend.dev>",
                 to: email,
                 subject: "Verify your email - myclever AI",
-                html: `
-                  <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
-                    <h2 style="color: #4169E1; margin-bottom: 20px;">Verify your email</h2>
-                    <p style="color: #333; margin-bottom: 20px;">Your verification code is:</p>
-                    <div style="background: #f4f4f5; border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 20px;">
-                      <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #4169E1;">${verificationCode}</span>
-                    </div>
-                    <p style="color: #666; font-size: 14px;">This code expires in 10 minutes.</p>
-                    <p style="color: #666; font-size: 14px; margin-top: 20px;">If you didn't request this, you can safely ignore this email.</p>
-                  </div>
-                `,
+                html: createBrandedEmail("Verify your email", createVerificationCodeContent(verificationCode, false)),
               });
             } catch (emailError) {
               console.error("Failed to send verification email:", emailError);
@@ -292,18 +351,8 @@ export function setupAuth(app: Express) {
           const emailResult = await resend.emails.send({
             from: "myclever AI <onboarding@resend.dev>",
             to: email,
-            subject: "Verify your email - myclever AI",
-            html: `
-              <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
-                <h2 style="color: #4169E1; margin-bottom: 20px;">Welcome to myclever AI!</h2>
-                <p style="color: #333; margin-bottom: 20px;">Thanks for signing up. Your verification code is:</p>
-                <div style="background: #f4f4f5; border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 20px;">
-                  <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #4169E1;">${verificationCode}</span>
-                </div>
-                <p style="color: #666; font-size: 14px;">This code expires in 10 minutes.</p>
-                <p style="color: #666; font-size: 14px; margin-top: 20px;">If you didn't create a myclever AI account, you can safely ignore this email.</p>
-              </div>
-            `,
+            subject: "Welcome to myclever AI - Verify your email",
+            html: createBrandedEmail("Welcome to myclever AI!", createVerificationCodeContent(verificationCode, true)),
           });
           console.log("Verification email sent successfully to:", email, "- Resend response:", JSON.stringify(emailResult));
         } catch (emailError: any) {
@@ -407,16 +456,7 @@ export function setupAuth(app: Express) {
             from: "myclever AI <onboarding@resend.dev>",
             to: user.email,
             subject: "Your new verification code - myclever AI",
-            html: `
-              <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 20px;">
-                <h2 style="color: #4169E1; margin-bottom: 20px;">New verification code</h2>
-                <p style="color: #333; margin-bottom: 20px;">Here's your new verification code:</p>
-                <div style="background: #f4f4f5; border-radius: 8px; padding: 24px; text-align: center; margin-bottom: 20px;">
-                  <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #4169E1;">${verificationCode}</span>
-                </div>
-                <p style="color: #666; font-size: 14px;">This code expires in 10 minutes.</p>
-              </div>
-            `,
+            html: createBrandedEmail("New verification code", createVerificationCodeContent(verificationCode, false)),
           });
         } catch (emailError) {
           console.error("Failed to send verification email:", emailError);
