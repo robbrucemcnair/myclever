@@ -37,6 +37,10 @@ const CATEGORY_LABELS: Record<string, string> = {
   payments: "Payments",
 };
 
+const ACTIVE_INTEGRATIONS = ["xero", "hubspot", "mailchimp"];
+
+const isComingSoon = (providerId: string) => !ACTIVE_INTEGRATIONS.includes(providerId);
+
 export function IntegrationSelector() {
   const { toast } = useToast();
   const [showModal, setShowModal] = useState(false);
@@ -132,14 +136,20 @@ export function IntegrationSelector() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {categoryProviders.map((provider) => {
               const connected = isConnected(provider.id);
+              const comingSoon = isComingSoon(provider.id);
               return (
                 <Card
                   key={provider.id}
-                  className={`${
+                  className={`relative overflow-hidden ${
                     connected ? "border-green-200 dark:border-green-800" : ""
-                  }`}
+                  } ${comingSoon ? "opacity-75" : ""}`}
                   data-testid={`integration-card-${provider.id}`}
                 >
+                  {comingSoon && (
+                    <div className="absolute top-0 right-0 bg-amber-500 text-white text-[10px] font-semibold px-6 py-0.5 transform rotate-45 translate-x-5 translate-y-2 shadow-sm">
+                      Coming Soon
+                    </div>
+                  )}
                   <CardContent className="pt-6">
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
@@ -151,24 +161,36 @@ export function IntegrationSelector() {
                           </Badge>
                         )}
                       </div>
-                      <Button
-                        onClick={() => handleConnect(provider.id)}
-                        disabled={mutation.isPending || connecting === provider.id}
-                        variant={connected ? "outline" : "default"}
-                        size="sm"
-                        data-testid={`button-connect-${provider.id}`}
-                      >
-                        {connecting === provider.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : connected ? (
-                          <>
-                            <ExternalLink className="h-3.5 w-3.5 mr-1" />
-                            Reconnect
-                          </>
-                        ) : (
-                          "Connect"
-                        )}
-                      </Button>
+                      {comingSoon ? (
+                        <Button
+                          disabled
+                          variant="outline"
+                          size="sm"
+                          className="opacity-50 cursor-not-allowed"
+                          data-testid={`button-connect-${provider.id}`}
+                        >
+                          Connect
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={() => handleConnect(provider.id)}
+                          disabled={mutation.isPending || connecting === provider.id}
+                          variant={connected ? "outline" : "default"}
+                          size="sm"
+                          data-testid={`button-connect-${provider.id}`}
+                        >
+                          {connecting === provider.id ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : connected ? (
+                            <>
+                              <ExternalLink className="h-3.5 w-3.5 mr-1" />
+                              Reconnect
+                            </>
+                          ) : (
+                            "Connect"
+                          )}
+                        </Button>
+                      )}
                     </div>
                   </CardContent>
                 </Card>

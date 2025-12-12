@@ -250,9 +250,6 @@ export function getAvailableProviders(): Array<{
 }> {
   return [
     { id: "xero", name: "Xero", category: "accounting" },
-    { id: "sage", name: "Sage", category: "accounting" },
-    { id: "quickbooks", name: "QuickBooks", category: "accounting" },
-    { id: "shopify", name: "Shopify", category: "ecommerce" },
     { id: "hubspot", name: "HubSpot", category: "crm" },
     { id: "mailchimp", name: "Mailchimp", category: "email_marketing" },
     { id: "googleAnalytics", name: "Google Analytics", category: "analytics" },
