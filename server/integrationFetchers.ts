@@ -759,6 +759,7 @@ export async function fetchIntegrationData(
     case "mailchimp":
       return fetchMailchimpData(integration);
     case "googleanalytics":
+    case "ga4":
       return fetchGoogleAnalyticsData(
         integration,
         additionalParams?.propertyId || ""

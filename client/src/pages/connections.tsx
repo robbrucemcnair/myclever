@@ -33,7 +33,7 @@ type Integration = IntegrationConfig & {
   logoImage?: string;
 };
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp"];
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp", "ga4"];
 
 const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
 
@@ -225,7 +225,7 @@ export default function Connections() {
       setConnectingProvider(provider);
       
       // Providers that should use direct OAuth (not Unified.to)
-      const directOAuthProviders = ['xero', 'hubspot', 'mailchimp'];
+      const directOAuthProviders = ['xero', 'hubspot', 'mailchimp', 'ga4'];
       
       // Try Unified.to first for supported providers
       if (!directOAuthProviders.includes(provider.toLowerCase())) {

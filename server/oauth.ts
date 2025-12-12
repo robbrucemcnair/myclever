@@ -88,7 +88,7 @@ const OAUTH_PROVIDERS: Record<
     tokenUrl: "https://api.columbus.sage.com/oauth/token",
     scopes: ["full_access"],
   },
-  googleAnalytics: {
+  ga4: {
     name: "Google Analytics",
     clientId: process.env.GOOGLE_CLIENT_ID || "",
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
@@ -96,7 +96,6 @@ const OAUTH_PROVIDERS: Record<
     tokenUrl: "https://oauth2.googleapis.com/token",
     scopes: [
       "https://www.googleapis.com/auth/analytics.readonly",
-      "https://www.googleapis.com/auth/analytics",
     ],
   },
 };
