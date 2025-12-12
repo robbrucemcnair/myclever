@@ -1,0 +1,129 @@
+You are a senior full-stack engineer working inside this Replit project for myclever AI (myclever.ai). Your job is to update the pricing page UI, pricing logic, and any related marketing copy so the product and website match the updated business plan. Make the smallest possible changes to existing code and styling. Do not redesign the site.
+
+Context and brand rules
+	•	Brand name: myclever AI
+	•	Slogan: “Your business, thinking as one.”
+	•	Description line: “We unify your data to reveal opportunities and risks.”
+	•	Tone: clear, confident, no hype, focused on outcomes and trust.
+	•	Target customer: data-connected SMEs (5–50 employees). Not solopreneurs.
+	•	Trial: 14-day free trial, cancel anytime.
+
+Pricing model to implement (NEW)
+
+Tiers
+	1.	Core
+
+	•	Price: $19/month
+	•	Value: “For data-connected SMEs getting clarity fast”
+	•	Includes: unlimited tool connections, AI action plans, email summaries
+	•	Limits: 1 goal per month
+	•	Data policy: anonymised benchmarking enabled (opt-in/out copy below)
+	•	NOT positioned for solopreneurs
+
+	2.	Pro
+
+	•	Price: $49/month
+	•	Value: “For growing businesses that need privacy and deeper insights”
+	•	Limits: 3 goals per month
+	•	Includes: everything in Core, advanced insights & analytics, priority support, goal history & tracking
+	•	Data policy: 100% private data (no training, no benchmarking)
+
+	3.	Scale
+
+	•	Price: $99/month
+	•	Value: “For scaling teams that need throughput and collaboration”
+	•	Limits: 10 goals per month
+	•	Seats: up to 5 seats included
+	•	Includes: everything in Pro + team collaboration features
+	•	Data policy: 100% private data
+
+Expansion levers that must show up in copy
+	•	“Goals per month” is the primary usage limit and value metric
+	•	“Seats” is the main reason Scale exists and the most compelling upgrade point
+
+Currency and country handling
+	•	Canonical pricing is USD.
+	•	UK should show GBP equivalents: £19 / £49 / £99 per month.
+	•	If the app currently has plan price conflicts (example: Pro showing £29), fix it so it matches this new pricing.
+	•	Implement a simple country/currency selector on the pricing page if one already exists. If none exists, use a sensible default:
+	•	UK → GBP
+	•	US → USD
+	•	Otherwise default to USD unless the project already supports local currencies.
+	•	Do NOT fetch live FX rates unless it already exists. Prefer fixed GBP amounts above.
+
+Pages and areas to update
+	1.	Pricing page
+
+	•	Update tier cards, CTA buttons, pricing amounts, and plan names
+	•	Add/adjust “Most popular” badge (use Pro as the anchor plan)
+	•	Ensure annual toggle works if it exists:
+	•	Annual discount can remain “save 17%” if already implemented
+	•	If annual prices are stored, compute annual as (monthly * 12 * 0.83) rounded to whole numbers:
+	•	Core: $19 * 12 * 0.83 = $189 approx
+	•	Pro: $49 * 12 * 0.83 = $488 approx
+	•	Scale: $99 * 12 * 0.83 = $986 approx
+	•	UK annual equivalents should follow same approach in GBP.
+	•	Update comparison table:
+	•	Rows must include: Goals per month, Seats, Unlimited tool connections, AI action plans, Email summaries, Goal history, Priority support, Advanced insights, 100% private data, Team collaboration, Data used for anonymised benchmarking
+	•	Core: 1 goal, 1 seat (or “1 user”), benchmarking enabled, not private
+	•	Pro: 3 goals, 1 seat (or “1 user”), private, no benchmarking
+	•	Scale: 10 goals, up to 5 seats, private, no benchmarking, collaboration enabled
+
+	2.	Privacy section copy (pricing page)
+Replace the old two-plan language with this:
+
+Core Plan (Benchmarking)
+	•	“Your anonymised business data may be used to improve benchmarking insights for the myclever AI community. We remove identifying information before any benchmarking analysis.”
+Bullets:
+	•	“Anonymised data used for benchmarking”
+	•	“No personally identifiable information shared”
+	•	“All sensitive data encrypted”
+	•	“Helps improve industry insights”
+
+Pro and Scale (100% Private)
+	•	“Your data is 100% private and never used for model training or benchmarking. Similar to ChatGPT Enterprise privacy expectations.”
+Bullets:
+	•	“No model training”
+	•	“No benchmarking”
+	•	“No third-party data sharing”
+	•	“GDPR-aligned practices”
+	•	“Data deletion on request”
+
+	3.	Homepage pricing mention
+If the homepage says “Plans from $12/month”, update to:
+
+	•	“Plans from $19/month” (and UK version “Plans from £19/month” if applicable)
+
+	4.	App settings / billing screen
+
+	•	Ensure plan name, price, goals per month, privacy label reflect new tiers.
+	•	Add Scale if plan selection exists.
+	•	Make sure Pro no longer shows £29.
+	•	Ensure limits are enforced:
+	•	If user is on Core, restrict goal creation to 1 per month.
+	•	Pro to 3 per month.
+	•	Scale to 10 per month.
+	•	Seats:
+	•	If seats feature is not built, implement “seats included” as a plan attribute and show it in UI; do not build a full seat management system unless it already exists.
+
+Technical requirements
+	•	Identify where plans are defined (constants, database table, Stripe products/prices, environment variables).
+	•	Update the source of truth so website + app UI + backend entitlement checks all match.
+	•	If Stripe is used:
+	•	Update product names and price IDs carefully
+	•	Add Scale product and prices
+	•	Map subscriptions to entitlements (goals, seats, privacy flag)
+	•	Update tests (if any) or add a basic sanity check script to verify entitlements.
+
+Deliverables
+	1.	List the files you will change and what each change does
+	2.	Implement the changes in code
+	3.	Provide the exact final marketing copy blocks for:
+	•	Pricing tier descriptions
+	•	“Your data, your privacy” section
+	•	Homepage pricing line
+	4.	Confirm the app displays correctly in:
+	•	USD view
+	•	GBP view (UK)
+
+Proceed now: inspect the repo, find the pricing page implementation, and start updating with minimal disruption.

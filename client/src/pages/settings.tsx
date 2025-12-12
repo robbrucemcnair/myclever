@@ -248,14 +248,14 @@ export default function Settings() {
                       </div>
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-semibold">Current Plan</h3>
-                          <Badge variant="secondary">Pro</Badge>
+                          <h3 className="font-semibold">Your Subscription</h3>
+                          <Badge variant="secondary">Active</Badge>
                         </div>
                         <p className="text-sm text-muted-foreground">
-                          £29/month • 3 goals per month • 100% private data
+                          Manage your subscription, update payment methods, or change plans
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">
-                          Next billing date: December 15, 2025
+                          Click "Manage Billing" to view details in Stripe
                         </p>
                       </div>
                     </div>

@@ -178,6 +178,36 @@ export function registerRoutes(app: Express): Server {
         });
       }
 
+      // Enforce goal limits based on subscription plan
+      const planLimits: Record<string, number> = {
+        core: 1,
+        pro: 3,
+        scale: 10,
+        essential: 1,
+      };
+
+      const userPlan = (req.workspace.plan || 'core').toLowerCase();
+      const maxGoals = planLimits[userPlan] || 1;
+
+      // Count goals created this month
+      const now = new Date();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const existingGoals = await storage.getWorkspaceGoals(req.workspace.id);
+      const goalsThisMonth = existingGoals.filter(g => {
+        const createdAt = new Date(g.createdAt || 0);
+        return createdAt >= startOfMonth;
+      }).length;
+
+      if (goalsThisMonth >= maxGoals) {
+        const planName = userPlan.charAt(0).toUpperCase() + userPlan.slice(1);
+        return res.status(403).json({
+          error: `You've reached your ${planName} plan limit of ${maxGoals} goal${maxGoals === 1 ? '' : 's'} per month. Upgrade to create more goals.`,
+          code: 'GOAL_LIMIT_REACHED',
+          currentCount: goalsThisMonth,
+          limit: maxGoals,
+        });
+      }
+
       const goal = await storage.createGoal({
         ...req.body,
         workspaceId: req.workspace.id,

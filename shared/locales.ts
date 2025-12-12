@@ -1,5 +1,17 @@
 export type LocaleCode = 'en-GB' | 'en-US' | 'en-EU' | 'en-AU' | 'en-CA' | 'en-DE' | 'en-FR' | 'en-ES' | 'en-IT' | 'en-NL' | 'en-PL' | 'en-RO';
 
+export interface PlanPricing {
+  monthly: number;
+  annual: number;
+  monthlySavings: number;
+  annualSavings: number;
+}
+
+export interface PlanStripePriceIds {
+  monthly: string;
+  annual: string;
+}
+
 export interface LocaleConfig {
   code: LocaleCode;
   name: string;
@@ -10,28 +22,14 @@ export interface LocaleConfig {
     position: 'before' | 'after';
   };
   pricing: {
-    core: {
-      monthly: number;
-      annual: number;
-      monthlySavings: number;
-      annualSavings: number;
-    };
-    pro: {
-      monthly: number;
-      annual: number;
-      monthlySavings: number;
-      annualSavings: number;
-    };
+    core: PlanPricing;
+    pro: PlanPricing;
+    scale: PlanPricing;
   };
   stripePriceIds: {
-    core: {
-      monthly: string;
-      annual: string;
-    };
-    pro: {
-      monthly: string;
-      annual: string;
-    };
+    core: PlanStripePriceIds;
+    pro: PlanStripePriceIds;
+    scale: PlanStripePriceIds;
   };
   copy: {
     spellingVariant: 'british' | 'american';
@@ -100,26 +98,36 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 9,
-        annual: 90,
+        monthly: 19,
+        annual: 190,
         monthlySavings: 0,
-        annualSavings: 18,
+        annualSavings: 38,
       },
       pro: {
-        monthly: 29,
-        annual: 290,
+        monthly: 49,
+        annual: 490,
         monthlySavings: 0,
-        annualSavings: 58,
+        annualSavings: 98,
+      },
+      scale: {
+        monthly: 99,
+        annual: 990,
+        monthlySavings: 0,
+        annualSavings: 198,
       },
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_1Say98A0aZPRbQbSqkcIcN1k',
+        monthly: 'price_core_monthly_gbp',
         annual: 'price_core_annual_gbp',
       },
       pro: {
-        monthly: 'price_1Say9uA0aZPRbQbSBu3Hbup3',
+        monthly: 'price_pro_monthly_gbp',
         annual: 'price_pro_annual_gbp',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_gbp',
+        annual: 'price_scale_annual_gbp',
       },
     },
     copy: {
@@ -138,16 +146,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 12,
-        annual: 120,
+        monthly: 19,
+        annual: 190,
         monthlySavings: 0,
-        annualSavings: 24,
+        annualSavings: 38,
       },
       pro: {
-        monthly: 39,
-        annual: 390,
+        monthly: 49,
+        annual: 490,
         monthlySavings: 0,
-        annualSavings: 78,
+        annualSavings: 98,
+      },
+      scale: {
+        monthly: 99,
+        annual: 990,
+        monthlySavings: 0,
+        annualSavings: 198,
       },
     },
     stripePriceIds: {
@@ -158,6 +172,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_usd',
         annual: 'price_pro_annual_usd',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_usd',
+        annual: 'price_scale_annual_usd',
       },
     },
     copy: {
@@ -176,16 +194,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 10,
-        annual: 100,
+        monthly: 19,
+        annual: 190,
         monthlySavings: 0,
-        annualSavings: 20,
+        annualSavings: 38,
       },
       pro: {
-        monthly: 35,
-        annual: 350,
+        monthly: 49,
+        annual: 490,
         monthlySavings: 0,
-        annualSavings: 70,
+        annualSavings: 98,
+      },
+      scale: {
+        monthly: 99,
+        annual: 990,
+        monthlySavings: 0,
+        annualSavings: 198,
       },
     },
     stripePriceIds: {
@@ -196,6 +220,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_eur',
         annual: 'price_pro_annual_eur',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_eur',
+        annual: 'price_scale_annual_eur',
       },
     },
     copy: {
@@ -214,16 +242,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 10,
-        annual: 100,
+        monthly: 19,
+        annual: 190,
         monthlySavings: 0,
-        annualSavings: 20,
+        annualSavings: 38,
       },
       pro: {
-        monthly: 35,
-        annual: 350,
+        monthly: 49,
+        annual: 490,
         monthlySavings: 0,
-        annualSavings: 70,
+        annualSavings: 98,
+      },
+      scale: {
+        monthly: 99,
+        annual: 990,
+        monthlySavings: 0,
+        annualSavings: 198,
       },
     },
     stripePriceIds: {
@@ -234,6 +268,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_eur',
         annual: 'price_pro_annual_eur',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_eur',
+        annual: 'price_scale_annual_eur',
       },
     },
     copy: {
@@ -252,16 +290,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 10,
-        annual: 100,
+        monthly: 19,
+        annual: 190,
         monthlySavings: 0,
-        annualSavings: 20,
+        annualSavings: 38,
       },
       pro: {
-        monthly: 35,
-        annual: 350,
+        monthly: 49,
+        annual: 490,
         monthlySavings: 0,
-        annualSavings: 70,
+        annualSavings: 98,
+      },
+      scale: {
+        monthly: 99,
+        annual: 990,
+        monthlySavings: 0,
+        annualSavings: 198,
       },
     },
     stripePriceIds: {
@@ -272,6 +316,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_eur',
         annual: 'price_pro_annual_eur',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_eur',
+        annual: 'price_scale_annual_eur',
       },
     },
     copy: {
@@ -290,16 +338,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 10,
-        annual: 100,
+        monthly: 19,
+        annual: 190,
         monthlySavings: 0,
-        annualSavings: 20,
+        annualSavings: 38,
       },
       pro: {
-        monthly: 35,
-        annual: 350,
+        monthly: 49,
+        annual: 490,
         monthlySavings: 0,
-        annualSavings: 70,
+        annualSavings: 98,
+      },
+      scale: {
+        monthly: 99,
+        annual: 990,
+        monthlySavings: 0,
+        annualSavings: 198,
       },
     },
     stripePriceIds: {
@@ -310,6 +364,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_eur',
         annual: 'price_pro_annual_eur',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_eur',
+        annual: 'price_scale_annual_eur',
       },
     },
     copy: {
@@ -328,16 +386,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 10,
-        annual: 100,
+        monthly: 19,
+        annual: 190,
         monthlySavings: 0,
-        annualSavings: 20,
+        annualSavings: 38,
       },
       pro: {
-        monthly: 35,
-        annual: 350,
+        monthly: 49,
+        annual: 490,
         monthlySavings: 0,
-        annualSavings: 70,
+        annualSavings: 98,
+      },
+      scale: {
+        monthly: 99,
+        annual: 990,
+        monthlySavings: 0,
+        annualSavings: 198,
       },
     },
     stripePriceIds: {
@@ -348,6 +412,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_eur',
         annual: 'price_pro_annual_eur',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_eur',
+        annual: 'price_scale_annual_eur',
       },
     },
     copy: {
@@ -366,16 +434,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 10,
-        annual: 100,
+        monthly: 19,
+        annual: 190,
         monthlySavings: 0,
-        annualSavings: 20,
+        annualSavings: 38,
       },
       pro: {
-        monthly: 35,
-        annual: 350,
+        monthly: 49,
+        annual: 490,
         monthlySavings: 0,
-        annualSavings: 70,
+        annualSavings: 98,
+      },
+      scale: {
+        monthly: 99,
+        annual: 990,
+        monthlySavings: 0,
+        annualSavings: 198,
       },
     },
     stripePriceIds: {
@@ -386,6 +460,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_eur',
         annual: 'price_pro_annual_eur',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_eur',
+        annual: 'price_scale_annual_eur',
       },
     },
     copy: {
@@ -404,16 +482,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 45,
-        annual: 450,
+        monthly: 79,
+        annual: 790,
         monthlySavings: 0,
-        annualSavings: 90,
+        annualSavings: 158,
       },
       pro: {
-        monthly: 145,
-        annual: 1450,
+        monthly: 199,
+        annual: 1990,
         monthlySavings: 0,
-        annualSavings: 290,
+        annualSavings: 398,
+      },
+      scale: {
+        monthly: 399,
+        annual: 3990,
+        monthlySavings: 0,
+        annualSavings: 798,
       },
     },
     stripePriceIds: {
@@ -424,6 +508,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_pln',
         annual: 'price_pro_annual_pln',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_pln',
+        annual: 'price_scale_annual_pln',
       },
     },
     copy: {
@@ -442,16 +530,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 50,
-        annual: 500,
+        monthly: 89,
+        annual: 890,
         monthlySavings: 0,
-        annualSavings: 100,
+        annualSavings: 178,
       },
       pro: {
-        monthly: 160,
-        annual: 1600,
+        monthly: 229,
+        annual: 2290,
         monthlySavings: 0,
-        annualSavings: 320,
+        annualSavings: 458,
+      },
+      scale: {
+        monthly: 459,
+        annual: 4590,
+        monthlySavings: 0,
+        annualSavings: 918,
       },
     },
     stripePriceIds: {
@@ -462,6 +556,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_ron',
         annual: 'price_pro_annual_ron',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_ron',
+        annual: 'price_scale_annual_ron',
       },
     },
     copy: {
@@ -480,16 +578,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 15,
-        annual: 150,
+        monthly: 29,
+        annual: 290,
         monthlySavings: 0,
-        annualSavings: 30,
+        annualSavings: 58,
       },
       pro: {
-        monthly: 49,
-        annual: 490,
+        monthly: 79,
+        annual: 790,
         monthlySavings: 0,
-        annualSavings: 98,
+        annualSavings: 158,
+      },
+      scale: {
+        monthly: 159,
+        annual: 1590,
+        monthlySavings: 0,
+        annualSavings: 318,
       },
     },
     stripePriceIds: {
@@ -500,6 +604,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_aud',
         annual: 'price_pro_annual_aud',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_aud',
+        annual: 'price_scale_annual_aud',
       },
     },
     copy: {
@@ -518,16 +626,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 15,
-        annual: 150,
+        monthly: 25,
+        annual: 250,
         monthlySavings: 0,
-        annualSavings: 30,
+        annualSavings: 50,
       },
       pro: {
-        monthly: 49,
-        annual: 490,
+        monthly: 69,
+        annual: 690,
         monthlySavings: 0,
-        annualSavings: 98,
+        annualSavings: 138,
+      },
+      scale: {
+        monthly: 139,
+        annual: 1390,
+        monthlySavings: 0,
+        annualSavings: 278,
       },
     },
     stripePriceIds: {
@@ -538,6 +652,10 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       pro: {
         monthly: 'price_pro_monthly_cad',
         annual: 'price_pro_annual_cad',
+      },
+      scale: {
+        monthly: 'price_scale_monthly_cad',
+        annual: 'price_scale_annual_cad',
       },
     },
     copy: {

@@ -158,15 +158,16 @@ export function useLocale() {
 export function useLocalizedPricing() {
   const { locale, formatPrice, isLoading, isReady } = useLocale();
 
-  const getPlanPricing = (plan: 'core' | 'pro', period: 'monthly' | 'annual') => {
+  const getPlanPricing = (plan: 'core' | 'pro' | 'scale', period: 'monthly' | 'annual') => {
     if (!locale) {
+      const defaultPrices = { core: 19, pro: 49, scale: 99 };
       return {
-        price: plan === 'core' ? 9 : 29,
-        formattedPrice: plan === 'core' ? '£9' : '£29',
+        price: defaultPrices[plan],
+        formattedPrice: `$${defaultPrices[plan]}`,
         savings: 0,
-        formattedSavings: '£0',
-        currency: 'GBP',
-        symbol: '£',
+        formattedSavings: '$0',
+        currency: 'USD',
+        symbol: '$',
       };
     }
 
@@ -184,11 +185,9 @@ export function useLocalizedPricing() {
     };
   };
 
-  const getStripePriceId = (plan: 'core' | 'pro', period: 'monthly' | 'annual'): string => {
+  const getStripePriceId = (plan: 'core' | 'pro' | 'scale', period: 'monthly' | 'annual'): string => {
     if (!locale) {
-      return plan === 'core' 
-        ? 'price_1Say98A0aZPRbQbSqkcIcN1k' 
-        : 'price_1Say9uA0aZPRbQbSBu3Hbup3';
+      return `price_${plan}_monthly_usd`;
     }
     return locale.stripePriceIds[plan][period];
   };

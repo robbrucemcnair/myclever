@@ -37,13 +37,17 @@ Preferred communication style: Simple, everyday language.
   - **Pro:** Pricing → Signup (plan=pro) → Stripe Checkout → Business Type → Connections → Goals → Dashboard
   - **Fallback:** Trial page allows manual plan selection if no plan parameter is present
 - **Payment:** Integrated trial payment via Stripe Checkout, automatically triggered after signup with selected plan.
-- **Pricing:** Simplified to two tiers with monthly and annual options:
-  - **Core:** £9/month or £90/year (2 months free, save £18)
-    - 1 goal per month, data used for anonymised benchmarking (helps improve industry insights)
-  - **Pro:** £29/month or £290/year (2 months free, save £58)
-    - Up to 3 goals per month, 100% private data (never used for training or benchmarking)
-  - Key differentiator: Pro plan's data privacy (similar to ChatGPT Enterprise guarantee)
-  - Both plans: 14-day free trial, connect unlimited tools, AI-powered insights
+- **Pricing:** Three tiers with monthly and annual options (17% annual discount):
+  - **Core:** $19/month or $190/year
+    - 1 goal per month, 1 seat, data used for anonymised benchmarking
+  - **Pro:** $49/month or $490/year  
+    - 3 goals per month, 1 seat, 100% private data
+  - **Scale:** $99/month or $990/year
+    - 10 goals per month, up to 5 seats, team collaboration, 100% private data
+  - Key differentiator: Pro/Scale data privacy (similar to ChatGPT Enterprise)
+  - All plans: 14-day free trial, unlimited tool connections, AI action plans
+  - Target customer: Digital agencies with 5-30 people
+  - Goal limits enforced in backend POST /api/goals route
 - **Navigation:** All navigation paths are verified and registered including landing pages, authentication, legal pages, and core application routes.
 - **Legal Pages:** UK GDPR compliant Terms & Conditions and Privacy Policy pages for myclever AI Ltd:
   - `/terms` - Terms & Conditions with UK law governance

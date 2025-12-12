@@ -31,7 +31,7 @@ export default function Pricing() {
 
     setCheckoutLoading(planName);
     try {
-      const normalizedPlan = planName.toLowerCase() as 'core' | 'pro';
+      const normalizedPlan = planName.toLowerCase() as 'core' | 'pro' | 'scale';
       const priceId = getStripePriceId(normalizedPlan, billingPeriod);
 
       const response = await fetch("/api/stripe/checkout", {
@@ -60,47 +60,67 @@ export default function Pricing() {
 
   const corePricing = getPlanPricing('core', billingPeriod);
   const proPricing = getPlanPricing('pro', billingPeriod);
+  const scalePricing = getPlanPricing('scale', billingPeriod);
   const coreAnnualPricing = getPlanPricing('core', 'annual');
   const proAnnualPricing = getPlanPricing('pro', 'annual');
+  const scaleAnnualPricing = getPlanPricing('scale', 'annual');
 
   const plans = [
     {
       name: "Core",
       pricing: corePricing,
       annualSavings: coreAnnualPricing.savings,
-      description: "Perfect for small businesses",
+      description: "For data-connected SMEs getting clarity fast",
       features: [
-        "Connect unlimited tools",
+        "Unlimited tool connections",
         "1 goal per month",
-        "AI-powered action plans",
-        "Data connections (Xero, Shopify, etc)",
+        "AI action plans",
         "Email summaries",
         "Basic insights & tracking",
-        "Data used for benchmarking (anonymized)",
       ],
       cta: "Start 14-day trial",
-      href: "/auth?signup=true&plan=essential",
+      href: "/auth?signup=true&plan=core",
       highlighted: false,
-      dataNote: "Your anonymised data helps improve benchmarking insights for the myclever AI community",
+      dataNote: "Anonymised benchmarking enabled",
+      seats: "1 user",
     },
     {
       name: "Pro",
       pricing: proPricing,
       annualSavings: proAnnualPricing.savings,
-      description: "For businesses that value privacy",
+      description: "For growing businesses that need privacy and deeper insights",
       features: [
         "Everything in Core",
-        "Up to 3 goals per month",
+        "3 goals per month",
         "100% private data",
         "Advanced insights & analytics",
-        "Priority email support",
+        "Priority support",
         "Goal history & tracking",
-        "Data never used for training",
       ],
       cta: "Start 14-day trial",
       href: "/auth?signup=true&plan=pro",
       highlighted: true,
-      dataNote: "Your data is 100% private and never used for model training or benchmarking. Similar to ChatGPT Enterprise.",
+      dataNote: "100% private - no training, no benchmarking",
+      seats: "1 user",
+    },
+    {
+      name: "Scale",
+      pricing: scalePricing,
+      annualSavings: scaleAnnualPricing.savings,
+      description: "For scaling teams that need throughput and collaboration",
+      features: [
+        "Everything in Pro",
+        "10 goals per month",
+        "Up to 5 seats included",
+        "Team collaboration features",
+        "100% private data",
+        "Priority support",
+      ],
+      cta: "Start 14-day trial",
+      href: "/auth?signup=true&plan=scale",
+      highlighted: false,
+      dataNote: "100% private - no training, no benchmarking",
+      seats: "Up to 5 users",
     },
   ];
 
@@ -122,8 +142,8 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="myclever AI Pricing | Unify Your Data | Core £9/mo, Pro £29/mo" 
-        description="myclever AI pricing - Unify your business data from £9/month. Core plan includes 1 goal, Pro includes 3 goals. 14-day free trial. No credit card required."
+        title="myclever AI Pricing | Unify Your Data | Plans from $19/month" 
+        description="myclever AI pricing - Unify your business data from $19/month. Core, Pro, and Scale plans for SMEs. 14-day free trial. Cancel anytime."
         path="/pricing"
         keywords="AI business intelligence pricing, data analytics cost, affordable business insights, business software pricing UK"
       />
@@ -136,7 +156,7 @@ export default function Pricing() {
           <div className="text-center space-y-3 md:space-y-4 mb-12 md:mb-16">
             <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold">Simple, transparent pricing</h1>
             <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
-              Two plans. 14-day free trials. Cancel anytime.
+              Three plans. 14-day free trials. Cancel anytime.
             </p>
             
             {/* Billing Toggle */}
@@ -201,7 +221,7 @@ export default function Pricing() {
 
 
           {/* Pricing Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto mb-8">
             {plans.map((plan) => (
               <Card
                 key={plan.name}
@@ -301,13 +321,14 @@ export default function Pricing() {
             </p>
           </div>
 
-          <div className="max-w-3xl mx-auto mt-8 overflow-x-auto">
+          <div className="max-w-4xl mx-auto mt-8 overflow-x-auto">
             <table className="w-full text-sm" data-testid="table-plan-comparison">
               <thead>
                 <tr className="border-b">
                   <th className="text-left py-4 px-4 font-semibold">Feature</th>
                   <th className="text-center py-4 px-4 font-semibold">Core</th>
                   <th className="text-center py-4 px-4 font-semibold text-primary">Pro</th>
+                  <th className="text-center py-4 px-4 font-semibold">Scale</th>
                 </tr>
               </thead>
               <tbody>
@@ -315,20 +336,37 @@ export default function Pricing() {
                   <td className="py-3 px-4">Goals per month</td>
                   <td className="py-3 px-4 text-center">1</td>
                   <td className="py-3 px-4 text-center font-medium">3</td>
+                  <td className="py-3 px-4 text-center font-medium">10</td>
                 </tr>
                 <tr className="border-b">
-                  <td className="py-3 px-4">AI-powered action plans</td>
+                  <td className="py-3 px-4">Seats</td>
+                  <td className="py-3 px-4 text-center">1 user</td>
+                  <td className="py-3 px-4 text-center">1 user</td>
+                  <td className="py-3 px-4 text-center font-medium">Up to 5</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Unlimited tool connections</td>
                   <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
                     <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
                   <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
                     <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
                 </tr>
                 <tr className="border-b">
-                  <td className="py-3 px-4">Tool connections</td>
-                  <td className="py-3 px-4 text-center">Unlimited</td>
-                  <td className="py-3 px-4 text-center">Unlimited</td>
+                  <td className="py-3 px-4">AI action plans</td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
                 </tr>
                 <tr className="border-b">
                   <td className="py-3 px-4">Email summaries</td>
@@ -338,22 +376,6 @@ export default function Pricing() {
                   <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
                     <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
-                </tr>
-                <tr className="border-b">
-                  <td className="py-3 px-4">100% private data</td>
-                  <td className="py-3 px-4 text-center text-muted-foreground" aria-label="Not included">-</td>
-                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
-                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
-                  </td>
-                </tr>
-                <tr className="border-b">
-                  <td className="py-3 px-4">Advanced insights</td>
-                  <td className="py-3 px-4 text-center text-muted-foreground">Basic</td>
-                  <td className="py-3 px-4 text-center font-medium">Advanced</td>
-                </tr>
-                <tr className="border-b">
-                  <td className="py-3 px-4">Priority support</td>
-                  <td className="py-3 px-4 text-center text-muted-foreground" aria-label="Not included">-</td>
                   <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
                     <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
@@ -364,11 +386,55 @@ export default function Pricing() {
                   <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
                     <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
                   </td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Priority support</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground" aria-label="Not included">-</td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Advanced insights</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground">Basic</td>
+                  <td className="py-3 px-4 text-center font-medium">Advanced</td>
+                  <td className="py-3 px-4 text-center font-medium">Advanced</td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">100% private data</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground" aria-label="Not included">-</td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Team collaboration</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground" aria-label="Not included">-</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground" aria-label="Not included">-</td>
+                  <td className="py-3 px-4 text-center text-green-600" aria-label="Included">
+                    <Check className="h-4 w-4 mx-auto" aria-hidden="true" />
+                  </td>
+                </tr>
+                <tr className="border-b">
+                  <td className="py-3 px-4">Data used for benchmarking</td>
+                  <td className="py-3 px-4 text-center text-muted-foreground">Yes (anonymised)</td>
+                  <td className="py-3 px-4 text-center font-medium">No</td>
+                  <td className="py-3 px-4 text-center font-medium">No</td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium">Monthly price</td>
                   <td className="py-3 px-4 text-center font-medium">{getPlanPricing('core', 'monthly').formattedPrice}</td>
                   <td className="py-3 px-4 text-center font-medium text-primary">{getPlanPricing('pro', 'monthly').formattedPrice}</td>
+                  <td className="py-3 px-4 text-center font-medium">{getPlanPricing('scale', 'monthly').formattedPrice}</td>
                 </tr>
               </tbody>
             </table>
@@ -386,35 +452,39 @@ export default function Pricing() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 max-w-4xl mx-auto">
             <Card className="p-6">
-              <h3 className="font-semibold text-lg mb-4">Core Plan</h3>
+              <h3 className="font-semibold text-lg mb-4">Core Plan (Benchmarking)</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Your {locale?.copy.spellingVariant === 'american' ? 'anonymized' : 'anonymised'} business data helps us improve benchmarking insights for the myclever AI community. We remove all identifying information before using any data for analysis.
+                Your {locale?.copy.spellingVariant === 'american' ? 'anonymized' : 'anonymised'} business data may be used to improve benchmarking insights for the myclever AI community. We remove identifying information before any benchmarking analysis.
               </p>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>&#10003; {locale?.copy.spellingVariant === 'american' ? 'Anonymized' : 'Anonymised'} data used for benchmarking</li>
-                <li>&#10003; No personal identifiable information shared</li>
+                <li>&#10003; No personally identifiable information shared</li>
                 <li>&#10003; All sensitive data encrypted</li>
                 <li>&#10003; Helps improve industry insights</li>
               </ul>
             </Card>
 
             <Card className="p-6 ring-2 ring-primary">
-              <h3 className="font-semibold text-lg mb-4">Pro Plan - 100% Private</h3>
+              <h3 className="font-semibold text-lg mb-4">Pro & Scale (100% Private)</h3>
               <p className="text-sm text-muted-foreground mb-4">
-                Your data is 100% private and never used to train our AI models or for benchmarking. Similar to ChatGPT Enterprise privacy guarantee.
+                Your data is 100% private and never used for model training or benchmarking. Similar to ChatGPT Enterprise privacy expectations.
               </p>
               <ul className="space-y-2 text-muted-foreground">
                 <li className="flex items-start gap-2">
                   <span className="text-primary font-bold flex-shrink-0">&#10003;</span>
-                  <span className="text-sm"><strong className="text-foreground">Your data is never used for model training</strong></span>
+                  <span className="text-sm"><strong className="text-foreground">No model training</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-primary font-bold flex-shrink-0">&#10003;</span>
-                  <span className="text-sm"><strong className="text-foreground">No data sharing with third parties</strong></span>
+                  <span className="text-sm"><strong className="text-foreground">No benchmarking</strong></span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-primary font-bold flex-shrink-0">&#10003;</span>
-                  <span className="text-sm">Full compliance with GDPR & data protection</span>
+                  <span className="text-sm">No third-party data sharing</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-primary font-bold flex-shrink-0">&#10003;</span>
+                  <span className="text-sm">GDPR-aligned practices</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-primary font-bold flex-shrink-0">&#10003;</span>
@@ -431,7 +501,7 @@ export default function Pricing() {
         <div className="max-w-3xl mx-auto text-center space-y-4 md:space-y-6">
           <h2 className="text-2xl md:text-3xl font-bold">Ready to unify your data?</h2>
           <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Start with Core at {getPlanPricing('core', 'monthly').formattedPrice}/month or save with annual billing. Upgrade to Pro for private data and up to 3 goals per month.
+            Start with Core at {getPlanPricing('core', 'monthly').formattedPrice}/month. Upgrade to Pro for privacy and 3 goals, or Scale for team collaboration.
           </p>
           <Link href="/auth?signup=true">
             <Button size="lg" className="gap-2">
