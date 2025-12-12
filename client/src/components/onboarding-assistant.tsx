@@ -147,7 +147,7 @@ export default function OnboardingAssistant() {
 
   const isDashboard = location.startsWith("/app/dashboard") || location === "/app";
 
-  if (isOnboardingComplete && isDashboard) {
+  if (isOnboardingComplete) {
     return null;
   }
 
