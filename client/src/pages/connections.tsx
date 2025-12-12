@@ -33,10 +33,6 @@ type Integration = IntegrationConfig & {
   logoImage?: string;
 };
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp"];
-
-const isComingSoon = (provider: string) => !ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
-
 const INTEGRATION_CATEGORIES = [
   {
     name: "Finance & Accounting",
@@ -366,19 +362,13 @@ export default function Connections() {
                               const connection = getConnection(integration.provider);
                               const isConnected = connection?.status === "connected";
                               const IconComponent = integration.icon;
-                              const comingSoon = isComingSoon(integration.provider);
 
                               return (
-                                <div key={integration.provider} className="relative">
-                                  {comingSoon && (
-                                    <div className="absolute top-6 right-[-38px] bg-primary text-white text-[10px] font-semibold pl-14 pr-14 py-1 transform rotate-45 shadow-md z-20">
-                                      Coming Soon
-                                    </div>
-                                  )}
                                 <Card
-                                  className={`relative overflow-hidden transition-all ${
+                                  key={integration.provider}
+                                  className={`hover-elevate transition-all ${
                                     isConnected ? "border-primary/50 bg-primary/5" : ""
-                                  } ${comingSoon ? "opacity-50" : "hover-elevate"}`}
+                                  }`}
                                   data-testid={`integration-${integration.provider}`}
                                 >
                                   <CardHeader>
@@ -392,31 +382,19 @@ export default function Connections() {
                                           <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
                                         )}
                                       </div>
-                                      {!comingSoon && (
-                                        <Badge
-                                          variant={isConnected ? "default" : "secondary"}
-                                          className={isConnected ? "gap-1" : ""}
-                                        >
-                                          {isConnected && <Check className="h-3 w-3" />}
-                                          {isConnected ? "Connected" : "Not connected"}
-                                        </Badge>
-                                      )}
+                                      <Badge
+                                        variant={isConnected ? "default" : "secondary"}
+                                        className={isConnected ? "gap-1" : ""}
+                                      >
+                                        {isConnected && <Check className="h-3 w-3" />}
+                                        {isConnected ? "Connected" : "Not connected"}
+                                      </Badge>
                                     </div>
                                     <CardTitle className="text-lg">{integration.name}</CardTitle>
                                     <CardDescription>{integration.description}</CardDescription>
                                   </CardHeader>
                                   <CardContent>
-                                    {comingSoon ? (
-                                      <Button
-                                        variant="outline"
-                                        className="w-full opacity-50 cursor-not-allowed"
-                                        disabled
-                                        data-testid={`button-connect-${integration.provider}`}
-                                      >
-                                        <Clock className="mr-2 h-4 w-4" />
-                                        Coming Soon
-                                      </Button>
-                                    ) : isConnected ? (
+                                    {isConnected ? (
                                       <div className="space-y-3">
                                         <div className="text-sm text-green-600 dark:text-green-400 font-medium">
                                           ✓ Connected
@@ -460,7 +438,6 @@ export default function Connections() {
                                     )}
                                   </CardContent>
                                 </Card>
-                                </div>
                               );
                             })}
                           </div>
@@ -473,19 +450,13 @@ export default function Connections() {
                         const connection = getConnection(integration.provider);
                         const isConnected = connection?.status === "connected";
                         const IconComponent = integration.icon;
-                        const comingSoon = isComingSoon(integration.provider);
 
                         return (
-                        <div key={integration.provider} className="relative">
-                          {comingSoon && (
-                            <div className="absolute top-6 right-[-38px] bg-primary text-white text-[10px] font-semibold pl-14 pr-14 py-1 transform rotate-45 shadow-md z-20">
-                              Coming Soon
-                            </div>
-                          )}
                         <Card
-                          className={`relative overflow-hidden transition-all ${
+                          key={integration.provider}
+                          className={`hover-elevate transition-all ${
                             isConnected ? "border-primary/50 bg-primary/5" : ""
-                          } ${comingSoon ? "opacity-50" : "hover-elevate"}`}
+                          }`}
                           data-testid={`integration-${integration.provider}`}
                         >
                           <CardHeader>
@@ -499,31 +470,19 @@ export default function Connections() {
                                   <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
                                 )}
                               </div>
-                              {!comingSoon && (
-                                <Badge
-                                  variant={isConnected ? "default" : "secondary"}
-                                  className={isConnected ? "gap-1" : ""}
-                                >
-                                  {isConnected && <Check className="h-3 w-3" />}
-                                  {isConnected ? "Connected" : "Not connected"}
-                                </Badge>
-                              )}
+                              <Badge
+                                variant={isConnected ? "default" : "secondary"}
+                                className={isConnected ? "gap-1" : ""}
+                              >
+                                {isConnected && <Check className="h-3 w-3" />}
+                                {isConnected ? "Connected" : "Not connected"}
+                              </Badge>
                             </div>
                             <CardTitle className="text-lg">{integration.name}</CardTitle>
                             <CardDescription>{integration.description}</CardDescription>
                           </CardHeader>
                           <CardContent>
-                            {comingSoon ? (
-                              <Button
-                                variant="outline"
-                                className="w-full opacity-50 cursor-not-allowed"
-                                disabled
-                                data-testid={`button-connect-${integration.provider}`}
-                              >
-                                <Clock className="mr-2 h-4 w-4" />
-                                Coming Soon
-                              </Button>
-                            ) : isConnected ? (
+                            {isConnected ? (
                               <div className="space-y-3">
                                 <div className="text-sm text-green-600 dark:text-green-400 font-medium">
                                   ✓ Connected
@@ -567,7 +526,6 @@ export default function Connections() {
                             )}
                           </CardContent>
                         </Card>
-                        </div>
                         );
                       })}
                     </div>
