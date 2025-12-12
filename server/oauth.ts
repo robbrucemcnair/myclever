@@ -139,6 +139,12 @@ export function generateOAuthAuthorizationUrl(
     state,
   });
 
+  // For Google OAuth, add extra parameters to force consent and get refresh token
+  if (provider === 'ga4' || provider === 'googleAnalytics') {
+    params.set('access_type', 'offline');
+    params.set('prompt', 'consent select_account');
+  }
+
   return `${providerConfig.authUrl}?${params.toString()}`;
 }
 
