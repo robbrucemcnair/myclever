@@ -369,18 +369,18 @@ export default function Connections() {
                               const comingSoon = isComingSoon(integration.provider);
 
                               return (
-                                <Card
-                                  key={integration.provider}
-                                  className={`relative overflow-hidden transition-all ${
-                                    isConnected ? "border-primary/50 bg-primary/5" : ""
-                                  } ${comingSoon ? "opacity-60" : "hover-elevate"}`}
-                                  data-testid={`integration-${integration.provider}`}
-                                >
+                                <div key={integration.provider} className="relative">
                                   {comingSoon && (
-                                    <div className="absolute top-5 right-[-40px] bg-primary text-white text-[10px] font-semibold pl-14 pr-14 py-1 transform rotate-45 shadow-sm z-10">
+                                    <div className="absolute top-6 right-[-38px] bg-primary text-white text-[10px] font-semibold pl-14 pr-14 py-1 transform rotate-45 shadow-md z-20">
                                       Coming Soon
                                     </div>
                                   )}
+                                <Card
+                                  className={`relative overflow-hidden transition-all ${
+                                    isConnected ? "border-primary/50 bg-primary/5" : ""
+                                  } ${comingSoon ? "opacity-50" : "hover-elevate"}`}
+                                  data-testid={`integration-${integration.provider}`}
+                                >
                                   <CardHeader>
                                     <div className="flex items-start justify-between mb-3">
                                       <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
@@ -460,6 +460,7 @@ export default function Connections() {
                                     )}
                                   </CardContent>
                                 </Card>
+                                </div>
                               );
                             })}
                           </div>
@@ -475,18 +476,18 @@ export default function Connections() {
                         const comingSoon = isComingSoon(integration.provider);
 
                         return (
-                        <Card
-                          key={integration.provider}
-                          className={`relative overflow-hidden transition-all ${
-                            isConnected ? "border-primary/50 bg-primary/5" : ""
-                          } ${comingSoon ? "opacity-60" : "hover-elevate"}`}
-                          data-testid={`integration-${integration.provider}`}
-                        >
+                        <div key={integration.provider} className="relative">
                           {comingSoon && (
-                            <div className="absolute top-5 right-[-40px] bg-primary text-white text-[10px] font-semibold pl-14 pr-14 py-1 transform rotate-45 shadow-sm z-10">
+                            <div className="absolute top-6 right-[-38px] bg-primary text-white text-[10px] font-semibold pl-14 pr-14 py-1 transform rotate-45 shadow-md z-20">
                               Coming Soon
                             </div>
                           )}
+                        <Card
+                          className={`relative overflow-hidden transition-all ${
+                            isConnected ? "border-primary/50 bg-primary/5" : ""
+                          } ${comingSoon ? "opacity-50" : "hover-elevate"}`}
+                          data-testid={`integration-${integration.provider}`}
+                        >
                           <CardHeader>
                             <div className="flex items-start justify-between mb-3">
                               <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
@@ -566,6 +567,7 @@ export default function Connections() {
                             )}
                           </CardContent>
                         </Card>
+                        </div>
                         );
                       })}
                     </div>
