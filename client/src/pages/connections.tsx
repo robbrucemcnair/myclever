@@ -377,7 +377,7 @@ export default function Connections() {
                                   data-testid={`integration-${integration.provider}`}
                                 >
                                   {comingSoon && (
-                                    <div className="absolute top-4 right-[-35px] bg-primary/80 text-white text-[10px] font-semibold px-12 py-1 transform rotate-45 shadow-sm z-10 text-center">
+                                    <div className="absolute top-5 right-[-40px] bg-primary text-white text-[10px] font-semibold pl-14 pr-14 py-1 transform rotate-45 shadow-sm z-10">
                                       Coming Soon
                                     </div>
                                   )}
@@ -483,7 +483,7 @@ export default function Connections() {
                           data-testid={`integration-${integration.provider}`}
                         >
                           {comingSoon && (
-                            <div className="absolute top-4 right-[-35px] bg-primary/80 text-white text-[10px] font-semibold px-12 py-1 transform rotate-45 shadow-sm z-10 text-center">
+                            <div className="absolute top-5 right-[-40px] bg-primary text-white text-[10px] font-semibold pl-14 pr-14 py-1 transform rotate-45 shadow-sm z-10">
                               Coming Soon
                             </div>
                           )}
