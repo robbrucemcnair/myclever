@@ -443,7 +443,7 @@ export default function Connections() {
                                     ) : (
                                       <Button
                                         variant="secondary"
-                                        className="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                                        className="w-full bg-gray-200 dark:bg-gray-700 text-muted-foreground cursor-not-allowed"
                                         disabled
                                         data-testid={`button-connect-${integration.provider}`}
                                       >
@@ -542,7 +542,7 @@ export default function Connections() {
                             ) : (
                               <Button
                                 variant="secondary"
-                                className="w-full bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                                className="w-full bg-gray-200 dark:bg-gray-700 text-muted-foreground cursor-not-allowed"
                                 disabled
                                 data-testid={`button-connect-${integration.provider}`}
                               >
