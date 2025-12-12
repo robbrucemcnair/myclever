@@ -259,12 +259,17 @@ export default function Connections() {
           const url = new URL(popup.location.href);
           const success = url.searchParams.get("success");
           const error = url.searchParams.get("error");
+          const selectProperty = url.searchParams.get("selectProperty");
           
           popup.close();
           clearInterval(checkPopup);
           setConnectingProvider(null);
           
-          if (success) {
+          if (selectProperty === "ga4") {
+            // Show property selection dialog
+            setShowGA4PropertyDialog(true);
+            fetchGA4Properties();
+          } else if (success) {
             toast({
               title: "Connected!",
               description: `Successfully connected to ${success}`,
