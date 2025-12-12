@@ -17,7 +17,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { LayoutDashboard, LogOut, Menu, Settings, Target, Lightbulb, Plug2, Users } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Settings, Target, Lightbulb, Plug2 } from "lucide-react";
 import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
 
 export function AppNav() {
@@ -30,7 +30,6 @@ export function AppNav() {
     { href: "/app/goals", label: "Goals", icon: Target },
     { href: "/app/insights", label: "Insights", icon: Lightbulb },
     { href: "/app/connections", label: "Connections", icon: Plug2 },
-    { href: "/app/crm", label: "CRM", icon: Users },
     { href: "/app/settings", label: "Settings", icon: Settings },
   ];
 

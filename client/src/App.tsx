@@ -34,7 +34,6 @@ import Insights from "@/pages/insights";
 import BusinessType from "@/pages/business-type";
 import Metrics from "@/pages/metrics";
 import Settings from "@/pages/settings";
-import CRM from "@/pages/crm";
 import AdminDashboard from "@/pages/admin";
 import TrialOffer from "@/pages/trial-offer";
 import VerifyEmail from "@/pages/verify-email";
@@ -83,7 +82,6 @@ function Router() {
         <ProtectedRoute path="/app/business-type" component={BusinessType} />
         <ProtectedRoute path="/app/metrics" component={Metrics} />
         <ProtectedRoute path="/app/settings" component={Settings} />
-        <ProtectedRoute path="/app/crm" component={CRM} />
         <Route path="/admin" component={AdminDashboard} />
         <Route component={NotFound} />
       </Switch>
