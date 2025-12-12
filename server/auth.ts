@@ -352,7 +352,7 @@ export function setupAuth(app: Express) {
             from: "myclever AI <onboarding@resend.dev>",
             to: email,
             subject: "Welcome to myclever AI - Verify your email",
-            html: createBrandedEmail("Welcome to myclever AI!", createVerificationCodeContent(verificationCode, true)),
+            html: createBrandedEmail("Welcome to myclever AI", createVerificationCodeContent(verificationCode, true)),
           });
           console.log("Verification email sent successfully to:", email, "- Resend response:", JSON.stringify(emailResult));
         } catch (emailError: any) {
