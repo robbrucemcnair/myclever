@@ -41,7 +41,7 @@ export function AppNav() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background">
+    <header className="sticky top-0 z-50 w-full border-b bg-black text-white">
       <div className="flex h-16 items-center px-4 md:px-6 gap-2 md:gap-8">
         <Link href="/app">
           <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md -ml-3 flex items-center">
