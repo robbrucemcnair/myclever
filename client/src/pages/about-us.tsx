@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Heart, Target, Zap, Shield, Users, TrendingUp, Lightbulb, CheckCircle2, Database } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
-import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
+import { Logo } from "@/components/logo";
 import { useLocale } from "@/hooks/use-locale";
 
 export default function AboutUs() {
@@ -402,8 +402,7 @@ export default function AboutUs() {
         <footer className="border-t py-8 px-4 md:px-6">
           <div className="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-2">
-              <img src={logoImage} alt="myclever AI" className="h-8 w-8 object-contain" />
-              <span className="font-semibold">myclever AI Ltd</span>
+              <Logo variant="wide" size="md" />
             </div>
             <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
               <Link href="/terms" className="hover:text-foreground transition-colors">Terms</Link>

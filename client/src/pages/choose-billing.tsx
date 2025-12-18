@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Check, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { trackTrialStart } from "@/lib/analytics";
-import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
+import { Logo } from "@/components/logo";
 
 export default function ChooseBilling() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -84,8 +84,7 @@ export default function ChooseBilling() {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b py-4 px-4">
         <div className="max-w-4xl mx-auto flex items-center">
-          <img src={logoImage} alt="myclever AI" className="h-10 w-10 object-contain" />
-          <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
+          <Logo variant="wide" size="lg" />
         </div>
       </header>
 

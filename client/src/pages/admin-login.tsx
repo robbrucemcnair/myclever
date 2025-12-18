@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Lock, ArrowRight } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
-import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
+import { Logo } from "@/components/logo";
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("rob.bruce.mcnair@gmail.com");
@@ -73,8 +73,7 @@ export default function AdminLogin() {
         <CardHeader className="text-center">
           <div className="flex items-center justify-center mb-4">
             <div className="relative flex items-center">
-              <img src={logoImage} alt="myclever AI" className="h-12 w-12 object-contain" />
-              <span className="font-bold text-xl leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
+              <Logo variant="square" size="lg" />
               <Lock className="absolute -top-1 -right-1 h-4 w-4 text-primary bg-background rounded-full p-0.5" />
             </div>
           </div>

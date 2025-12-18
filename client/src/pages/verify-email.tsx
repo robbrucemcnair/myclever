@@ -6,7 +6,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { Loader2, Mail, RefreshCw, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
+import { Logo } from "@/components/logo";
 
 export default function VerifyEmailPage() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -163,10 +163,7 @@ export default function VerifyEmailPage() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex flex-col items-center justify-center mb-4 gap-1">
-            <div className="flex items-center">
-              <img src={logoImage} alt="myclever AI" className="h-12 w-12 object-contain" />
-              <span className="text-xl font-bold leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
-            </div>
+            <Logo variant="square" size="lg" />
           </div>
           
           {isVerified ? (

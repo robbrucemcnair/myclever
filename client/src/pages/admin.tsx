@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { AlertTriangle, Users, DollarSign, TrendingUp, Activity, Target, Clock, ArrowUp, ArrowDown, Star, RotateCcw, LogOut, Shield, FileText, Plus, Edit, Trash2, Eye, EyeOff, Search, Save, X, Globe, Tag, Calendar, User, BarChart3, Check } from "lucide-react";
-import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
+import { Logo } from "@/components/logo";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -810,10 +810,7 @@ export default function AdminDashboard() {
       <div className="sticky top-0 z-50 border-b bg-background">
         <div className="flex items-center justify-between px-4 md:px-6 h-16">
           <div className="flex items-center gap-4">
-            <div className="flex items-center">
-              <img src={logoImage} alt="myclever AI" className="h-10 w-10 object-contain" />
-              <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
-            </div>
+            <Logo variant="wide" size="lg" />
             <div className="flex items-center gap-2 text-muted-foreground">
               <Shield className="h-4 w-4" />
               <span className="text-sm font-medium">Admin</span>

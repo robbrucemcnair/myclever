@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { LayoutDashboard, LogOut, Menu, Settings, Target, Lightbulb, Plug2 } from "lucide-react";
-import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
+import { Logo } from "@/components/logo";
 
 export function AppNav() {
   const { user, logoutMutation } = useAuth();
@@ -44,9 +44,8 @@ export function AppNav() {
     <header className="sticky top-0 z-50 w-full border-b bg-background">
       <div className="flex h-16 items-center px-4 md:px-6 gap-2 md:gap-8">
         <Link href="/app">
-          <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md -ml-3 flex items-center gap-2">
-            <img src={logoImage} alt="myclever AI" className="h-10 w-10 object-contain" />
-            <span className="font-bold text-lg leading-tight">myclever AI</span>
+          <div className="cursor-pointer hover-elevate active-elevate-2 px-2 py-1 rounded-md -ml-3 flex items-center">
+            <Logo variant="wide" size="lg" />
           </div>
         </Link>
 

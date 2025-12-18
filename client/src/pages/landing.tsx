@@ -5,7 +5,7 @@ import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
-import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
+import { Logo } from "@/components/logo";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { Testimonials } from "@/components/testimonials";
@@ -38,7 +38,7 @@ export default function Landing() {
       <section className="relative min-h-[85vh] md:min-h-screen flex flex-col items-center justify-center px-4 md:px-6 py-8 md:py-24">
         <div className="max-w-4xl mx-auto text-center space-y-4 md:space-y-8">
           <div className="mb-4 md:mb-8">
-            <img src={logoImage} alt="myclever AI" className="h-32 md:h-48 mx-auto object-contain" />
+            <Logo variant="square" className="h-32 md:h-48 mx-auto" />
           </div>
           
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">

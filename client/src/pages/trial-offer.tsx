@@ -7,7 +7,7 @@ import { Loader2, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { trackTrialStart } from "@/lib/analytics";
-import logoImage from "@assets/IMG_9259_1764415839427.jpeg";
+import { Logo } from "@/components/logo";
 
 // Stripe Price IDs
 const PRICE_IDS = {
@@ -58,8 +58,7 @@ export default function TrialOffer() {
       <header className="border-b">
         <div className="max-w-7xl mx-auto p-4 md:p-6">
           <div className="flex items-center">
-            <img src={logoImage} alt="myclever AI" className="h-10 w-10 object-contain" />
-            <span className="font-bold text-lg leading-tight translate-y-[4px] -ml-0.5">myclever AI</span>
+            <Logo variant="wide" size="lg" />
           </div>
         </div>
       </header>
