@@ -646,10 +646,8 @@ export default function Connections() {
                           <CardHeader>
                             <div className="flex items-start justify-between mb-3">
                               <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
-                                {'logoImage' in integration && integration.logoImage ? (
+                                {integration.logoImage ? (
                                   <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
-                                ) : IconComponent ? (
-                                  <IconComponent className="h-8 w-8 text-primary" />
                                 ) : (
                                   <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
                                 )}
