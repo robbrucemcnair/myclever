@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, Plug2, ArrowRight, Clock, Timer, Zap, Briefcase, Square, Building2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom, SiGocardless } from "react-icons/si";
+import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
@@ -91,7 +91,7 @@ const INTEGRATION_CATEGORIES = [
     integrations: [
       { provider: "stripe", name: "Stripe", description: "Online payment processing and subscriptions", icon: SiStripe, category: "Payments" },
       { provider: "paypal", name: "PayPal", description: "Digital payments and money transfers", icon: SiPaypal, category: "Payments" },
-      { provider: "gocardless", name: "GoCardless", description: "Direct debit and recurring payments", icon: SiGocardless, category: "Payments" },
+      { provider: "gocardless", name: "GoCardless", description: "Direct debit and recurring payments", logoImage: gocardlessLogoUrl, category: "Payments" },
     ],
   },
   {
