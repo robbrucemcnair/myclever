@@ -64,7 +64,7 @@ export default function Pricing() {
 
   const currentPlan = subscriptionData?.subscription?.currentPlan?.toLowerCase();
   const hasActiveSubscription = subscriptionData?.hasSubscription && 
-    subscriptionData?.subscription?.status === 'active';
+    (subscriptionData?.subscription?.status === 'active' || subscriptionData?.subscription?.status === 'trialing');
   
   // Redirect logged-in users with active subscriptions to settings billing section
   useEffect(() => {

@@ -167,7 +167,7 @@ export default function Settings() {
   
   const currentPlan = subscriptionData?.subscription?.currentPlan?.toLowerCase();
   const hasActiveSubscription = subscriptionData?.hasSubscription && 
-    subscriptionData?.subscription?.status === 'active';
+    (subscriptionData?.subscription?.status === 'active' || subscriptionData?.subscription?.status === 'trialing');
   
   // Plan hierarchy for upgrade/downgrade detection
   const planHierarchy: Record<string, number> = { core: 1, pro: 2, scale: 3 };
