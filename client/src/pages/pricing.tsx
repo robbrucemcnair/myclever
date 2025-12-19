@@ -1,23 +1,163 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowRight, Check, Globe } from "lucide-react";
+import { ArrowRight, Check, Globe, Loader2, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { useLocalizedPricing, useLocale } from "@/hooks/use-locale";
+import { useToast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { format } from "date-fns";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { LocaleCode } from "@shared/locales";
+
+interface SubscriptionInfo {
+  hasSubscription: boolean;
+  subscription?: {
+    id: string;
+    status: string;
+    currentPeriodEnd: number;
+    cancelAtPeriodEnd: boolean;
+    priceId: string;
+    productName: string;
+    interval: string;
+    amount: number;
+    currency: string;
+    currentPlan: string;
+  };
+}
+
+interface UpgradePreview {
+  immediateCharge: number;
+  credit: number;
+  newMonthlyAmount: number;
+  newProductName: string;
+  interval: string;
+  currency: string;
+  nextBillingDate: number;
+}
 
 export default function Pricing() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [billingPeriod, setBillingPeriod] = useState<"monthly" | "annual">("monthly");
   const { locale, isLoading: localeLoading, isReady: localeReady, getPlanPricing, getStripePriceId, formatPrice } = useLocalizedPricing();
   const { setLocale } = useLocale();
   const [showLocaleMenu, setShowLocaleMenu] = useState(false);
+  const [upgradeDialogOpen, setUpgradeDialogOpen] = useState(false);
+  const [selectedUpgradePlan, setSelectedUpgradePlan] = useState<string | null>(null);
+  const [upgradePreview, setUpgradePreview] = useState<UpgradePreview | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
+  // Fetch current subscription for logged-in users
+  const { data: subscriptionData } = useQuery<SubscriptionInfo>({
+    queryKey: ["/api/stripe/subscription"],
+    enabled: !!user,
+  });
+
+  const currentPlan = subscriptionData?.subscription?.currentPlan?.toLowerCase();
+  const hasActiveSubscription = subscriptionData?.hasSubscription && 
+    subscriptionData?.subscription?.status === 'active';
+
+  // Plan hierarchy for upgrade/downgrade detection
+  const planHierarchy: Record<string, number> = { core: 1, pro: 2, scale: 3 };
+
+  const isUpgrade = (targetPlan: string) => {
+    if (!currentPlan) return false;
+    return planHierarchy[targetPlan.toLowerCase()] > planHierarchy[currentPlan];
+  };
+
+  const isDowngrade = (targetPlan: string) => {
+    if (!currentPlan) return false;
+    return planHierarchy[targetPlan.toLowerCase()] < planHierarchy[currentPlan];
+  };
+
+  const isCurrentPlan = (planName: string) => {
+    return currentPlan === planName.toLowerCase();
+  };
+
+  // Upgrade mutation
+  const upgradeMutation = useMutation({
+    mutationFn: async (priceId: string) => {
+      const res = await apiRequest("POST", "/api/stripe/upgrade", { priceId });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/stripe/subscription"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/usage"] });
+      setUpgradeDialogOpen(false);
+      setSelectedUpgradePlan(null);
+      setUpgradePreview(null);
+      toast({
+        title: "Plan upgraded successfully!",
+        description: "Your new plan is now active. Enjoy your additional features!",
+      });
+      setLocation("/app/dashboard");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Upgrade failed",
+        description: error.message || "Unable to upgrade your plan. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleUpgradeClick = async (planName: string) => {
+    if (!localeReady) return;
+    
+    const normalizedPlan = planName.toLowerCase() as 'core' | 'pro' | 'scale';
+    const priceId = getStripePriceId(normalizedPlan, billingPeriod);
+    
+    setSelectedUpgradePlan(planName);
+    setPreviewLoading(true);
+    setUpgradeDialogOpen(true);
+    
+    try {
+      const response = await fetch("/api/stripe/preview-upgrade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priceId }),
+        credentials: "include",
+      });
+      
+      if (response.ok) {
+        const preview = await response.json();
+        setUpgradePreview(preview);
+      } else {
+        toast({
+          title: "Error",
+          description: "Unable to preview upgrade. Please try again.",
+          variant: "destructive",
+        });
+        setUpgradeDialogOpen(false);
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Unable to preview upgrade. Please try again.",
+        variant: "destructive",
+      });
+      setUpgradeDialogOpen(false);
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const handleConfirmUpgrade = () => {
+    if (!selectedUpgradePlan || !localeReady) return;
+    
+    const normalizedPlan = selectedUpgradePlan.toLowerCase() as 'core' | 'pro' | 'scale';
+    const priceId = getStripePriceId(normalizedPlan, billingPeriod);
+    upgradeMutation.mutate(priceId);
+  };
 
   const handleCheckout = async (planName: string) => {
     if (!user) {
@@ -56,6 +196,13 @@ export default function Pricing() {
     } finally {
       setCheckoutLoading(null);
     }
+  };
+
+  const formatAmount = (amountInCents: number, currency: string) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: currency.toUpperCase(),
+    }).format(amountInCents / 100);
   };
 
   const corePricing = getPlanPricing('core', billingPeriod);
@@ -279,7 +426,54 @@ export default function Pricing() {
                 </div>
 
                 <div className="mt-8 w-full space-y-3">
-                  {user ? (
+                  {user && hasActiveSubscription ? (
+                    // Existing subscriber - show upgrade/current/downgrade options
+                    isCurrentPlan(plan.name) ? (
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        className="w-full"
+                        data-testid={`button-plan-${plan.name.toLowerCase()}`}
+                        disabled
+                      >
+                        <Check className="h-4 w-4 mr-2" />
+                        Current Plan
+                      </Button>
+                    ) : isUpgrade(plan.name) ? (
+                      <Button
+                        size="lg"
+                        variant={plan.highlighted ? "default" : "outline"}
+                        className="w-full gap-2"
+                        data-testid={`button-plan-${plan.name.toLowerCase()}`}
+                        onClick={() => handleUpgradeClick(plan.name)}
+                        disabled={!localeReady || upgradeMutation.isPending}
+                      >
+                        <TrendingUp className="h-4 w-4" />
+                        Upgrade to {plan.name}
+                      </Button>
+                    ) : (
+                      // Downgrade - link to billing portal
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        className="w-full"
+                        data-testid={`button-plan-${plan.name.toLowerCase()}`}
+                        onClick={async () => {
+                          const response = await fetch("/api/stripe/portal", {
+                            method: "POST",
+                            credentials: "include",
+                          });
+                          const data = await response.json();
+                          if (data.url) {
+                            window.open(data.url, '_blank');
+                          }
+                        }}
+                      >
+                        Change Plan
+                      </Button>
+                    )
+                  ) : user ? (
+                    // Logged in but no subscription - show checkout
                     <Button
                       size="lg"
                       variant={plan.highlighted ? "default" : "outline"}
@@ -291,6 +485,7 @@ export default function Pricing() {
                       {checkoutLoading === plan.name ? "Processing..." : (!localeReady ? "Loading..." : plan.cta)}
                     </Button>
                   ) : (
+                    // Not logged in - link to signup
                     <Link href={`${plan.href}&billing=${billingPeriod}`} className="w-full">
                       <Button
                         size="lg"
@@ -303,9 +498,11 @@ export default function Pricing() {
                       </Button>
                     </Link>
                   )}
-                  <p className="text-xs text-center text-muted-foreground">
-                    {locale?.currency.symbol}0 charged today. Cancel anytime during trial.
-                  </p>
+                  {!hasActiveSubscription && (
+                    <p className="text-xs text-center text-muted-foreground">
+                      {locale?.currency.symbol}0 charged today. Cancel anytime during trial.
+                    </p>
+                  )}
                 </div>
               </Card>
             ))}
@@ -525,6 +722,100 @@ export default function Pricing() {
           </Link>
         </div>
       </footer>
+
+      {/* Upgrade Confirmation Dialog */}
+      <Dialog open={upgradeDialogOpen} onOpenChange={setUpgradeDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Upgrade to {selectedUpgradePlan}</DialogTitle>
+            <DialogDescription>
+              Review the changes to your subscription before confirming.
+            </DialogDescription>
+          </DialogHeader>
+          
+          {previewLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : upgradePreview ? (
+            <div className="space-y-4">
+              <div className="bg-muted rounded-lg p-4 space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">New plan</span>
+                  <span className="font-semibold">{upgradePreview.newProductName}</span>
+                </div>
+                
+                {upgradePreview.immediateCharge > 0 && (
+                  <div className="flex justify-between items-center border-t pt-3">
+                    <div>
+                      <span className="text-sm font-medium">Due today (prorated)</span>
+                      <p className="text-xs text-muted-foreground">
+                        Credit for remaining time on current plan applied
+                      </p>
+                    </div>
+                    <span className="font-bold text-lg">
+                      {formatAmount(upgradePreview.immediateCharge, upgradePreview.currency)}
+                    </span>
+                  </div>
+                )}
+                
+                {upgradePreview.credit > 0 && (
+                  <div className="flex justify-between items-center border-t pt-3">
+                    <span className="text-sm text-muted-foreground">Account credit</span>
+                    <span className="text-green-600 font-medium">
+                      -{formatAmount(upgradePreview.credit, upgradePreview.currency)}
+                    </span>
+                  </div>
+                )}
+                
+                <div className="flex justify-between items-center border-t pt-3">
+                  <div>
+                    <span className="text-sm font-medium">Going forward</span>
+                    <p className="text-xs text-muted-foreground">
+                      Starting {format(new Date(upgradePreview.nextBillingDate * 1000), "d MMM yyyy")}
+                    </p>
+                  </div>
+                  <span className="font-semibold">
+                    {formatAmount(upgradePreview.newMonthlyAmount, upgradePreview.currency)}/{upgradePreview.interval}
+                  </span>
+                </div>
+              </div>
+              
+              <p className="text-xs text-muted-foreground text-center">
+                Your card on file will be charged. You can cancel anytime.
+              </p>
+            </div>
+          ) : null}
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setUpgradeDialogOpen(false);
+                setSelectedUpgradePlan(null);
+                setUpgradePreview(null);
+              }}
+              disabled={upgradeMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleConfirmUpgrade}
+              disabled={!upgradePreview || upgradeMutation.isPending}
+              data-testid="button-confirm-upgrade"
+            >
+              {upgradeMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Upgrading...
+                </>
+              ) : (
+                "Confirm Upgrade"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1779,6 +1779,105 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Get current subscription details
+  app.get("/api/stripe/subscription", requireAuth, async (req: any, res, next) => {
+    try {
+      const { stripeService } = await import("./stripeService");
+      
+      // Get or create customer
+      const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
+      
+      // Get subscription
+      const subscription = await stripeService.getCustomerSubscription(customer.id);
+      
+      if (!subscription) {
+        return res.json({ hasSubscription: false });
+      }
+      
+      // Determine the plan from the product name
+      const productName = subscription.productName?.toLowerCase() || '';
+      let currentPlan = 'core';
+      if (productName.includes('scale')) {
+        currentPlan = 'scale';
+      } else if (productName.includes('pro')) {
+        currentPlan = 'pro';
+      }
+      
+      res.json({
+        hasSubscription: true,
+        subscription: {
+          ...subscription,
+          currentPlan,
+        },
+      });
+    } catch (error) {
+      console.error("Get subscription error:", error);
+      res.status(500).json({ error: "Unable to get subscription" });
+    }
+  });
+
+  // Preview subscription upgrade proration
+  app.post("/api/stripe/preview-upgrade", requireAuth, async (req: any, res, next) => {
+    try {
+      const { priceId } = req.body;
+      
+      if (!priceId) {
+        return res.status(400).json({ error: "Price ID is required" });
+      }
+      
+      const { stripeService } = await import("./stripeService");
+      
+      // Get or create customer
+      const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
+      
+      // Get current subscription
+      const subscription = await stripeService.getCustomerSubscription(customer.id);
+      
+      if (!subscription) {
+        return res.status(400).json({ error: "No active subscription found" });
+      }
+      
+      // Preview the upgrade
+      const preview = await stripeService.previewSubscriptionUpdate(subscription.id, priceId);
+      
+      res.json(preview);
+    } catch (error) {
+      console.error("Preview upgrade error:", error);
+      res.status(500).json({ error: "Unable to preview upgrade" });
+    }
+  });
+
+  // Perform subscription upgrade
+  app.post("/api/stripe/upgrade", requireAuth, async (req: any, res, next) => {
+    try {
+      const { priceId } = req.body;
+      
+      if (!priceId) {
+        return res.status(400).json({ error: "Price ID is required" });
+      }
+      
+      const { stripeService } = await import("./stripeService");
+      
+      // Get or create customer
+      const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
+      
+      // Get current subscription
+      const subscription = await stripeService.getCustomerSubscription(customer.id);
+      
+      if (!subscription) {
+        return res.status(400).json({ error: "No active subscription found" });
+      }
+      
+      // Perform the upgrade
+      const result = await stripeService.updateSubscription(subscription.id, priceId);
+      
+      res.json({ success: true, ...result });
+    } catch (error) {
+      console.error("Upgrade error:", error);
+      res.status(500).json({ error: "Unable to upgrade subscription" });
+    }
+  });
+
   // Stripe checkout success - auto-login route
   app.get("/checkout-success", async (req: any, res, next) => {
     try {
