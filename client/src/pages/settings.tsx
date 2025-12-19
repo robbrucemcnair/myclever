@@ -438,16 +438,22 @@ export default function Settings() {
       return await res.json();
     },
     onSuccess: () => {
+      // Invalidate all subscription and goal-related queries to refresh the UI
       queryClient.invalidateQueries({ queryKey: ["/api/stripe/subscription"] });
       queryClient.invalidateQueries({ queryKey: ["/api/goals/usage"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/with-insights"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/workspace"] });
+      
       setUpgradeDialogOpen(false);
       setSelectedUpgradePlan(null);
       setUpgradePreview(null);
       toast({
         title: "Plan upgraded successfully!",
-        description: "Your new plan is now active. Enjoy your additional features!",
+        description: "Your new plan is now active. You can now create additional goals!",
       });
-      setLocation("/app/dashboard");
+      // Navigate to goals page so user can create new goals immediately
+      setLocation("/app/goals");
     },
     onError: (error: Error) => {
       toast({
