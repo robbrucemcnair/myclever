@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom } from "react-icons/si";
+import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom, SiGocardless } from "react-icons/si";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
 import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
 import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
@@ -61,7 +61,7 @@ const INTEGRATION_CATEGORIES = [
     integrations: [
       { provider: "stripe", name: "Stripe", icon: SiStripe },
       { provider: "paypal", name: "PayPal", icon: SiPaypal },
-      { provider: "gocardless", name: "GoCardless", logoImage: gocardlessLogoUrl },
+      { provider: "gocardless", name: "GoCardless", icon: SiGocardless },
     ],
   },
   {
