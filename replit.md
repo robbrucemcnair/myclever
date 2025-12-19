@@ -61,8 +61,20 @@ Preferred communication style: Simple, everyday language.
   - Pro plan privacy guarantee is a binding contractual commitment (similar to ChatGPT Enterprise)
 - **Settings Page:** Full account management with:
   - **Billing & Subscription:** Opens Stripe billing portal for subscription management (cancel, upgrade, payment method changes)
-  - **Security:** Password change functionality with current password verification
+  - **Security:** Password change functionality with current password verification, two-factor authentication management
   - **Logo Display:** Full wordmark (icon + "myclever AI" text) visible on all screen sizes
+- **Two-Factor Authentication (2FA):**
+  - **TOTP-based:** Uses standard Time-based One-Time Password algorithm compatible with Google Authenticator, Authy, 1Password, etc.
+  - **Setup Flow:** Settings > Security > Enable 2FA → Scan QR code → Verify with 6-digit code → Receive 10 backup codes
+  - **Login Flow:** After password verification, users with 2FA enabled must enter a 6-digit code or backup code
+  - **Backup Codes:** 10 single-use 8-character alphanumeric recovery codes for account access if authenticator is lost
+  - **Disable Flow:** Requires password + verification code (TOTP or backup code) for security
+  - **Regenerate Codes:** Generate new backup codes (invalidates old ones) via TOTP verification
+  - **Files:**
+    - `server/auth.ts` - 2FA routes: setup, enable, disable, regenerate-codes, verify-login
+    - `client/src/pages/settings.tsx` - 2FA management UI in Security section
+    - `client/src/pages/auth-page.tsx` - 2FA verification during login
+  - **Packages:** `otplib` (TOTP generation/verification), `qrcode` (QR code generation)
 
 ## Setup Required
 
