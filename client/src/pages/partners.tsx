@@ -9,6 +9,12 @@ import togglLogoUrl from "@assets/generated_images/toggl_track_brand_logo_icon.p
 import harvestLogoUrl from "@assets/generated_images/harvest_time_tracking_logo_icon.png";
 import clockifyLogoUrl from "@assets/generated_images/clockify_time_tracking_logo_icon.png";
 import mondayLogoUrl from "@assets/generated_images/monday.com_brand_logo_icon.png";
+import stripeLogoUrl from "@assets/generated_images/stripe_payment_icon_pink_grey.png";
+import paypalLogoUrl from "@assets/generated_images/paypal_payment_icon_pink_grey.png";
+import gocardlessLogoUrl from "@assets/generated_images/gocardless_icon_pink_grey.png";
+import klaviyoLogoUrl from "@assets/generated_images/klaviyo_email_icon_pink_grey.png";
+import zendeskLogoUrl from "@assets/generated_images/zendesk_support_icon_pink_grey.png";
+import intercomLogoUrl from "@assets/generated_images/intercom_chat_icon_pink_grey.png";
 import { PublicHeader } from "@/components/public-header";
 
 const INTEGRATION_CATEGORIES = [
@@ -34,6 +40,14 @@ const INTEGRATION_CATEGORIES = [
     ],
   },
   {
+    name: "Payments",
+    integrations: [
+      { provider: "stripe", name: "Stripe", logoImage: stripeLogoUrl },
+      { provider: "paypal", name: "PayPal", logoImage: paypalLogoUrl },
+      { provider: "gocardless", name: "GoCardless", logoImage: gocardlessLogoUrl },
+    ],
+  },
+  {
     name: "CRM & Sales",
     integrations: [
       { provider: "hubspot", name: "HubSpot CRM", icon: SiHubspot },
@@ -54,12 +68,13 @@ const INTEGRATION_CATEGORIES = [
     name: "Marketing & Communications",
     integrations: [
       { provider: "ga4", name: "GA4", icon: SiGoogleanalytics },
+      { provider: "google-ads", name: "Google Ads", icon: SiGoogle },
+      { provider: "meta-ads", name: "Meta Ads", icon: SiFacebook },
       { provider: "mailchimp", name: "Mailchimp", icon: SiMailchimp },
+      { provider: "klaviyo", name: "Klaviyo", logoImage: klaviyoLogoUrl },
+      { provider: "linkedin", name: "LinkedIn", icon: SiLinkedin },
       { provider: "hootsuite", name: "Hootsuite", icon: SiHootsuite },
       { provider: "buffer", name: "Buffer", icon: SiBuffer },
-      { provider: "facebook", name: "Facebook", icon: SiFacebook },
-      { provider: "google-ads", name: "Google Ads", icon: SiGoogle },
-      { provider: "linkedin", name: "LinkedIn", icon: SiLinkedin },
     ],
   },
   {
@@ -82,6 +97,13 @@ const INTEGRATION_CATEGORIES = [
           { provider: "clickup", name: "ClickUp", icon: SiClickup },
         ],
       },
+    ],
+  },
+  {
+    name: "Support",
+    integrations: [
+      { provider: "zendesk", name: "Zendesk", logoImage: zendeskLogoUrl },
+      { provider: "intercom", name: "Intercom", logoImage: intercomLogoUrl },
     ],
   },
 ];
