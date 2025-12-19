@@ -979,8 +979,12 @@ Now analyze the business and return the full JSON response with hyper-specific s
       }
     }
 
-    // ACTION 4: GOOGLE ADS - specific budget increase
-    if (input.mockKPIs?.providerData?.['google-ads'] && input.connectedProviders?.includes('google-ads')) {
+    // REVENUE-FOCUSED ACTIONS (skip for profit margin goals)
+    // For profit margin goals, we focus on cost reduction, not revenue growth
+    const isRevenueGoal = goalType !== 'profit_margin';
+    
+    // ACTION 4: GOOGLE ADS - specific budget increase (revenue goals only)
+    if (isRevenueGoal && input.mockKPIs?.providerData?.['google-ads'] && input.connectedProviders?.includes('google-ads')) {
       const adsData = input.mockKPIs.providerData['google-ads']?.campaigns || input.mockKPIs.providerData['google-ads'];
       const currentSpend = parseInt(adsData?.totalSpend?.replace(/[$€£¥,]/g, '') || '0') || 1000;
       const newSpend = Math.round(currentSpend * 1.2);
@@ -1015,8 +1019,8 @@ Now analyze the business and return the full JSON response with hyper-specific s
       });
     }
 
-    // ACTION 5: MAILCHIMP - specific email campaign
-    if (input.mockKPIs?.providerData?.mailchimp && input.connectedProviders?.includes('mailchimp')) {
+    // ACTION 5: MAILCHIMP - specific email campaign (revenue goals only)
+    if (isRevenueGoal && input.mockKPIs?.providerData?.mailchimp && input.connectedProviders?.includes('mailchimp')) {
       const emailData = input.mockKPIs.providerData.mailchimp?.email || {};
       const listSize = parseInt(emailData?.listSize?.replace(/[,]/g, '') || '0') || 1000;
       const expectedOpenRate = (emailData?.avgOpenRate ? parseFloat(emailData.avgOpenRate) : 20) / 100;
@@ -1051,8 +1055,8 @@ Now analyze the business and return the full JSON response with hyper-specific s
       });
     }
 
-    // ACTION 6: GOOGLE ANALYTICS - traffic-to-revenue optimization
-    if (input.mockKPIs?.providerData?.['google-analytics'] && input.connectedProviders?.includes('google-analytics')) {
+    // ACTION 6: GOOGLE ANALYTICS - traffic-to-revenue optimization (revenue goals only)
+    if (isRevenueGoal && input.mockKPIs?.providerData?.['google-analytics'] && input.connectedProviders?.includes('google-analytics')) {
       const gaData = input.mockKPIs.providerData['google-analytics'] || {};
       const traffic = parseInt(gaData?.monthlyVisitors?.replace(/[,]/g, '') || '0') || 5000;
       const conversionRate = parseFloat(gaData?.conversionRate?.replace('%', '') || '2') / 100;
@@ -1088,8 +1092,8 @@ Now analyze the business and return the full JSON response with hyper-specific s
       });
     }
 
-    // ACTION 7: META/FACEBOOK ADS - audience expansion
-    if ((input.mockKPIs?.providerData?.['meta-ads'] || input.mockKPIs?.providerData?.['facebook-ads']) && (input.connectedProviders?.includes('meta-ads') || input.connectedProviders?.includes('facebook-ads'))) {
+    // ACTION 7: META/FACEBOOK ADS - audience expansion (revenue goals only)
+    if (isRevenueGoal && (input.mockKPIs?.providerData?.['meta-ads'] || input.mockKPIs?.providerData?.['facebook-ads']) && (input.connectedProviders?.includes('meta-ads') || input.connectedProviders?.includes('facebook-ads'))) {
       const metaData = input.mockKPIs.providerData['meta-ads'] || input.mockKPIs.providerData['facebook-ads'] || {};
       const currentSpend = parseInt(metaData?.totalSpend?.replace(/[$€£¥,]/g, '') || '0') || 800;
       const roi = parseFloat(metaData?.roas?.replace('x', '') || '2.5');
@@ -1124,8 +1128,8 @@ Now analyze the business and return the full JSON response with hyper-specific s
       });
     }
 
-    // ACTION 8: HUBSPOT - sales pipeline acceleration
-    if (input.mockKPIs?.providerData?.hubspot && input.connectedProviders?.includes('hubspot')) {
+    // ACTION 8: HUBSPOT - sales pipeline acceleration (revenue goals only)
+    if (isRevenueGoal && input.mockKPIs?.providerData?.hubspot && input.connectedProviders?.includes('hubspot')) {
       const hsData = input.mockKPIs.providerData.hubspot?.sales || {};
       const deals = parseInt(hsData?.totalDeals?.replace(/[,]/g, '') || '0') || 15;
       const avgDealValue = parseInt(hsData?.avgDealValue?.replace(/[$€£¥,]/g, '') || '0') || 3000;
@@ -1155,6 +1159,120 @@ Now analyze the business and return the full JSON response with hyper-specific s
             id: `hs-close-quick-wins`,
             title: `Prioritize closing deals <${formatCurrency(Math.round(avgDealValue / 2), input.country)} that are stalled - offer incentive`,
             details: `Small deals close faster. For deals under ${formatCurrency(Math.round(avgDealValue / 2), input.country)}: Call prospect TODAY and say 'I want to move this forward. If you can commit by Friday, I'll [add extra value / discount 5% / add free service]. Deal?' Close at least 5 of these small deals this week.`
+          }
+        ]
+      });
+    }
+
+    // PROFIT MARGIN SPECIFIC ACTIONS (for cost reduction goals)
+    if (goalType === 'profit_margin') {
+      const estimatedMonthlyCosts = currentRevenueNum * (1 - currentMargin / 100);
+      const targetSavings = estimatedMonthlyCosts * 0.10; // Target 10% cost reduction
+      
+      // ACTION PM-1: Software subscription audit
+      dataActions.push({
+        title: `Audit all software subscriptions - target ${formatCurrency(Math.round(targetSavings * 0.2), input.country)}/month savings`,
+        description: `Review and cancel unused tools to reduce overhead costs`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: 15,
+        evidence: `Most businesses have 20-30% redundant software spend. With estimated monthly costs of ${formatCurrency(Math.round(estimatedMonthlyCosts), input.country)}, a 10% reduction in software costs could save ${formatCurrency(Math.round(targetSavings * 0.2), input.country)}/month = +2-3% margin improvement.`,
+        subtasks: [
+          {
+            id: `pm-audit-list`,
+            title: `Create complete list of ALL software subscriptions from bank statements`,
+            details: `(1) Export last 3 months of bank/credit card statements. (2) Search for recurring charges. (3) Create spreadsheet: Tool name, Monthly cost, Last used date, Essential/Nice-to-have. (4) Flag anything not used in 30+ days.`
+          },
+          {
+            id: `pm-cancel-unused`,
+            title: `Cancel all software not used in the last 30 days`,
+            details: `For each flagged tool: (1) Check who uses it - ask team. (2) If no one uses it regularly, cancel immediately. (3) If 'might need later' - cancel anyway, can resubscribe. (4) Target: Cancel at least 3 subscriptions this week.`
+          },
+          {
+            id: `pm-negotiate-remaining`,
+            title: `Renegotiate remaining subscriptions for 10-20% discount`,
+            details: `For each kept subscription: (1) Search for competitor pricing. (2) Contact support: 'I'm reviewing our software costs. Can you match [competitor] pricing or offer annual discount?' (3) Many vendors offer 15-25% off to retain customers. (4) Ask about annual billing discounts.`
+          }
+        ]
+      });
+      
+      // ACTION PM-2: Vendor contract renegotiation
+      dataActions.push({
+        title: `Renegotiate top 3 vendor contracts - target 10-15% reduction`,
+        description: `Leverage competitive quotes to reduce supplier costs`,
+        impact: "high" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 18,
+        evidence: `Vendor costs typically account for 30-50% of operating expenses. Renegotiating just 3 contracts at 10% savings each could reduce costs by ${formatCurrency(Math.round(targetSavings * 0.3), input.country)}/month = +3-4% margin improvement.`,
+        subtasks: [
+          {
+            id: `pm-vendor-list`,
+            title: `List your 5 largest vendor/supplier payments from last quarter`,
+            details: `(1) Review accounts payable or bank statements. (2) Identify top 5 vendors by total spend. (3) Note: contract end dates, current terms, last price increase. (4) Prioritise vendors with contracts expiring in next 6 months.`
+          },
+          {
+            id: `pm-vendor-quotes`,
+            title: `Get 2 competitive quotes for each top vendor`,
+            details: `(1) Identify 2-3 alternative suppliers for each service. (2) Request formal quotes. (3) Document: pricing, terms, service levels. (4) Use as leverage even if not switching.`
+          },
+          {
+            id: `pm-vendor-negotiate`,
+            title: `Schedule calls with top 3 vendors to renegotiate terms`,
+            details: `SCRIPT: 'We value our relationship, but we're reviewing all costs. I have competitive quotes at [X% less]. Can you match this? Or can we discuss volume discounts, extended payment terms, or other value adds?' Target: 10-15% reduction or equivalent value.`
+          }
+        ]
+      });
+      
+      // ACTION PM-3: Shift to higher-margin services
+      dataActions.push({
+        title: `Shift 20% of sales focus to highest-margin services`,
+        description: `Prioritise profitable work over low-margin projects`,
+        impact: "high" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 20,
+        evidence: `Most agencies have 2-3x margin variance between services. Shifting just 20% of effort from low-margin (15-20%) to high-margin (40-50%) work can improve overall margins by 5-6 percentage points.`,
+        subtasks: [
+          {
+            id: `pm-margin-analysis`,
+            title: `Calculate profit margin for each service/product you offer`,
+            details: `(1) List all services/products. (2) Calculate: Revenue - Direct costs (labour, materials, subcontractors) = Gross profit. (3) Margin = Gross profit / Revenue × 100. (4) Rank from highest to lowest margin. (5) Identify your 'hero' high-margin offerings.`
+          },
+          {
+            id: `pm-promote-high-margin`,
+            title: `Update sales materials to lead with highest-margin offerings`,
+            details: `(1) Revise proposals to feature high-margin services prominently. (2) Create case studies for high-margin work. (3) Train team to upsell high-margin add-ons. (4) Consider phasing out lowest-margin services entirely.`
+          },
+          {
+            id: `pm-price-low-margin`,
+            title: `Raise prices on low-margin services by 15-20% or phase out`,
+            details: `For services below 25% margin: (1) Calculate break-even price. (2) Raise prices to achieve minimum 30% margin. (3) If clients leave, that's OK - you're losing money anyway. (4) If they stay, you've improved margins. Either way, you win.`
+          }
+        ]
+      });
+      
+      // ACTION PM-4: Operational efficiency
+      dataActions.push({
+        title: `Reduce project overruns by 30% through better scoping`,
+        description: `Stop scope creep and time leakage that erodes margins`,
+        impact: "medium" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 12,
+        evidence: `Agencies typically lose 15-25% of profit to scope creep and overruns. Reducing overruns by 30% on a ${formatCurrency(currentRevenueNum, input.country)}/month business could save ${formatCurrency(Math.round(currentRevenueNum * 0.05), input.country)}/month in unbilled time.`,
+        subtasks: [
+          {
+            id: `pm-track-overruns`,
+            title: `Implement time tracking on ALL projects for next 2 weeks`,
+            details: `(1) Mandate time tracking for every task. (2) Compare actual hours vs quoted hours. (3) Identify which projects/clients consistently over-run. (4) Calculate: hours over × hourly rate = lost profit.`
+          },
+          {
+            id: `pm-scope-process`,
+            title: `Create change request process for all out-of-scope work`,
+            details: `(1) Define clear project scope in writing before starting. (2) Train team: if client asks for anything not in scope, it's a change request. (3) Create simple form: description, hours estimate, cost. (4) Get client approval before doing extra work.`
+          },
+          {
+            id: `pm-review-problem-clients`,
+            title: `Review and address your 3 most unprofitable client relationships`,
+            details: `(1) Identify clients who consistently overrun, complain, or delay payment. (2) Calculate true profitability including hidden costs. (3) Options: raise prices, reduce scope, or part ways. (4) Sometimes firing a client improves margins more than winning new ones.`
           }
         ]
       });
