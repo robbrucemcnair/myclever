@@ -19,6 +19,12 @@ import togglLogoUrl from "@assets/generated_images/toggl_track_brand_logo_icon.p
 import harvestLogoUrl from "@assets/generated_images/harvest_time_tracking_logo_icon.png";
 import clockifyLogoUrl from "@assets/generated_images/clockify_time_tracking_logo_icon.png";
 import mondayLogoUrl from "@assets/generated_images/monday.com_brand_logo_icon.png";
+import stripeLogoUrl from "@assets/generated_images/stripe_payment_icon_pink_grey.png";
+import paypalLogoUrl from "@assets/generated_images/paypal_payment_icon_pink_grey.png";
+import gocardlessLogoUrl from "@assets/generated_images/gocardless_icon_pink_grey.png";
+import klaviyoLogoUrl from "@assets/generated_images/klaviyo_email_icon_pink_grey.png";
+import zendeskLogoUrl from "@assets/generated_images/zendesk_support_icon_pink_grey.png";
+import intercomLogoUrl from "@assets/generated_images/intercom_chat_icon_pink_grey.png";
 import type { IntegrationConnection } from "@shared/schema";
 
 interface IntegrationConfig {
@@ -63,6 +69,15 @@ const INTEGRATION_CATEGORIES = [
     ],
   },
   {
+    name: "Payments",
+    description: "Connect your payment processing tools",
+    integrations: [
+      { provider: "stripe", name: "Stripe", description: "Online payment processing and subscriptions", logoImage: stripeLogoUrl, category: "Payments" },
+      { provider: "paypal", name: "PayPal", description: "Digital payments and money transfers", logoImage: paypalLogoUrl, category: "Payments" },
+      { provider: "gocardless", name: "GoCardless", description: "Direct debit and recurring payments", logoImage: gocardlessLogoUrl, category: "Payments" },
+    ],
+  },
+  {
     name: "CRM & Sales",
     description: "Manage customer relationships and sales data",
     integrations: [
@@ -86,13 +101,13 @@ const INTEGRATION_CATEGORIES = [
     description: "Integrate your marketing and outreach tools",
     integrations: [
       { provider: "ga4", name: "GA4", description: "Google Analytics 4 tracking and insights", icon: SiGoogleanalytics, category: "Marketing & Communications" },
+      { provider: "google-ads", name: "Google Ads", description: "Google advertising campaigns", icon: SiGoogle, category: "Marketing & Communications" },
+      { provider: "meta-ads", name: "Meta Ads", description: "Facebook and Instagram advertising", icon: SiFacebook, category: "Marketing & Communications" },
       { provider: "mailchimp", name: "Mailchimp", description: "Email marketing and campaigns", icon: SiMailchimp, category: "Marketing & Communications" },
-      { provider: "dotdigital", name: "dotdigital", description: "Email and SMS marketing platform", category: "Marketing & Communications" },
+      { provider: "klaviyo", name: "Klaviyo", description: "E-commerce email and SMS marketing", logoImage: klaviyoLogoUrl, category: "Marketing & Communications" },
+      { provider: "linkedin", name: "LinkedIn", description: "LinkedIn ads and analytics", icon: SiLinkedin, category: "Marketing & Communications" },
       { provider: "hootsuite", name: "Hootsuite", description: "Social media management", icon: SiHootsuite, category: "Marketing & Communications" },
       { provider: "buffer", name: "Buffer", description: "Social media scheduling and analytics", icon: SiBuffer, category: "Marketing & Communications" },
-      { provider: "facebook", name: "Facebook", description: "Facebook ads and insights", icon: SiFacebook, category: "Marketing & Communications" },
-      { provider: "google-ads", name: "Google Ads", description: "Google advertising campaigns", icon: SiGoogle, category: "Marketing & Communications" },
-      { provider: "linkedin", name: "LinkedIn", description: "LinkedIn ads and analytics", icon: SiLinkedin, category: "Marketing & Communications" },
     ],
   },
   {
@@ -116,6 +131,14 @@ const INTEGRATION_CATEGORIES = [
           { provider: "clickup", name: "ClickUp", description: "All-in-one project and productivity platform", icon: SiClickup, category: "Project Management" },
         ],
       },
+    ],
+  },
+  {
+    name: "Support",
+    description: "Connect your customer support and helpdesk tools",
+    integrations: [
+      { provider: "zendesk", name: "Zendesk", description: "Customer service and support ticketing", logoImage: zendeskLogoUrl, category: "Support" },
+      { provider: "intercom", name: "Intercom", description: "Customer messaging and support platform", logoImage: intercomLogoUrl, category: "Support" },
     ],
   },
 ];
