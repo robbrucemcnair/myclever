@@ -1857,6 +1857,7 @@ export function registerRoutes(app: Express): Server {
       }
       
       const { stripeService } = await import("./stripeService");
+      const { locales } = await import("@shared/locales");
       
       // Get or create customer
       const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
@@ -1871,7 +1872,28 @@ export function registerRoutes(app: Express): Server {
       // Perform the upgrade
       const result = await stripeService.updateSubscription(subscription.id, priceId);
       
-      res.json({ success: true, ...result });
+      // Map priceId to plan name by checking all locales
+      let newPlanName: 'core' | 'pro' | 'scale' | null = null;
+      for (const locale of Object.values(locales)) {
+        for (const [plan, prices] of Object.entries(locale.stripePriceIds)) {
+          if (prices.monthly === priceId || prices.annual === priceId) {
+            newPlanName = plan as 'core' | 'pro' | 'scale';
+            break;
+          }
+        }
+        if (newPlanName) break;
+      }
+      
+      // Update the user's workspace with the new plan
+      if (newPlanName) {
+        const workspace = await storage.getUserWorkspace(req.user.id);
+        if (workspace) {
+          await storage.updateWorkspace(workspace.id, { plan: newPlanName });
+          console.log(`Updated workspace ${workspace.id} to plan: ${newPlanName}`);
+        }
+      }
+      
+      res.json({ success: true, ...result, plan: newPlanName });
     } catch (error) {
       console.error("Upgrade error:", error);
       res.status(500).json({ error: "Unable to upgrade subscription" });
