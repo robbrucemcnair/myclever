@@ -132,13 +132,17 @@ export interface AnalysisOutput {
 }
 
 // Detect goal type from description
-function detectGoalType(goalDescription: string): 'revenue' | 'profit_margin' | 'customer_acquisition' | 'retention' | 'efficiency' | 'cash_flow' {
+function detectGoalType(goalDescription: string): 'revenue' | 'profit_margin' | 'customer_acquisition' | 'retention' | 'efficiency' | 'cash_flow' | 'delivery' | 'upsell' | 'satisfaction' | 'pipeline' {
   const desc = goalDescription.toLowerCase();
   if (desc.includes('profit') || desc.includes('margin')) return 'profit_margin';
-  if (desc.includes('customer') && (desc.includes('acquire') || desc.includes('acquisition') || desc.includes('new'))) return 'customer_acquisition';
-  if (desc.includes('retain') || desc.includes('churn') || desc.includes('loyalty')) return 'retention';
-  if (desc.includes('efficien') || desc.includes('productiv') || desc.includes('automat')) return 'efficiency';
-  if (desc.includes('cash') || desc.includes('flow') || desc.includes('collect')) return 'cash_flow';
+  if (desc.includes('lead') || (desc.includes('customer') && (desc.includes('acquire') || desc.includes('acquisition') || desc.includes('new')))) return 'customer_acquisition';
+  if (desc.includes('retain') || desc.includes('churn') || desc.includes('loyalty') || desc.includes('client retention')) return 'retention';
+  if (desc.includes('utili') || desc.includes('efficien') || desc.includes('productiv') || desc.includes('billable')) return 'efficiency';
+  if (desc.includes('cash') || desc.includes('flow') || desc.includes('collect') || desc.includes('payment')) return 'cash_flow';
+  if (desc.includes('delivery') || desc.includes('speed') || desc.includes('on time') || desc.includes('deadline')) return 'delivery';
+  if (desc.includes('upsell') || desc.includes('expansion') || desc.includes('cross-sell') || desc.includes('account growth')) return 'upsell';
+  if (desc.includes('satisfaction') || desc.includes('nps') || desc.includes('happiness') || desc.includes('referral')) return 'satisfaction';
+  if (desc.includes('pipeline') || desc.includes('forecast') || desc.includes('deal') || desc.includes('sales pipeline')) return 'pipeline';
   return 'revenue';
 }
 
@@ -205,6 +209,58 @@ The user wants to improve cash flow. Your recommendations MUST focus on:
 5. BILLING CYCLES - Invoice more frequently, earlier
 
 Focus on TIMING of cash, not just total revenue.`;
+
+    case 'delivery':
+      return `
+GOAL TYPE: DELIVERY SPEED
+The user wants to COMPLETE PROJECTS FASTER and improve on-time delivery. Your recommendations MUST focus on:
+1. PROJECT MANAGEMENT - Better planning, clearer milestones, realistic timelines
+2. BOTTLENECK REMOVAL - Identify and eliminate delays in the delivery pipeline
+3. RESOURCE ALLOCATION - Ensure the right people are on the right projects
+4. SCOPE MANAGEMENT - Prevent scope creep, set clear boundaries
+5. PROCESS EFFICIENCY - Streamline handoffs, reduce approval cycles
+
+Focus on SPEED and ON-TIME delivery, not just quality or revenue.
+Example actions: "Reduce average project delivery time from 6 weeks to 4 weeks", "Increase on-time delivery rate from 70% to 90%", "Cut approval cycle time by 50%"`;
+
+    case 'upsell':
+      return `
+GOAL TYPE: UPSELL & ACCOUNT EXPANSION
+The user wants to GROW REVENUE FROM EXISTING CLIENTS through upselling and cross-selling. Your recommendations MUST focus on:
+1. ACCOUNT ANALYSIS - Identify expansion opportunities in current accounts
+2. SERVICE BUNDLING - Create compelling packages that add value
+3. RELATIONSHIP DEEPENING - Strengthen client relationships to unlock budget
+4. NEEDS DISCOVERY - Proactively uncover unmet client needs
+5. SUCCESS METRICS - Demonstrate ROI to justify additional spend
+
+Focus on GROWING existing accounts, not acquiring new customers.
+Example actions: "Increase average contract value by 25%", "Upsell 3 clients to premium tier this quarter", "Cross-sell additional services to 40% of accounts"`;
+
+    case 'satisfaction':
+      return `
+GOAL TYPE: CLIENT SATISFACTION
+The user wants to IMPROVE CLIENT HAPPINESS and generate more referrals. Your recommendations MUST focus on:
+1. NPS/FEEDBACK - Measure and improve Net Promoter Score
+2. SERVICE QUALITY - Exceed expectations in delivery
+3. COMMUNICATION - Proactive, transparent client updates
+4. ISSUE RESOLUTION - Quick response to problems and complaints
+5. RELATIONSHIP BUILDING - Personal touches that show you care
+
+Focus on CLIENT HAPPINESS and REFERRALS, not just retention.
+Example actions: "Increase NPS from 30 to 50", "Generate 5 new client referrals this quarter", "Reduce client complaints by 40%"`;
+
+    case 'pipeline':
+      return `
+GOAL TYPE: SALES PIPELINE
+The user wants to BUILD A STRONGER, MORE PREDICTABLE SALES PIPELINE. Your recommendations MUST focus on:
+1. LEAD VOLUME - Increase the number of qualified opportunities
+2. PIPELINE VALUE - Grow the total value of deals in progress
+3. CONVERSION RATES - Improve stage-to-stage progression
+4. DEAL VELOCITY - Move deals through the pipeline faster
+5. FORECAST ACCURACY - Better predict future revenue
+
+Focus on PIPELINE HEALTH and PREDICTABILITY, not just closing deals.
+Example actions: "Increase pipeline value by 50%", "Improve proposal-to-close rate from 30% to 45%", "Add 20 new qualified opportunities per month"`;
 
     default:
       return `
