@@ -69,7 +69,7 @@ export default function Pricing() {
   // Redirect logged-in users with active subscriptions to settings billing section
   useEffect(() => {
     if (user && hasActiveSubscription) {
-      setLocation('/settings');
+      setLocation('/app/settings');
     }
   }, [user, hasActiveSubscription, setLocation]);
 
