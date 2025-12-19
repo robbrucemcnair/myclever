@@ -62,7 +62,7 @@ export const goals = pgTable("goals", {
   targetValue: text("target_value"), // e.g., "15%", "$100k" - the target improvement
   currentValue: text("current_value"), // e.g., "8%" - current progress toward target (from tool data)
   baselineValue: text("baseline_value"), // e.g., "10%" - starting point for tracking
-  goalType: text("goal_type"), // revenue, profit_margin, customer_acquisition, retention, cash_flow, efficiency
+  goalType: text("goal_type"), // revenue, profit_margin, customer_acquisition, retention, cash_flow, efficiency, delivery, upsell, satisfaction, pipeline
   targetDate: timestamp("target_date"),
   completedDate: timestamp("completed_date"), // When user marked it as achieved
   status: text("status").notNull().default("active"), // active, completed, archived

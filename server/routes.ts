@@ -275,6 +275,37 @@ export function registerRoutes(app: Express): Server {
         });
       }
 
+      // Prevent duplicate goal types
+      const requestedGoalType = req.body.goalType;
+      if (requestedGoalType) {
+        const activeGoals = existingGoals.filter(g => g.status === 'active');
+        
+        // Helper to infer goal type from title for legacy goals
+        const inferGoalType = (goal: typeof activeGoals[0]): string => {
+          if (goal.goalType) return goal.goalType;
+          const titleLower = (goal.title || '').toLowerCase();
+          if (titleLower.includes('revenue') || titleLower.includes('sales')) return 'revenue';
+          if (titleLower.includes('profit') || titleLower.includes('margin')) return 'profit_margin';
+          if (titleLower.includes('lead') || titleLower.includes('acquisition')) return 'customer_acquisition';
+          if (titleLower.includes('retention') || titleLower.includes('churn')) return 'retention';
+          if (titleLower.includes('cash') || titleLower.includes('payment')) return 'cash_flow';
+          if (titleLower.includes('utili') || titleLower.includes('efficiency')) return 'efficiency';
+          if (titleLower.includes('delivery') || titleLower.includes('speed')) return 'delivery';
+          if (titleLower.includes('upsell') || titleLower.includes('expansion')) return 'upsell';
+          if (titleLower.includes('satisfaction') || titleLower.includes('nps')) return 'satisfaction';
+          if (titleLower.includes('pipeline') || titleLower.includes('forecast')) return 'pipeline';
+          return '';
+        };
+        
+        const existingGoalWithType = activeGoals.find(g => inferGoalType(g) === requestedGoalType);
+        if (existingGoalWithType) {
+          return res.status(400).json({
+            error: `You already have an active goal for this category. Please archive the existing goal first or choose a different goal type.`,
+            code: 'DUPLICATE_GOAL_TYPE',
+          });
+        }
+      }
+
       const goal = await storage.createGoal({
         ...req.body,
         workspaceId: req.workspace.id,

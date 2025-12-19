@@ -179,16 +179,20 @@ export default function Goals() {
     targetValue: 0,
     targetDate: "",
     months: 6,
-    goalType: "" as "revenue" | "profit_margin" | "customer_acquisition" | "retention" | "cash_flow" | "efficiency" | "",
+    goalType: "" as "revenue" | "profit_margin" | "customer_acquisition" | "retention" | "cash_flow" | "efficiency" | "delivery" | "upsell" | "satisfaction" | "pipeline" | "",
   });
 
   const GOAL_TYPES = [
     { value: "revenue", label: "Revenue Growth", description: "Increase total revenue and sales", metric: "Revenue" },
     { value: "profit_margin", label: "Profit Margin", description: "Improve profitability and reduce costs", metric: "Profit Margin" },
-    { value: "customer_acquisition", label: "Customer Acquisition", description: "Get more leads and new customers", metric: "Customer Acquisition" },
-    { value: "retention", label: "Customer Retention", description: "Keep existing customers engaged", metric: "Client Retention" },
+    { value: "customer_acquisition", label: "Lead Generation", description: "Get more leads and new customers", metric: "Lead Generation" },
+    { value: "retention", label: "Client Retention", description: "Keep existing clients engaged and reduce churn", metric: "Client Retention" },
     { value: "cash_flow", label: "Cash Flow", description: "Improve cash flow and payment timing", metric: "Cash Flow" },
-    { value: "efficiency", label: "Operational Efficiency", description: "Streamline processes and reduce waste", metric: "Utilization Rate" },
+    { value: "efficiency", label: "Team Utilisation", description: "Maximise billable hours and team productivity", metric: "Team Utilisation" },
+    { value: "delivery", label: "Delivery Speed", description: "Complete projects faster and on time", metric: "Delivery Speed" },
+    { value: "upsell", label: "Upsell & Expansion", description: "Grow revenue from existing clients", metric: "Account Expansion" },
+    { value: "satisfaction", label: "Client Satisfaction", description: "Improve client happiness and referrals", metric: "Client Satisfaction" },
+    { value: "pipeline", label: "Sales Pipeline", description: "Build a stronger and more predictable pipeline", metric: "Pipeline Value" },
   ];
 
   const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
@@ -212,10 +216,31 @@ export default function Goals() {
     enabled: !integrationsLoading && hasConnections,
   });
 
+  // Infer goal type from title/metric for legacy goals without goalType
+  const inferGoalTypeFromGoal = (goal: Goal): string => {
+    const storedGoalType = (goal as any).goalType;
+    if (storedGoalType) return storedGoalType;
+    
+    // Infer from title
+    const titleLower = (goal.title || '').toLowerCase();
+    if (titleLower.includes('revenue') || titleLower.includes('sales')) return 'revenue';
+    if (titleLower.includes('profit') || titleLower.includes('margin')) return 'profit_margin';
+    if (titleLower.includes('lead') || titleLower.includes('acquisition') || titleLower.includes('customer acquisition')) return 'customer_acquisition';
+    if (titleLower.includes('retention') || titleLower.includes('churn') || titleLower.includes('client retention')) return 'retention';
+    if (titleLower.includes('cash') || titleLower.includes('payment')) return 'cash_flow';
+    if (titleLower.includes('utili') || titleLower.includes('efficiency') || titleLower.includes('team')) return 'efficiency';
+    if (titleLower.includes('delivery') || titleLower.includes('speed') || titleLower.includes('time')) return 'delivery';
+    if (titleLower.includes('upsell') || titleLower.includes('expansion') || titleLower.includes('account')) return 'upsell';
+    if (titleLower.includes('satisfaction') || titleLower.includes('nps') || titleLower.includes('happiness')) return 'satisfaction';
+    if (titleLower.includes('pipeline') || titleLower.includes('sales pipeline')) return 'pipeline';
+    
+    return '';
+  };
+
   // Get already-used goal types from existing goals (excluding the one being edited)
   const usedGoalTypes = (goals || [])
     .filter(g => g.status === 'active' && (!editingGoal || g.id !== editingGoal.id))
-    .map(g => (g as any).goalType)
+    .map(g => inferGoalTypeFromGoal(g))
     .filter(Boolean);
 
   // Filter out already-used goal types
@@ -303,12 +328,20 @@ export default function Goals() {
       return "profit_margin";
     } else if (metricLower.includes("retention") || metricLower.includes("churn") || metricLower.includes("loyalty") || metricLower.includes("client retention")) {
       return "retention";
-    } else if (metricLower.includes("customer") || metricLower.includes("conversion") || metricLower.includes("enrollment") || metricLower.includes("visitor") || metricLower.includes("acquisition")) {
+    } else if (metricLower.includes("lead") || metricLower.includes("customer") || metricLower.includes("conversion") || metricLower.includes("enrollment") || metricLower.includes("visitor") || metricLower.includes("acquisition")) {
       return "customer_acquisition";
-    } else if (metricLower.includes("utilization") || metricLower.includes("delivery") || metricLower.includes("efficiency") || metricLower.includes("completion")) {
+    } else if (metricLower.includes("utilisation") || metricLower.includes("utilization") || metricLower.includes("team") || metricLower.includes("billable")) {
       return "efficiency";
     } else if (metricLower.includes("cash") || metricLower.includes("invoice") || metricLower.includes("collection") || metricLower.includes("payment") || metricLower.includes("payback")) {
       return "cash_flow";
+    } else if (metricLower.includes("delivery") || metricLower.includes("speed") || metricLower.includes("completion") || metricLower.includes("on time")) {
+      return "delivery";
+    } else if (metricLower.includes("upsell") || metricLower.includes("expansion") || metricLower.includes("cross-sell") || metricLower.includes("account growth")) {
+      return "upsell";
+    } else if (metricLower.includes("satisfaction") || metricLower.includes("nps") || metricLower.includes("happiness") || metricLower.includes("referral")) {
+      return "satisfaction";
+    } else if (metricLower.includes("pipeline") || metricLower.includes("forecast") || metricLower.includes("deal")) {
+      return "pipeline";
     }
     return "revenue"; // Default
   };
