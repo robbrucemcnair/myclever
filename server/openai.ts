@@ -57,6 +57,7 @@ function getOpenAIClient(): OpenAI {
 export interface AnalysisInput {
   goalDescription: string;
   goalTarget: string;
+  goalType?: 'revenue' | 'profit_margin' | 'customer_acquisition' | 'retention' | 'cash_flow' | 'efficiency'; // Explicit goal type from form selection
   connectedProviders: string[];
   country?: string;
   realIntegrationData?: Record<string, any>; // Real data from OAuth integrations (Xero, Shopify, etc.)
@@ -219,7 +220,8 @@ The user wants to INCREASE REVENUE. Your recommendations should focus on:
 
 export async function analyzeGoal(input: AnalysisInput): Promise<AnalysisOutput> {
   // Detect goal type from description
-  const goalType = detectGoalType(input.goalDescription);
+  // Use explicit goalType if provided, otherwise detect from description
+  const goalType = input.goalType || detectGoalType(input.goalDescription);
   const goalTypeInstructions = getGoalTypeInstructions(goalType, input.goalDescription);
   
   const systemPrompt = `You are an expert SME (Small & Medium Enterprise) business advisor who generates CONCRETE, METRIC-DRIVEN action plans.

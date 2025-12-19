@@ -179,7 +179,17 @@ export default function Goals() {
     targetValue: 0,
     targetDate: "",
     months: 6,
+    goalType: "" as "revenue" | "profit_margin" | "customer_acquisition" | "retention" | "cash_flow" | "efficiency" | "",
   });
+
+  const GOAL_TYPES = [
+    { value: "revenue", label: "Revenue Growth", description: "Increase total revenue and sales" },
+    { value: "profit_margin", label: "Profit Margin", description: "Improve profitability and reduce costs" },
+    { value: "customer_acquisition", label: "Customer Acquisition", description: "Get more leads and new customers" },
+    { value: "retention", label: "Customer Retention", description: "Keep existing customers engaged" },
+    { value: "cash_flow", label: "Cash Flow", description: "Improve cash flow and payment timing" },
+    { value: "efficiency", label: "Operational Efficiency", description: "Streamline processes and reduce waste" },
+  ];
 
   const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
     queryKey: ["/api/integrations"],
@@ -211,6 +221,7 @@ export default function Goals() {
         targetValue: `${data.targetValue}%`,
         targetDate: new Date(targetDateStr).toISOString(),
         description: `Target: Increase ${data.targetMetric} by ${data.targetValue}%`,
+        goalType: data.goalType,
       });
       return await res.json();
     },
@@ -218,7 +229,7 @@ export default function Goals() {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
       queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
-      setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
+      setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6, goalType: "" });
       toast({
         title: "Goal created",
         description: "Your new goal has been created successfully.",
@@ -238,6 +249,7 @@ export default function Goals() {
         targetValue: `${data.targetValue}%`,
         targetDate: new Date(targetDateStr).toISOString(),
         description: `Target: Increase ${data.targetMetric} by ${data.targetValue}%`,
+        goalType: data.goalType,
       });
       return await res.json();
     },
@@ -245,7 +257,7 @@ export default function Goals() {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
       queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
-      setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
+      setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6, goalType: "" });
       setEditingGoal(null);
       toast({
         title: "Goal updated",
@@ -268,12 +280,29 @@ export default function Goals() {
 
   const handleUseSuggestedGoal = (goal: SuggestedGoal) => {
     const template = Object.values(templates).find(t => t.metric === goal.metric);
+    // Auto-detect goal type from metric
+    let detectedGoalType: typeof newGoal.goalType = "revenue"; // Default to revenue
+    const metricLower = goal.metric.toLowerCase();
+    if (metricLower.includes("profit") || metricLower.includes("margin")) {
+      detectedGoalType = "profit_margin";
+    } else if (metricLower.includes("retention") || metricLower.includes("churn") || metricLower.includes("loyalty")) {
+      detectedGoalType = "retention";
+    } else if (metricLower.includes("customer") || metricLower.includes("conversion") || metricLower.includes("enrollment") || metricLower.includes("visitor")) {
+      detectedGoalType = "customer_acquisition";
+    } else if (metricLower.includes("utilization") || metricLower.includes("delivery") || metricLower.includes("efficiency") || metricLower.includes("completion")) {
+      detectedGoalType = "efficiency";
+    } else if (metricLower.includes("cash") || metricLower.includes("invoice") || metricLower.includes("collection") || metricLower.includes("payment") || metricLower.includes("payback")) {
+      detectedGoalType = "cash_flow";
+    } else if (metricLower.includes("revenue") || metricLower.includes("mrr") || metricLower.includes("sales") || metricLower.includes("aov") || metricLower.includes("order") || metricLower.includes("cart")) {
+      detectedGoalType = "revenue";
+    }
     setNewGoal({
       title: `${goal.metric} Goal`,
       targetMetric: goal.metric,
       targetValue: goal.improvement,
       targetDate: calculateTargetDate(goal.months),
       months: goal.months,
+      goalType: detectedGoalType,
     });
     setActiveTab("custom");
   };
@@ -306,7 +335,8 @@ export default function Goals() {
       targetMetric: description.split(" by ")[0].replace("Target: Increase ", ""),
       targetValue: value,
       targetDate: targetDate,
-      months: 6, // Calculate from date difference
+      months: 6,
+      goalType: (goal as any).goalType || "",
     });
     setEditingGoal(goal);
     setActiveTab("custom");
@@ -314,7 +344,7 @@ export default function Goals() {
 
   const handleCancelEdit = () => {
     setEditingGoal(null);
-    setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6 });
+    setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6, goalType: "" });
   };
 
   const currentTemplate = newGoal.targetMetric ? Object.values(templates).find(t => t.metric === newGoal.targetMetric) : null;
@@ -425,6 +455,34 @@ export default function Goals() {
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-6">
+                    {/* Goal Type */}
+                    <div className="space-y-2">
+                      <Label htmlFor="goal-type-select">What type of goal is this?</Label>
+                      <Select value={newGoal.goalType} onValueChange={(value) => {
+                        setNewGoal({
+                          ...newGoal,
+                          goalType: value as typeof newGoal.goalType,
+                        });
+                      }}>
+                        <SelectTrigger data-testid="select-goal-type">
+                          <SelectValue placeholder="Choose a goal type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {GOAL_TYPES.map((type) => (
+                            <SelectItem key={type.value} value={type.value}>
+                              <div className="flex flex-col">
+                                <span>{type.label}</span>
+                                <span className="text-xs text-muted-foreground">{type.description}</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-muted-foreground">
+                        This helps us tailor recommendations to your specific goal
+                      </p>
+                    </div>
+
                     {/* Target Metric */}
                     <div className="space-y-2">
                       <Label htmlFor="metric-select">What do you want to improve?</Label>

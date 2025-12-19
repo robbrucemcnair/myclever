@@ -846,6 +846,7 @@ export function registerRoutes(app: Express): Server {
       const analysis = await analyzeGoal({
         goalDescription: goal.title + (goal.description ? ` - ${goal.description}` : ""),
         goalTarget: `${goal.targetValue} ${goal.targetMetric}`,
+        goalType: (goal as any).goalType || undefined, // Pass explicit goal type from form selection
         connectedProviders,
         country: req.workspace.country,
         realIntegrationData: realData, // Pass REAL OAuth data to AI
