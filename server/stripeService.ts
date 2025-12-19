@@ -77,7 +77,7 @@ export class StripeService {
       customer: customerId,
       status: 'all',
       limit: 1,
-      expand: ['data.items.data.price.product'],
+      expand: ['data.items.data.price'],
     });
     
     if (subscriptions.data.length === 0) {
@@ -87,7 +87,9 @@ export class StripeService {
     const subscription = subscriptions.data[0] as any;
     const item = subscription.items.data[0];
     const price = item.price;
-    const product = price.product as any;
+    
+    // Fetch product separately to avoid expansion depth limit
+    const product = await stripe.products.retrieve(price.product as string);
     
     return {
       id: subscription.id,

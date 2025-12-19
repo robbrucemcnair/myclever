@@ -1,4 +1,3 @@
-import "dotenv/config";
 import Stripe from "stripe";
 
 const getStripeClient = () => {

@@ -118,16 +118,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_gbp',
-        annual: 'price_core_annual_gbp',
+        monthly: 'price_1Sg2osA0aZPRbQbSx4Xqmpsd',
+        annual: 'price_1Sg2osA0aZPRbQbSNW9cgm0V',
       },
       pro: {
-        monthly: 'price_pro_monthly_gbp',
-        annual: 'price_pro_annual_gbp',
+        monthly: 'price_1Sg2osA0aZPRbQbSDYUQssww',
+        annual: 'price_1Sg2otA0aZPRbQbS9PZnaSXN',
       },
       scale: {
-        monthly: 'price_scale_monthly_gbp',
-        annual: 'price_scale_annual_gbp',
+        monthly: 'price_1Sg2otA0aZPRbQbSfUBsW6WF',
+        annual: 'price_1Sg2otA0aZPRbQbSVZ6U9DFu',
       },
     },
     copy: {
@@ -166,16 +166,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_usd',
-        annual: 'price_core_annual_usd',
+        monthly: 'price_1Sg2orA0aZPRbQbSV3hrHVhK',
+        annual: 'price_1Sg2orA0aZPRbQbS5qEHtaFO',
       },
       pro: {
-        monthly: 'price_pro_monthly_usd',
-        annual: 'price_pro_annual_usd',
+        monthly: 'price_1Sg2orA0aZPRbQbSHfZjzohB',
+        annual: 'price_1Sg2osA0aZPRbQbSzB08lxZS',
       },
       scale: {
-        monthly: 'price_scale_monthly_usd',
-        annual: 'price_scale_annual_usd',
+        monthly: 'price_1Sg2osA0aZPRbQbSGn0zIHe3',
+        annual: 'price_1Sg2osA0aZPRbQbSO4YRFYhM',
       },
     },
     copy: {
@@ -214,16 +214,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_eur',
-        annual: 'price_core_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
+        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
       },
       pro: {
-        monthly: 'price_pro_monthly_eur',
-        annual: 'price_pro_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
+        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
       },
       scale: {
-        monthly: 'price_scale_monthly_eur',
-        annual: 'price_scale_annual_eur',
+        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
+        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
       },
     },
     copy: {
@@ -262,16 +262,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_eur',
-        annual: 'price_core_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
+        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
       },
       pro: {
-        monthly: 'price_pro_monthly_eur',
-        annual: 'price_pro_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
+        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
       },
       scale: {
-        monthly: 'price_scale_monthly_eur',
-        annual: 'price_scale_annual_eur',
+        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
+        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
       },
     },
     copy: {
@@ -310,16 +310,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_eur',
-        annual: 'price_core_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
+        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
       },
       pro: {
-        monthly: 'price_pro_monthly_eur',
-        annual: 'price_pro_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
+        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
       },
       scale: {
-        monthly: 'price_scale_monthly_eur',
-        annual: 'price_scale_annual_eur',
+        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
+        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
       },
     },
     copy: {
@@ -358,16 +358,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_eur',
-        annual: 'price_core_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
+        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
       },
       pro: {
-        monthly: 'price_pro_monthly_eur',
-        annual: 'price_pro_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
+        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
       },
       scale: {
-        monthly: 'price_scale_monthly_eur',
-        annual: 'price_scale_annual_eur',
+        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
+        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
       },
     },
     copy: {
@@ -406,16 +406,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_eur',
-        annual: 'price_core_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
+        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
       },
       pro: {
-        monthly: 'price_pro_monthly_eur',
-        annual: 'price_pro_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
+        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
       },
       scale: {
-        monthly: 'price_scale_monthly_eur',
-        annual: 'price_scale_annual_eur',
+        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
+        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
       },
     },
     copy: {
@@ -454,16 +454,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_eur',
-        annual: 'price_core_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
+        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
       },
       pro: {
-        monthly: 'price_pro_monthly_eur',
-        annual: 'price_pro_annual_eur',
+        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
+        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
       },
       scale: {
-        monthly: 'price_scale_monthly_eur',
-        annual: 'price_scale_annual_eur',
+        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
+        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
       },
     },
     copy: {
@@ -502,16 +502,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_pln',
-        annual: 'price_core_annual_pln',
+        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
+        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
       },
       pro: {
-        monthly: 'price_pro_monthly_pln',
-        annual: 'price_pro_annual_pln',
+        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
+        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
       },
       scale: {
-        monthly: 'price_scale_monthly_pln',
-        annual: 'price_scale_annual_pln',
+        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
+        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
       },
     },
     copy: {
@@ -550,16 +550,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_ron',
-        annual: 'price_core_annual_ron',
+        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
+        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
       },
       pro: {
-        monthly: 'price_pro_monthly_ron',
-        annual: 'price_pro_annual_ron',
+        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
+        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
       },
       scale: {
-        monthly: 'price_scale_monthly_ron',
-        annual: 'price_scale_annual_ron',
+        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
+        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
       },
     },
     copy: {
@@ -598,16 +598,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_aud',
-        annual: 'price_core_annual_aud',
+        monthly: 'price_1Sg2ouA0aZPRbQbSfRKalojs',
+        annual: 'price_1Sg2ouA0aZPRbQbSLSrENSBo',
       },
       pro: {
-        monthly: 'price_pro_monthly_aud',
-        annual: 'price_pro_annual_aud',
+        monthly: 'price_1Sg2ouA0aZPRbQbSPRMgRiZ4',
+        annual: 'price_1Sg2ovA0aZPRbQbSdocOhqMG',
       },
       scale: {
-        monthly: 'price_scale_monthly_aud',
-        annual: 'price_scale_annual_aud',
+        monthly: 'price_1Sg2ovA0aZPRbQbSabCHUM74',
+        annual: 'price_1Sg2ovA0aZPRbQbSY2V0bbUY',
       },
     },
     copy: {
@@ -646,16 +646,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_core_monthly_cad',
-        annual: 'price_core_annual_cad',
+        monthly: 'price_1Sg2ovA0aZPRbQbS10oo5mo5',
+        annual: 'price_1Sg2ovA0aZPRbQbS6lwkL9LX',
       },
       pro: {
-        monthly: 'price_pro_monthly_cad',
-        annual: 'price_pro_annual_cad',
+        monthly: 'price_1Sg2ovA0aZPRbQbSvYQVw8HF',
+        annual: 'price_1Sg2owA0aZPRbQbSbXdZHDrb',
       },
       scale: {
-        monthly: 'price_scale_monthly_cad',
-        annual: 'price_scale_annual_cad',
+        monthly: 'price_1Sg2owA0aZPRbQbS3qwVyabX',
+        annual: 'price_1Sg2owA0aZPRbQbSQB5Aa3fp',
       },
     },
     copy: {
