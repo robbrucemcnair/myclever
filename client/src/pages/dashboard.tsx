@@ -512,7 +512,7 @@ export default function Dashboard() {
                     </Link>
                   )}
                   {goalUsage.remaining === 0 && (
-                    <Link href="/pricing">
+                    <Link href="/settings">
                       <Button variant="outline" className="gap-2" data-testid="button-upgrade-dashboard">
                         <TrendingUp className="h-4 w-4" />
                         Upgrade Plan

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowRight, Check, Globe, Loader2, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { PublicHeader } from "@/components/public-header";
@@ -65,6 +65,13 @@ export default function Pricing() {
   const currentPlan = subscriptionData?.subscription?.currentPlan?.toLowerCase();
   const hasActiveSubscription = subscriptionData?.hasSubscription && 
     subscriptionData?.subscription?.status === 'active';
+  
+  // Redirect logged-in users with active subscriptions to settings billing section
+  useEffect(() => {
+    if (user && hasActiveSubscription) {
+      setLocation('/settings');
+    }
+  }, [user, hasActiveSubscription, setLocation]);
 
   // Plan hierarchy for upgrade/downgrade detection
   const planHierarchy: Record<string, number> = { core: 1, pro: 2, scale: 3 };
