@@ -123,11 +123,13 @@ export class StripeService {
     
     // Preview the upcoming invoice with the subscription change
     // Using type assertion since Stripe types may not include all parameters
-    const upcomingInvoice = await (stripe.invoices as any).retrieveUpcoming({
+    const upcomingInvoice = await (stripe.invoices as any).createPreview({
       customer: subscription.customer as string,
       subscription: subscriptionId,
-      subscription_items: [{ id: itemId, price: newPriceId, quantity }],
-      subscription_proration_behavior: 'create_prorations',
+      subscription_details: {
+        items: [{ id: itemId, price: newPriceId, quantity }],
+        proration_behavior: 'create_prorations',
+      },
     });
     
     // Calculate proration details from invoice lines
