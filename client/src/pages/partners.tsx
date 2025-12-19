@@ -1,6 +1,5 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup } from "react-icons/si";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
 import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
 import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
@@ -15,6 +14,23 @@ import gocardlessLogoUrl from "@assets/generated_images/gocardless_icon_pink_gre
 import klaviyoLogoUrl from "@assets/generated_images/klaviyo_email_icon_pink_grey.png";
 import zendeskLogoUrl from "@assets/generated_images/zendesk_support_icon_pink_grey.png";
 import intercomLogoUrl from "@assets/generated_images/intercom_chat_icon_pink_grey.png";
+import quickbooksLogoUrl from "@assets/generated_images/quickbooks_icon_pink_grey.png";
+import xeroLogoUrl from "@assets/generated_images/xero_icon_pink_grey.png";
+import hubspotLogoUrl from "@assets/generated_images/hubspot_icon_pink_grey.png";
+import shopifyLogoUrl from "@assets/generated_images/shopify_icon_pink_grey.png";
+import woocommerceLogoUrl from "@assets/generated_images/woocommerce_icon_pink_grey.png";
+import wixLogoUrl from "@assets/generated_images/wix_icon_pink_grey.png";
+import squarespaceLogoUrl from "@assets/generated_images/squarespace_icon_pink_grey.png";
+import ga4LogoUrl from "@assets/generated_images/ga4_analytics_icon_pink_grey.png";
+import googleAdsLogoUrl from "@assets/generated_images/google_ads_icon_pink_grey.png";
+import metaAdsLogoUrl from "@assets/generated_images/meta_ads_icon_pink_grey.png";
+import mailchimpLogoUrl from "@assets/generated_images/mailchimp_icon_pink_grey.png";
+import linkedinLogoUrl from "@assets/generated_images/linkedin_icon_pink_grey.png";
+import hootsuiteLogoUrl from "@assets/generated_images/hootsuite_icon_pink_grey.png";
+import bufferLogoUrl from "@assets/generated_images/buffer_icon_pink_grey.png";
+import asanaLogoUrl from "@assets/generated_images/asana_icon_pink_grey.png";
+import trelloLogoUrl from "@assets/generated_images/trello_icon_pink_grey.png";
+import clickupLogoUrl from "@assets/generated_images/clickup_icon_pink_grey.png";
 import { PublicHeader } from "@/components/public-header";
 
 const INTEGRATION_CATEGORIES = [

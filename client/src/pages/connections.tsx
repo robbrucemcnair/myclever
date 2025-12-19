@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, Plug2, ArrowRight, Clock, Timer, Zap, Briefcase, Square, Building2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
@@ -25,6 +24,23 @@ import gocardlessLogoUrl from "@assets/generated_images/gocardless_icon_pink_gre
 import klaviyoLogoUrl from "@assets/generated_images/klaviyo_email_icon_pink_grey.png";
 import zendeskLogoUrl from "@assets/generated_images/zendesk_support_icon_pink_grey.png";
 import intercomLogoUrl from "@assets/generated_images/intercom_chat_icon_pink_grey.png";
+import quickbooksLogoUrl from "@assets/generated_images/quickbooks_icon_pink_grey.png";
+import xeroLogoUrl from "@assets/generated_images/xero_icon_pink_grey.png";
+import hubspotLogoUrl from "@assets/generated_images/hubspot_icon_pink_grey.png";
+import shopifyLogoUrl from "@assets/generated_images/shopify_icon_pink_grey.png";
+import woocommerceLogoUrl from "@assets/generated_images/woocommerce_icon_pink_grey.png";
+import wixLogoUrl from "@assets/generated_images/wix_icon_pink_grey.png";
+import squarespaceLogoUrl from "@assets/generated_images/squarespace_icon_pink_grey.png";
+import ga4LogoUrl from "@assets/generated_images/ga4_analytics_icon_pink_grey.png";
+import googleAdsLogoUrl from "@assets/generated_images/google_ads_icon_pink_grey.png";
+import metaAdsLogoUrl from "@assets/generated_images/meta_ads_icon_pink_grey.png";
+import mailchimpLogoUrl from "@assets/generated_images/mailchimp_icon_pink_grey.png";
+import linkedinLogoUrl from "@assets/generated_images/linkedin_icon_pink_grey.png";
+import hootsuiteLogoUrl from "@assets/generated_images/hootsuite_icon_pink_grey.png";
+import bufferLogoUrl from "@assets/generated_images/buffer_icon_pink_grey.png";
+import asanaLogoUrl from "@assets/generated_images/asana_icon_pink_grey.png";
+import trelloLogoUrl from "@assets/generated_images/trello_icon_pink_grey.png";
+import clickupLogoUrl from "@assets/generated_images/clickup_icon_pink_grey.png";
 import type { IntegrationConnection } from "@shared/schema";
 
 interface IntegrationConfig {
@@ -53,8 +69,8 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Accounting",
         integrations: [
-          { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", icon: SiQuickbooks, category: "Accounting" },
-          { provider: "xero", name: "Xero", description: "Accounting and financial data", icon: SiXero, category: "Accounting" },
+          { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", logoImage: quickbooksLogoUrl, category: "Accounting" },
+          { provider: "xero", name: "Xero", description: "Accounting and financial data", logoImage: xeroLogoUrl, category: "Accounting" },
           { provider: "sage", name: "Sage", description: "Business management and accounting", logoImage: sageLogoUrl, category: "Accounting" },
           { provider: "freeagent", name: "FreeAgent", description: "Online accounting software", logoImage: freeagentLogoUrl, category: "Accounting" },
         ],
@@ -62,8 +78,8 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Payroll",
         integrations: [
-          { provider: "quickbooks-payroll", name: "QuickBooks Payroll", description: "Payroll processing and management", icon: SiQuickbooks, category: "Payroll" },
-          { provider: "sage-payroll", name: "Sage Payroll", description: "Payroll and HR solutions", category: "Payroll" },
+          { provider: "quickbooks-payroll", name: "QuickBooks Payroll", description: "Payroll processing and management", logoImage: quickbooksLogoUrl, category: "Payroll" },
+          { provider: "sage-payroll", name: "Sage Payroll", description: "Payroll and HR solutions", logoImage: sageLogoUrl, category: "Payroll" },
         ],
       },
     ],
@@ -81,7 +97,7 @@ const INTEGRATION_CATEGORIES = [
     name: "CRM & Sales",
     description: "Manage customer relationships and sales data",
     integrations: [
-      { provider: "hubspot", name: "HubSpot CRM", description: "CRM and sales data", icon: SiHubspot, category: "CRM & Sales" },
+      { provider: "hubspot", name: "HubSpot CRM", description: "CRM and sales data", logoImage: hubspotLogoUrl, category: "CRM & Sales" },
       { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", logoImage: pipedriveLogoUrl, category: "CRM & Sales" },
       { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", logoImage: zohoLogoUrl, category: "CRM & Sales" },
     ],
@@ -90,24 +106,24 @@ const INTEGRATION_CATEGORIES = [
     name: "E-commerce & Commerce",
     description: "Connect your online store and commerce platforms",
     integrations: [
-      { provider: "shopify", name: "Shopify", description: "E-commerce and store data", icon: SiShopify, category: "E-commerce & Commerce" },
-      { provider: "woocommerce", name: "WooCommerce", description: "WordPress e-commerce platform", icon: SiWoocommerce, category: "E-commerce & Commerce" },
-      { provider: "wix", name: "Wix", description: "Website builder and online store", icon: SiWix, category: "E-commerce & Commerce" },
-      { provider: "squarespace", name: "Squarespace", description: "Website builder and e-commerce", icon: SiSquarespace, category: "E-commerce & Commerce" },
+      { provider: "shopify", name: "Shopify", description: "E-commerce and store data", logoImage: shopifyLogoUrl, category: "E-commerce & Commerce" },
+      { provider: "woocommerce", name: "WooCommerce", description: "WordPress e-commerce platform", logoImage: woocommerceLogoUrl, category: "E-commerce & Commerce" },
+      { provider: "wix", name: "Wix", description: "Website builder and online store", logoImage: wixLogoUrl, category: "E-commerce & Commerce" },
+      { provider: "squarespace", name: "Squarespace", description: "Website builder and e-commerce", logoImage: squarespaceLogoUrl, category: "E-commerce & Commerce" },
     ],
   },
   {
     name: "Marketing & Communications",
     description: "Integrate your marketing and outreach tools",
     integrations: [
-      { provider: "ga4", name: "GA4", description: "Google Analytics 4 tracking and insights", icon: SiGoogleanalytics, category: "Marketing & Communications" },
-      { provider: "google-ads", name: "Google Ads", description: "Google advertising campaigns", icon: SiGoogle, category: "Marketing & Communications" },
-      { provider: "meta-ads", name: "Meta Ads", description: "Facebook and Instagram advertising", icon: SiFacebook, category: "Marketing & Communications" },
-      { provider: "mailchimp", name: "Mailchimp", description: "Email marketing and campaigns", icon: SiMailchimp, category: "Marketing & Communications" },
+      { provider: "ga4", name: "GA4", description: "Google Analytics 4 tracking and insights", logoImage: ga4LogoUrl, category: "Marketing & Communications" },
+      { provider: "google-ads", name: "Google Ads", description: "Google advertising campaigns", logoImage: googleAdsLogoUrl, category: "Marketing & Communications" },
+      { provider: "meta-ads", name: "Meta Ads", description: "Facebook and Instagram advertising", logoImage: metaAdsLogoUrl, category: "Marketing & Communications" },
+      { provider: "mailchimp", name: "Mailchimp", description: "Email marketing and campaigns", logoImage: mailchimpLogoUrl, category: "Marketing & Communications" },
       { provider: "klaviyo", name: "Klaviyo", description: "E-commerce email and SMS marketing", logoImage: klaviyoLogoUrl, category: "Marketing & Communications" },
-      { provider: "linkedin", name: "LinkedIn", description: "LinkedIn ads and analytics", icon: SiLinkedin, category: "Marketing & Communications" },
-      { provider: "hootsuite", name: "Hootsuite", description: "Social media management", icon: SiHootsuite, category: "Marketing & Communications" },
-      { provider: "buffer", name: "Buffer", description: "Social media scheduling and analytics", icon: SiBuffer, category: "Marketing & Communications" },
+      { provider: "linkedin", name: "LinkedIn", description: "LinkedIn ads and analytics", logoImage: linkedinLogoUrl, category: "Marketing & Communications" },
+      { provider: "hootsuite", name: "Hootsuite", description: "Social media management", logoImage: hootsuiteLogoUrl, category: "Marketing & Communications" },
+      { provider: "buffer", name: "Buffer", description: "Social media scheduling and analytics", logoImage: bufferLogoUrl, category: "Marketing & Communications" },
     ],
   },
   {
@@ -125,10 +141,10 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Project Management",
         integrations: [
-          { provider: "asana", name: "Asana", description: "Team project management and collaboration", icon: SiAsana, category: "Project Management" },
-          { provider: "trello", name: "Trello", description: "Kanban-style task and project management", icon: SiTrello, category: "Project Management" },
+          { provider: "asana", name: "Asana", description: "Team project management and collaboration", logoImage: asanaLogoUrl, category: "Project Management" },
+          { provider: "trello", name: "Trello", description: "Kanban-style task and project management", logoImage: trelloLogoUrl, category: "Project Management" },
           { provider: "monday", name: "Monday.com", description: "Work operating system and project tracking", logoImage: mondayLogoUrl, category: "Project Management" },
-          { provider: "clickup", name: "ClickUp", description: "All-in-one project and productivity platform", icon: SiClickup, category: "Project Management" },
+          { provider: "clickup", name: "ClickUp", description: "All-in-one project and productivity platform", logoImage: clickupLogoUrl, category: "Project Management" },
         ],
       },
     ],
@@ -411,7 +427,7 @@ export default function Connections() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <SiGoogleanalytics className="h-5 w-5 text-primary" />
+              <img src={ga4LogoUrl} alt="GA4" className="h-5 w-5 object-contain" />
               Select GA4 Property
             </DialogTitle>
             <DialogDescription>
@@ -521,7 +537,6 @@ export default function Connections() {
                             {subcategory.integrations.map((integration) => {
                               const connection = getConnection(integration.provider);
                               const isConnected = connection?.status === "connected";
-                              const IconComponent = integration.icon;
                               const oauthAvailable = hasOAuth(integration.provider);
 
                               return (
@@ -535,10 +550,8 @@ export default function Connections() {
                                   <CardHeader>
                                     <div className="flex items-start justify-between mb-3">
                                       <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
-                                        {'logoImage' in integration && integration.logoImage ? (
+                                        {integration.logoImage ? (
                                           <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
-                                        ) : IconComponent ? (
-                                          <IconComponent className="h-8 w-8 text-primary" />
                                         ) : (
                                           <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
                                         )}
@@ -620,7 +633,6 @@ export default function Connections() {
                       {category.integrations?.map((integration) => {
                         const connection = getConnection(integration.provider);
                         const isConnected = connection?.status === "connected";
-                        const IconComponent = integration.icon;
                         const oauthAvailable = hasOAuth(integration.provider);
 
                         return (
