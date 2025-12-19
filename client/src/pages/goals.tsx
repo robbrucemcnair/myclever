@@ -183,12 +183,12 @@ export default function Goals() {
   });
 
   const GOAL_TYPES = [
-    { value: "revenue", label: "Revenue Growth", description: "Increase total revenue and sales" },
-    { value: "profit_margin", label: "Profit Margin", description: "Improve profitability and reduce costs" },
-    { value: "customer_acquisition", label: "Customer Acquisition", description: "Get more leads and new customers" },
-    { value: "retention", label: "Customer Retention", description: "Keep existing customers engaged" },
-    { value: "cash_flow", label: "Cash Flow", description: "Improve cash flow and payment timing" },
-    { value: "efficiency", label: "Operational Efficiency", description: "Streamline processes and reduce waste" },
+    { value: "revenue", label: "Revenue Growth", description: "Increase total revenue and sales", metric: "Revenue" },
+    { value: "profit_margin", label: "Profit Margin", description: "Improve profitability and reduce costs", metric: "Profit Margin" },
+    { value: "customer_acquisition", label: "Customer Acquisition", description: "Get more leads and new customers", metric: "Customer Acquisition" },
+    { value: "retention", label: "Customer Retention", description: "Keep existing customers engaged", metric: "Client Retention" },
+    { value: "cash_flow", label: "Cash Flow", description: "Improve cash flow and payment timing", metric: "Cash Flow" },
+    { value: "efficiency", label: "Operational Efficiency", description: "Streamline processes and reduce waste", metric: "Utilization Rate" },
   ];
 
   const { data: integrations = [], isLoading: integrationsLoading } = useQuery<IntegrationConnection[]>({
@@ -211,6 +211,15 @@ export default function Goals() {
     queryKey: ["/api/goals/usage"],
     enabled: !integrationsLoading && hasConnections,
   });
+
+  // Get already-used goal types from existing goals (excluding the one being edited)
+  const usedGoalTypes = (goals || [])
+    .filter(g => g.status === 'active' && (!editingGoal || g.id !== editingGoal.id))
+    .map(g => (g as any).goalType)
+    .filter(Boolean);
+
+  // Filter out already-used goal types
+  const availableGoalTypes = GOAL_TYPES.filter(type => !usedGoalTypes.includes(type.value));
 
   const [showNewGoalForm, setShowNewGoalForm] = useState(false);
 
@@ -288,28 +297,40 @@ export default function Goals() {
     return date.toISOString().split('T')[0];
   };
 
-  const handleUseSuggestedGoal = (goal: SuggestedGoal) => {
-    const template = Object.values(templates).find(t => t.metric === goal.metric);
-    // Auto-detect goal type from metric
-    let detectedGoalType: typeof newGoal.goalType = "revenue"; // Default to revenue
-    const metricLower = goal.metric.toLowerCase();
+  const detectGoalTypeFromMetric = (metric: string): typeof newGoal.goalType => {
+    const metricLower = metric.toLowerCase();
     if (metricLower.includes("profit") || metricLower.includes("margin")) {
-      detectedGoalType = "profit_margin";
-    } else if (metricLower.includes("retention") || metricLower.includes("churn") || metricLower.includes("loyalty")) {
-      detectedGoalType = "retention";
-    } else if (metricLower.includes("customer") || metricLower.includes("conversion") || metricLower.includes("enrollment") || metricLower.includes("visitor")) {
-      detectedGoalType = "customer_acquisition";
+      return "profit_margin";
+    } else if (metricLower.includes("retention") || metricLower.includes("churn") || metricLower.includes("loyalty") || metricLower.includes("client retention")) {
+      return "retention";
+    } else if (metricLower.includes("customer") || metricLower.includes("conversion") || metricLower.includes("enrollment") || metricLower.includes("visitor") || metricLower.includes("acquisition")) {
+      return "customer_acquisition";
     } else if (metricLower.includes("utilization") || metricLower.includes("delivery") || metricLower.includes("efficiency") || metricLower.includes("completion")) {
-      detectedGoalType = "efficiency";
+      return "efficiency";
     } else if (metricLower.includes("cash") || metricLower.includes("invoice") || metricLower.includes("collection") || metricLower.includes("payment") || metricLower.includes("payback")) {
-      detectedGoalType = "cash_flow";
-    } else if (metricLower.includes("revenue") || metricLower.includes("mrr") || metricLower.includes("sales") || metricLower.includes("aov") || metricLower.includes("order") || metricLower.includes("cart")) {
-      detectedGoalType = "revenue";
+      return "cash_flow";
     }
+    return "revenue"; // Default
+  };
+
+  const handleUseSuggestedGoal = (goal: SuggestedGoal) => {
+    const detectedGoalType = detectGoalTypeFromMetric(goal.metric);
+    const matchingType = GOAL_TYPES.find(t => t.value === detectedGoalType);
+    
+    // Ensure the detected goal type is available (not already in use)
+    if (!matchingType || usedGoalTypes.includes(detectedGoalType)) {
+      toast({
+        title: "Goal type already in use",
+        description: "You already have an active goal in this category. Please choose a different goal.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setNewGoal({
-      title: `${goal.metric} Goal`,
-      targetMetric: goal.metric,
-      targetValue: goal.improvement,
+      title: `${matchingType.label} Goal`,
+      targetMetric: matchingType.metric,
+      targetValue: Math.min(50, Math.max(5, goal.improvement)),
       targetDate: calculateTargetDate(goal.months),
       months: goal.months,
       goalType: detectedGoalType,
@@ -318,38 +339,75 @@ export default function Goals() {
   };
 
   const handleSubmit = () => {
-    if (!newGoal.title || !newGoal.targetMetric || newGoal.targetValue <= 0 || !newGoal.months || newGoal.months < 1) {
+    if (!newGoal.goalType || newGoal.targetValue <= 0 || !newGoal.months || newGoal.months < 1) {
       toast({
         title: "Missing or invalid fields",
-        description: "Please fill all fields correctly to create a goal",
+        description: "Please select a goal type and set your improvement target",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Derive title and targetMetric from goal type
+    const goalType = GOAL_TYPES.find(t => t.value === newGoal.goalType);
+    if (!goalType) {
+      toast({
+        title: "Invalid goal type",
+        description: "Please select a valid goal type",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Always set title and targetMetric from goal type
+    const submissionData = {
+      ...newGoal,
+      title: newGoal.title || `${goalType.label} Goal`,
+      targetMetric: newGoal.targetMetric || goalType.metric,
+    };
+    
+    if (!submissionData.targetMetric) {
+      toast({
+        title: "Missing metric",
+        description: "Could not determine goal metric. Please try again.",
         variant: "destructive",
       });
       return;
     }
     
     if (editingGoal) {
-      updateGoalMutation.mutate(newGoal);
+      updateGoalMutation.mutate(submissionData);
     } else {
-      createGoalMutation.mutate(newGoal);
+      createGoalMutation.mutate(submissionData);
     }
   };
 
   const handleEditGoal = (goal: Goal) => {
     const valueStr = goal.targetValue?.replace('%', '') || '0';
     const value = parseInt(valueStr, 10);
-    const description = goal.description || '';
     const targetDate = goal.targetDate ? new Date(goal.targetDate).toISOString().split('T')[0] : '';
+    let existingGoalType = (goal as any).goalType || "";
+    
+    // If no goalType, try to infer from title
+    if (!existingGoalType && goal.title) {
+      existingGoalType = detectGoalTypeFromMetric(goal.title);
+    }
+    
+    // Find the matching goal type to get the metric
+    const matchingType = GOAL_TYPES.find(t => t.value === existingGoalType);
+    const metricFromType = matchingType?.metric || goal.title.replace(" Goal", "");
     
     setNewGoal({
       title: goal.title,
-      targetMetric: description.split(" by ")[0].replace("Target: Increase ", ""),
-      targetValue: value,
+      targetMetric: metricFromType,
+      targetValue: value || 20,
       targetDate: targetDate,
       months: 6,
-      goalType: (goal as any).goalType || "",
+      goalType: existingGoalType,
     });
     setEditingGoal(goal);
     setActiveTab("custom");
+    setShowNewGoalForm(false);
   };
 
   const handleCancelEdit = () => {
@@ -358,8 +416,8 @@ export default function Goals() {
   };
 
   const currentTemplate = newGoal.targetMetric ? Object.values(templates).find(t => t.metric === newGoal.targetMetric) : null;
-  const probability = currentTemplate && newGoal.targetDate && newGoal.months > 0
-    ? getSuccessProbability(newGoal.targetValue, currentTemplate.maxImprovement, newGoal.targetDate, workspace) 
+  const probability = newGoal.goalType && newGoal.months > 0
+    ? getSuccessProbability(newGoal.targetValue, 50, calculateTargetDate(newGoal.months), workspace) 
     : 0;
 
   if (isLoading) {
@@ -406,7 +464,16 @@ export default function Goals() {
                   These are the most successful goals adopted by companies like yours. Each shows the success rate based on our data.
                 </div>
                 <div className="space-y-3">
-                  {suggestedGoals.map((goal, index) => {
+                  {suggestedGoals
+                    .filter(goal => {
+                      const metricLower = goal.metric.toLowerCase();
+                      const matchingGoalType = GOAL_TYPES.find(t => 
+                        t.metric.toLowerCase() === metricLower ||
+                        t.label.toLowerCase().includes(metricLower.split(' ')[0])
+                      );
+                      return !matchingGoalType || !usedGoalTypes.includes(matchingGoalType.value);
+                    })
+                    .map((goal, index) => {
                     const template = Object.values(templates).find(t => t.metric === goal.metric);
                     return (
                       <Card 
@@ -437,6 +504,19 @@ export default function Goals() {
                       </Card>
                     );
                   })}
+                  {suggestedGoals.filter(goal => {
+                    const metricLower = goal.metric.toLowerCase();
+                    const matchingGoalType = GOAL_TYPES.find(t => 
+                      t.metric.toLowerCase() === metricLower ||
+                      t.label.toLowerCase().includes(metricLower.split(' ')[0])
+                    );
+                    return !matchingGoalType || !usedGoalTypes.includes(matchingGoalType.value);
+                  }).length === 0 && (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <p>All suggested goals are already active.</p>
+                      <p className="text-xs mt-1">Switch to "Create Custom" to choose from other goal types.</p>
+                    </div>
+                  )}
                 </div>
               </TabsContent>
 
@@ -467,74 +547,72 @@ export default function Goals() {
                   <CardContent className="space-y-6">
                     {/* Goal Type */}
                     <div className="space-y-2">
-                      <Label htmlFor="goal-type-select">What type of goal is this?</Label>
-                      <Select value={newGoal.goalType} onValueChange={(value) => {
-                        setNewGoal({
-                          ...newGoal,
-                          goalType: value as typeof newGoal.goalType,
-                        });
-                      }}>
-                        <SelectTrigger data-testid="select-goal-type">
-                          <SelectValue placeholder="Choose a goal type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {GOAL_TYPES.map((type) => (
-                            <SelectItem key={type.value} value={type.value}>
-                              <div className="flex flex-col">
-                                <span>{type.label}</span>
-                                <span className="text-xs text-muted-foreground">{type.description}</span>
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Label htmlFor="goal-type-select">What do you want to improve?</Label>
+                      {availableGoalTypes.length === 0 && !editingGoal ? (
+                        <div className="p-4 bg-muted/50 rounded-lg text-center">
+                          <p className="text-sm text-muted-foreground">
+                            You already have active goals for all categories.
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Complete or archive an existing goal to create a new one in that category.
+                          </p>
+                        </div>
+                      ) : (
+                        <Select value={newGoal.goalType} onValueChange={(value) => {
+                          const goalType = GOAL_TYPES.find(t => t.value === value);
+                          if (goalType) {
+                            const metricName = goalType.metric;
+                            const template = Object.values(templates).find(t => 
+                              t.metric.toLowerCase().includes(goalType.label.toLowerCase().split(' ')[0]) ||
+                              t.metric === metricName
+                            ) || Object.values(templates)[0];
+                            
+                            setNewGoal({
+                              ...newGoal,
+                              goalType: value as typeof newGoal.goalType,
+                              title: `${goalType.label} Goal`,
+                              targetMetric: template?.metric || metricName,
+                              targetValue: template?.minImprovement || 10,
+                              months: 6,
+                            });
+                          }
+                        }}>
+                          <SelectTrigger data-testid="select-goal-type">
+                            <SelectValue placeholder="Choose a goal type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(editingGoal ? GOAL_TYPES : availableGoalTypes).map((type) => (
+                              <SelectItem key={type.value} value={type.value}>
+                                <div className="flex flex-col">
+                                  <span>{type.label}</span>
+                                  <span className="text-xs text-muted-foreground">{type.description}</span>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         This helps us tailor recommendations to your specific goal
                       </p>
                     </div>
 
-                    {/* Target Metric */}
-                    <div className="space-y-2">
-                      <Label htmlFor="metric-select">What do you want to improve?</Label>
-                      <Select value={newGoal.targetMetric} onValueChange={(value) => {
-                        const template = Object.values(templates).find(t => t.metric === value);
-                        setNewGoal({
-                          ...newGoal,
-                          title: `${value} Goal`,
-                          targetMetric: value,
-                          targetValue: template?.minImprovement || 5,
-                          months: 6,
-                        });
-                      }}>
-                        <SelectTrigger data-testid="select-metric">
-                          <SelectValue placeholder="Choose a metric" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Object.values(templates).map((template) => (
-                            <SelectItem key={template.metric} value={template.metric}>
-                              {template.metric}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {currentTemplate && (
+                    {newGoal.goalType && (
                       <>
                         {/* Target Value Slider */}
                         <div className="space-y-4">
                           <div className="flex items-center justify-between">
-                            <Label>Target improvement: {newGoal.targetValue}{currentTemplate.unit}</Label>
+                            <Label>Improvement: {newGoal.targetValue}%</Label>
                             <span className="text-xs text-muted-foreground">
-                              Max realistic: {currentTemplate.maxImprovement}{currentTemplate.unit}
+                              5-50%
                             </span>
                           </div>
                           <Slider
                             value={[newGoal.targetValue]}
                             onValueChange={(value) => setNewGoal({ ...newGoal, targetValue: value[0] })}
-                            min={currentTemplate.minImprovement}
-                            max={currentTemplate.maxImprovement}
-                            step={currentTemplate.minImprovement}
+                            min={5}
+                            max={50}
+                            step={1}
                             data-testid="slider-improvement"
                           />
                         </div>
@@ -585,7 +663,7 @@ export default function Goals() {
                         {/* Submit Button */}
                         <Button
                           onClick={handleSubmit}
-                          disabled={!newGoal.targetMetric || newGoal.targetValue <= 0 || (editingGoal ? updateGoalMutation.isPending : createGoalMutation.isPending)}
+                          disabled={!newGoal.goalType || newGoal.targetValue <= 0 || (editingGoal ? updateGoalMutation.isPending : createGoalMutation.isPending)}
                           size="lg"
                           className="w-full gap-2"
                           data-testid={editingGoal ? "button-update-goal" : "button-create-goal"}
@@ -617,9 +695,9 @@ export default function Goals() {
                       </>
                     )}
 
-                    {!currentTemplate && (
+                    {!newGoal.goalType && availableGoalTypes.length > 0 && (
                       <div className="text-center py-8 text-muted-foreground">
-                        Select a metric above to get started
+                        Select a goal type above to get started
                       </div>
                     )}
                   </CardContent>
@@ -773,7 +851,16 @@ export default function Goals() {
                     These are the most successful goals adopted by companies like yours.
                   </div>
                   <div className="space-y-3">
-                    {suggestedGoals.map((goal, index) => {
+                    {suggestedGoals
+                      .filter(goal => {
+                        const metricLower = goal.metric.toLowerCase();
+                        const matchingGoalType = GOAL_TYPES.find(t => 
+                          t.metric.toLowerCase() === metricLower ||
+                          t.label.toLowerCase().includes(metricLower.split(' ')[0])
+                        );
+                        return !matchingGoalType || !usedGoalTypes.includes(matchingGoalType.value);
+                      })
+                      .map((goal, index) => {
                       const template = Object.values(templates).find(t => t.metric === goal.metric);
                       return (
                         <Card 
@@ -801,6 +888,19 @@ export default function Goals() {
                         </Card>
                       );
                     })}
+                    {suggestedGoals.filter(goal => {
+                      const metricLower = goal.metric.toLowerCase();
+                      const matchingGoalType = GOAL_TYPES.find(t => 
+                        t.metric.toLowerCase() === metricLower ||
+                        t.label.toLowerCase().includes(metricLower.split(' ')[0])
+                      );
+                      return !matchingGoalType || !usedGoalTypes.includes(matchingGoalType.value);
+                    }).length === 0 && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <p>All suggested goals are already active.</p>
+                        <p className="text-xs mt-1">Switch to "Create Custom" to choose from other goal types.</p>
+                      </div>
+                    )}
                   </div>
                 </TabsContent>
                 <TabsContent value="custom" className="space-y-6 mt-6">
@@ -814,73 +914,75 @@ export default function Goals() {
                     <CardContent className="space-y-6">
                       {/* Goal Type */}
                       <div className="space-y-2">
-                        <Label htmlFor="goal-type-select-new">What type of goal is this?</Label>
-                        <Select value={newGoal.goalType} onValueChange={(value) => {
-                          setNewGoal({
-                            ...newGoal,
-                            goalType: value as typeof newGoal.goalType,
-                          });
-                        }}>
-                          <SelectTrigger data-testid="select-goal-type-new">
-                            <SelectValue placeholder="Choose a goal type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {GOAL_TYPES.map((type) => (
-                              <SelectItem key={type.value} value={type.value}>
-                                <div className="flex flex-col">
-                                  <span>{type.label}</span>
-                                  <span className="text-xs text-muted-foreground">{type.description}</span>
-                                </div>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      {/* Metric Selection */}
-                      <div className="space-y-2">
-                        <Label>Choose a metric to improve</Label>
-                        <div className="grid grid-cols-2 gap-2">
-                          {Object.entries(templates).map(([key, template]) => (
-                            <Button
-                              key={key}
-                              variant={newGoal.targetMetric === template.metric ? "default" : "outline"}
-                              className="justify-start gap-2"
-                              onClick={() => setNewGoal({
+                        <Label htmlFor="goal-type-select-new">What do you want to improve?</Label>
+                        {availableGoalTypes.length === 0 ? (
+                          <div className="p-4 bg-muted/50 rounded-lg text-center">
+                            <p className="text-sm text-muted-foreground">
+                              You already have active goals for all categories.
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Complete or archive an existing goal to create a new one in that category.
+                            </p>
+                          </div>
+                        ) : (
+                          <Select value={newGoal.goalType} onValueChange={(value) => {
+                            const goalType = GOAL_TYPES.find(t => t.value === value);
+                            if (goalType) {
+                              const metricName = goalType.metric;
+                              const template = Object.values(templates).find(t => 
+                                t.metric.toLowerCase().includes(goalType.label.toLowerCase().split(' ')[0]) ||
+                                t.metric === metricName
+                              ) || Object.values(templates)[0];
+                              
+                              setNewGoal({
                                 ...newGoal,
-                                title: `${template.metric} Goal`,
-                                targetMetric: template.metric,
-                                targetValue: Math.round((template.minImprovement + template.maxImprovement) / 2),
-                                targetDate: calculateTargetDate(6),
-                              })}
-                              data-testid={`button-metric-new-${key}`}
-                            >
-                              <TrendingUp className="h-4 w-4" />
-                              {template.metric}
-                            </Button>
-                          ))}
-                        </div>
+                                goalType: value as typeof newGoal.goalType,
+                                title: `${goalType.label} Goal`,
+                                targetMetric: template?.metric || metricName,
+                                targetValue: template?.minImprovement || 10,
+                                months: 6,
+                              });
+                            }
+                          }}>
+                            <SelectTrigger data-testid="select-goal-type-new">
+                              <SelectValue placeholder="Choose a goal type" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {availableGoalTypes.map((type) => (
+                                <SelectItem key={type.value} value={type.value}>
+                                  <div className="flex flex-col">
+                                    <span>{type.label}</span>
+                                    <span className="text-xs text-muted-foreground">{type.description}</span>
+                                  </div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                        <p className="text-xs text-muted-foreground">
+                          This helps us tailor recommendations to your specific goal
+                        </p>
                       </div>
-                      {currentTemplate && (
+                      {newGoal.goalType && (
                         <>
-                          <div className="space-y-3">
+                          <div className="space-y-4">
                             <div className="flex items-center justify-between">
                               <Label>Improvement: {newGoal.targetValue}%</Label>
-                              <span className="text-xs text-muted-foreground">
-                                {currentTemplate.minImprovement}-{currentTemplate.maxImprovement}%
-                              </span>
+                              <span className="text-xs text-muted-foreground">5-50%</span>
                             </div>
                             <Slider
                               value={[newGoal.targetValue]}
                               onValueChange={(value) => setNewGoal({ ...newGoal, targetValue: value[0] })}
-                              min={currentTemplate.minImprovement}
-                              max={currentTemplate.maxImprovement}
+                              min={5}
+                              max={50}
                               step={1}
                               data-testid="slider-improvement-new"
                             />
                           </div>
-                          <div className="space-y-3">
+                          <div className="space-y-4">
                             <div className="flex items-center justify-between">
                               <Label>Timeline: {newGoal.months} months</Label>
+                              <span className="text-xs text-muted-foreground">1-12 months</span>
                             </div>
                             <Slider
                               value={[newGoal.months]}
@@ -898,9 +1000,21 @@ export default function Goals() {
                               data-testid="slider-timeline-new"
                             />
                           </div>
+                          <div className="bg-primary/10 border border-primary/20 rounded-lg p-6 flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium text-foreground mb-1">Your Success Odds</div>
+                              <div className="text-xs text-muted-foreground">Based on your target and timeline</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-5xl font-bold text-primary">{probability}%</div>
+                              <div className="text-xs text-muted-foreground mt-1">
+                                {probability >= 80 ? "Very likely" : probability >= 60 ? "Likely" : probability >= 40 ? "Possible" : "Challenging"}
+                              </div>
+                            </div>
+                          </div>
                           <Button
                             onClick={handleSubmit}
-                            disabled={!newGoal.targetMetric || newGoal.targetValue <= 0 || createGoalMutation.isPending}
+                            disabled={!newGoal.goalType || newGoal.targetValue <= 0 || createGoalMutation.isPending}
                             size="lg"
                             className="w-full gap-2"
                             data-testid="button-create-goal-new"
@@ -918,6 +1032,11 @@ export default function Goals() {
                             )}
                           </Button>
                         </>
+                      )}
+                      {!newGoal.goalType && availableGoalTypes.length > 0 && (
+                        <div className="text-center py-8 text-muted-foreground">
+                          Select a goal type above to get started
+                        </div>
                       )}
                     </CardContent>
                   </Card>
