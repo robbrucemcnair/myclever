@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { SiAsana } from "react-icons/si";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
 import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
 import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
@@ -107,7 +108,7 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Project Management",
         integrations: [
-          { provider: "asana", name: "Asana", logoImage: asanaLogoUrl },
+          { provider: "asana", name: "Asana", icon: SiAsana },
           { provider: "trello", name: "Trello", logoImage: trelloLogoUrl },
           { provider: "monday", name: "Monday.com", logoImage: mondayLogoUrl },
           { provider: "clickup", name: "ClickUp", logoImage: clickupLogoUrl },
