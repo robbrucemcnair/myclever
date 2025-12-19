@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -7,10 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Loader2, Shield, ArrowLeft } from "lucide-react";
 import { COUNTRIES } from "@/lib/locales";
 import { Logo } from "@/components/logo";
 import { SiGoogle } from "react-icons/si";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AuthPage() {
   const isSignupMode = window.location.search.includes("signup=true");
@@ -28,8 +31,40 @@ export default function AuthPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [country, setCountry] = useState("");
   
+  // 2FA state
+  const [requires2FA, setRequires2FA] = useState(false);
+  const [pendingUserId, setPendingUserId] = useState<number | null>(null);
+  const [twoFactorCode, setTwoFactorCode] = useState("");
+  
   const { user, loginMutation, registerMutation } = useAuth();
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  
+  // 2FA verification mutation
+  const verify2FAMutation = useMutation({
+    mutationFn: async (data: { userId: number; code: string }) => {
+      const res = await apiRequest("POST", "/api/2fa/verify-login", data);
+      return await res.json();
+    },
+    onSuccess: (user) => {
+      queryClient.setQueryData(["/api/user"], user);
+      toast({
+        title: "Welcome back!",
+        description: "Two-factor authentication verified.",
+      });
+      setRequires2FA(false);
+      setPendingUserId(null);
+      setTwoFactorCode("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Verification failed",
+        description: error.message,
+        variant: "destructive",
+      });
+      setTwoFactorCode("");
+    },
+  });
 
   // Check if Google auth is available
   const { data: googleAuthData } = useQuery<{ available: boolean }>({
@@ -77,7 +112,14 @@ export default function AuthPage() {
     e.preventDefault();
     
     if (isLogin) {
-      loginMutation.mutate({ email, password });
+      loginMutation.mutate({ email, password }, {
+        onSuccess: (result) => {
+          if ('requires2FA' in result && result.requires2FA && result.userId) {
+            setRequires2FA(true);
+            setPendingUserId(result.userId);
+          }
+        }
+      });
     } else {
       if (password !== confirmPassword) {
         alert("Passwords don't match");
@@ -105,7 +147,105 @@ export default function AuthPage() {
     }
   };
 
-  const isLoading = loginMutation.isPending || registerMutation.isPending;
+  const isLoading = loginMutation.isPending || registerMutation.isPending || verify2FAMutation.isPending;
+  
+  // Handle 2FA code verification
+  const handle2FAVerify = () => {
+    if (pendingUserId && twoFactorCode) {
+      verify2FAMutation.mutate({ userId: pendingUserId, code: twoFactorCode });
+    }
+  };
+  
+  // Handle back from 2FA
+  const handleBack2FA = () => {
+    setRequires2FA(false);
+    setPendingUserId(null);
+    setTwoFactorCode("");
+    setPassword("");
+  };
+
+  // Render 2FA verification form if needed
+  if (requires2FA) {
+    return (
+      <div className="min-h-screen grid lg:grid-cols-2">
+        <div className="flex items-center justify-center p-8">
+          <Card className="w-full max-w-md border-0 shadow-none">
+            <CardHeader className="text-center">
+              <div className="flex flex-col items-center justify-center mb-4 gap-1">
+                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                  <Shield className="h-8 w-8 text-primary" />
+                </div>
+                <Logo variant="square" size="lg" />
+              </div>
+              <CardTitle className="text-2xl">Two-factor authentication</CardTitle>
+              <CardDescription>
+                Enter the 6-digit code from your authenticator app, or use a backup code
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent className="space-y-6">
+              <div className="flex justify-center">
+                <InputOTP
+                  maxLength={6}
+                  value={twoFactorCode}
+                  onChange={setTwoFactorCode}
+                  data-testid="input-2fa-login-code"
+                >
+                  <InputOTPGroup>
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
+                  </InputOTPGroup>
+                </InputOTP>
+              </div>
+              
+              <div className="space-y-2">
+                <Button
+                  type="button"
+                  className="w-full"
+                  onClick={handle2FAVerify}
+                  disabled={twoFactorCode.length < 6 || verify2FAMutation.isPending}
+                  data-testid="button-verify-2fa-login"
+                >
+                  {verify2FAMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Verify
+                </Button>
+                
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  onClick={handleBack2FA}
+                  data-testid="button-back-from-2fa"
+                >
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to login
+                </Button>
+              </div>
+              
+              <p className="text-xs text-muted-foreground text-center">
+                Lost your phone? You can use a backup code instead.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="hidden lg:flex items-center justify-center bg-gradient-to-br from-primary/5 to-primary/10 p-8">
+          <div className="max-w-md space-y-6 text-center">
+            <div className="space-y-2">
+              <h2 className="text-3xl font-bold">Account Security</h2>
+              <p className="text-muted-foreground">
+                Two-factor authentication adds an extra layer of security to your account.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">

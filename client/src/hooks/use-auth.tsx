@@ -16,11 +16,17 @@ type RegistrationResult = {
   message?: string;
 } | User;
 
+type LoginResult = {
+  requires2FA?: boolean;
+  userId?: number;
+  message?: string;
+} | User;
+
 type AuthContextType = {
   user: User | null;
   isLoading: boolean;
   error: Error | null;
-  loginMutation: UseMutationResult<User, Error, LoginData>;
+  loginMutation: UseMutationResult<LoginResult, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
   registerMutation: UseMutationResult<RegistrationResult, Error, RegisterData>;
 };
@@ -53,10 +59,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
       const res = await apiRequest("POST", "/api/login", credentials);
-      return await res.json();
+      return await res.json() as LoginResult;
     },
-    onSuccess: (user: User) => {
-      queryClient.setQueryData(["/api/user"], user);
+    onSuccess: (result: LoginResult) => {
+      if ('requires2FA' in result && result.requires2FA) {
+        // Don't show success toast - 2FA is required, handled by the auth page
+        return;
+      }
+      // Normal login success
+      queryClient.setQueryData(["/api/user"], result);
       toast({
         title: "Welcome back!",
         description: "You've successfully logged in.",

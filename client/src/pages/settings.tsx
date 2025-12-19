@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Check, Edit2, Save, X, Settings as SettingsIcon, CreditCard, Lock, ExternalLink, Shield } from "lucide-react";
+import { Loader2, Check, Edit2, Save, X, Settings as SettingsIcon, CreditCard, Lock, ExternalLink, Shield, Smartphone, KeyRound, Copy, Download, RefreshCw } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,6 +15,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import type { Workspace } from "@shared/schema";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 const BUSINESS_TYPES = [
   { value: "agency", label: "Agency" },
@@ -102,9 +104,30 @@ export default function Settings() {
     confirmPassword: "",
   });
   const [billingLoading, setBillingLoading] = useState(false);
+  
+  // 2FA state
+  const [is2FASetupOpen, setIs2FASetupOpen] = useState(false);
+  const [is2FADisableOpen, setIs2FADisableOpen] = useState(false);
+  const [isBackupCodesOpen, setIsBackupCodesOpen] = useState(false);
+  const [setupData, setSetupData] = useState<{ secret: string; qrCode: string } | null>(null);
+  const [verificationCode, setVerificationCode] = useState("");
+  const [disablePassword, setDisablePassword] = useState("");
+  const [disableCode, setDisableCode] = useState("");
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
+  const [regenerateCode, setRegenerateCode] = useState("");
+  const [isRegenerateOpen, setIsRegenerateOpen] = useState(false);
 
   const { data: workspace, isLoading: workspaceLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
+  });
+  
+  // 2FA status query
+  const { data: twoFactorStatus, isLoading: twoFactorLoading } = useQuery<{
+    enabled: boolean;
+    enabledAt: string | null;
+    backupCodesRemaining: number;
+  }>({
+    queryKey: ["/api/user/2fa/status"],
   });
 
   const updateProfileMutation = useMutation({
@@ -153,6 +176,122 @@ export default function Settings() {
       });
     },
   });
+
+  // 2FA mutations
+  const setup2FAMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/user/2fa/setup", {});
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      setSetupData({ secret: data.secret, qrCode: data.qrCode });
+      setIs2FASetupOpen(true);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to setup 2FA",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const enable2FAMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/user/2fa/enable", { code: verificationCode });
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      setIs2FASetupOpen(false);
+      setVerificationCode("");
+      setSetupData(null);
+      setBackupCodes(data.backupCodes);
+      setIsBackupCodesOpen(true);
+      queryClient.invalidateQueries({ queryKey: ["/api/user/2fa/status"] });
+      toast({
+        title: "Two-factor authentication enabled",
+        description: "Your account is now protected with 2FA",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Invalid code",
+        description: error.message || "The verification code is incorrect. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const disable2FAMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/user/2fa/disable", { 
+        code: disableCode, 
+        password: disablePassword 
+      });
+      return await res.json();
+    },
+    onSuccess: () => {
+      setIs2FADisableOpen(false);
+      setDisableCode("");
+      setDisablePassword("");
+      queryClient.invalidateQueries({ queryKey: ["/api/user/2fa/status"] });
+      toast({
+        title: "Two-factor authentication disabled",
+        description: "2FA has been removed from your account",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to disable 2FA",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const regenerateCodesMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/user/2fa/regenerate-codes", { code: regenerateCode });
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      setIsRegenerateOpen(false);
+      setRegenerateCode("");
+      setBackupCodes(data.backupCodes);
+      setIsBackupCodesOpen(true);
+      queryClient.invalidateQueries({ queryKey: ["/api/user/2fa/status"] });
+      toast({
+        title: "Backup codes regenerated",
+        description: "Your old backup codes are no longer valid",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Invalid code",
+        description: error.message || "The verification code is incorrect",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const copyBackupCodes = () => {
+    navigator.clipboard.writeText(backupCodes.join("\n"));
+    toast({
+      title: "Copied",
+      description: "Backup codes copied to clipboard",
+    });
+  };
+
+  const downloadBackupCodes = () => {
+    const text = `myclever AI - Backup Codes\n\nKeep these codes safe. Each code can only be used once.\n\n${backupCodes.join("\n")}\n\nGenerated: ${new Date().toLocaleString()}`;
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "myclever-backup-codes.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handlePasswordChange = () => {
     if (passwordData.newPassword !== passwordData.confirmPassword) {
@@ -402,6 +541,74 @@ export default function Settings() {
                       </Button>
                     </div>
                   )}
+                </CardContent>
+              </Card>
+
+              {/* Two-Factor Authentication Card */}
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-start gap-4">
+                      <div className={`h-12 w-12 rounded-lg flex items-center justify-center flex-shrink-0 ${twoFactorStatus?.enabled ? 'bg-green-500/10' : 'bg-muted'}`}>
+                        <Smartphone className={`h-6 w-6 ${twoFactorStatus?.enabled ? 'text-green-600' : 'text-muted-foreground'}`} />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold">Two-Factor Authentication</h3>
+                          {twoFactorStatus?.enabled ? (
+                            <Badge variant="secondary" className="bg-green-500/10 text-green-700">Enabled</Badge>
+                          ) : (
+                            <Badge variant="secondary">Disabled</Badge>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {twoFactorStatus?.enabled 
+                            ? `${twoFactorStatus.backupCodesRemaining} backup codes remaining`
+                            : "Add an extra layer of security to your account"
+                          }
+                        </p>
+                      </div>
+                    </div>
+                    {twoFactorStatus?.enabled ? (
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIsRegenerateOpen(true)}
+                          className="gap-2"
+                          data-testid="button-regenerate-codes"
+                        >
+                          <RefreshCw className="h-4 w-4" />
+                          New Codes
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIs2FADisableOpen(true)}
+                          className="gap-2 text-destructive hover:text-destructive"
+                          data-testid="button-disable-2fa"
+                        >
+                          <X className="h-4 w-4" />
+                          Disable
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        onClick={() => setup2FAMutation.mutate()}
+                        disabled={setup2FAMutation.isPending}
+                        className="gap-2"
+                        data-testid="button-enable-2fa"
+                      >
+                        {setup2FAMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Shield className="h-4 w-4" />
+                        )}
+                        Enable 2FA
+                      </Button>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -729,6 +936,282 @@ export default function Settings() {
           </section>
         )}
       </main>
+
+      {/* 2FA Setup Dialog */}
+      <Dialog open={is2FASetupOpen} onOpenChange={setIs2FASetupOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Smartphone className="h-5 w-5 text-primary" />
+              Set up two-factor authentication
+            </DialogTitle>
+            <DialogDescription>
+              Scan the QR code with your authenticator app (Google Authenticator, Authy, etc.)
+            </DialogDescription>
+          </DialogHeader>
+          
+          {setupData && (
+            <div className="space-y-4">
+              <div className="flex justify-center p-4 bg-white rounded-lg">
+                <img src={setupData.qrCode} alt="2FA QR Code" className="w-48 h-48" />
+              </div>
+              
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">Can't scan? Enter this code manually:</Label>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 p-2 bg-muted rounded text-xs font-mono break-all">
+                    {setupData.secret}
+                  </code>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => {
+                      navigator.clipboard.writeText(setupData.secret);
+                      toast({ title: "Copied", description: "Secret key copied to clipboard" });
+                    }}
+                    data-testid="button-copy-secret"
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Label>Enter the 6-digit code from your app:</Label>
+                <InputOTP
+                  maxLength={6}
+                  value={verificationCode}
+                  onChange={setVerificationCode}
+                  data-testid="input-2fa-code"
+                >
+                  <InputOTPGroup>
+                    <InputOTPSlot index={0} />
+                    <InputOTPSlot index={1} />
+                    <InputOTPSlot index={2} />
+                    <InputOTPSlot index={3} />
+                    <InputOTPSlot index={4} />
+                    <InputOTPSlot index={5} />
+                  </InputOTPGroup>
+                </InputOTP>
+              </div>
+            </div>
+          )}
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIs2FASetupOpen(false);
+                setVerificationCode("");
+                setSetupData(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => enable2FAMutation.mutate()}
+              disabled={verificationCode.length !== 6 || enable2FAMutation.isPending}
+              className="gap-2"
+              data-testid="button-verify-2fa"
+            >
+              {enable2FAMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Check className="h-4 w-4" />
+              )}
+              Verify & Enable
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Backup Codes Dialog */}
+      <Dialog open={isBackupCodesOpen} onOpenChange={setIsBackupCodesOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <KeyRound className="h-5 w-5 text-primary" />
+              Save your backup codes
+            </DialogTitle>
+            <DialogDescription>
+              Store these codes in a safe place. You can use them to access your account if you lose your phone.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-2 p-4 bg-muted rounded-lg">
+              {backupCodes.map((code, index) => (
+                <code key={index} className="text-sm font-mono text-center py-1">
+                  {code}
+                </code>
+              ))}
+            </div>
+            
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={copyBackupCodes}
+                className="flex-1 gap-2"
+                data-testid="button-copy-backup-codes"
+              >
+                <Copy className="h-4 w-4" />
+                Copy
+              </Button>
+              <Button
+                variant="outline"
+                onClick={downloadBackupCodes}
+                className="flex-1 gap-2"
+                data-testid="button-download-backup-codes"
+              >
+                <Download className="h-4 w-4" />
+                Download
+              </Button>
+            </div>
+            
+            <p className="text-xs text-muted-foreground text-center">
+              Each code can only be used once.
+            </p>
+          </div>
+          
+          <DialogFooter>
+            <Button
+              onClick={() => {
+                setIsBackupCodesOpen(false);
+                setBackupCodes([]);
+              }}
+              data-testid="button-close-backup-codes"
+            >
+              I've saved my codes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Disable 2FA Dialog */}
+      <Dialog open={is2FADisableOpen} onOpenChange={setIs2FADisableOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <Shield className="h-5 w-5" />
+              Disable two-factor authentication
+            </DialogTitle>
+            <DialogDescription>
+              This will remove 2FA from your account. You'll need your password and a verification code.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Your password</Label>
+              <Input
+                type="password"
+                placeholder="Enter your password"
+                value={disablePassword}
+                onChange={(e) => setDisablePassword(e.target.value)}
+                data-testid="input-disable-password"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Verification code (or backup code)</Label>
+              <Input
+                placeholder="Enter 6-digit code or backup code"
+                value={disableCode}
+                onChange={(e) => setDisableCode(e.target.value)}
+                data-testid="input-disable-code"
+              />
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIs2FADisableOpen(false);
+                setDisablePassword("");
+                setDisableCode("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => disable2FAMutation.mutate()}
+              disabled={!disablePassword || !disableCode || disable2FAMutation.isPending}
+              className="gap-2"
+              data-testid="button-confirm-disable-2fa"
+            >
+              {disable2FAMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <X className="h-4 w-4" />
+              )}
+              Disable 2FA
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Regenerate Codes Dialog */}
+      <Dialog open={isRegenerateOpen} onOpenChange={setIsRegenerateOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RefreshCw className="h-5 w-5 text-primary" />
+              Generate new backup codes
+            </DialogTitle>
+            <DialogDescription>
+              This will invalidate your old backup codes. Enter a verification code to continue.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Verification code from your authenticator app:</Label>
+              <InputOTP
+                maxLength={6}
+                value={regenerateCode}
+                onChange={setRegenerateCode}
+                data-testid="input-regenerate-code"
+              >
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setIsRegenerateOpen(false);
+                setRegenerateCode("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => regenerateCodesMutation.mutate()}
+              disabled={regenerateCode.length !== 6 || regenerateCodesMutation.isPending}
+              className="gap-2"
+              data-testid="button-confirm-regenerate"
+            >
+              {regenerateCodesMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+              Generate New Codes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

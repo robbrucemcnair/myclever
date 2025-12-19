@@ -152,6 +152,12 @@ export interface IStorage {
   getTrackingSettings(platform: string): Promise<TrackingSettings | undefined>;
   upsertTrackingSettings(settings: InsertTrackingSettings): Promise<TrackingSettings>;
   deleteTrackingSettings(platform: string): Promise<void>;
+  
+  // Two-Factor Authentication Methods
+  setTwoFactorSecret(userId: number, secret: string): Promise<void>;
+  enableTwoFactor(userId: number, backupCodes: string[]): Promise<void>;
+  disableTwoFactor(userId: number): Promise<void>;
+  consumeBackupCode(userId: number, code: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -659,6 +665,48 @@ export class DatabaseStorage implements IStorage {
 
   async deleteTrackingSettings(platform: string): Promise<void> {
     await db.delete(trackingSettings).where(eq(trackingSettings.platform, platform));
+  }
+
+  // Two-Factor Authentication Methods
+  async setTwoFactorSecret(userId: number, secret: string): Promise<void> {
+    await db.update(users)
+      .set({ twoFactorSecret: secret })
+      .where(eq(users.id, userId));
+  }
+
+  async enableTwoFactor(userId: number, backupCodes: string[]): Promise<void> {
+    await db.update(users)
+      .set({ 
+        twoFactorEnabled: new Date(),
+        twoFactorBackupCodes: backupCodes 
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async disableTwoFactor(userId: number): Promise<void> {
+    await db.update(users)
+      .set({ 
+        twoFactorEnabled: null,
+        twoFactorSecret: null,
+        twoFactorBackupCodes: [] 
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async consumeBackupCode(userId: number, code: string): Promise<boolean> {
+    const user = await this.getUser(userId);
+    if (!user || !user.twoFactorBackupCodes) return false;
+    
+    const codes = user.twoFactorBackupCodes as string[];
+    const codeIndex = codes.indexOf(code);
+    if (codeIndex === -1) return false;
+    
+    const remainingCodes = codes.filter((_, i) => i !== codeIndex);
+    await db.update(users)
+      .set({ twoFactorBackupCodes: remainingCodes })
+      .where(eq(users.id, userId));
+    
+    return true;
   }
 }
 

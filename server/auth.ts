@@ -10,6 +10,8 @@ import { promisify } from "util";
 import { storage } from "./storage";
 import { User as SelectUser } from "@shared/schema";
 import { Resend } from "resend";
+import { authenticator } from "otplib";
+import QRCode from "qrcode";
 
 // Rate limiters for authentication endpoints
 const authRateLimiter = rateLimit({
@@ -475,8 +477,29 @@ export function setupAuth(app: Express) {
     }
   });
 
-  app.post("/api/login", authRateLimiter, passport.authenticate("local"), (req, res) => {
-    res.status(200).json(req.user);
+  app.post("/api/login", authRateLimiter, (req, res, next) => {
+    passport.authenticate("local", (err: Error | null, user: SelectUser | false, info: any) => {
+      if (err) return next(err);
+      if (!user) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+
+      // Check if 2FA is enabled
+      if (user.twoFactorEnabled) {
+        // Don't log in yet - return 2FA required response
+        return res.status(200).json({
+          requires2FA: true,
+          userId: user.id,
+          message: "Two-factor authentication required"
+        });
+      }
+
+      // No 2FA, log in normally
+      req.login(user, (loginErr) => {
+        if (loginErr) return next(loginErr);
+        res.status(200).json(user);
+      });
+    })(req, res, next);
   });
 
   app.post("/api/logout", (req, res, next) => {
@@ -525,6 +548,212 @@ export function setupAuth(app: Express) {
     } catch (error) {
       console.error("Password change error:", error);
       res.status(500).json({ message: "Failed to change password" });
+    }
+  });
+
+  // Two-Factor Authentication routes
+  
+  // Get 2FA status
+  app.get("/api/user/2fa/status", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const user = req.user as SelectUser;
+    res.json({
+      enabled: !!user.twoFactorEnabled,
+      enabledAt: user.twoFactorEnabled,
+      backupCodesRemaining: (user.twoFactorBackupCodes as string[] || []).length
+    });
+  });
+
+  // Generate 2FA setup (secret + QR code)
+  app.post("/api/user/2fa/setup", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const user = req.user as SelectUser;
+
+    try {
+      // Generate a new secret
+      const secret = authenticator.generateSecret();
+      
+      // Store the secret (not enabled yet)
+      await storage.setTwoFactorSecret(user.id, secret);
+
+      // Generate OTP auth URL for QR code
+      const otpauthUrl = authenticator.keyuri(user.email, "myclever AI", secret);
+      
+      // Generate QR code as data URL
+      const qrCodeDataUrl = await QRCode.toDataURL(otpauthUrl);
+
+      res.json({
+        secret,
+        qrCode: qrCodeDataUrl,
+        otpauthUrl
+      });
+    } catch (error) {
+      console.error("2FA setup error:", error);
+      res.status(500).json({ message: "Failed to setup 2FA" });
+    }
+  });
+
+  // Verify and enable 2FA
+  app.post("/api/user/2fa/enable", authRateLimiter, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const user = req.user as SelectUser;
+    const { code } = req.body;
+
+    try {
+      if (!user.twoFactorSecret) {
+        return res.status(400).json({ message: "Please set up 2FA first" });
+      }
+
+      // Verify the TOTP code
+      const isValid = authenticator.verify({ token: code, secret: user.twoFactorSecret });
+      if (!isValid) {
+        return res.status(400).json({ message: "Invalid verification code" });
+      }
+
+      // Generate 10 backup codes
+      const backupCodes: string[] = [];
+      for (let i = 0; i < 10; i++) {
+        backupCodes.push(randomBytes(4).toString("hex").toUpperCase());
+      }
+
+      // Enable 2FA with backup codes
+      await storage.enableTwoFactor(user.id, backupCodes);
+
+      res.json({
+        success: true,
+        backupCodes,
+        message: "Two-factor authentication enabled successfully"
+      });
+    } catch (error) {
+      console.error("2FA enable error:", error);
+      res.status(500).json({ message: "Failed to enable 2FA" });
+    }
+  });
+
+  // Disable 2FA
+  app.post("/api/user/2fa/disable", authRateLimiter, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const user = req.user as SelectUser;
+    const { code, password } = req.body;
+
+    try {
+      if (!user.twoFactorEnabled) {
+        return res.status(400).json({ message: "2FA is not enabled" });
+      }
+
+      // Verify password for additional security
+      if (user.password) {
+        const isValidPassword = await comparePasswords(password, user.password);
+        if (!isValidPassword) {
+          return res.status(400).json({ message: "Incorrect password" });
+        }
+      }
+
+      // Verify TOTP code or backup code
+      let isValidCode = false;
+      if (user.twoFactorSecret) {
+        isValidCode = authenticator.verify({ token: code, secret: user.twoFactorSecret });
+      }
+      
+      if (!isValidCode) {
+        // Try backup code
+        const backupCodes = user.twoFactorBackupCodes as string[] || [];
+        if (backupCodes.includes(code)) {
+          isValidCode = true;
+          await storage.consumeBackupCode(user.id, code);
+        }
+      }
+
+      if (!isValidCode) {
+        return res.status(400).json({ message: "Invalid verification code" });
+      }
+
+      await storage.disableTwoFactor(user.id);
+
+      res.json({ success: true, message: "Two-factor authentication disabled" });
+    } catch (error) {
+      console.error("2FA disable error:", error);
+      res.status(500).json({ message: "Failed to disable 2FA" });
+    }
+  });
+
+  // Regenerate backup codes
+  app.post("/api/user/2fa/regenerate-codes", authRateLimiter, async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    const user = req.user as SelectUser;
+    const { code } = req.body;
+
+    try {
+      if (!user.twoFactorEnabled || !user.twoFactorSecret) {
+        return res.status(400).json({ message: "2FA is not enabled" });
+      }
+
+      // Verify TOTP code
+      const isValid = authenticator.verify({ token: code, secret: user.twoFactorSecret });
+      if (!isValid) {
+        return res.status(400).json({ message: "Invalid verification code" });
+      }
+
+      // Generate new backup codes
+      const backupCodes: string[] = [];
+      for (let i = 0; i < 10; i++) {
+        backupCodes.push(randomBytes(4).toString("hex").toUpperCase());
+      }
+
+      await storage.enableTwoFactor(user.id, backupCodes);
+
+      res.json({
+        success: true,
+        backupCodes,
+        message: "Backup codes regenerated successfully"
+      });
+    } catch (error) {
+      console.error("Regenerate codes error:", error);
+      res.status(500).json({ message: "Failed to regenerate backup codes" });
+    }
+  });
+
+  // Verify 2FA during login (for pending 2FA sessions)
+  app.post("/api/auth/2fa/verify", authRateLimiter, async (req, res) => {
+    const { userId, code } = req.body;
+
+    try {
+      if (!userId || !code) {
+        return res.status(400).json({ message: "User ID and code are required" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user || !user.twoFactorEnabled || !user.twoFactorSecret) {
+        return res.status(400).json({ message: "Invalid request" });
+      }
+
+      // Try TOTP code first
+      let isValid = authenticator.verify({ token: code, secret: user.twoFactorSecret });
+      
+      // If TOTP fails, try backup code
+      if (!isValid) {
+        const backupCodes = user.twoFactorBackupCodes as string[] || [];
+        if (backupCodes.includes(code.toUpperCase())) {
+          isValid = true;
+          await storage.consumeBackupCode(user.id, code.toUpperCase());
+        }
+      }
+
+      if (!isValid) {
+        return res.status(400).json({ message: "Invalid verification code" });
+      }
+
+      // Log the user in
+      req.login(user, (err) => {
+        if (err) {
+          console.error("Login error after 2FA:", err);
+          return res.status(500).json({ message: "Login failed" });
+        }
+        res.json({ success: true, user });
+      });
+    } catch (error) {
+      console.error("2FA verify error:", error);
+      res.status(500).json({ message: "Verification failed" });
     }
   });
 

@@ -17,6 +17,9 @@ export const users = pgTable("users", {
   verificationCodeExpiry: timestamp("verification_code_expiry"),
   stripeCustomerId: text("stripe_customer_id"),
   stripeSubscriptionId: text("stripe_subscription_id"),
+  twoFactorEnabled: timestamp("two_factor_enabled"),
+  twoFactorSecret: text("two_factor_secret"),
+  twoFactorBackupCodes: json("two_factor_backup_codes").$type<string[]>().default([]),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
