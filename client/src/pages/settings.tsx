@@ -17,9 +17,37 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocalizedPricing } from "@/hooks/use-locale";
+import { locales, type LocaleCode } from "@shared/locales";
 import type { Workspace } from "@shared/schema";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+
+// Helper to get the correct price ID based on subscription currency
+function getPriceIdForCurrency(
+  currency: string, 
+  plan: 'core' | 'pro' | 'scale', 
+  period: 'monthly' | 'annual'
+): string {
+  // Map currency to locale
+  const currencyToLocale: Record<string, LocaleCode> = {
+    'gbp': 'en-GB',
+    'usd': 'en-US',
+    'eur': 'en-EU',
+    'aud': 'en-AU',
+    'cad': 'en-CA',
+    'nzd': 'en-AU', // NZD uses same locale as AUD
+  };
+  
+  const localeCode = currencyToLocale[currency.toLowerCase()] || 'en-US';
+  const locale = locales[localeCode];
+  
+  if (!locale?.stripePriceIds?.[plan]?.[period]) {
+    // Fallback to USD if locale not found
+    return locales['en-US'].stripePriceIds[plan][period];
+  }
+  
+  return locale.stripePriceIds[plan][period];
+}
 
 interface SubscriptionInfo {
   hasSubscription: boolean;
@@ -431,10 +459,11 @@ export default function Settings() {
   });
   
   const handleUpgradeClick = async (planName: string) => {
-    if (!localeReady) return;
-    
     const normalizedPlan = planName.toLowerCase() as 'core' | 'pro' | 'scale';
-    const priceId = getStripePriceId(normalizedPlan, billingPeriod);
+    
+    // Use subscription currency to get correct price IDs, fallback to detected locale
+    const subscriptionCurrency = subscriptionData?.subscription?.currency || 'usd';
+    const priceId = getPriceIdForCurrency(subscriptionCurrency, normalizedPlan, billingPeriod);
     
     setSelectedUpgradePlan(planName);
     setPreviewLoading(true);
@@ -472,10 +501,12 @@ export default function Settings() {
   };
   
   const handleConfirmUpgrade = () => {
-    if (!selectedUpgradePlan || !localeReady) return;
+    if (!selectedUpgradePlan) return;
     
     const normalizedPlan = selectedUpgradePlan.toLowerCase() as 'core' | 'pro' | 'scale';
-    const priceId = getStripePriceId(normalizedPlan, billingPeriod);
+    // Use subscription currency to get correct price IDs
+    const subscriptionCurrency = subscriptionData?.subscription?.currency || 'usd';
+    const priceId = getPriceIdForCurrency(subscriptionCurrency, normalizedPlan, billingPeriod);
     upgradeMutation.mutate(priceId);
   };
   
