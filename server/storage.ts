@@ -408,7 +408,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserPassword(userId: number, hashedPassword: string): Promise<void> {
-    await db.update(users).set({ password: hashedPassword }).where(eq(users.id, userId));
+    await db.update(users).set({ 
+      password: hashedPassword,
+      passwordChangedAt: new Date()
+    }).where(eq(users.id, userId));
   }
 
   async setVerificationCode(userId: number, code: string, expiresAt: Date): Promise<void> {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { format } from "date-fns";
 import { AppNav } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -160,7 +161,8 @@ export default function Settings() {
       });
       return await res.json();
     },
-    onSuccess: () => {
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(["/api/user"], updatedUser);
       setIsChangingPassword(false);
       setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
       toast({
@@ -526,7 +528,10 @@ export default function Settings() {
                         <div>
                           <h3 className="font-semibold">Password</h3>
                           <p className="text-sm text-muted-foreground">
-                            Last changed: Never
+                            Last changed: {user?.passwordChangedAt 
+                              ? format(new Date(user.passwordChangedAt), "d MMM yyyy 'at' HH:mm")
+                              : "Never"
+                            }
                           </p>
                         </div>
                       </div>

@@ -544,7 +544,9 @@ export function setupAuth(app: Express) {
       const hashedPassword = await hashPassword(newPassword);
       await storage.updateUserPassword(user.id, hashedPassword);
 
-      res.json({ message: "Password changed successfully" });
+      // Get updated user and return it
+      const updatedUser = await storage.getUser(user.id);
+      res.json(updatedUser);
     } catch (error) {
       console.error("Password change error:", error);
       res.status(500).json({ message: "Failed to change password" });
