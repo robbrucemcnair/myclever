@@ -1,5 +1,5 @@
 import logoSquare from "@assets/myclever.ai_Logo_Square_1766081193653.png";
-import logoWide from "@assets/myclever.ai_Logo_Width_1766081286543.png";
+import logoWide from "@assets/extra_big_wide_logo_1766135682264.png";
 import logoBrain from "@assets/myclever.ai_Brain_1766082160351.png";
 
 interface LogoProps {
