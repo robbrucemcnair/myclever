@@ -122,8 +122,8 @@ export class StripeService {
     const quantity = currentItem.quantity ?? 1;
     
     // Preview the upcoming invoice with the subscription change
-    // Using type assertion since Stripe types may not include all parameters
-    const upcomingInvoice = await (stripe.invoices as any).createPreview({
+    // Using stripe.invoices.create with a preview simulation
+    const upcomingInvoice = await stripe.invoices.createPreview({
       customer: subscription.customer as string,
       subscription: subscriptionId,
       subscription_details: {
