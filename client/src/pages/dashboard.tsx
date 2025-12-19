@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar, Plug2, AlertCircle, Info, Download, Lightbulb, Check } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2, Edit2, Save, X, Sparkles, TrendingUp, Calendar, Plug2, AlertCircle, Info, Download, Lightbulb, Check, Target, Zap } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -21,6 +22,14 @@ type GoalWithInsights = Goal & { latestInsight?: Insight & { actions: ActionItem
 type InsightWithDetails = Insight & {
   goal?: Goal;
   actions: (ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>; goalAchievementImpact?: number})[];
+};
+
+type UnifiedAction = ActionItem & {
+  subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>;
+  goalId: number;
+  goalTitle: string;
+  goalType?: string;
+  priorityScore?: number;
 };
 
 const escapeCSV = (str: string | number | undefined) => {
@@ -37,11 +46,35 @@ export default function Dashboard() {
   const [, navigate] = useLocation();
   const [isEditingGoal, setIsEditingGoal] = useState(false);
   const [editedGoal, setEditedGoal] = useState<Partial<Goal>>({});
-    const [autoTriggered, setAutoTriggered] = useState(false);
+  const [autoTriggered, setAutoTriggered] = useState(false);
+  const [selectedGoalTab, setSelectedGoalTab] = useState<string>("");
 
   const { data: workspace, isLoading: workspaceLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
   });
+
+  const { data: goalUsage } = useQuery<{ used: number; limit: number; remaining: number; plan: string }>({
+    queryKey: ["/api/goals/usage"],
+  });
+
+  const { data: allGoalsWithInsights = [], isLoading: allGoalsLoading } = useQuery<GoalWithInsights[]>({
+    queryKey: ["/api/goals/with-insights"],
+  });
+
+  // Set default tab based on number of goals (update when goal count changes)
+  useEffect(() => {
+    if (allGoalsWithInsights.length > 0) {
+      if (allGoalsWithInsights.length > 1) {
+        // When multiple goals exist, default to priority view
+        if (!selectedGoalTab || selectedGoalTab.startsWith('goal-')) {
+          setSelectedGoalTab("priority");
+        }
+      } else if (allGoalsWithInsights.length === 1) {
+        // Single goal: select it directly
+        setSelectedGoalTab(`goal-${allGoalsWithInsights[0].id}`);
+      }
+    }
+  }, [allGoalsWithInsights.length]);
 
   // Gate: Redirect to business-type if not filled out
   useEffect(() => {
@@ -91,6 +124,8 @@ export default function Dashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/with-insights"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/usage"] });
       setIsEditingGoal(false);
       toast({
         title: "Goal updated",
@@ -109,6 +144,7 @@ export default function Dashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
       queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/with-insights"] });
       toast({
         title: "Analysis complete!",
         description: "Your AI-powered insights are ready.",
@@ -131,6 +167,7 @@ export default function Dashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
       queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/with-insights"] });
     },
   });
 
@@ -141,6 +178,7 @@ export default function Dashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
       queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/with-insights"] });
     },
   });
 
@@ -270,6 +308,50 @@ export default function Dashboard() {
     return Math.min(100, Math.max(0, Math.round((current / target) * 100)));
   };
 
+  // Compute unified priority actions from all goals
+  const computeUnifiedActions = (): UnifiedAction[] => {
+    const actions: UnifiedAction[] = [];
+    
+    allGoalsWithInsights.forEach((goal) => {
+      if (goal.latestInsight?.actions) {
+        goal.latestInsight.actions.forEach((action, index) => {
+          let subtasks = action.subtasks || [];
+          if (typeof subtasks === 'string') {
+            try {
+              subtasks = JSON.parse(subtasks);
+            } catch (e) {
+              subtasks = [];
+            }
+          }
+          
+          // Calculate priority score based on impact and effort
+          const impactScore = action.impact === 'high' ? 3 : action.impact === 'medium' ? 2 : 1;
+          const effortScore = action.effort === 'low' ? 3 : action.effort === 'medium' ? 2 : 1;
+          const priorityScore = impactScore * effortScore;
+          
+          actions.push({
+            ...action,
+            subtasks: subtasks as any,
+            goalId: goal.id,
+            goalTitle: goal.title,
+            goalType: (goal as any).goalType,
+            priorityScore,
+          });
+        });
+      }
+    });
+    
+    // Sort by priority score (highest first), then by status (pending before done)
+    return actions.sort((a, b) => {
+      if (a.status === 'done' && b.status !== 'done') return 1;
+      if (a.status !== 'done' && b.status === 'done') return -1;
+      return (b.priorityScore || 0) - (a.priorityScore || 0);
+    });
+  };
+
+  const unifiedActions = computeUnifiedActions();
+  const hasMultipleGoals = allGoalsWithInsights.length > 1;
+
   const handleExportExcel = () => {
     try {
       if (!insights || insights.length === 0) {
@@ -381,7 +463,7 @@ export default function Dashboard() {
     }
   };
 
-  if (goalLoading || integrationsLoading) {
+  if (goalLoading || integrationsLoading || allGoalsLoading) {
     return (
       <>
         <AppNav />
@@ -399,353 +481,380 @@ export default function Dashboard() {
     <>
       <AppNav />
       <main className="max-w-7xl mx-auto p-4 md:p-8 pb-20 space-y-6 md:space-y-8">
-        {/* Current Goal Panel */}
-        <Card>
-          <CardHeader>
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 md:gap-0">
-              <div className="space-y-1 flex-1">
-                {isEditingGoal ? (
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="title">Goal Title</Label>
-                      <Input
-                        id="title"
-                        data-testid="input-goal-title"
-                        value={editedGoal.title || ""}
-                        onChange={(e) => setEditedGoal({ ...editedGoal, title: e.target.value })}
-                        placeholder="e.g., Increase profit by 15%"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="description">Description</Label>
-                      <Textarea
-                        id="description"
-                        data-testid="input-goal-description"
-                        value={editedGoal.description || ""}
-                        onChange={(e) => setEditedGoal({ ...editedGoal, description: e.target.value })}
-                        placeholder="Describe your goal in detail..."
-                        rows={3}
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="targetMetric">Target Metric</Label>
-                        <Input
-                          id="targetMetric"
-                          data-testid="input-target-metric"
-                          value={editedGoal.targetMetric || ""}
-                          onChange={(e) => setEditedGoal({ ...editedGoal, targetMetric: e.target.value })}
-                          placeholder="e.g., profit, revenue"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="targetValue">Target Value</Label>
-                        <Input
-                          id="targetValue"
-                          data-testid="input-target-value"
-                          value={editedGoal.targetValue || ""}
-                          onChange={(e) => setEditedGoal({ ...editedGoal, targetValue: e.target.value })}
-                          placeholder="e.g., 15%, $100k"
-                        />
-                      </div>
-                    </div>
+        {/* Goal Usage Indicator */}
+        {goalUsage && allGoalsWithInsights.length > 0 && (
+          <Card className="bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
+            <CardContent className="py-4">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-full">
+                    <Target className="h-5 w-5 text-primary" />
                   </div>
-                ) : (
-                  <>
-                    <CardTitle className="text-2xl">{currentGoal?.title || "No active goal"}</CardTitle>
-                    <CardDescription>{currentGoal?.description}</CardDescription>
-                  </>
-                )}
-              </div>
-              {!isEditingGoal ? (
-                <Button variant="ghost" size="icon" aria-label="Edit goal" onClick={handleEditGoal} data-testid="button-edit-goal">
-                  <Edit2 className="h-4 w-4" />
-                </Button>
-              ) : (
+                  <div>
+                    <p className="font-medium">
+                      {goalUsage.used} of {goalUsage.limit} goal{goalUsage.limit !== 1 ? 's' : ''} used this month
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {goalUsage.remaining > 0 
+                        ? `${goalUsage.remaining} goal slot${goalUsage.remaining !== 1 ? 's' : ''} available`
+                        : "Monthly limit reached"
+                      }
+                    </p>
+                  </div>
+                </div>
                 <div className="flex gap-2">
-                  <Button size="sm" onClick={handleSaveGoal} disabled={updateGoalMutation.isPending} data-testid="button-save-goal">
-                    <Save className="h-4 w-4 mr-2" />
-                    Save
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={handleCancelEdit} data-testid="button-cancel-edit">
-                    <X className="h-4 w-4" />
-                  </Button>
+                  {goalUsage.remaining > 0 && (
+                    <Link href="/app/goals">
+                      <Button className="gap-2" data-testid="button-add-goal-dashboard">
+                        <Zap className="h-4 w-4" />
+                        Add Goal
+                      </Button>
+                    </Link>
+                  )}
+                  {goalUsage.remaining === 0 && (
+                    <Link href="/pricing">
+                      <Button variant="outline" className="gap-2" data-testid="button-upgrade-dashboard">
+                        <TrendingUp className="h-4 w-4" />
+                        Upgrade Plan
+                      </Button>
+                    </Link>
+                  )}
                 </div>
-              )}
-            </div>
-          </CardHeader>
-          {currentGoal && !isEditingGoal && (
-            <CardContent>
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-1">
-                  <div className="text-sm text-muted-foreground flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4" />
-                    Target
-                  </div>
-                  <div className="text-2xl font-bold font-mono">
-                    {currentGoal.targetValue} {currentGoal.targetMetric}
-                  </div>
-                </div>
-                {currentGoal.targetDate && (
-                  <div className="space-y-1">
-                    <div className="text-sm text-muted-foreground flex items-center gap-2">
-                      <Calendar className="h-4 w-4" />
-                      Target Date
-                    </div>
-                    <div className="text-lg font-medium">
-                      {new Date(currentGoal.targetDate).toLocaleDateString()}
-                    </div>
-                  </div>
-                )}
               </div>
             </CardContent>
-          )}
-        </Card>
-
-        {/* Run Analysis Button */}
-        {currentGoal && (
-          <div className="flex justify-center">
-            <Button
-              size="lg"
-              onClick={() => analysisMutation.mutate()}
-              disabled={analysisMutation.isPending}
-              className="gap-2"
-              data-testid="button-run-analysis"
-            >
-              {analysisMutation.isPending ? (
-                <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  Analyzing your business...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-5 w-5" />
-                  Run AI Analysis
-                </>
-              )}
-            </Button>
-          </div>
+          </Card>
         )}
 
-        {/* Insights Section */}
-        {insights && insights.length > 0 && (
-          <div className="space-y-6">
-            {/* Header and Controls */}
-            <div className="space-y-6">
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                <h2 className="text-2xl font-semibold">Recommended Actions</h2>
-                <Button 
-                  variant="outline" 
-                  className="gap-2"
-                  onClick={handleExportExcel}
-                  data-testid="button-export-excel"
-                >
-                  <Download className="h-4 w-4" />
-                  Export
-                </Button>
-              </div>
+        {/* Multi-Goal Tabs */}
+        {allGoalsWithInsights.length > 0 && (
+          <Tabs value={selectedGoalTab} onValueChange={setSelectedGoalTab} className="w-full">
+            <TabsList className={`grid w-full ${
+              hasMultipleGoals 
+                ? allGoalsWithInsights.length === 1 ? 'grid-cols-2' 
+                  : allGoalsWithInsights.length === 2 ? 'grid-cols-3' 
+                  : 'grid-cols-4' 
+                : 'grid-cols-1'
+            }`}>
+              {hasMultipleGoals && (
+                <TabsTrigger value="priority" data-testid="tab-priority-actions" className="gap-2">
+                  <Zap className="h-4 w-4" />
+                  Priority Actions
+                </TabsTrigger>
+              )}
+              {allGoalsWithInsights.map((goal) => (
+                <TabsTrigger key={goal.id} value={`goal-${goal.id}`} data-testid={`tab-goal-${goal.id}`} className="gap-2 truncate">
+                  <Target className="h-4 w-4 flex-shrink-0" />
+                  <span className="truncate">{goal.title}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
 
-              {/* Dual Progress Tracking */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Implementation Progress */}
-                <Card className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900">
-                  <CardContent className="pt-6">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm font-medium text-blue-900 dark:text-blue-200">Action Implementation</p>
-                          <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">% of recommended steps completed</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-2xl font-bold text-blue-600 dark:text-blue-300">{calculateImplementationProgress()}%</p>
-                        </div>
-                      </div>
-                      <Progress value={calculateImplementationProgress()} className="h-2" />
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Goal Progress */}
-                <Card className="bg-gradient-to-br from-primary/5 to-primary/10 border-primary/20">
-                  <CardContent className="pt-6">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm font-medium text-muted-foreground">Goal Progress</p>
-                          <p className="text-xs text-muted-foreground mt-1">Actual {currentGoal?.targetMetric || 'metric'} improvement toward target</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-2xl font-bold text-primary">{calculateGoalProgress()}%</p>
-                        </div>
-                      </div>
-                      <Progress value={calculateGoalProgress()} className="h-2" />
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-            </div>
-
-            {/* Loading State */}
-            {isGenerating ? (
-              <div className="flex flex-col items-center justify-center min-h-[300px] gap-6">
-                <div className="relative w-20 h-20">
-                  <div className="absolute inset-0 rounded-full border-4 border-primary/20 animate-pulse" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Sparkles className="h-10 w-10 text-primary animate-spin" />
+            {/* Priority Actions Tab (Unified View) */}
+            {hasMultipleGoals && (
+              <TabsContent value="priority" className="mt-6 space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-2xl font-semibold">Priority Actions</h2>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Actions ranked by impact across all your goals
+                    </p>
                   </div>
+                  <Button 
+                    variant="outline" 
+                    className="gap-2"
+                    onClick={handleExportExcel}
+                    data-testid="button-export-priority"
+                  >
+                    <Download className="h-4 w-4" />
+                    Export
+                  </Button>
                 </div>
-                <div className="text-center max-w-md">
-                  <h3 className="text-xl font-semibold mb-2">Analyzing Your Goal</h3>
-                  <p className="text-muted-foreground text-sm">
-                    Our AI is generating personalized recommendations based on your business data and goal. This typically takes 10-30 seconds.
-                  </p>
-                </div>
-              </div>
-            ) : filteredInsights.length > 0 ? (
-              <div className="space-y-6">
-                {filteredInsights.map((insight) => (
-                  <div key={insight.id} className="space-y-4">
-                    {/* Summary Card */}
-                    <Card className="border-primary/20 bg-card">
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-lg">
-                          <Lightbulb className="h-5 w-5 text-primary" />
-                          Strategy Overview
-                        </CardTitle>
-                        <CardDescription className="text-sm md:text-base leading-relaxed mt-2">
-                          {insight.summary}
-                        </CardDescription>
-                      </CardHeader>
-                    </Card>
 
-                    {/* Actions */}
-                    <div className="space-y-3">
-                      {insight.actions && insight.actions.length > 0 ? (
-                        insight.actions.map((action, actionIndex) => {
-                          let subtasks = action.subtasks || [];
-                          if (typeof subtasks === 'string') {
-                            try {
-                              subtasks = JSON.parse(subtasks);
-                            } catch (e) {
-                              subtasks = [];
-                            }
-                          }
-                          const completedCount = subtasks.filter((st: any) => st.completed).length;
-                          const progressPercent = subtasks.length > 0 ? (completedCount / subtasks.length) * 100 : 0;
-                          const isDone = action.status === "done";
-                          
-                          return (
-                            <Card 
-                              key={action.id}
-                              className={`border-l-4 transition-all ${isDone ? "border-l-green-500 bg-muted/30 opacity-60" : "border-l-primary bg-card"} hover-elevate`}
-                              data-testid={`action-item-${action.id}`}
-                            >
-                              <CardHeader className="pb-3">
-                                <div className="flex items-start gap-4">
-                                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
-                                    {actionIndex + 1}
-                                  </div>
-                                  <div className="flex-1">
-                                    <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>
-                                      {action.title}
-                                    </CardTitle>
-                                    <CardDescription className={`text-sm ${isDone ? "text-muted-foreground/60" : ""}`}>
-                                      {action.description}
-                                    </CardDescription>
-                                  </div>
+                {unifiedActions.length > 0 ? (
+                  <div className="space-y-4">
+                    {unifiedActions.slice(0, 10).map((action, index) => {
+                      const isDone = action.status === "done";
+                      const subtasks = action.subtasks || [];
+                      const completedCount = subtasks.filter((st) => st.completed).length;
+                      const progressPercent = subtasks.length > 0 ? (completedCount / subtasks.length) * 100 : 0;
+                      
+                      return (
+                        <Card 
+                          key={action.id}
+                          className={`border-l-4 transition-all ${isDone ? "border-l-green-500 bg-muted/30 opacity-60" : "border-l-primary bg-card"} hover-elevate`}
+                          data-testid={`priority-action-${action.id}`}
+                        >
+                          <CardHeader className="pb-3">
+                            <div className="flex items-start gap-4">
+                              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-semibold text-primary">
+                                {index + 1}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between gap-2 mb-1">
+                                  <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>
+                                    {action.title}
+                                  </CardTitle>
+                                  <Badge variant="outline" className="text-xs flex-shrink-0">
+                                    {action.goalTitle}
+                                  </Badge>
                                 </div>
-                              </CardHeader>
-                              
-                              <CardContent className="space-y-4">
-                                {/* Evidence Box */}
-                                {action.evidence && (
-                                  <div className={`p-3 rounded-md text-sm border ${isDone ? "bg-muted/20 border-muted text-muted-foreground/60" : "bg-muted/50 border-muted text-muted-foreground"}`}>
-                                    <p className="font-medium mb-1 text-xs uppercase tracking-wide opacity-75">Why this matters</p>
-                                    <p>{action.evidence}</p>
-                                  </div>
-                                )}
-
-                                {/* Subtasks Section */}
-                                {subtasks.length > 0 && (
-                                  <div className="space-y-3 border-t pt-4">
-                                    <div className="flex items-center justify-between">
-                                      <h5 className="font-semibold text-sm">Steps to Complete</h5>
-                                      <span className="text-xs text-muted-foreground">{completedCount}/{subtasks.length}</span>
-                                    </div>
-                                    {subtasks.length > 0 && <Progress value={progressPercent} className="h-1.5" />}
-                                    <ul className="space-y-2">
-                                      {subtasks.map((subtask: any, subtaskIndex: number) => (
-                                        <li
-                                          key={subtask.id}
-                                          className={`flex items-start gap-3 p-3 rounded-md transition-all ${
-                                            subtask.completed
-                                              ? "bg-green-500/10"
-                                              : isDone ? "bg-muted/20" : "bg-muted/40 hover-elevate"
-                                          }`}
-                                          data-testid={`subtask-item-${subtask.id}`}
-                                        >
-                                          <button
-                                            type="button"
-                                            onClick={() => handleSubtaskToggle(action, subtask.id)}
-                                            className="mt-1 flex-shrink-0 focus:outline-none"
-                                            data-testid={`checkbox-subtask-${subtask.id}`}
-                                          >
-                                            {subtask.completed ? (
-                                              <Check className="h-5 w-5 text-green-600 dark:text-green-400" />
-                                            ) : (
-                                              <div className="h-5 w-5 border-2 border-muted-foreground/30 rounded flex-shrink-0" />
-                                            )}
-                                          </button>
-                                          <div className="flex-1 min-w-0">
-                                            <div className="flex items-start justify-between gap-2">
-                                              <p className={`text-sm font-medium ${
-                                                subtask.completed 
-                                                  ? "line-through text-muted-foreground/60" 
-                                                  : isDone ? "text-muted-foreground/60" : "text-foreground"
-                                              }`}>
-                                                {subtask.title}
-                                              </p>
-                                              {subtask.details && (
-                                                <Popover>
-                                                  <PopoverTrigger asChild>
-                                                    <button
-                                                      className="flex-shrink-0 text-xs text-primary hover:underline"
-                                                      data-testid={`button-info-${subtask.id}`}
-                                                    >
-                                                      <Info className="h-4 w-4" />
-                                                    </button>
-                                                  </PopoverTrigger>
-                                                  <PopoverContent className="text-sm w-96 max-h-80 overflow-y-auto">
-                                                    <div className="space-y-3">
-                                                      <p className="font-semibold text-base">{subtask.title}</p>
-                                                      <div className="text-muted-foreground whitespace-pre-wrap text-sm leading-relaxed">
-                                                        {subtask.details}
-                                                      </div>
-                                                    </div>
-                                                  </PopoverContent>
-                                                </Popover>
-                                              )}
-                                            </div>
-                                          </div>
-                                        </li>
-                                      ))}
-                                    </ul>
-                                  </div>
-                                )}
-                              </CardContent>
-                            </Card>
-                          );
-                        })
-                      ) : (
-                        <p className="text-sm text-muted-foreground">No action items for this insight</p>
-                      )}
-                    </div>
+                                <CardDescription className={`text-sm ${isDone ? "text-muted-foreground/60" : ""}`}>
+                                  {action.description}
+                                </CardDescription>
+                                <div className="flex items-center gap-2 mt-2">
+                                  <Badge className={getImpactColor(action.impact || '')} variant="outline">
+                                    {action.impact} impact
+                                  </Badge>
+                                  <Badge className={getEffortColor(action.effort || '')} variant="outline">
+                                    {action.effort} effort
+                                  </Badge>
+                                </div>
+                              </div>
+                            </div>
+                          </CardHeader>
+                          {subtasks.length > 0 && (
+                            <CardContent className="pt-0">
+                              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Progress value={progressPercent} className="h-1.5 flex-1" />
+                                <span>{completedCount}/{subtasks.length} steps</span>
+                              </div>
+                            </CardContent>
+                          )}
+                        </Card>
+                      );
+                    })}
                   </div>
-                ))}
-              </div>
-            ) : null}
-          </div>
+                ) : (
+                  <Card className="text-center py-12">
+                    <CardContent>
+                      <Sparkles className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+                      <h3 className="text-lg font-semibold mb-2">No actions yet</h3>
+                      <p className="text-muted-foreground mb-4">Run AI analysis on your goals to get personalized recommendations.</p>
+                    </CardContent>
+                  </Card>
+                )}
+              </TabsContent>
+            )}
+
+            {/* Individual Goal Tabs */}
+            {allGoalsWithInsights.map((goal) => {
+              const goalInsight = goal.latestInsight;
+              const goalActions = goalInsight?.actions || [];
+              
+              return (
+                <TabsContent key={goal.id} value={`goal-${goal.id}`} className="mt-6 space-y-6">
+                  {/* Goal Header */}
+                  <Card>
+                    <CardHeader>
+                      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                        <div className="space-y-1 flex-1">
+                          <CardTitle className="text-2xl">{goal.title}</CardTitle>
+                          <CardDescription>{goal.description}</CardDescription>
+                          {(goal as any).goalType && (
+                            <Badge variant="outline" className="mt-2">
+                              {(goal as any).goalType.replace(/_/g, ' ')}
+                            </Badge>
+                          )}
+                        </div>
+                        <Link href="/app/goals">
+                          <Button variant="ghost" size="icon" aria-label="Edit goal" data-testid={`button-edit-goal-${goal.id}`}>
+                            <Edit2 className="h-4 w-4" />
+                          </Button>
+                        </Link>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 gap-6">
+                        <div className="space-y-1">
+                          <div className="text-sm text-muted-foreground flex items-center gap-2">
+                            <TrendingUp className="h-4 w-4" />
+                            Target
+                          </div>
+                          <div className="text-2xl font-bold font-mono">
+                            {goal.targetValue} {goal.targetMetric}
+                          </div>
+                        </div>
+                        {goal.targetDate && (
+                          <div className="space-y-1">
+                            <div className="text-sm text-muted-foreground flex items-center gap-2">
+                              <Calendar className="h-4 w-4" />
+                              Target Date
+                            </div>
+                            <div className="text-lg font-medium">
+                              {new Date(goal.targetDate).toLocaleDateString()}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Run Analysis for this goal */}
+                  <div className="flex justify-center">
+                    <Button
+                      size="lg"
+                      onClick={() => analysisMutation.mutate()}
+                      disabled={analysisMutation.isPending}
+                      className="gap-2"
+                      data-testid={`button-run-analysis-${goal.id}`}
+                    >
+                      {analysisMutation.isPending ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          Analyzing...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="h-5 w-5" />
+                          Run AI Analysis
+                        </>
+                      )}
+                    </Button>
+                  </div>
+
+                  {/* Goal Actions */}
+                  {goalActions.length > 0 ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xl font-semibold">Recommended Actions</h3>
+                        <Button 
+                          variant="outline" 
+                          className="gap-2"
+                          onClick={handleExportExcel}
+                          data-testid={`button-export-goal-${goal.id}`}
+                        >
+                          <Download className="h-4 w-4" />
+                          Export
+                        </Button>
+                      </div>
+                      {goalActions.map((action, actionIndex) => {
+                        let subtasks = action.subtasks || [];
+                        if (typeof subtasks === 'string') {
+                          try {
+                            subtasks = JSON.parse(subtasks);
+                          } catch (e) {
+                            subtasks = [];
+                          }
+                        }
+                        const completedCount = subtasks.filter((st: any) => st.completed).length;
+                        const progressPercent = subtasks.length > 0 ? (completedCount / subtasks.length) * 100 : 0;
+                        const isDone = action.status === "done";
+                        
+                        return (
+                          <Card 
+                            key={action.id}
+                            className={`border-l-4 transition-all ${isDone ? "border-l-green-500 bg-muted/30 opacity-60" : "border-l-primary bg-card"} hover-elevate`}
+                            data-testid={`goal-action-${action.id}`}
+                          >
+                            <CardHeader className="pb-3">
+                              <div className="flex items-start gap-4">
+                                <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-semibold text-primary">
+                                  {actionIndex + 1}
+                                </div>
+                                <div className="flex-1">
+                                  <CardTitle className={`text-lg ${isDone ? "line-through text-muted-foreground" : ""}`}>
+                                    {action.title}
+                                  </CardTitle>
+                                  <CardDescription className={`text-sm ${isDone ? "text-muted-foreground/60" : ""}`}>
+                                    {action.description}
+                                  </CardDescription>
+                                </div>
+                              </div>
+                            </CardHeader>
+                            
+                            <CardContent className="space-y-4">
+                              {action.evidence && (
+                                <div className={`p-3 rounded-md text-sm border ${isDone ? "bg-muted/20 border-muted text-muted-foreground/60" : "bg-muted/50 border-muted text-muted-foreground"}`}>
+                                  <p className="font-medium mb-1 text-xs uppercase tracking-wide opacity-75">Why this matters</p>
+                                  <p>{action.evidence}</p>
+                                </div>
+                              )}
+
+                              {subtasks.length > 0 && (
+                                <div className="space-y-3 border-t pt-4">
+                                  <div className="flex items-center justify-between">
+                                    <h5 className="font-semibold text-sm">Steps to Complete</h5>
+                                    <span className="text-xs text-muted-foreground">{completedCount}/{subtasks.length}</span>
+                                  </div>
+                                  <Progress value={progressPercent} className="h-1.5" />
+                                  <ul className="space-y-2">
+                                    {subtasks.map((subtask: any) => (
+                                      <li
+                                        key={subtask.id}
+                                        className={`flex items-start gap-3 p-3 rounded-md transition-all ${
+                                          subtask.completed
+                                            ? "bg-green-500/10"
+                                            : isDone ? "bg-muted/20" : "bg-muted/40 hover-elevate"
+                                        }`}
+                                        data-testid={`goal-subtask-${subtask.id}`}
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() => handleSubtaskToggle(action, subtask.id)}
+                                          className="mt-1 flex-shrink-0 focus:outline-none"
+                                          data-testid={`checkbox-goal-subtask-${subtask.id}`}
+                                        >
+                                          {subtask.completed ? (
+                                            <Check className="h-5 w-5 text-green-600 dark:text-green-400" />
+                                          ) : (
+                                            <div className="h-5 w-5 border-2 border-muted-foreground/30 rounded flex-shrink-0" />
+                                          )}
+                                        </button>
+                                        <div className="flex-1 min-w-0">
+                                          <p className={`text-sm font-medium ${
+                                            subtask.completed 
+                                              ? "line-through text-muted-foreground/60" 
+                                              : isDone ? "text-muted-foreground/60" : "text-foreground"
+                                          }`}>
+                                            {subtask.title}
+                                          </p>
+                                        </div>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  ) : goalInsight ? (
+                    <Card className="text-center py-8">
+                      <CardContent>
+                        <p className="text-muted-foreground">Analysis complete. Recommendations are being generated...</p>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <Card className="text-center py-12">
+                      <CardContent>
+                        <Sparkles className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">Ready for analysis</h3>
+                        <p className="text-muted-foreground">Click "Run AI Analysis" to get personalized recommendations for this goal.</p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </TabsContent>
+              );
+            })}
+          </Tabs>
+        )}
+
+        {/* No Goals State */}
+        {allGoalsWithInsights.length === 0 && !goalLoading && (
+          <Card className="text-center py-12">
+            <CardContent>
+              <Target className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+              <h3 className="text-lg font-semibold mb-2">No goals yet</h3>
+              <p className="text-muted-foreground mb-4">Create your first goal to start receiving AI-powered insights.</p>
+              <Link href="/app/goals">
+                <Button className="gap-2">
+                  <Zap className="h-4 w-4" />
+                  Create Your First Goal
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
         )}
       </main>
     </>

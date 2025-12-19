@@ -207,6 +207,13 @@ export default function Goals() {
     queryKey: ["/api/workspace"],
   });
 
+  const { data: goalUsage } = useQuery<{ used: number; limit: number; remaining: number; plan: string }>({
+    queryKey: ["/api/goals/usage"],
+    enabled: !integrationsLoading && hasConnections,
+  });
+
+  const [showNewGoalForm, setShowNewGoalForm] = useState(false);
+
   useEffect(() => {
     if (!integrationsLoading && !hasConnections) {
       navigate("/app/connections");
@@ -228,8 +235,11 @@ export default function Goals() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/goals"] });
       queryClient.invalidateQueries({ queryKey: ["/api/goals/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/usage"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/goals/with-insights"] });
       queryClient.invalidateQueries({ queryKey: ["/api/insights"] });
       setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6, goalType: "" });
+      setShowNewGoalForm(false);
       toast({
         title: "Goal created",
         description: "Your new goal has been created successfully.",
@@ -619,55 +629,300 @@ export default function Goals() {
           ) : null}
 
           {/* Show existing goals */}
-          {goals && goals.length > 0 && !editingGoal && (
-            <div className="space-y-4">
-              <h2 className="text-xl font-bold">Your Goal</h2>
-              {goals.map((goal) => (
-                <Card key={goal.id} data-testid={`card-goal-${goal.id}`}>
-                  <CardHeader>
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <CardTitle>{goal.title}</CardTitle>
-                        <CardDescription>{goal.description}</CardDescription>
+          {goals && goals.length > 0 && !editingGoal && !showNewGoalForm && (
+            <div className="space-y-6">
+              {/* Goal Usage Indicator */}
+              {goalUsage && (
+                <Card className="bg-gradient-to-r from-primary/5 to-primary/10 border-primary/20">
+                  <CardContent className="py-4">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-primary/10 rounded-full">
+                          <Target className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <p className="font-medium">
+                            {goalUsage.used} of {goalUsage.limit} goal{goalUsage.limit !== 1 ? 's' : ''} used this month
+                          </p>
+                          <p className="text-sm text-muted-foreground">
+                            {goalUsage.remaining > 0 
+                              ? `You can create ${goalUsage.remaining} more goal${goalUsage.remaining !== 1 ? 's' : ''}`
+                              : "You've reached your monthly limit"
+                            }
+                          </p>
+                        </div>
                       </div>
-                      <Badge>{goal.status}</Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <div className="text-xs text-muted-foreground">Target</div>
-                        <div className="font-semibold">{goal.targetValue}</div>
-                      </div>
-                      <div>
-                        <div className="text-xs text-muted-foreground">Target Date</div>
-                        <div className="font-semibold">{goal.targetDate ? new Date(goal.targetDate).toLocaleDateString() : 'Not set'}</div>
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={() => handleEditGoal(goal)}
-                        variant="outline"
-                        size="sm"
-                        className="gap-2 flex-1"
-                        data-testid={`button-edit-goal-${goal.id}`}
-                      >
-                        <Edit2 className="h-4 w-4" />
-                        Edit Goal
-                      </Button>
-                      <Button
-                        onClick={() => navigate("/app/insights")}
-                        size="sm"
-                        className="gap-2 flex-1"
-                        data-testid={`button-get-insights-${goal.id}`}
-                      >
-                        <Sparkles className="h-4 w-4" />
-                        Get Insights
-                      </Button>
+                      {goalUsage.remaining > 0 && (
+                        <Button 
+                          onClick={() => setShowNewGoalForm(true)}
+                          className="gap-2"
+                          data-testid="button-add-goal"
+                        >
+                          <Zap className="h-4 w-4" />
+                          Add Goal ({goalUsage.remaining} left)
+                        </Button>
+                      )}
+                      {goalUsage.remaining === 0 && (
+                        <Link href="/pricing">
+                          <Button variant="outline" className="gap-2" data-testid="button-upgrade">
+                            <TrendingUp className="h-4 w-4" />
+                            Upgrade Plan
+                          </Button>
+                        </Link>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+              )}
+
+              <h2 className="text-xl font-bold">Your Goals</h2>
+              <div className="grid gap-4">
+                {goals.map((goal) => (
+                  <Card key={goal.id} data-testid={`card-goal-${goal.id}`}>
+                    <CardHeader>
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="flex items-start gap-3">
+                          <div className="p-2 bg-primary/10 rounded-full mt-1">
+                            <Target className="h-4 w-4 text-primary" />
+                          </div>
+                          <div>
+                            <CardTitle>{goal.title}</CardTitle>
+                            <CardDescription>{goal.description}</CardDescription>
+                            {(goal as any).goalType && (
+                              <Badge variant="outline" className="mt-2 text-xs">
+                                {(goal as any).goalType.replace(/_/g, ' ')}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <Badge variant={goal.status === 'active' ? 'default' : 'secondary'}>
+                          {goal.status}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <div className="text-xs text-muted-foreground">Target</div>
+                          <div className="font-semibold">{goal.targetValue}</div>
+                        </div>
+                        <div>
+                          <div className="text-xs text-muted-foreground">Target Date</div>
+                          <div className="font-semibold">{goal.targetDate ? new Date(goal.targetDate).toLocaleDateString() : 'Not set'}</div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => handleEditGoal(goal)}
+                          variant="outline"
+                          size="sm"
+                          className="gap-2 flex-1"
+                          data-testid={`button-edit-goal-${goal.id}`}
+                        >
+                          <Edit2 className="h-4 w-4" />
+                          Edit
+                        </Button>
+                        <Button
+                          onClick={() => navigate("/app/insights")}
+                          size="sm"
+                          className="gap-2 flex-1"
+                          data-testid={`button-get-insights-${goal.id}`}
+                        >
+                          <Sparkles className="h-4 w-4" />
+                          View Insights
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* New Goal Form when user clicks Add Goal */}
+          {goals && goals.length > 0 && showNewGoalForm && !editingGoal && goalUsage && goalUsage.remaining > 0 && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold">Add New Goal</h2>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setShowNewGoalForm(false);
+                    setNewGoal({ title: "", targetMetric: "", targetValue: 0, targetDate: "", months: 6, goalType: "" });
+                  }}
+                  data-testid="button-cancel-new-goal"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Cancel
+                </Button>
+              </div>
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="suggested" data-testid="tab-suggested-goals-new">
+                    <Sparkles className="h-4 w-4 mr-2" />
+                    Suggested Goals
+                  </TabsTrigger>
+                  <TabsTrigger value="custom" data-testid="tab-custom-goal-new">
+                    <Edit2 className="h-4 w-4 mr-2" />
+                    Create Custom
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="suggested" className="space-y-4 mt-6">
+                  <div className="text-sm text-muted-foreground mb-4">
+                    These are the most successful goals adopted by companies like yours.
+                  </div>
+                  <div className="space-y-3">
+                    {suggestedGoals.map((goal, index) => {
+                      const template = Object.values(templates).find(t => t.metric === goal.metric);
+                      return (
+                        <Card 
+                          key={index}
+                          className="cursor-pointer hover-elevate transition-all"
+                          onClick={() => handleUseSuggestedGoal(goal)}
+                          data-testid={`card-suggested-goal-new-${index}`}
+                        >
+                          <CardContent className="p-4">
+                            <div className="flex items-center justify-between">
+                              <div className="flex-1">
+                                <div className="font-semibold text-lg">{goal.metric}</div>
+                                <div className="text-sm text-muted-foreground mt-1">
+                                  {goal.improvement}{template?.unit || "%"} improvement in {goal.months} months
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-4xl font-bold text-primary">
+                                  {goal.successProbability}%
+                                </div>
+                                <div className="text-xs text-muted-foreground">success rate</div>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                </TabsContent>
+                <TabsContent value="custom" className="space-y-6 mt-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Create Your Goal</CardTitle>
+                      <CardDescription>
+                        Personalized for your {businessType.replace(/_/g, " ")} business
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      {/* Goal Type */}
+                      <div className="space-y-2">
+                        <Label htmlFor="goal-type-select-new">What type of goal is this?</Label>
+                        <Select value={newGoal.goalType} onValueChange={(value) => {
+                          setNewGoal({
+                            ...newGoal,
+                            goalType: value as typeof newGoal.goalType,
+                          });
+                        }}>
+                          <SelectTrigger data-testid="select-goal-type-new">
+                            <SelectValue placeholder="Choose a goal type" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {GOAL_TYPES.map((type) => (
+                              <SelectItem key={type.value} value={type.value}>
+                                <div className="flex flex-col">
+                                  <span>{type.label}</span>
+                                  <span className="text-xs text-muted-foreground">{type.description}</span>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      {/* Metric Selection */}
+                      <div className="space-y-2">
+                        <Label>Choose a metric to improve</Label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {Object.entries(templates).map(([key, template]) => (
+                            <Button
+                              key={key}
+                              variant={newGoal.targetMetric === template.metric ? "default" : "outline"}
+                              className="justify-start gap-2"
+                              onClick={() => setNewGoal({
+                                ...newGoal,
+                                title: `${template.metric} Goal`,
+                                targetMetric: template.metric,
+                                targetValue: Math.round((template.minImprovement + template.maxImprovement) / 2),
+                                targetDate: calculateTargetDate(6),
+                              })}
+                              data-testid={`button-metric-new-${key}`}
+                            >
+                              <TrendingUp className="h-4 w-4" />
+                              {template.metric}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      {currentTemplate && (
+                        <>
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <Label>Improvement: {newGoal.targetValue}%</Label>
+                              <span className="text-xs text-muted-foreground">
+                                {currentTemplate.minImprovement}-{currentTemplate.maxImprovement}%
+                              </span>
+                            </div>
+                            <Slider
+                              value={[newGoal.targetValue]}
+                              onValueChange={(value) => setNewGoal({ ...newGoal, targetValue: value[0] })}
+                              min={currentTemplate.minImprovement}
+                              max={currentTemplate.maxImprovement}
+                              step={1}
+                              data-testid="slider-improvement-new"
+                            />
+                          </div>
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                              <Label>Timeline: {newGoal.months} months</Label>
+                            </div>
+                            <Slider
+                              value={[newGoal.months]}
+                              onValueChange={(value) => {
+                                const months = Math.max(1, Math.min(12, Math.round(value[0])));
+                                setNewGoal({ 
+                                  ...newGoal, 
+                                  months,
+                                  targetDate: calculateTargetDate(months)
+                                });
+                              }}
+                              min={1}
+                              max={12}
+                              step={1}
+                              data-testid="slider-timeline-new"
+                            />
+                          </div>
+                          <Button
+                            onClick={handleSubmit}
+                            disabled={!newGoal.targetMetric || newGoal.targetValue <= 0 || createGoalMutation.isPending}
+                            size="lg"
+                            className="w-full gap-2"
+                            data-testid="button-create-goal-new"
+                          >
+                            {createGoalMutation.isPending ? (
+                              <>
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                Creating...
+                              </>
+                            ) : (
+                              <>
+                                <CheckCircle2 className="h-4 w-4" />
+                                Create Goal
+                              </>
+                            )}
+                          </Button>
+                        </>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
             </div>
           )}
         </div>

@@ -48,6 +48,12 @@ Preferred communication style: Simple, everyday language.
   - All plans: 14-day free trial, unlimited tool connections, AI action plans
   - Target customer: Digital agencies with 5-30 people
   - Goal limits enforced in backend POST /api/goals route
+- **Multi-Goal Experience:** Users can have multiple concurrent goals based on their plan tier:
+  - Goals page shows usage indicator ("X of Y goals used this month") with CTA to add more goals when slots available
+  - Dashboard features tabbed navigation: "Priority Actions" unified view (when multiple goals) plus individual goal tabs
+  - Priority Actions view ranks actions across all goals using impact × effort scoring
+  - Cache invalidation ensures all views stay synchronized when goals, insights, or actions change
+  - API endpoints: `/api/goals/usage` (usage stats), `/api/goals/with-insights` (all goals with their latest insights)
 - **Navigation:** All navigation paths are verified and registered including landing pages, authentication, legal pages, and core application routes.
 - **Legal Pages:** UK GDPR compliant Terms & Conditions and Privacy Policy pages for myclever AI Ltd:
   - `/terms` - Terms & Conditions with UK law governance

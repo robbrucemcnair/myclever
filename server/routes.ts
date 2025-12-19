@@ -166,6 +166,73 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Get all goals with their latest insights for multi-goal dashboard
+  app.get("/api/goals/with-insights", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const integrations = await storage.getWorkspaceIntegrations(req.workspace.id);
+      const connectedCount = integrations.filter((i) => i.status === "connected").length;
+      
+      if (connectedCount === 0) {
+        return res.status(400).json({ 
+          error: "You must connect at least one business tool to view goals" 
+        });
+      }
+
+      const goals = await storage.getWorkspaceGoals(req.workspace.id);
+      
+      // Fetch latest insight for each goal
+      const goalsWithInsights = await Promise.all(
+        goals.map(async (goal) => {
+          const insight = await storage.getGoalLatestInsight(goal.id);
+          let latestInsight = null;
+          
+          if (insight) {
+            const actions = await storage.getInsightActions(insight.id);
+            latestInsight = { ...insight, actions };
+          }
+          
+          return { ...goal, latestInsight };
+        })
+      );
+      
+      res.json(goalsWithInsights);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Get goal usage for the current month
+  app.get("/api/goals/usage", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      const planLimits: Record<string, number> = {
+        core: 1,
+        pro: 3,
+        scale: 10,
+        essential: 1,
+      };
+
+      const userPlan = (req.workspace.plan || 'core').toLowerCase();
+      const maxGoals = planLimits[userPlan] || 1;
+
+      const now = new Date();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const existingGoals = await storage.getWorkspaceGoals(req.workspace.id);
+      const goalsThisMonth = existingGoals.filter(g => {
+        const createdAt = new Date(g.createdAt || 0);
+        return createdAt >= startOfMonth;
+      }).length;
+
+      res.json({
+        used: goalsThisMonth,
+        limit: maxGoals,
+        remaining: Math.max(0, maxGoals - goalsThisMonth),
+        plan: userPlan,
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.post("/api/goals", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
       // Check for connected integrations before allowing goal creation
