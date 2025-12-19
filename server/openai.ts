@@ -1278,6 +1278,407 @@ Now analyze the business and return the full JSON response with hyper-specific s
       });
     }
 
+    // CUSTOMER ACQUISITION SPECIFIC ACTIONS
+    if (goalType === 'customer_acquisition') {
+      const targetNewCustomers = 10; // Target 10 new customers
+      const avgCustomerValue = Math.round(currentRevenueNum / 50); // Estimate avg customer value
+      
+      // ACTION CA-1: Referral program
+      dataActions.push({
+        title: `Launch customer referral program - target 5 new customers/month`,
+        description: `Turn existing happy customers into your sales force`,
+        impact: "high" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 20,
+        evidence: `Referrals convert at 3-5x higher rates than cold leads. With ${formatCurrency(avgCustomerValue, input.country)} average customer value, 5 referred customers = ${formatCurrency(avgCustomerValue * 5, input.country)}/month in new revenue.`,
+        subtasks: [
+          {
+            id: `ca-referral-incentive`,
+            title: `Design referral incentive: 10% discount for referrer AND new customer`,
+            details: `(1) Decide incentive: 10% off next invoice for referrer, 10% off first invoice for new customer. (2) Create simple referral code system. (3) Calculate: if referral brings ${formatCurrency(avgCustomerValue, input.country)} customer, 10% discount costs ${formatCurrency(avgCustomerValue * 0.1, input.country)} but gains ${formatCurrency(avgCustomerValue * 0.9, input.country)} net.`
+          },
+          {
+            id: `ca-referral-email`,
+            title: `Email top 20 happiest customers asking for referrals THIS WEEK`,
+            details: `SCRIPT: 'Hi [Name], you've been a great customer. Do you know anyone who could benefit from [your service]? If you refer them, you both get 10% off. Just have them mention your name.' Send to: Customers with highest NPS or longest tenure.`
+          },
+          {
+            id: `ca-referral-track`,
+            title: `Set up simple tracking: spreadsheet with referrer name, referred customer, status`,
+            details: `Track: (1) Who referred. (2) Who was referred. (3) Did they convert? (4) Revenue from referral. (5) Review weekly. Target: 5 referrals/month converting at 50% = 2-3 new customers.`
+          }
+        ]
+      });
+      
+      // ACTION CA-2: Conversion optimization
+      dataActions.push({
+        title: `Improve proposal-to-close rate by 20% with faster follow-ups`,
+        description: `Speed to lead wins - most prospects go with whoever responds first`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: 18,
+        evidence: `35-50% of sales go to the vendor that responds first. Reducing response time from 24 hours to 2 hours can increase conversion by 20-40%.`,
+        subtasks: [
+          {
+            id: `ca-response-audit`,
+            title: `Measure your current average response time to new enquiries`,
+            details: `(1) Review last 10 enquiries. (2) Note: when enquiry received, when you responded. (3) Calculate average. (4) Industry benchmark: <1 hour is excellent, >24 hours is losing deals.`
+          },
+          {
+            id: `ca-response-sla`,
+            title: `Set new rule: respond to ALL new enquiries within 2 hours`,
+            details: `(1) Set phone alerts for new enquiries. (2) Create template responses for common questions. (3) Even if busy, acknowledge receipt: 'Got your message, will have detailed response by [time].' (4) First to respond usually wins.`
+          },
+          {
+            id: `ca-followup-sequence`,
+            title: `Create 5-touch follow-up sequence for proposals sent but not closed`,
+            details: `Day 1: Send proposal. Day 3: 'Did you get a chance to review?' Day 7: 'Any questions I can answer?' Day 14: 'Is this still a priority?' Day 21: 'Should we schedule a quick call?' Day 30: 'I'll close this out - let me know if you want to revisit.'`
+          }
+        ]
+      });
+      
+      // ACTION CA-3: LinkedIn outreach
+      dataActions.push({
+        title: `Start systematic LinkedIn outreach - connect with 20 ideal prospects/week`,
+        description: `Build pipeline through targeted professional networking`,
+        impact: "medium" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 15,
+        evidence: `LinkedIn outreach typically converts at 2-5%. Connecting with 20 ideal prospects/week = 80/month. At 3% conversion = 2-3 new customers/month.`,
+        subtasks: [
+          {
+            id: `ca-linkedin-icp`,
+            title: `Define your Ideal Customer Profile: job title, industry, company size`,
+            details: `Look at your best 5 customers. (1) What's their job title? (2) What industry? (3) Company size (employees/revenue)? (4) What problem did you solve? Use this to search LinkedIn.`
+          },
+          {
+            id: `ca-linkedin-connect`,
+            title: `Send 5 personalised connection requests per day (25/week)`,
+            details: `CONNECTION MESSAGE: 'Hi [Name], I noticed [something specific about them/their company]. I work with [similar companies] on [problem you solve]. Would love to connect.' Keep it short, personal, not salesy.`
+          },
+          {
+            id: `ca-linkedin-nurture`,
+            title: `Once connected, send value-first message within 48 hours`,
+            details: `FOLLOW-UP MESSAGE: 'Thanks for connecting! I just published [article/insight] about [relevant topic]. Thought you might find it useful: [link]. Happy to share more if helpful.' Don't pitch immediately - provide value first.`
+          }
+        ]
+      });
+      
+      // ACTION CA-4: Case studies
+      dataActions.push({
+        title: `Create 3 customer case studies to improve close rates`,
+        description: `Social proof is your most powerful sales tool`,
+        impact: "medium" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 12,
+        evidence: `Case studies can increase conversion rates by 20-70%. Prospects need proof you can deliver results before they buy.`,
+        subtasks: [
+          {
+            id: `ca-case-select`,
+            title: `Identify your 3 best customer success stories`,
+            details: `Choose customers who: (1) Got great results. (2) Represent your ideal customer. (3) Will give a testimonial. (4) Are recognisable in your industry. Contact them this week to ask permission.`
+          },
+          {
+            id: `ca-case-interview`,
+            title: `Interview each customer: problem, solution, results (with numbers)`,
+            details: `Questions: (1) What problem did you have before? (2) What did we do? (3) What results did you get? (GET SPECIFIC NUMBERS). (4) Would you recommend us? Record call for quotes.`
+          },
+          {
+            id: `ca-case-publish`,
+            title: `Publish case studies on website and include in every proposal`,
+            details: `Format: Problem → Solution → Results. Include: customer quote, specific metrics, before/after. Add to: website, proposals, email signatures, LinkedIn.`
+          }
+        ]
+      });
+    }
+
+    // CUSTOMER RETENTION SPECIFIC ACTIONS
+    if (goalType === 'retention') {
+      const estimatedCustomers = Math.round(currentRevenueNum / 2000); // Rough estimate
+      const churnCost = Math.round(currentRevenueNum * 0.05); // 5% churn impact
+      
+      // ACTION RT-1: At-risk customer identification
+      dataActions.push({
+        title: `Identify and save 3 at-risk customers before they churn`,
+        description: `It costs 5-25x more to acquire a new customer than retain one`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: 25,
+        evidence: `Preventing just 3 customer churns at ${formatCurrency(2000, input.country)}/month each saves ${formatCurrency(6000, input.country)}/month. Early intervention can save 50% of at-risk customers.`,
+        subtasks: [
+          {
+            id: `rt-risk-signals`,
+            title: `Review all customers for warning signs: reduced usage, complaints, late payments`,
+            details: `Warning signs: (1) Haven't used your service in 30+ days. (2) Reduced scope/spending. (3) Slow to respond to emails. (4) Complained recently. (5) Key contact left. Flag any customer with 2+ signals.`
+          },
+          {
+            id: `rt-rescue-call`,
+            title: `Call each at-risk customer THIS WEEK with genuine concern`,
+            details: `SCRIPT: 'Hi [Name], I wanted to check in personally. How are things going? Is there anything we could be doing better?' LISTEN more than talk. Identify issues. Offer solutions. Ask: 'What would make you stay?'`
+          },
+          {
+            id: `rt-rescue-action`,
+            title: `Create custom retention offer for each at-risk customer`,
+            details: `Based on what they said, offer: (1) Discount for commitment. (2) Extra service at no cost. (3) Fixing specific issues. (4) More frequent check-ins. Document what works to reuse.`
+          }
+        ]
+      });
+      
+      // ACTION RT-2: Regular check-ins
+      dataActions.push({
+        title: `Implement monthly check-in calls with all customers`,
+        description: `Proactive communication prevents surprise cancellations`,
+        impact: "high" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 20,
+        evidence: `Companies with regular customer success check-ins see 15-20% lower churn. A 10-minute monthly call can prevent a ${formatCurrency(2000, input.country)}/month cancellation.`,
+        subtasks: [
+          {
+            id: `rt-checkin-schedule`,
+            title: `Schedule recurring monthly calls with every active customer`,
+            details: `(1) List all active customers. (2) Assign each to a day of the month. (3) Send calendar invites: '15-min Monthly Check-in'. (4) If they decline, send email summary instead.`
+          },
+          {
+            id: `rt-checkin-agenda`,
+            title: `Create standard check-in agenda: wins, issues, upcoming needs`,
+            details: `Agenda: (1) What's going well? (2) Any concerns or issues? (3) Anything coming up we should know about? (4) How can we help more? (5) Rating 1-10: how likely to recommend us?`
+          },
+          {
+            id: `rt-checkin-action`,
+            title: `Document every check-in and follow up on ANY issues within 24 hours`,
+            details: `After each call: (1) Log notes in CRM/spreadsheet. (2) If any issue mentioned, address within 24 hours. (3) Send follow-up email summarising actions. (4) Track satisfaction score over time.`
+          }
+        ]
+      });
+      
+      // ACTION RT-3: Loyalty program
+      dataActions.push({
+        title: `Launch customer loyalty program with tenure-based benefits`,
+        description: `Reward loyalty to increase switching costs`,
+        impact: "medium" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 15,
+        evidence: `Loyalty programs can reduce churn by 5-10%. Customers who feel valued stay longer and spend more.`,
+        subtasks: [
+          {
+            id: `rt-loyalty-tiers`,
+            title: `Create 3 loyalty tiers based on customer tenure or spend`,
+            details: `Example tiers: Bronze (0-12 months): Standard service. Silver (12-24 months): 5% discount + priority support. Gold (24+ months): 10% discount + exclusive features. Communicate tiers to all customers.`
+          },
+          {
+            id: `rt-loyalty-announce`,
+            title: `Email all customers announcing loyalty program and their tier`,
+            details: `SUBJECT: 'You've earned [TIER] status!' BODY: 'Thank you for being a valued customer. Based on your [time with us/spend], you've earned [TIER] status. Here's what that means for you: [benefits]. Thank you for your trust.'`
+          },
+          {
+            id: `rt-loyalty-review`,
+            title: `Review and celebrate customer anniversaries monthly`,
+            details: `(1) Check which customers have anniversaries this month. (2) Send personal thank-you note. (3) Consider small gift for 2+ year customers. (4) Post about long-term customers on social (with permission).`
+          }
+        ]
+      });
+    }
+
+    // CASH FLOW SPECIFIC ACTIONS
+    if (goalType === 'cash_flow') {
+      const estimatedReceivables = Math.round(currentRevenueNum * 0.4); // Rough estimate
+      
+      // ACTION CF-1: Overdue collection blitz
+      dataActions.push({
+        title: `Collect 75% of overdue invoices within 14 days`,
+        description: `Cash in the bank is better than cash on paper`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: 30,
+        evidence: `Overdue invoices represent immediate cash opportunity. Every day unpaid costs you working capital. Focused collection typically recovers 60-80% within 2 weeks.`,
+        subtasks: [
+          {
+            id: `cf-overdue-list`,
+            title: `Create prioritised list of ALL overdue invoices TODAY`,
+            details: `(1) Export all outstanding invoices. (2) Sort by: days overdue (highest first). (3) Note: amount, customer, contact info. (4) Calculate: total overdue = your cash flow gap.`
+          },
+          {
+            id: `cf-collection-calls`,
+            title: `Call every overdue customer TODAY - get payment commitment`,
+            details: `SCRIPT: 'Hi [Name], I'm calling about invoice [#] for ${formatCurrency(1000, input.country)} that's [X] days overdue. Is there an issue I should know about? When can I expect payment?' GET SPECIFIC DATE. If they can't pay in full: negotiate partial payment.`
+          },
+          {
+            id: `cf-collection-daily`,
+            title: `Follow up DAILY until payment received`,
+            details: `(1) Morning: check bank for payments. (2) For unpaid: send follow-up email. (3) Day before promised date: reminder call. (4) Day after missed promise: escalate to written warning. (5) Track progress daily.`
+          }
+        ]
+      });
+      
+      // ACTION CF-2: Payment terms improvement
+      dataActions.push({
+        title: `Shift payment terms from Net 30 to 50% upfront + Net 14`,
+        description: `Get paid faster by changing how you invoice`,
+        impact: "high" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 25,
+        evidence: `Changing from Net 30 to 50% upfront immediately improves cash position by ~${formatCurrency(Math.round(currentRevenueNum * 0.5), input.country)}. Net 14 reduces average collection by 16 days.`,
+        subtasks: [
+          {
+            id: `cf-terms-new`,
+            title: `Update all new proposals/contracts to require 50% upfront`,
+            details: `New standard terms: (1) 50% deposit to start work. (2) Balance due Net 14 upon completion. (3) Add late fee: 2% per week overdue. (4) No work starts without deposit cleared.`
+          },
+          {
+            id: `cf-terms-existing`,
+            title: `Approach top 5 customers about improved payment terms`,
+            details: `APPROACH: 'We're updating our billing processes. For valued customers like you, we're offering [small incentive] for moving to our new terms: 50% upfront, balance on completion. This helps us serve you better.'`
+          },
+          {
+            id: `cf-terms-enforce`,
+            title: `Strictly enforce payment terms - pause work on late-paying customers`,
+            details: `New policy: (1) Invoice day work completes. (2) Day 7: friendly reminder. (3) Day 14: formal notice. (4) Day 21: pause new work. (5) Day 30: escalate to collections warning. Communicate policy clearly upfront.`
+          }
+        ]
+      });
+      
+      // ACTION CF-3: Expense timing
+      dataActions.push({
+        title: `Optimise expense timing to improve monthly cash position`,
+        description: `Pay later when possible, collect earlier always`,
+        impact: "medium" as const,
+        effort: "low" as const,
+        goalAchievementImpact: 15,
+        evidence: `Delaying outgoing payments by 15 days while accelerating incoming improves cash position by up to one month's expenses.`,
+        subtasks: [
+          {
+            id: `cf-expense-review`,
+            title: `List all recurring expenses and their current payment dates`,
+            details: `(1) Review all subscriptions, rent, suppliers. (2) Note: what, amount, current due date. (3) Identify: which can be paid later? Which give early payment discount?`
+          },
+          {
+            id: `cf-expense-delay`,
+            title: `Request extended payment terms from top 3 suppliers`,
+            details: `APPROACH: 'We've been a reliable customer for [X time]. Could we move to Net 45 terms? We're managing cash flow more strategically.' Many suppliers will agree rather than lose you.`
+          },
+          {
+            id: `cf-expense-annual`,
+            title: `Evaluate annual vs monthly billing - sometimes annual saves 15-20%`,
+            details: `For each subscription: (1) Check annual pricing. (2) Calculate savings vs monthly. (3) If >15% savings AND you'll definitely keep it 12 months: switch to annual. (4) Only if cash allows - don't overextend.`
+          }
+        ]
+      });
+    }
+
+    // EFFICIENCY SPECIFIC ACTIONS
+    if (goalType === 'efficiency') {
+      const estimatedLabourCost = Math.round(currentRevenueNum * 0.4);
+      const efficiencySavings = Math.round(estimatedLabourCost * 0.15);
+      
+      // ACTION EF-1: Time audit
+      dataActions.push({
+        title: `Conduct 2-week time audit to find productivity leaks`,
+        description: `You can't improve what you don't measure`,
+        impact: "high" as const,
+        effort: "low" as const,
+        goalAchievementImpact: 20,
+        evidence: `Most teams waste 20-30% of time on low-value work. Identifying and eliminating these leaks can recover ${formatCurrency(efficiencySavings, input.country)}/month in productive capacity.`,
+        subtasks: [
+          {
+            id: `ef-time-track`,
+            title: `Implement time tracking for ALL team members for 2 weeks`,
+            details: `(1) Choose simple tool (Toggl, Clockify, even spreadsheet). (2) Track: task, time spent, category (client work/admin/meetings/email). (3) Be honest - this is for improvement, not punishment.`
+          },
+          {
+            id: `ef-time-analyse`,
+            title: `Analyse time data: what percentage goes to billable vs admin work?`,
+            details: `Calculate: (1) Total hours tracked. (2) Billable hours (client work). (3) Admin hours (invoicing, scheduling, email). (4) Meeting hours. (5) Wasted time (waiting, context switching). Target: 70%+ billable.`
+          },
+          {
+            id: `ef-time-eliminate`,
+            title: `Identify top 3 time wasters and create plan to eliminate`,
+            details: `Common culprits: (1) Too many meetings - cut 50%. (2) Email overload - batch to 3x/day. (3) Context switching - block focused time. (4) Manual tasks - automate. For each, set specific action and deadline.`
+          }
+        ]
+      });
+      
+      // ACTION EF-2: Automation
+      dataActions.push({
+        title: `Automate 3 repetitive tasks to save 5+ hours/week`,
+        description: `Every hour you automate is an hour you never spend again`,
+        impact: "high" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 18,
+        evidence: `Automating just 5 hours/week = 20 hours/month = 240 hours/year. At ${formatCurrency(50, input.country)}/hour, that's ${formatCurrency(12000, input.country)}/year in saved capacity.`,
+        subtasks: [
+          {
+            id: `ef-auto-list`,
+            title: `List all tasks done more than 3x per week that follow a pattern`,
+            details: `Common candidates: (1) Sending reminder emails. (2) Creating invoices. (3) Scheduling posts. (4) Data entry between systems. (5) Report generation. (6) Onboarding steps. Note time spent on each.`
+          },
+          {
+            id: `ef-auto-tool`,
+            title: `Set up Zapier/Make to connect your tools and automate flows`,
+            details: `Start with highest-impact automation: (1) New customer → auto-add to email list. (2) Invoice paid → auto-send thank you. (3) Form submission → auto-create task. (4) Weekly auto-report generation.`
+          },
+          {
+            id: `ef-auto-template`,
+            title: `Create templates for all recurring communications`,
+            details: `Build templates for: (1) Proposal emails. (2) Onboarding welcome. (3) Project update. (4) Invoice reminder. (5) Check-in request. Save 5-10 minutes per communication × dozens per week = hours saved.`
+          }
+        ]
+      });
+      
+      // ACTION EF-3: Meeting reduction
+      dataActions.push({
+        title: `Cut meeting time by 50% while improving communication`,
+        description: `Meetings are where productivity goes to die`,
+        impact: "medium" as const,
+        effort: "low" as const,
+        goalAchievementImpact: 15,
+        evidence: `Average professional spends 23 hours/week in meetings, 50%+ are unnecessary. Cutting to 12 hours frees 44 hours/month for actual work.`,
+        subtasks: [
+          {
+            id: `ef-meeting-audit`,
+            title: `Review all recurring meetings: which are essential vs habit?`,
+            details: `For each meeting: (1) What's the purpose? (2) What decisions made? (3) Could this be an email? (4) Do all attendees need to be there? Cancel or shorten anything that fails these tests.`
+          },
+          {
+            id: `ef-meeting-rules`,
+            title: `Implement new meeting rules: 25-min max, agenda required, no spectators`,
+            details: `New rules: (1) Default 25 min, not 60. (2) No meeting without written agenda. (3) Only invite decision-makers. (4) Stand-up meetings for updates (faster). (5) 'No meeting' days (e.g., Wed).`
+          },
+          {
+            id: `ef-meeting-async`,
+            title: `Replace 3 recurring meetings with async updates (Slack, Loom, email)`,
+            details: `Good for async: (1) Status updates. (2) FYI announcements. (3) Non-urgent decisions. Keep as meetings: (1) Brainstorming. (2) Difficult conversations. (3) Complex decisions. (4) Celebrations.`
+          }
+        ]
+      });
+      
+      // ACTION EF-4: Process documentation
+      dataActions.push({
+        title: `Document top 5 processes so anyone can follow them`,
+        description: `If it's in your head, it's a bottleneck`,
+        impact: "medium" as const,
+        effort: "medium" as const,
+        goalAchievementImpact: 12,
+        evidence: `Documented processes can be delegated, reducing founder/manager bottlenecks. Also ensures consistency and quality when scaling.`,
+        subtasks: [
+          {
+            id: `ef-process-list`,
+            title: `Identify 5 processes that only you know how to do`,
+            details: `Common: (1) Client onboarding. (2) Invoicing. (3) Proposal creation. (4) Quality review. (5) Client reporting. These are bottlenecks and risks if you're unavailable.`
+          },
+          {
+            id: `ef-process-doc`,
+            title: `Document each process step-by-step with screenshots`,
+            details: `For each process: (1) Write every step (assume reader knows nothing). (2) Add screenshots. (3) Include: why each step matters. (4) Add: common mistakes to avoid. (5) Store in shared location.`
+          },
+          {
+            id: `ef-process-delegate`,
+            title: `Train team member on each process and delegate`,
+            details: `(1) Walk through documentation together. (2) They do it while you watch. (3) They do it alone, you review. (4) They own it going forward. (5) You're now free for higher-value work.`
+          }
+        ]
+      });
+    }
+
     // Use specific data-driven actions instead of generic AI ones (limit to top 5-7 actions)
     if (dataActions.length > 0) {
       result.actions = dataActions.slice(0, 7);
