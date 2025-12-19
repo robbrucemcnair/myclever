@@ -130,8 +130,101 @@ export interface AnalysisOutput {
   }>;
 }
 
+// Detect goal type from description
+function detectGoalType(goalDescription: string): 'revenue' | 'profit_margin' | 'customer_acquisition' | 'retention' | 'efficiency' | 'cash_flow' {
+  const desc = goalDescription.toLowerCase();
+  if (desc.includes('profit') || desc.includes('margin')) return 'profit_margin';
+  if (desc.includes('customer') && (desc.includes('acquire') || desc.includes('acquisition') || desc.includes('new'))) return 'customer_acquisition';
+  if (desc.includes('retain') || desc.includes('churn') || desc.includes('loyalty')) return 'retention';
+  if (desc.includes('efficien') || desc.includes('productiv') || desc.includes('automat')) return 'efficiency';
+  if (desc.includes('cash') || desc.includes('flow') || desc.includes('collect')) return 'cash_flow';
+  return 'revenue';
+}
+
+// Get goal-type-specific instructions for the AI
+function getGoalTypeInstructions(goalType: string, goalDescription: string): string {
+  switch (goalType) {
+    case 'profit_margin':
+      return `
+GOAL TYPE: PROFIT MARGIN IMPROVEMENT
+The user wants to INCREASE PROFIT MARGINS, NOT just revenue. Your recommendations MUST focus on:
+1. COST REDUCTION - Reduce expenses, negotiate with suppliers, eliminate waste
+2. HIGH-MARGIN SERVICES/PRODUCTS - Shift sales mix toward higher-margin offerings
+3. OPERATIONAL EFFICIENCY - Reduce overhead, automate processes, improve utilization
+4. PRICING OPTIMIZATION - Increase prices strategically without losing customers
+5. EXPENSE MANAGEMENT - Cut unnecessary costs, renegotiate contracts
+
+DO NOT recommend generic "increase revenue" strategies. Focus on the MARGIN (revenue minus costs), not just top-line growth.
+Example actions: "Reduce software subscriptions by 20%", "Negotiate 15% discount with top 3 suppliers", "Shift 30% of sales to premium tier services"`;
+    
+    case 'customer_acquisition':
+      return `
+GOAL TYPE: CUSTOMER ACQUISITION
+The user wants to ACQUIRE NEW CUSTOMERS. Your recommendations MUST focus on:
+1. MARKETING CAMPAIGNS - Targeted outreach to new prospects
+2. LEAD GENERATION - New channels, partnerships, referral programs
+3. SALES FUNNEL OPTIMIZATION - Improve conversion rates
+4. NEW MARKET SEGMENTS - Expand into adjacent markets
+5. CUSTOMER ACQUISITION COST - Optimize spend per new customer
+
+Focus on bringing in NEW customers, not upselling existing ones.`;
+
+    case 'retention':
+      return `
+GOAL TYPE: CUSTOMER RETENTION
+The user wants to RETAIN existing customers and reduce churn. Your recommendations MUST focus on:
+1. CUSTOMER SUCCESS - Proactive outreach to at-risk customers
+2. LOYALTY PROGRAMS - Incentivize repeat business
+3. CHURN PREVENTION - Identify and address reasons customers leave
+4. CUSTOMER SATISFACTION - Improve NPS, address complaints
+5. ENGAGEMENT - Regular touchpoints, value delivery
+
+Focus on KEEPING existing customers, not acquiring new ones.`;
+
+    case 'efficiency':
+      return `
+GOAL TYPE: OPERATIONAL EFFICIENCY
+The user wants to improve operational efficiency. Your recommendations MUST focus on:
+1. AUTOMATION - Automate manual processes
+2. PROCESS OPTIMIZATION - Streamline workflows
+3. RESOURCE UTILIZATION - Better use of team time and tools
+4. WASTE REDUCTION - Eliminate redundant activities
+5. PRODUCTIVITY - Get more output from same inputs
+
+Focus on doing MORE with LESS, not just growing revenue.`;
+
+    case 'cash_flow':
+      return `
+GOAL TYPE: CASH FLOW IMPROVEMENT
+The user wants to improve cash flow. Your recommendations MUST focus on:
+1. COLLECTIONS - Collect overdue invoices faster
+2. PAYMENT TERMS - Shorten customer payment terms
+3. EXPENSE TIMING - Delay or reduce outgoing payments
+4. INVENTORY - Reduce cash tied up in inventory
+5. BILLING CYCLES - Invoice more frequently, earlier
+
+Focus on TIMING of cash, not just total revenue.`;
+
+    default:
+      return `
+GOAL TYPE: REVENUE GROWTH
+The user wants to INCREASE REVENUE. Your recommendations should focus on:
+1. PRICING - Increase prices strategically
+2. SALES - Close more deals, increase pipeline
+3. UPSELLING - Sell more to existing customers
+4. NEW PRODUCTS/SERVICES - Launch new offerings
+5. MARKETING - Generate more leads and opportunities`;
+  }
+}
+
 export async function analyzeGoal(input: AnalysisInput): Promise<AnalysisOutput> {
+  // Detect goal type from description
+  const goalType = detectGoalType(input.goalDescription);
+  const goalTypeInstructions = getGoalTypeInstructions(goalType, input.goalDescription);
+  
   const systemPrompt = `You are an expert SME (Small & Medium Enterprise) business advisor who generates CONCRETE, METRIC-DRIVEN action plans.
+
+${goalTypeInstructions}
 
 CRITICAL RULE: EVERY SINGLE SUBTASK must include specific numbers, percentages, or timeframes. NEVER generate generic subtasks like "Develop a Customer Loyalty Program" or "Conduct Meetings". 
 
@@ -139,7 +232,7 @@ Your role is to convert business goals into measurable micro-tasks with actual K
 
 You must return a strict JSON object with this exact structure:
 {
-  "summary": "A clear 2-3 sentence summary of the key insights",
+  "summary": "A clear 2-3 sentence summary of the key insights - MUST reference the specific goal type (${goalType === 'profit_margin' ? 'profit margin' : goalType === 'revenue' ? 'revenue' : goalType.replace('_', ' ')})",
   "priorityScore": <number between 1-100>,
   "actions": [
     {
@@ -168,8 +261,9 @@ MANDATORY REQUIREMENTS:
    - "from X to Y" transition
    - Specific timeframe (week, day, within 2 weeks, by end of month)
 4. Each subtask MUST have 3-5 concrete details showing EXACT current state and target state with numbers
-5. Each action needs goalAchievementImpact (1-100) based on actual revenue/profit impact
-6. Provide 3-5 prioritized actions. Focus on practical, implementable steps.`;
+5. Each action needs goalAchievementImpact (1-100) based on actual ${goalType === 'profit_margin' ? 'profit margin' : goalType === 'revenue' ? 'revenue' : goalType.replace('_', ' ')} impact
+6. Provide 3-5 prioritized actions. Focus on practical, implementable steps.
+7. CRITICAL: Your summary and actions MUST be specific to the goal type: ${goalType.toUpperCase().replace('_', ' ')}. Do NOT generate generic revenue advice for a profit margin goal!`;
 
   let businessContextStr = "";
   if (input.businessContext) {
@@ -218,13 +312,58 @@ Business Context:
   // Parse current revenue and calculate 20% target
   const revenueStr = input.mockKPIs.revenue || input.mockKPIs.mrr || "$100000";
   const currentRevenueNum = parseInt(revenueStr.replace(/[$€£¥,kK]/g, '')) || 100000;
+  const currentMargin = parseInt((input.mockKPIs.margin || "25%").replace(/%/g, '')) || 25;
   const twentyPercentTarget = currentRevenueNum * 0.20;
   const perActionTarget = twentyPercentTarget / 5;
 
-  // Build SPECIFIC ACTION PLAN with ACTUAL product/service numbers
-  // Use sector-specific mock data from mockKPIs, gated by businessType to prevent cross-contamination
-  let specificActionPlan = `YOUR ACTUAL BUSINESS PRODUCTS & PRICING STRATEGY:\n`;
+  // Build SPECIFIC ACTION PLAN based on GOAL TYPE
   const businessType = input.businessContext?.businessType?.toLowerCase() || '';
+  let specificActionPlan = '';
+  
+  // For PROFIT MARGIN goals, focus on cost reduction and efficiency
+  if (goalType === 'profit_margin') {
+    const estimatedCosts = currentRevenueNum * (1 - currentMargin / 100);
+    const targetCostReduction = estimatedCosts * 0.10; // 10% cost reduction target
+    
+    specificActionPlan = `PROFIT MARGIN IMPROVEMENT STRATEGY:
+
+CURRENT STATE:
+- Monthly Revenue: ${formatCurrency(currentRevenueNum, input.country)}
+- Current Profit Margin: ${currentMargin}%
+- Estimated Monthly Costs: ${formatCurrency(Math.round(estimatedCosts), input.country)}
+- Target: Improve margin by 20% (from ${currentMargin}% to ${Math.round(currentMargin * 1.2)}%)
+
+COST REDUCTION ACTIONS (focus on these for profit margin goals):
+
+1. REDUCE OPERATING EXPENSES
+   - Audit all software subscriptions and cancel unused ones
+   - Renegotiate vendor contracts for 10-15% discounts
+   - Reduce office/overhead costs where possible
+   
+2. IMPROVE OPERATIONAL EFFICIENCY
+   - Automate repetitive tasks to reduce labor costs
+   - Optimize team utilization rates
+   - Reduce project overruns and scope creep
+
+3. SHIFT TO HIGHER-MARGIN OFFERINGS
+   - Focus sales on highest-margin services/products
+   - Phase out low-margin offerings
+   - Bundle services for better margins
+
+4. REDUCE WASTE & INEFFICIENCY
+   - Cut underperforming marketing spend
+   - Eliminate redundant tools and processes
+   - Improve resource allocation
+
+SUBTASK FORMAT: "Reduce [EXPENSE CATEGORY] costs by [X]% saving £[AMOUNT]/month (+[Y]% margin improvement)"
+SUBTASK FORMAT: "Renegotiate [VENDOR] contract from £[OLD] to £[NEW]/month = £[SAVINGS] (+[Y]% margin)"
+SUBTASK FORMAT: "Shift [X]% of sales to [HIGH-MARGIN SERVICE] improving overall margin by [Y]%"
+
+IMPORTANT: Do NOT recommend "increase revenue" strategies. Focus on REDUCING COSTS and IMPROVING MARGINS.
+`;
+  } else {
+    // Original revenue-focused action plan for revenue goals
+    specificActionPlan = `YOUR ACTUAL BUSINESS PRODUCTS & PRICING STRATEGY:\n`;
   
   // E-commerce: Use topProducts from mock data
   if (businessType === 'ecommerce' && input.mockKPIs.topProducts && input.mockKPIs.topProducts.length > 0) {
@@ -299,7 +438,7 @@ Business Context:
     specificActionPlan += `SUBTASK FORMAT for pricing: "Increase [SERVICE NAME] price from $[OLD] to $[NEW] = +$[DELTA] (+X% of 20% goal)"`;
   }
 
-  // For agency clients upsell - only for agency businesses
+  // For agency clients upsell - only for agency businesses (revenue goals only)
   if (businessType === 'agency' && input.mockKPIs.clients && input.mockKPIs.clients.length > 0) {
     specificActionPlan += `\n\nUPSELL ACTION - Increase revenue from top clients:\n`;
     const activeClients = input.mockKPIs.clients.filter((c: any) => c.status === 'active').slice(0, 3);
@@ -331,6 +470,7 @@ Business Context:
   }
 
   specificActionPlan += `\n\nIMPORTANT RULE: EVERY subtask title MUST include the EXACT numbers from above (service names, prices, customer names, amounts). NO generic titles like "Develop Program" or "Monitor Progress".`;
+  } // End of else block for revenue goals
 
   let providerDataStr = "";
   if (input.mockKPIs.providerData) {
