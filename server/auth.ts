@@ -656,11 +656,12 @@ export function setupAuth(app: Express) {
       }
       
       if (!isValidCode) {
-        // Try backup code
+        // Try backup code (normalize to uppercase for comparison)
         const backupCodes = user.twoFactorBackupCodes as string[] || [];
-        if (backupCodes.includes(code)) {
+        const normalizedCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (backupCodes.includes(normalizedCode)) {
           isValidCode = true;
-          await storage.consumeBackupCode(user.id, code);
+          await storage.consumeBackupCode(user.id, normalizedCode);
         }
       }
 
@@ -730,12 +731,13 @@ export function setupAuth(app: Express) {
       // Try TOTP code first
       let isValid = authenticator.verify({ token: code, secret: user.twoFactorSecret });
       
-      // If TOTP fails, try backup code
+      // If TOTP fails, try backup code (normalize to uppercase and remove any non-alphanumeric)
       if (!isValid) {
         const backupCodes = user.twoFactorBackupCodes as string[] || [];
-        if (backupCodes.includes(code.toUpperCase())) {
+        const normalizedCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        if (backupCodes.includes(normalizedCode)) {
           isValid = true;
-          await storage.consumeBackupCode(user.id, code.toUpperCase());
+          await storage.consumeBackupCode(user.id, normalizedCode);
         }
       }
 

@@ -11,7 +11,6 @@ import { Loader2, Shield, ArrowLeft } from "lucide-react";
 import { COUNTRIES } from "@/lib/locales";
 import { Logo } from "@/components/logo";
 import { SiGoogle } from "react-icons/si";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -43,7 +42,7 @@ export default function AuthPage() {
   // 2FA verification mutation
   const verify2FAMutation = useMutation({
     mutationFn: async (data: { userId: number; code: string }) => {
-      const res = await apiRequest("POST", "/api/2fa/verify-login", data);
+      const res = await apiRequest("POST", "/api/auth/2fa/verify", data);
       return await res.json();
     },
     onSuccess: (user) => {
@@ -184,22 +183,21 @@ export default function AuthPage() {
             </CardHeader>
 
             <CardContent className="space-y-6">
-              <div className="flex justify-center">
-                <InputOTP
-                  maxLength={6}
+              <div className="space-y-2">
+                <Label>Authentication code</Label>
+                <Input
+                  type="text"
+                  placeholder="Enter 6-digit code or backup code"
                   value={twoFactorCode}
-                  onChange={setTwoFactorCode}
+                  onChange={(e) => setTwoFactorCode(e.target.value.trim())}
+                  className="text-center text-lg tracking-widest font-mono"
+                  autoComplete="one-time-code"
+                  autoFocus
                   data-testid="input-2fa-login-code"
-                >
-                  <InputOTPGroup>
-                    <InputOTPSlot index={0} />
-                    <InputOTPSlot index={1} />
-                    <InputOTPSlot index={2} />
-                    <InputOTPSlot index={3} />
-                    <InputOTPSlot index={4} />
-                    <InputOTPSlot index={5} />
-                  </InputOTPGroup>
-                </InputOTP>
+                />
+                <p className="text-xs text-muted-foreground">
+                  Enter the 6-digit code from your app, or one of your backup codes
+                </p>
               </div>
               
               <div className="space-y-2">
@@ -207,7 +205,7 @@ export default function AuthPage() {
                   type="button"
                   className="w-full"
                   onClick={handle2FAVerify}
-                  disabled={twoFactorCode.length < 6 || verify2FAMutation.isPending}
+                  disabled={!twoFactorCode || verify2FAMutation.isPending}
                   data-testid="button-verify-2fa-login"
                 >
                   {verify2FAMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -225,10 +223,6 @@ export default function AuthPage() {
                   Back to login
                 </Button>
               </div>
-              
-              <p className="text-xs text-muted-foreground text-center">
-                Lost your phone? You can use a backup code instead.
-              </p>
             </CardContent>
           </Card>
         </div>
