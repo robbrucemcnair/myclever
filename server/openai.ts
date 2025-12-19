@@ -979,9 +979,9 @@ Now analyze the business and return the full JSON response with hyper-specific s
       }
     }
 
-    // REVENUE-FOCUSED ACTIONS (skip for profit margin goals)
-    // For profit margin goals, we focus on cost reduction, not revenue growth
-    const isRevenueGoal = goalType !== 'profit_margin';
+    // REVENUE-FOCUSED ACTIONS (only for 'revenue' goal type)
+    // Other goal types (profit margin, acquisition, retention, etc.) get their own specialized actions
+    const isRevenueGoal = goalType === 'revenue';
     
     // ACTION 4: GOOGLE ADS - specific budget increase (revenue goals only)
     if (isRevenueGoal && input.mockKPIs?.providerData?.['google-ads'] && input.connectedProviders?.includes('google-ads')) {
