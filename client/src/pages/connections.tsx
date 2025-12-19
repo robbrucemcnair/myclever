@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, Plug2, ArrowRight, Clock, Timer, Zap, Briefcase, Square, Building2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
@@ -69,8 +70,8 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Accounting",
         integrations: [
-          { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", logoImage: quickbooksLogoUrl, category: "Accounting" },
-          { provider: "xero", name: "Xero", description: "Accounting and financial data", logoImage: xeroLogoUrl, category: "Accounting" },
+          { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", icon: SiQuickbooks, category: "Accounting" },
+          { provider: "xero", name: "Xero", description: "Accounting and financial data", icon: SiXero, category: "Accounting" },
           { provider: "sage", name: "Sage", description: "Business management and accounting", logoImage: sageLogoUrl, category: "Accounting" },
           { provider: "freeagent", name: "FreeAgent", description: "Online accounting software", logoImage: freeagentLogoUrl, category: "Accounting" },
         ],
@@ -78,7 +79,7 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Payroll",
         integrations: [
-          { provider: "quickbooks-payroll", name: "QuickBooks Payroll", description: "Payroll processing and management", logoImage: quickbooksLogoUrl, category: "Payroll" },
+          { provider: "quickbooks-payroll", name: "QuickBooks Payroll", description: "Payroll processing and management", icon: SiQuickbooks, category: "Payroll" },
           { provider: "sage-payroll", name: "Sage Payroll", description: "Payroll and HR solutions", logoImage: sageLogoUrl, category: "Payroll" },
         ],
       },
@@ -88,8 +89,8 @@ const INTEGRATION_CATEGORIES = [
     name: "Payments",
     description: "Connect your payment processing tools",
     integrations: [
-      { provider: "stripe", name: "Stripe", description: "Online payment processing and subscriptions", logoImage: stripeLogoUrl, category: "Payments" },
-      { provider: "paypal", name: "PayPal", description: "Digital payments and money transfers", logoImage: paypalLogoUrl, category: "Payments" },
+      { provider: "stripe", name: "Stripe", description: "Online payment processing and subscriptions", icon: SiStripe, category: "Payments" },
+      { provider: "paypal", name: "PayPal", description: "Digital payments and money transfers", icon: SiPaypal, category: "Payments" },
       { provider: "gocardless", name: "GoCardless", description: "Direct debit and recurring payments", logoImage: gocardlessLogoUrl, category: "Payments" },
     ],
   },
@@ -97,7 +98,7 @@ const INTEGRATION_CATEGORIES = [
     name: "CRM & Sales",
     description: "Manage customer relationships and sales data",
     integrations: [
-      { provider: "hubspot", name: "HubSpot CRM", description: "CRM and sales data", logoImage: hubspotLogoUrl, category: "CRM & Sales" },
+      { provider: "hubspot", name: "HubSpot CRM", description: "CRM and sales data", icon: SiHubspot, category: "CRM & Sales" },
       { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", logoImage: pipedriveLogoUrl, category: "CRM & Sales" },
       { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", logoImage: zohoLogoUrl, category: "CRM & Sales" },
     ],
@@ -106,24 +107,24 @@ const INTEGRATION_CATEGORIES = [
     name: "E-commerce & Commerce",
     description: "Connect your online store and commerce platforms",
     integrations: [
-      { provider: "shopify", name: "Shopify", description: "E-commerce and store data", logoImage: shopifyLogoUrl, category: "E-commerce & Commerce" },
-      { provider: "woocommerce", name: "WooCommerce", description: "WordPress e-commerce platform", logoImage: woocommerceLogoUrl, category: "E-commerce & Commerce" },
-      { provider: "wix", name: "Wix", description: "Website builder and online store", logoImage: wixLogoUrl, category: "E-commerce & Commerce" },
-      { provider: "squarespace", name: "Squarespace", description: "Website builder and e-commerce", logoImage: squarespaceLogoUrl, category: "E-commerce & Commerce" },
+      { provider: "shopify", name: "Shopify", description: "E-commerce and store data", icon: SiShopify, category: "E-commerce & Commerce" },
+      { provider: "woocommerce", name: "WooCommerce", description: "WordPress e-commerce platform", icon: SiWoocommerce, category: "E-commerce & Commerce" },
+      { provider: "wix", name: "Wix", description: "Website builder and online store", icon: SiWix, category: "E-commerce & Commerce" },
+      { provider: "squarespace", name: "Squarespace", description: "Website builder and e-commerce", icon: SiSquarespace, category: "E-commerce & Commerce" },
     ],
   },
   {
     name: "Marketing & Communications",
     description: "Integrate your marketing and outreach tools",
     integrations: [
-      { provider: "ga4", name: "GA4", description: "Google Analytics 4 tracking and insights", logoImage: ga4LogoUrl, category: "Marketing & Communications" },
-      { provider: "google-ads", name: "Google Ads", description: "Google advertising campaigns", logoImage: googleAdsLogoUrl, category: "Marketing & Communications" },
-      { provider: "meta-ads", name: "Meta Ads", description: "Facebook and Instagram advertising", logoImage: metaAdsLogoUrl, category: "Marketing & Communications" },
-      { provider: "mailchimp", name: "Mailchimp", description: "Email marketing and campaigns", logoImage: mailchimpLogoUrl, category: "Marketing & Communications" },
+      { provider: "ga4", name: "GA4", description: "Google Analytics 4 tracking and insights", icon: SiGoogleanalytics, category: "Marketing & Communications" },
+      { provider: "google-ads", name: "Google Ads", description: "Google advertising campaigns", icon: SiGoogle, category: "Marketing & Communications" },
+      { provider: "meta-ads", name: "Meta Ads", description: "Facebook and Instagram advertising", icon: SiFacebook, category: "Marketing & Communications" },
+      { provider: "mailchimp", name: "Mailchimp", description: "Email marketing and campaigns", icon: SiMailchimp, category: "Marketing & Communications" },
       { provider: "klaviyo", name: "Klaviyo", description: "E-commerce email and SMS marketing", logoImage: klaviyoLogoUrl, category: "Marketing & Communications" },
-      { provider: "linkedin", name: "LinkedIn", description: "LinkedIn ads and analytics", logoImage: linkedinLogoUrl, category: "Marketing & Communications" },
-      { provider: "hootsuite", name: "Hootsuite", description: "Social media management", logoImage: hootsuiteLogoUrl, category: "Marketing & Communications" },
-      { provider: "buffer", name: "Buffer", description: "Social media scheduling and analytics", logoImage: bufferLogoUrl, category: "Marketing & Communications" },
+      { provider: "linkedin", name: "LinkedIn", description: "LinkedIn ads and analytics", icon: SiLinkedin, category: "Marketing & Communications" },
+      { provider: "hootsuite", name: "Hootsuite", description: "Social media management", icon: SiHootsuite, category: "Marketing & Communications" },
+      { provider: "buffer", name: "Buffer", description: "Social media scheduling and analytics", icon: SiBuffer, category: "Marketing & Communications" },
     ],
   },
   {
@@ -141,10 +142,10 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Project Management",
         integrations: [
-          { provider: "asana", name: "Asana", description: "Team project management and collaboration", logoImage: asanaLogoUrl, category: "Project Management" },
-          { provider: "trello", name: "Trello", description: "Kanban-style task and project management", logoImage: trelloLogoUrl, category: "Project Management" },
+          { provider: "asana", name: "Asana", description: "Team project management and collaboration", icon: SiAsana, category: "Project Management" },
+          { provider: "trello", name: "Trello", description: "Kanban-style task and project management", icon: SiTrello, category: "Project Management" },
           { provider: "monday", name: "Monday.com", description: "Work operating system and project tracking", logoImage: mondayLogoUrl, category: "Project Management" },
-          { provider: "clickup", name: "ClickUp", description: "All-in-one project and productivity platform", logoImage: clickupLogoUrl, category: "Project Management" },
+          { provider: "clickup", name: "ClickUp", description: "All-in-one project and productivity platform", icon: SiClickup, category: "Project Management" },
         ],
       },
     ],
@@ -153,8 +154,8 @@ const INTEGRATION_CATEGORIES = [
     name: "Support",
     description: "Connect your customer support and helpdesk tools",
     integrations: [
-      { provider: "zendesk", name: "Zendesk", description: "Customer service and support ticketing", logoImage: zendeskLogoUrl, category: "Support" },
-      { provider: "intercom", name: "Intercom", description: "Customer messaging and support platform", logoImage: intercomLogoUrl, category: "Support" },
+      { provider: "zendesk", name: "Zendesk", description: "Customer service and support ticketing", icon: SiZendesk, category: "Support" },
+      { provider: "intercom", name: "Intercom", description: "Customer messaging and support platform", icon: SiIntercom, category: "Support" },
     ],
   },
 ];
@@ -427,7 +428,7 @@ export default function Connections() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <img src={ga4LogoUrl} alt="GA4" className="h-5 w-5 object-contain" />
+              <SiGoogleanalytics className="h-5 w-5 text-primary" />
               Select GA4 Property
             </DialogTitle>
             <DialogDescription>
@@ -552,6 +553,8 @@ export default function Connections() {
                                       <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
                                         {integration.logoImage ? (
                                           <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
+                                        ) : integration.icon ? (
+                                          <integration.icon className="h-8 w-8 text-primary" />
                                         ) : (
                                           <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
                                         )}
@@ -648,6 +651,8 @@ export default function Connections() {
                               <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
                                 {integration.logoImage ? (
                                   <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
+                                ) : integration.icon ? (
+                                  <integration.icon className="h-8 w-8 text-primary" />
                                 ) : (
                                   <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
                                 )}

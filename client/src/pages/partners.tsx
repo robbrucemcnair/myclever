@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { SiAsana } from "react-icons/si";
+import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom } from "react-icons/si";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
 import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
 import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
@@ -41,8 +41,8 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Accounting",
         integrations: [
-          { provider: "quickbooks", name: "QuickBooks", logoImage: quickbooksLogoUrl },
-          { provider: "xero", name: "Xero", logoImage: xeroLogoUrl },
+          { provider: "quickbooks", name: "QuickBooks", icon: SiQuickbooks },
+          { provider: "xero", name: "Xero", icon: SiXero },
           { provider: "sage", name: "Sage", logoImage: sageLogoUrl },
           { provider: "freeagent", name: "FreeAgent", logoImage: freeagentLogoUrl },
         ],
@@ -50,7 +50,7 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Payroll",
         integrations: [
-          { provider: "quickbooks-payroll", name: "QuickBooks Payroll", logoImage: quickbooksLogoUrl },
+          { provider: "quickbooks-payroll", name: "QuickBooks Payroll", icon: SiQuickbooks },
           { provider: "sage-payroll", name: "Sage Payroll", logoImage: sageLogoUrl },
         ],
       },
@@ -59,15 +59,15 @@ const INTEGRATION_CATEGORIES = [
   {
     name: "Payments",
     integrations: [
-      { provider: "stripe", name: "Stripe", logoImage: stripeLogoUrl },
-      { provider: "paypal", name: "PayPal", logoImage: paypalLogoUrl },
+      { provider: "stripe", name: "Stripe", icon: SiStripe },
+      { provider: "paypal", name: "PayPal", icon: SiPaypal },
       { provider: "gocardless", name: "GoCardless", logoImage: gocardlessLogoUrl },
     ],
   },
   {
     name: "CRM & Sales",
     integrations: [
-      { provider: "hubspot", name: "HubSpot CRM", logoImage: hubspotLogoUrl },
+      { provider: "hubspot", name: "HubSpot CRM", icon: SiHubspot },
       { provider: "pipedrive", name: "Pipedrive", logoImage: pipedriveLogoUrl },
       { provider: "zoho-crm", name: "Zoho CRM", logoImage: zohoLogoUrl },
     ],
@@ -75,23 +75,23 @@ const INTEGRATION_CATEGORIES = [
   {
     name: "E-commerce & Commerce",
     integrations: [
-      { provider: "shopify", name: "Shopify", logoImage: shopifyLogoUrl },
-      { provider: "woocommerce", name: "WooCommerce", logoImage: woocommerceLogoUrl },
-      { provider: "wix", name: "Wix", logoImage: wixLogoUrl },
-      { provider: "squarespace", name: "Squarespace", logoImage: squarespaceLogoUrl },
+      { provider: "shopify", name: "Shopify", icon: SiShopify },
+      { provider: "woocommerce", name: "WooCommerce", icon: SiWoocommerce },
+      { provider: "wix", name: "Wix", icon: SiWix },
+      { provider: "squarespace", name: "Squarespace", icon: SiSquarespace },
     ],
   },
   {
     name: "Marketing & Communications",
     integrations: [
-      { provider: "ga4", name: "GA4", logoImage: ga4LogoUrl },
-      { provider: "google-ads", name: "Google Ads", logoImage: googleAdsLogoUrl },
-      { provider: "meta-ads", name: "Meta Ads", logoImage: metaAdsLogoUrl },
-      { provider: "mailchimp", name: "Mailchimp", logoImage: mailchimpLogoUrl },
+      { provider: "ga4", name: "GA4", icon: SiGoogleanalytics },
+      { provider: "google-ads", name: "Google Ads", icon: SiGoogle },
+      { provider: "meta-ads", name: "Meta Ads", icon: SiFacebook },
+      { provider: "mailchimp", name: "Mailchimp", icon: SiMailchimp },
       { provider: "klaviyo", name: "Klaviyo", logoImage: klaviyoLogoUrl },
-      { provider: "linkedin", name: "LinkedIn", logoImage: linkedinLogoUrl },
-      { provider: "hootsuite", name: "Hootsuite", logoImage: hootsuiteLogoUrl },
-      { provider: "buffer", name: "Buffer", logoImage: bufferLogoUrl },
+      { provider: "linkedin", name: "LinkedIn", icon: SiLinkedin },
+      { provider: "hootsuite", name: "Hootsuite", icon: SiHootsuite },
+      { provider: "buffer", name: "Buffer", icon: SiBuffer },
     ],
   },
   {
@@ -109,9 +109,9 @@ const INTEGRATION_CATEGORIES = [
         name: "Project Management",
         integrations: [
           { provider: "asana", name: "Asana", icon: SiAsana },
-          { provider: "trello", name: "Trello", logoImage: trelloLogoUrl },
+          { provider: "trello", name: "Trello", icon: SiTrello },
           { provider: "monday", name: "Monday.com", logoImage: mondayLogoUrl },
-          { provider: "clickup", name: "ClickUp", logoImage: clickupLogoUrl },
+          { provider: "clickup", name: "ClickUp", icon: SiClickup },
         ],
       },
     ],
@@ -119,8 +119,8 @@ const INTEGRATION_CATEGORIES = [
   {
     name: "Support",
     integrations: [
-      { provider: "zendesk", name: "Zendesk", logoImage: zendeskLogoUrl },
-      { provider: "intercom", name: "Intercom", logoImage: intercomLogoUrl },
+      { provider: "zendesk", name: "Zendesk", icon: SiZendesk },
+      { provider: "intercom", name: "Intercom", icon: SiIntercom },
     ],
   },
 ];
