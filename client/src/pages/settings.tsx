@@ -1531,9 +1531,11 @@ export default function Settings() {
                   <span>{formatAmount(upgradePreview.immediateCharge, upgradePreview.currency)}</span>
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground text-center">
-                Your next billing date: {format(new Date(upgradePreview.nextBillingDate * 1000), 'MMMM d, yyyy')}
-              </p>
+              {upgradePreview.nextBillingDate && (
+                <p className="text-xs text-muted-foreground text-center">
+                  Your next billing date: {format(new Date(upgradePreview.nextBillingDate * 1000), 'MMMM d, yyyy')}
+                </p>
+              )}
             </div>
           ) : null}
           
