@@ -41,6 +41,9 @@ export const workspaces = pgTable("workspaces", {
   topPainPoints: text("top_pain_points"), // free text - user's top challenges
   keyKpis: json("key_kpis").$type<string[]>().default([]), // conversion_rate, cac, ltv, retention, growth_rate, etc
   country: text("country"), // us, uk, ca, au, nz, etc
+  pendingDowngradeGoals: text("pending_downgrade_goals"), // JSON array of goal IDs to keep when downgrade activates
+  pendingDowngradePlan: text("pending_downgrade_plan"), // The plan being downgraded to
+  pendingDowngradeScheduleId: text("pending_downgrade_schedule_id"), // Stripe schedule ID for the pending downgrade
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

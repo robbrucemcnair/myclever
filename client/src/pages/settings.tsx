@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Check, Edit2, Save, X, Settings as SettingsIcon, CreditCard, Lock, ExternalLink, Shield, Smartphone, KeyRound, Copy, Download, RefreshCw, TrendingUp, ArrowRight } from "lucide-react";
+import { Loader2, Check, Edit2, Save, X, Settings as SettingsIcon, CreditCard, Lock, ExternalLink, Shield, Smartphone, KeyRound, Copy, Download, RefreshCw, TrendingUp, ArrowRight, TrendingDown, AlertTriangle, Calendar, Target } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -73,6 +73,34 @@ interface UpgradePreview {
   interval: string;
   currency: string;
   nextBillingDate: number;
+}
+
+interface ScheduledChange {
+  hasScheduledChange: boolean;
+  scheduleId?: string;
+  effectiveDate?: number;
+  newPriceId?: string;
+  newProductName?: string;
+  newAmount?: number;
+  currency?: string;
+}
+
+interface ActiveGoal {
+  id: number;
+  type: string;
+  title: string;
+}
+
+interface DowngradeResponse {
+  error?: string;
+  message?: string;
+  activeGoals?: ActiveGoal[];
+  required?: number;
+  success?: boolean;
+  effectiveDate?: number;
+  newPlan?: string;
+  requiresGoalSelection?: boolean;
+  scheduleId?: string;
 }
 
 const BUSINESS_TYPES = [
@@ -182,6 +210,15 @@ export default function Settings() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [billingPeriod, setBillingPeriodState] = useState<"monthly" | "annual">("monthly");
   const { isReady: localeReady, getPlanPricing, getStripePriceId, formatPrice } = useLocalizedPricing();
+  
+  // Downgrade state
+  const [downgradeDialogOpen, setDowngradeDialogOpen] = useState(false);
+  const [selectedDowngradePlan, setSelectedDowngradePlan] = useState<string | null>(null);
+  const [downgradeLoading, setDowngradeLoading] = useState(false);
+  const [activeGoalsToSelect, setActiveGoalsToSelect] = useState<ActiveGoal[]>([]);
+  const [selectedGoalsToKeep, setSelectedGoalsToKeep] = useState<number[]>([]);
+  const [downgradeGoalLimit, setDowngradeGoalLimit] = useState(1);
+  const [showGoalSelection, setShowGoalSelection] = useState(false);
 
   const { data: workspace, isLoading: workspaceLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
@@ -197,12 +234,24 @@ export default function Settings() {
   const hasActiveSubscription = subscriptionData?.hasSubscription && 
     (subscriptionData?.subscription?.status === 'active' || subscriptionData?.subscription?.status === 'trialing');
   
+  // Query for scheduled subscription changes
+  const { data: scheduledChange } = useQuery<ScheduledChange>({
+    queryKey: ["/api/stripe/scheduled-change"],
+    enabled: hasActiveSubscription,
+  });
+  
   // Plan hierarchy for upgrade/downgrade detection
   const planHierarchy: Record<string, number> = { core: 1, pro: 2, scale: 3 };
+  const planGoalLimits: Record<string, number> = { core: 1, pro: 3, scale: 10 };
   
   const isUpgrade = (targetPlan: string) => {
     if (!currentPlan) return false;
     return planHierarchy[targetPlan.toLowerCase()] > planHierarchy[currentPlan];
+  };
+  
+  const isDowngrade = (targetPlan: string) => {
+    if (!currentPlan) return false;
+    return planHierarchy[targetPlan.toLowerCase()] < planHierarchy[currentPlan];
   };
   
   const isCurrentPlan = (planName: string) => {
@@ -522,6 +571,129 @@ export default function Settings() {
       currency: currency.toUpperCase(),
     }).format(amountInCents / 100);
   };
+
+  // Downgrade mutation
+  const downgradeMutation = useMutation({
+    mutationFn: async ({ priceId, goalsToKeep }: { priceId: string; goalsToKeep?: number[] }) => {
+      const res = await apiRequest("POST", "/api/stripe/downgrade", { priceId, goalsToKeep });
+      return await res.json();
+    },
+    onSuccess: (data: DowngradeResponse) => {
+      // Handle goal selection workflow step (not an error, just a workflow step)
+      if (data.requiresGoalSelection) {
+        // User needs to select which goals to keep
+        setActiveGoalsToSelect(data.activeGoals || []);
+        setDowngradeGoalLimit(data.required || 1);
+        setShowGoalSelection(true);
+        setSelectedGoalsToKeep([]);
+        setDowngradeLoading(false);
+        return;
+      }
+      
+      // Handle actual errors returned with success: false
+      if (data.success === false && data.error) {
+        toast({
+          title: "Downgrade failed",
+          description: data.error,
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      if (data.success) {
+        queryClient.invalidateQueries({ queryKey: ["/api/stripe/subscription"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/stripe/scheduled-change"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/workspace"] });
+        
+        setDowngradeDialogOpen(false);
+        setSelectedDowngradePlan(null);
+        setShowGoalSelection(false);
+        setActiveGoalsToSelect([]);
+        setSelectedGoalsToKeep([]);
+        
+        toast({
+          title: "Plan change scheduled",
+          description: data.message || `Your plan will change on ${data.effectiveDate ? format(new Date(data.effectiveDate * 1000), 'MMMM d, yyyy') : 'your next billing date'}.`,
+        });
+      }
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Downgrade failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Cancel scheduled downgrade mutation
+  const cancelDowngradeMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/stripe/cancel-downgrade");
+      return await res.json();
+    },
+    onSuccess: () => {
+      // Invalidate all subscription-related queries to ensure UI state is fully refreshed
+      queryClient.invalidateQueries({ queryKey: ["/api/stripe/subscription"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stripe/scheduled-change"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/workspace"] });
+      
+      toast({
+        title: "Scheduled change cancelled",
+        description: "Your plan will remain unchanged.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDowngradeClick = async (planName: string) => {
+    const normalizedPlan = planName.toLowerCase() as 'core' | 'pro' | 'scale';
+    const subscriptionCurrency = subscriptionData?.subscription?.currency || 'usd';
+    const priceId = getPriceIdForCurrency(subscriptionCurrency, normalizedPlan, billingPeriod);
+    
+    setSelectedDowngradePlan(planName);
+    setDowngradeGoalLimit(planGoalLimits[normalizedPlan] || 1);
+    setShowGoalSelection(false);
+    setActiveGoalsToSelect([]);
+    setSelectedGoalsToKeep([]);
+    setDowngradeDialogOpen(true);
+    setDowngradeLoading(true);
+    
+    // Try to schedule the downgrade - if it fails with goal selection required, the mutation will handle it
+    try {
+      downgradeMutation.mutate({ priceId });
+    } finally {
+      setDowngradeLoading(false);
+    }
+  };
+
+  const handleConfirmDowngradeWithGoals = () => {
+    if (!selectedDowngradePlan) return;
+    
+    const normalizedPlan = selectedDowngradePlan.toLowerCase() as 'core' | 'pro' | 'scale';
+    const subscriptionCurrency = subscriptionData?.subscription?.currency || 'usd';
+    const priceId = getPriceIdForCurrency(subscriptionCurrency, normalizedPlan, billingPeriod);
+    
+    downgradeMutation.mutate({ priceId, goalsToKeep: selectedGoalsToKeep });
+  };
+
+  const toggleGoalSelection = (goalId: number) => {
+    setSelectedGoalsToKeep(prev => {
+      if (prev.includes(goalId)) {
+        return prev.filter(id => id !== goalId);
+      }
+      if (prev.length >= downgradeGoalLimit) {
+        return prev; // Don't add more than allowed
+      }
+      return [...prev, goalId];
+    });
+  };
   
   // Plan data for upgrade options
   const upgradePlans = [
@@ -623,15 +795,58 @@ export default function Settings() {
                 </CardContent>
               </Card>
               
-              {/* Upgrade Options */}
-              {hasActiveSubscription && currentPlan !== 'scale' && (
+              {/* Scheduled Change Warning */}
+              {scheduledChange?.hasScheduledChange && (
+                <Card className="border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
+                  <CardContent className="pt-6">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="flex items-start gap-4">
+                        <div className="h-10 w-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
+                          <Calendar className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-amber-800 dark:text-amber-200">Scheduled Plan Change</h3>
+                          <p className="text-sm text-amber-700 dark:text-amber-300">
+                            Your plan will change to {scheduledChange.newProductName} on{' '}
+                            {scheduledChange.effectiveDate 
+                              ? format(new Date(scheduledChange.effectiveDate * 1000), 'MMMM d, yyyy')
+                              : 'your next billing date'}.
+                          </p>
+                          {scheduledChange.newAmount !== undefined && scheduledChange.currency && (
+                            <p className="text-sm text-amber-600 dark:text-amber-400 mt-1">
+                              New price: {formatAmount(scheduledChange.newAmount, scheduledChange.currency)}/month
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => cancelDowngradeMutation.mutate()}
+                        disabled={cancelDowngradeMutation.isPending}
+                        className="border-amber-600 text-amber-700 hover:bg-amber-100 dark:border-amber-400 dark:text-amber-300 dark:hover:bg-amber-900/30"
+                        data-testid="button-cancel-scheduled-change"
+                      >
+                        {cancelDowngradeMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        ) : (
+                          <X className="h-4 w-4 mr-2" />
+                        )}
+                        Cancel Change
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Change Plan Options */}
+              {hasActiveSubscription && (
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-primary" />
-                      Upgrade Your Plan
+                      <CreditCard className="h-5 w-5 text-primary" />
+                      Change Your Plan
                     </CardTitle>
-                    <CardDescription>Get more goals and unlock additional features</CardDescription>
+                    <CardDescription>Upgrade for more goals or downgrade to reduce costs</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -639,13 +854,14 @@ export default function Settings() {
                         const pricing = getPlanPricing(plan.name.toLowerCase() as 'core' | 'pro' | 'scale', billingPeriod);
                         const isCurrent = isCurrentPlan(plan.name);
                         const canUpgrade = isUpgrade(plan.name);
+                        const canDowngrade = isDowngrade(plan.name);
                         
                         return (
                           <div 
                             key={plan.name}
                             className={`p-4 rounded-lg border ${isCurrent ? 'border-primary bg-primary/5' : 'border-border'}`}
                           >
-                            <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center justify-between gap-1 mb-2 flex-wrap">
                               <h4 className="font-semibold">{plan.name}</h4>
                               {isCurrent && <Badge variant="secondary">Current</Badge>}
                             </div>
@@ -667,8 +883,19 @@ export default function Settings() {
                                 onClick={() => handleUpgradeClick(plan.name)}
                                 data-testid={`button-upgrade-${plan.name.toLowerCase()}`}
                               >
+                                <TrendingUp className="h-4 w-4" />
                                 Upgrade to {plan.name}
-                                <ArrowRight className="h-4 w-4" />
+                              </Button>
+                            )}
+                            {canDowngrade && (
+                              <Button 
+                                variant="outline"
+                                className="w-full gap-2" 
+                                onClick={() => handleDowngradeClick(plan.name)}
+                                data-testid={`button-downgrade-${plan.name.toLowerCase()}`}
+                              >
+                                <TrendingDown className="h-4 w-4" />
+                                Downgrade to {plan.name}
                               </Button>
                             )}
                             {isCurrent && (
@@ -1569,6 +1796,175 @@ export default function Settings() {
               )}
               Confirm Upgrade
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Downgrade Confirmation Dialog */}
+      <Dialog open={downgradeDialogOpen} onOpenChange={(open) => {
+        setDowngradeDialogOpen(open);
+        if (!open) {
+          setSelectedDowngradePlan(null);
+          setShowGoalSelection(false);
+          setActiveGoalsToSelect([]);
+          setSelectedGoalsToKeep([]);
+        }
+      }}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <TrendingDown className="h-5 w-5 text-amber-600" />
+              Downgrade to {selectedDowngradePlan}
+            </DialogTitle>
+            <DialogDescription>
+              {showGoalSelection 
+                ? "You have more goals than your new plan allows. Choose which goals to keep."
+                : "Review your downgrade details before confirming"}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {downgradeLoading || downgradeMutation.isPending ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : showGoalSelection ? (
+            <div className="space-y-4">
+              {/* Warning about goal limit */}
+              <div className="flex items-start gap-3 p-4 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
+                <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+                    Select {downgradeGoalLimit} goal{downgradeGoalLimit === 1 ? '' : 's'} to keep
+                  </p>
+                  <p className="text-xs text-amber-700 dark:text-amber-300 mt-1">
+                    The other {activeGoalsToSelect.length - downgradeGoalLimit} goal{activeGoalsToSelect.length - downgradeGoalLimit === 1 ? '' : 's'} will be archived when your plan changes.
+                  </p>
+                </div>
+              </div>
+
+              {/* Goal selection list */}
+              <div className="space-y-2 max-h-64 overflow-y-auto">
+                {activeGoalsToSelect.map((goal) => {
+                  const isSelected = selectedGoalsToKeep.includes(goal.id);
+                  const canSelect = selectedGoalsToKeep.length < downgradeGoalLimit || isSelected;
+                  
+                  return (
+                    <div
+                      key={goal.id}
+                      onClick={() => canSelect && toggleGoalSelection(goal.id)}
+                      className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                        isSelected 
+                          ? 'border-primary bg-primary/5' 
+                          : canSelect 
+                            ? 'border-border hover:border-primary/50 hover:bg-muted/50'
+                            : 'border-border bg-muted/30 opacity-50 cursor-not-allowed'
+                      }`}
+                      data-testid={`goal-option-${goal.id}`}
+                    >
+                      <div className={`h-5 w-5 rounded border-2 flex items-center justify-center ${
+                        isSelected ? 'border-primary bg-primary' : 'border-muted-foreground'
+                      }`}>
+                        {isSelected && <Check className="h-3 w-3 text-primary-foreground" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Target className="h-4 w-4 text-primary flex-shrink-0" />
+                          <span className="font-medium truncate">{goal.title}</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground capitalize">{goal.type.replace(/_/g, ' ')}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Selection counter */}
+              <p className="text-sm text-center text-muted-foreground">
+                {selectedGoalsToKeep.length} of {downgradeGoalLimit} selected
+              </p>
+
+              {/* Effective date notice */}
+              {subscriptionData?.subscription?.currentPeriodEnd && (
+                <div className="flex items-center gap-2 justify-center text-xs text-muted-foreground">
+                  <Calendar className="h-3 w-3" />
+                  <span>
+                    Changes take effect on {format(new Date(subscriptionData.subscription.currentPeriodEnd * 1000), 'MMMM d, yyyy')}
+                  </span>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="space-y-3 rounded-lg bg-muted/50 p-4">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">New plan</span>
+                  <span className="font-medium">{selectedDowngradePlan}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Goal limit</span>
+                  <span className="font-medium">{downgradeGoalLimit} goal{downgradeGoalLimit === 1 ? '' : 's'}/month</span>
+                </div>
+              </div>
+              
+              {subscriptionData?.subscription?.currentPeriodEnd && (
+                <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800">
+                  <Calendar className="h-4 w-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm text-blue-800 dark:text-blue-200">
+                      Your plan will change on{' '}
+                      <strong>{format(new Date(subscriptionData.subscription.currentPeriodEnd * 1000), 'MMMM d, yyyy')}</strong>
+                    </p>
+                    <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                      You'll continue to have full access until then.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDowngradeDialogOpen(false);
+                setSelectedDowngradePlan(null);
+                setShowGoalSelection(false);
+                setActiveGoalsToSelect([]);
+                setSelectedGoalsToKeep([]);
+              }}
+            >
+              Cancel
+            </Button>
+            {showGoalSelection ? (
+              <Button
+                onClick={handleConfirmDowngradeWithGoals}
+                disabled={selectedGoalsToKeep.length !== downgradeGoalLimit || downgradeMutation.isPending}
+                className="gap-2"
+                data-testid="button-confirm-downgrade-with-goals"
+              >
+                {downgradeMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Check className="h-4 w-4" />
+                )}
+                Confirm & Schedule Change
+              </Button>
+            ) : (
+              <Button
+                onClick={handleConfirmDowngradeWithGoals}
+                disabled={downgradeMutation.isPending}
+                className="gap-2"
+                data-testid="button-confirm-downgrade"
+              >
+                {downgradeMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Check className="h-4 w-4" />
+                )}
+                Schedule Downgrade
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

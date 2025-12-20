@@ -177,6 +177,124 @@ export class StripeService {
       currentPeriodEnd: updatedSubscription.current_period_end,
     };
   }
+
+  async scheduleDowngrade(subscriptionId: string, newPriceId: string) {
+    const stripe = await getUncachableStripeClient();
+    
+    // Get the current subscription
+    const subscription = await stripe.subscriptions.retrieve(subscriptionId) as any;
+    
+    if (!subscription.items?.data?.[0]) {
+      throw new Error('No subscription items found');
+    }
+    
+    const itemId = subscription.items.data[0].id;
+    
+    // Create a subscription schedule to change the plan at the end of the current period
+    // This is a "deferred" change that takes effect at period end
+    const schedule = await stripe.subscriptionSchedules.create({
+      from_subscription: subscriptionId,
+    });
+    
+    // Get the new price details for the schedule
+    const newPrice = await stripe.prices.retrieve(newPriceId);
+    
+    // Update the schedule to change the plan at the next phase
+    const updatedSchedule = await stripe.subscriptionSchedules.update(schedule.id, {
+      end_behavior: 'release',
+      phases: [
+        {
+          // Current phase - keep until period end
+          items: [{ price: subscription.items.data[0].price.id, quantity: 1 }],
+          start_date: subscription.current_period_start,
+          end_date: subscription.current_period_end,
+        },
+        {
+          // New phase - starts at period end with new price
+          items: [{ price: newPriceId, quantity: 1 }],
+          start_date: subscription.current_period_end,
+        },
+      ],
+    });
+    
+    return {
+      scheduleId: updatedSchedule.id,
+      currentPeriodEnd: subscription.current_period_end,
+      newPriceId,
+    };
+  }
+
+  async cancelScheduledDowngrade(subscriptionId: string) {
+    const stripe = await getUncachableStripeClient();
+    
+    // Find any active schedule for this subscription
+    const schedules = await stripe.subscriptionSchedules.list({
+      limit: 10,
+    });
+    
+    // Find schedule associated with this subscription
+    const schedule = schedules.data.find((s: any) => 
+      s.subscription === subscriptionId && s.status === 'active'
+    );
+    
+    if (schedule) {
+      // Release the schedule, keeping the current subscription as-is
+      await stripe.subscriptionSchedules.release(schedule.id);
+      return { cancelled: true };
+    }
+    
+    return { cancelled: false };
+  }
+
+  async cancelScheduleById(scheduleId: string) {
+    const stripe = await getUncachableStripeClient();
+    
+    try {
+      // Release the schedule by ID, keeping the current subscription as-is
+      await stripe.subscriptionSchedules.release(scheduleId);
+      return { cancelled: true };
+    } catch (error: any) {
+      // If schedule doesn't exist or is already released, treat as success
+      if (error.code === 'resource_missing' || error.message?.includes('already released')) {
+        return { cancelled: true, alreadyReleased: true };
+      }
+      throw error;
+    }
+  }
+
+  async getScheduledChange(subscriptionId: string) {
+    const stripe = await getUncachableStripeClient();
+    
+    const schedules = await stripe.subscriptionSchedules.list({
+      limit: 10,
+    });
+    
+    const schedule = schedules.data.find((s: any) => 
+      s.subscription === subscriptionId && s.status === 'active'
+    );
+    
+    if (schedule && schedule.phases.length > 1) {
+      const nextPhase = schedule.phases[1];
+      const nextPriceId = (nextPhase as any).items?.[0]?.price;
+      
+      if (nextPriceId) {
+        const price = await stripe.prices.retrieve(nextPriceId);
+        const product = await stripe.products.retrieve(price.product as string);
+        
+        return {
+          hasScheduledChange: true,
+          scheduleId: schedule.id,
+          effectiveDate: (nextPhase as any).start_date,
+          newPriceId: nextPriceId,
+          newProductName: product.name,
+          newAmount: price.unit_amount || 0,
+          currency: price.currency,
+        };
+      }
+    }
+    
+    return { hasScheduledChange: false };
+  }
 }
 
 export const stripeService = new StripeService();

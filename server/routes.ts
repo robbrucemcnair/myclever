@@ -1931,6 +1931,160 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Schedule downgrade (takes effect at end of billing period)
+  app.post("/api/stripe/downgrade", requireAuth, async (req: any, res, next) => {
+    try {
+      const { priceId, goalsToKeep } = req.body;
+      
+      if (!priceId) {
+        return res.status(400).json({ error: "Price ID is required", success: false });
+      }
+      
+      const { stripeService } = await import("./stripeService");
+      const { locales } = await import("@shared/locales");
+      
+      // Get or create customer
+      const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
+      
+      // Get current subscription
+      const subscription = await stripeService.getCustomerSubscription(customer.id);
+      
+      if (!subscription) {
+        return res.status(400).json({ error: "No active subscription found", success: false });
+      }
+      
+      // Map priceId to plan name
+      let newPlanName: 'core' | 'pro' | 'scale' | null = null;
+      for (const locale of Object.values(locales)) {
+        for (const [plan, prices] of Object.entries(locale.stripePriceIds)) {
+          if (prices.monthly === priceId || prices.annual === priceId) {
+            newPlanName = plan as 'core' | 'pro' | 'scale';
+            break;
+          }
+        }
+        if (newPlanName) break;
+      }
+      
+      // Get the goal limits for the new plan
+      const planLimits: Record<string, number> = { core: 1, pro: 3, scale: 10 };
+      const newLimit = planLimits[newPlanName || 'core'] || 1;
+      
+      // Get user's workspace and current goals
+      const workspace = await storage.getUserWorkspace(req.user.id);
+      if (!workspace) {
+        return res.status(400).json({ error: "No workspace found", success: false });
+      }
+      
+      const currentGoals = await storage.getWorkspaceGoals(workspace.id);
+      const activeGoals = currentGoals.filter((g: any) => g.status === 'active');
+      
+      // VALIDATE GOALS BEFORE creating any schedule
+      // If user has more goals than the new limit allows, require selection first
+      if (activeGoals.length > newLimit) {
+        if (!goalsToKeep || !Array.isArray(goalsToKeep)) {
+          // Return 200 with requiresGoalSelection flag - this is not an error, it's a workflow step
+          return res.json({ 
+            success: false,
+            requiresGoalSelection: true,
+            message: `You have ${activeGoals.length} active goals but ${newPlanName} only allows ${newLimit}. Please select which goals to keep.`,
+            activeGoals: activeGoals.map((g: any) => ({ id: g.id, type: g.goalType, title: g.title || g.goalType })),
+            required: newLimit,
+          });
+        }
+        
+        if (goalsToKeep.length !== newLimit) {
+          return res.status(400).json({ 
+            error: "Incorrect number of goals selected",
+            success: false,
+            message: `${newPlanName} requires exactly ${newLimit} goal${newLimit === 1 ? '' : 's'}. You selected ${goalsToKeep.length}.`,
+          });
+        }
+      }
+      
+      // All validation passed - now create the schedule
+      const result = await stripeService.scheduleDowngrade(subscription.id, priceId);
+      
+      // Store the schedule ID and goal selection in workspace
+      await storage.updateWorkspace(workspace.id, { 
+        pendingDowngradeGoals: activeGoals.length > newLimit ? JSON.stringify(goalsToKeep) : null,
+        pendingDowngradePlan: newPlanName,
+        pendingDowngradeScheduleId: result.scheduleId,
+      });
+      
+      res.json({ 
+        success: true, 
+        scheduleId: result.scheduleId,
+        newPlan: newPlanName,
+        effectiveDate: result.currentPeriodEnd,
+        message: `Your plan will change to ${newPlanName} on ${new Date(result.currentPeriodEnd * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`
+      });
+    } catch (error) {
+      console.error("Downgrade error:", error);
+      res.status(500).json({ error: "Unable to schedule downgrade", success: false });
+    }
+  });
+
+  // Cancel scheduled downgrade
+  app.post("/api/stripe/cancel-downgrade", requireAuth, async (req: any, res, next) => {
+    try {
+      const { stripeService } = await import("./stripeService");
+      
+      // Get workspace to find stored schedule ID
+      const workspace = await storage.getUserWorkspace(req.user.id);
+      if (!workspace) {
+        return res.status(400).json({ error: "No workspace found", success: false });
+      }
+      
+      // Use stored schedule ID if available, otherwise fall back to searching
+      let result;
+      if (workspace.pendingDowngradeScheduleId) {
+        result = await stripeService.cancelScheduleById(workspace.pendingDowngradeScheduleId);
+      } else {
+        // Fallback: search for schedule by subscription
+        const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
+        const subscription = await stripeService.getCustomerSubscription(customer.id);
+        
+        if (!subscription) {
+          return res.status(400).json({ error: "No active subscription found", success: false });
+        }
+        
+        result = await stripeService.cancelScheduledDowngrade(subscription.id);
+      }
+      
+      // Clear pending downgrade data from workspace
+      await storage.updateWorkspace(workspace.id, { 
+        pendingDowngradeGoals: null,
+        pendingDowngradePlan: null,
+        pendingDowngradeScheduleId: null,
+      });
+      
+      res.json({ success: true, ...result });
+    } catch (error) {
+      console.error("Cancel downgrade error:", error);
+      res.status(500).json({ error: "Unable to cancel scheduled change", success: false });
+    }
+  });
+
+  // Get scheduled subscription changes
+  app.get("/api/stripe/scheduled-change", requireAuth, async (req: any, res, next) => {
+    try {
+      const { stripeService } = await import("./stripeService");
+      
+      const customer = await stripeService.createCustomer(req.user.email, String(req.user.id));
+      const subscription = await stripeService.getCustomerSubscription(customer.id);
+      
+      if (!subscription) {
+        return res.json({ hasScheduledChange: false });
+      }
+      
+      const result = await stripeService.getScheduledChange(subscription.id);
+      res.json(result);
+    } catch (error) {
+      console.error("Get scheduled change error:", error);
+      res.status(500).json({ error: "Unable to get scheduled changes" });
+    }
+  });
+
   // Stripe checkout success - auto-login route
   app.get("/checkout-success", async (req: any, res, next) => {
     try {
