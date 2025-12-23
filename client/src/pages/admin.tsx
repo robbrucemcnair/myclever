@@ -43,6 +43,7 @@ interface PageContent {
   id: number;
   pageSlug: string;
   sectionId: string;
+  country: string | null;
   content: Record<string, any>;
   isActive: number;
   createdAt: string;
@@ -369,9 +370,17 @@ export default function AdminDashboard() {
 
   // Pages CMS state
   const [selectedPage, setSelectedPage] = useState<string>("landing");
+  const [selectedCountry, setSelectedCountry] = useState<string>(""); // "" = Global/Default, "US" = USA, "GB" = UK, "CA" = Canada
   const [isPageEditorOpen, setIsPageEditorOpen] = useState(false);
-  const [editingSection, setEditingSection] = useState<{ pageSlug: string; sectionId: string; existingId?: number } | null>(null);
+  const [editingSection, setEditingSection] = useState<{ pageSlug: string; sectionId: string; country?: string; existingId?: number } | null>(null);
   const [pageFormData, setPageFormData] = useState<Record<string, string>>({});
+  
+  const COUNTRIES = [
+    { code: "", name: "Global (Default)" },
+    { code: "GB", name: "United Kingdom" },
+    { code: "US", name: "United States" },
+    { code: "CA", name: "Canada" },
+  ];
   
   // Tab navigation state
   const [activeTab, setActiveTab] = useState<string>("overview");
@@ -620,12 +629,12 @@ export default function AdminDashboard() {
 
   // Page Content mutations
   const savePageContentMutation = useMutation({
-    mutationFn: async ({ pageSlug, sectionId, content, existingId }: { pageSlug: string; sectionId: string; content: Record<string, any>; existingId?: number }) => {
+    mutationFn: async ({ pageSlug, sectionId, country, content, existingId }: { pageSlug: string; sectionId: string; country?: string; content: Record<string, any>; existingId?: number }) => {
       if (existingId) {
-        const res = await apiRequest("PATCH", `/api/admin/pages/${existingId}`, { content });
+        const res = await apiRequest("PATCH", `/api/admin/pages/${existingId}`, { content, country: country || null });
         return res.json();
       } else {
-        const res = await apiRequest("POST", "/api/admin/pages", { pageSlug, sectionId, content, isActive: 1 });
+        const res = await apiRequest("POST", "/api/admin/pages", { pageSlug, sectionId, content, country: country || null, isActive: 1 });
         return res.json();
       }
     },
@@ -655,10 +664,15 @@ export default function AdminDashboard() {
   });
 
   // Page Content helper functions
-  const openPageEditor = (pageSlug: string, sectionId: string) => {
-    const existing = pageContents?.find(p => p.pageSlug === pageSlug && p.sectionId === sectionId);
-    setEditingSection({ pageSlug, sectionId, existingId: existing?.id });
-    setPageFormData(existing?.content || {});
+  const openPageEditor = (pageSlug: string, sectionId: string, country?: string) => {
+    // Find content for this specific country, or fall back to global
+    const countryContent = pageContents?.find(p => 
+      p.pageSlug === pageSlug && 
+      p.sectionId === sectionId && 
+      p.country === (country || null)
+    );
+    setEditingSection({ pageSlug, sectionId, country, existingId: countryContent?.id });
+    setPageFormData(countryContent?.content || {});
     setIsPageEditorOpen(true);
   };
 
@@ -667,8 +681,14 @@ export default function AdminDashboard() {
     return sections.find(s => s.id === sectionId);
   };
 
-  const getPageContentForSection = (pageSlug: string, sectionId: string) => {
-    return pageContents?.find(p => p.pageSlug === pageSlug && p.sectionId === sectionId);
+  const getPageContentForSection = (pageSlug: string, sectionId: string, country?: string) => {
+    // Look for country-specific content first, then fall back to global
+    const countryContent = pageContents?.find(p => 
+      p.pageSlug === pageSlug && 
+      p.sectionId === sectionId && 
+      p.country === (country || null)
+    );
+    return countryContent;
   };
 
   // Blog helper functions
@@ -1867,9 +1887,18 @@ export default function AdminDashboard() {
                 
                 {editingSection && (
                   <div className="space-y-4 py-4">
-                    <p className="text-sm text-muted-foreground">
-                      Page: <span className="font-medium">{PAGES.find(p => p.slug === editingSection.pageSlug)?.name}</span>
-                    </p>
+                    <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                      <p>
+                        Page: <span className="font-medium">{PAGES.find(p => p.slug === editingSection.pageSlug)?.name}</span>
+                      </p>
+                      <p>
+                        Region: <span className="font-medium">
+                          {editingSection.country 
+                            ? COUNTRIES.find(c => c.code === editingSection.country)?.name 
+                            : "Global (Default)"}
+                        </span>
+                      </p>
+                    </div>
                     
                     {getSectionConfig(editingSection.pageSlug, editingSection.sectionId)?.fields.map((field) => (
                       <div key={field.name} className="space-y-2">
@@ -1932,6 +1961,7 @@ export default function AdminDashboard() {
                             savePageContentMutation.mutate({
                               pageSlug: editingSection.pageSlug,
                               sectionId: editingSection.sectionId,
+                              country: editingSection.country,
                               content: pageFormData,
                               existingId: editingSection.existingId,
                             });
@@ -1959,27 +1989,50 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            {/* Page Selector */}
-            <Card className="p-4">
-              <div className="flex flex-wrap gap-2">
-                {PAGES.map(page => (
-                  <Button
-                    key={page.slug}
-                    variant={selectedPage === page.slug ? "default" : "outline"}
-                    onClick={() => setSelectedPage(page.slug)}
-                    data-testid={`button-select-page-${page.slug}`}
-                  >
-                    {page.name}
-                  </Button>
-                ))}
+            {/* Page and Country Selector */}
+            <Card className="p-4 space-y-4">
+              <div>
+                <Label className="text-sm font-medium mb-2 block">Select Page</Label>
+                <div className="flex flex-wrap gap-2">
+                  {PAGES.map(page => (
+                    <Button
+                      key={page.slug}
+                      variant={selectedPage === page.slug ? "default" : "outline"}
+                      onClick={() => setSelectedPage(page.slug)}
+                      data-testid={`button-select-page-${page.slug}`}
+                    >
+                      {page.name}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <Label className="text-sm font-medium mb-2 block">Select Country/Region</Label>
+                <div className="flex flex-wrap gap-2">
+                  {COUNTRIES.map(country => (
+                    <Button
+                      key={country.code}
+                      variant={selectedCountry === country.code ? "default" : "outline"}
+                      onClick={() => setSelectedCountry(country.code)}
+                      data-testid={`button-select-country-${country.code || 'global'}`}
+                    >
+                      {country.name}
+                    </Button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">
+                  Global content is used as fallback when country-specific content is not set.
+                </p>
               </div>
             </Card>
 
             {/* Sections Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {PAGE_SECTIONS[selectedPage as keyof typeof PAGE_SECTIONS]?.map(section => {
-                const existingContent = getPageContentForSection(selectedPage, section.id);
+                const existingContent = getPageContentForSection(selectedPage, section.id, selectedCountry || undefined);
+                const globalContent = getPageContentForSection(selectedPage, section.id, undefined);
                 const hasContent = !!existingContent;
+                const hasGlobalFallback = !hasContent && !!globalContent;
                 
                 return (
                   <Card key={section.id} className="p-4">
@@ -1990,9 +2043,16 @@ export default function AdminDashboard() {
                           {section.fields.length} editable fields
                         </p>
                       </div>
-                      <Badge variant={hasContent ? "default" : "secondary"}>
-                        {hasContent ? "Customized" : "Default"}
-                      </Badge>
+                      <div className="flex flex-col items-end gap-1">
+                        <Badge variant={hasContent ? "default" : hasGlobalFallback ? "outline" : "secondary"}>
+                          {hasContent ? "Customized" : hasGlobalFallback ? "Using Global" : "Default"}
+                        </Badge>
+                        {selectedCountry && hasGlobalFallback && (
+                          <span className="text-xs text-muted-foreground">
+                            No {COUNTRIES.find(c => c.code === selectedCountry)?.name} content
+                          </span>
+                        )}
+                      </div>
                     </div>
                     
                     <div className="text-xs text-muted-foreground mb-4">
@@ -2004,11 +2064,11 @@ export default function AdminDashboard() {
                     <div className="flex gap-2">
                       <Button 
                         size="sm" 
-                        onClick={() => openPageEditor(selectedPage, section.id)}
+                        onClick={() => openPageEditor(selectedPage, section.id, selectedCountry || undefined)}
                         data-testid={`button-edit-section-${section.id}`}
                       >
                         <Edit className="h-4 w-4 mr-1" />
-                        {hasContent ? "Edit" : "Customize"}
+                        {hasContent ? "Edit" : selectedCountry ? `Add ${COUNTRIES.find(c => c.code === selectedCountry)?.name}` : "Customize"}
                       </Button>
                       {hasContent && existingContent && (
                         <Button 
