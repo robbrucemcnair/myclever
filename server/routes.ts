@@ -63,20 +63,9 @@ function requireAuth(req: any, res: any, next: any) {
   next();
 }
 
-// Admin middleware - checks against configured admin email
+// Admin middleware - checks admin session (separate from user auth)
 function requireAdmin(req: any, res: any, next: any) {
-  const adminEmail = process.env.ADMIN_EMAIL;
-  // In production, ADMIN_EMAIL must be set
-  if (!adminEmail) {
-    if (process.env.NODE_ENV === "production") {
-      console.error("ADMIN_EMAIL environment variable not set - admin access disabled");
-      return res.status(503).json({ error: "Admin not configured" });
-    }
-    // In development, use a default for testing only
-    if (req.user?.email !== "admin@myclever.ai") {
-      return res.status(403).json({ error: "Admin access denied" });
-    }
-  } else if (req.user?.email !== adminEmail) {
+  if (!req.session?.isAdmin) {
     return res.status(403).json({ error: "Admin access denied" });
   }
   next();
@@ -99,6 +88,40 @@ async function attachWorkspace(req: any, res: any, next: any) {
 export function registerRoutes(app: Express): Server {
   // Setup authentication routes
   setupAuth(app);
+
+  // Admin login endpoint (separate from user auth)
+  app.post("/api/admin/login", async (req: any, res) => {
+    const { email, password } = req.body;
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
+
+    if (!adminEmail || !adminPassword) {
+      return res.status(503).json({ error: "Admin not configured" });
+    }
+
+    if (email !== adminEmail || password !== adminPassword) {
+      return res.status(401).json({ error: "Invalid credentials" });
+    }
+
+    req.session.isAdmin = true;
+    req.session.adminEmail = email;
+    res.json({ success: true });
+  });
+
+  // Admin logout endpoint
+  app.post("/api/admin/logout", (req: any, res) => {
+    req.session.isAdmin = false;
+    req.session.adminEmail = null;
+    res.json({ success: true });
+  });
+
+  // Check admin session
+  app.get("/api/admin/session", (req: any, res) => {
+    res.json({ 
+      isAdmin: !!req.session?.isAdmin,
+      email: req.session?.adminEmail || null
+    });
+  });
 
   // Setup Xero token refresh callback to persist refreshed tokens to database
   setTokenUpdateCallback(async (integrationId: number, newAccessToken: string, newRefreshToken: string, expiresAt: Date) => {

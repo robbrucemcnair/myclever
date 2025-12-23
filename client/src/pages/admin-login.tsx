@@ -1,64 +1,52 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Lock, ArrowRight } from "lucide-react";
-import { queryClient } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
 import { Logo } from "@/components/logo";
 
 export default function AdminLogin() {
-  const [email, setEmail] = useState("admin@myclever.ai");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { user } = useAuth();
   const [, setLocation] = useLocation();
 
+  const { data: session } = useQuery<{ isAdmin: boolean; email: string | null }>({
+    queryKey: ["/api/admin/session"],
+  });
+
   useEffect(() => {
-    if (user && user.email === "admin@myclever.ai") {
+    if (session?.isAdmin) {
       setLocation("/admin");
-    } else if (user) {
-      setLocation("/app");
     }
-  }, [user, setLocation]);
+  }, [session, setLocation]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    if (email !== "admin@myclever.ai") {
-      setError("Only authorized admins can access this area");
-      return;
-    }
-
-    if (!password) {
-      setError("Please enter your password");
-      return;
-    }
-
-    if (password !== "admin123") {
-      setError("Invalid admin password");
+    if (!email || !password) {
+      setError("Please enter email and password");
       return;
     }
 
     setIsLoading(true);
     try {
-      const response = await fetch("/api/login", {
+      const response = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
       
       if (response.ok) {
-        // Invalidate user cache to refresh session
-        await queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-        // Small delay to ensure cache is invalidated before navigation
-        setTimeout(() => setLocation("/admin"), 100);
+        setLocation("/admin");
       } else {
-        setError("Login failed. Please try again.");
+        const data = await response.json();
+        setError(data.error || "Invalid credentials");
       }
     } catch (err) {
       setError("An error occurred. Please try again.");
@@ -90,12 +78,11 @@ export default function AdminLogin() {
                 id="email"
                 data-testid="input-admin-email"
                 type="email"
+                placeholder="Admin email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                disabled
                 className="text-xs md:text-sm"
               />
-              <p className="text-xs text-muted-foreground">Admin email only</p>
             </div>
 
             <div className="space-y-2">

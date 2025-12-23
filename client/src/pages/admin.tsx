@@ -387,20 +387,20 @@ export default function AdminDashboard() {
   };
 
   // Check if user is authenticated as admin
-  const { data: user } = useQuery<{ email?: string } | null>({
-    queryKey: ["/api/user"],
+  const { data: adminSession } = useQuery<{ isAdmin: boolean; email: string | null }>({
+    queryKey: ["/api/admin/session"],
   });
 
   useEffect(() => {
-    if (user === undefined) return; // Still loading
-    if (!user || user.email !== "rob.bruce.mcnair@gmail.com") {
-      navigate("/");
+    if (adminSession === undefined) return; // Still loading
+    if (!adminSession?.isAdmin) {
+      navigate("/admin-login");
     }
-  }, [user, navigate]);
+  }, [adminSession, navigate]);
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/logout", {});
+      const res = await apiRequest("POST", "/api/admin/logout", {});
       return res.status === 200;
     },
     onSuccess: () => {
@@ -408,7 +408,7 @@ export default function AdminDashboard() {
         title: "Logged out",
         description: "You have been logged out successfully.",
       });
-      navigate("/");
+      navigate("/admin-login");
     },
     onError: () => {
       toast({
