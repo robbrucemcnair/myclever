@@ -141,9 +141,11 @@ const DEFAULT_CONTENT: Record<string, Record<string, Record<string, string>>> = 
       subtitle: "We unify your data to reveal opportunities and risks.",
       ctaText: "Unlock Your Data",
       ctaLink: "/auth?signup=true",
+      image: "",
     },
     features: {
       title: "Real businesses using 100% of their data",
+      subtitle: "See how businesses like yours are using myclever AI",
       feature1Title: "E-Commerce Store",
       feature1Description: "Connected Shopify + Xero data. myclever AI identified pricing optimization opportunity = +£637/month in the first week.",
       feature2Title: "Digital Agency",
@@ -214,19 +216,26 @@ const DEFAULT_CONTENT: Record<string, Record<string, Record<string, string>>> = 
       title: "Features",
       subtitle: "Everything you need to unlock the full potential of your business data.",
     },
+    mainFeatures: {
+      title: "Key Features",
+      feature1Title: "AI-Powered Insights",
+      feature1Description: "Get actionable recommendations based on your actual business data, powered by advanced AI analysis.",
+      feature2Title: "Unified Data View",
+      feature2Description: "See all your business data in one place, from accounting to CRM to e-commerce.",
+      feature3Title: "Priority Actions",
+      feature3Description: "Receive prioritised action plans ranked by impact so you know exactly what to do next.",
+    },
     integrations: {
       title: "Connect All Your Tools",
       subtitle: "Seamlessly integrate with the business tools you already use.",
-    },
-    aiInsights: {
-      title: "AI-Powered Insights",
-      subtitle: "Get actionable recommendations based on your actual business data.",
+      description: "myclever AI connects with your existing tools including Xero, Shopify, HubSpot, Google Analytics, Stripe, and 50+ more. Your data stays secure and syncs automatically.",
     },
   },
   about: {
     hero: {
       title: "About myclever AI",
       subtitle: "We're on a mission to help businesses use 100% of their data.",
+      image: "",
     },
     mission: {
       title: "Our Mission",
@@ -237,6 +246,18 @@ const DEFAULT_CONTENT: Record<string, Record<string, Record<string, string>>> = 
       member1Name: "Team Member",
       member1Role: "Founder & CEO",
       member1Bio: "Passionate about helping businesses succeed with AI.",
+      member2Name: "",
+      member2Role: "",
+      member2Bio: "",
+    },
+    values: {
+      title: "Our Values",
+      value1Title: "Transparency",
+      value1Description: "We believe in clear, honest communication with our customers and partners.",
+      value2Title: "Innovation",
+      value2Description: "We constantly push the boundaries of what's possible with AI and data analytics.",
+      value3Title: "Customer Success",
+      value3Description: "Your success is our success. We're committed to helping you achieve your business goals.",
     },
   },
 };
@@ -773,15 +794,15 @@ export default function AdminDashboard() {
 
   // Page Content helper functions
   const openPageEditor = (pageSlug: string, sectionId: string, country?: string) => {
-    // Find content for this specific country
-    const countryContent = pageContents?.find(p => 
+    // Find content for this specific country/global
+    const targetContent = pageContents?.find(p => 
       p.pageSlug === pageSlug && 
       p.sectionId === sectionId && 
       p.country === (country || null)
     );
     
-    // If no country-specific content, look for global content
-    const globalContent = country ? pageContents?.find(p => 
+    // If editing a country-specific version and no content exists, look for global content to copy from
+    const globalContent = country && !targetContent ? pageContents?.find(p => 
       p.pageSlug === pageSlug && 
       p.sectionId === sectionId && 
       p.country === null
@@ -790,10 +811,12 @@ export default function AdminDashboard() {
     // Get default content for this section
     const defaultContent = DEFAULT_CONTENT[pageSlug]?.[sectionId] || {};
     
-    // Priority: country-specific > global > default
-    const contentToEdit = countryContent?.content || globalContent?.content || defaultContent;
+    // Priority for form data: existing target content > global content > default
+    const contentToEdit = targetContent?.content || globalContent?.content || defaultContent;
     
-    setEditingSection({ pageSlug, sectionId, country, existingId: countryContent?.id });
+    // Only set existingId if we're editing existing content for THIS specific target (country or global)
+    // When creating new localized content, existingId should be undefined to trigger POST
+    setEditingSection({ pageSlug, sectionId, country, existingId: targetContent?.id });
     setPageFormData(contentToEdit as Record<string, string>);
     setIsPageEditorOpen(true);
   };
