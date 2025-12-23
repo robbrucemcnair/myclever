@@ -4,17 +4,56 @@ interface PageContent {
   id: number;
   pageSlug: string;
   sectionId: string;
+  country: string | null;
   content: Record<string, any>;
   isActive: number;
 }
 
-export function useCMSContent(pageSlug: string, sectionId?: string) {
-  const endpoint = sectionId 
+function detectUserCountry(): string | null {
+  if (typeof window === "undefined") return null;
+  
+  const hostname = window.location.hostname;
+  
+  if (hostname.endsWith(".co.uk") || hostname.includes(".uk.")) {
+    return "GB";
+  }
+  if (hostname.endsWith(".ca") || hostname.includes(".ca.")) {
+    return "CA";
+  }
+  if (hostname.endsWith(".com") || hostname.endsWith(".us")) {
+    return "US";
+  }
+  
+  try {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (timezone.startsWith("Europe/London") || timezone.startsWith("Europe/Belfast")) {
+      return "GB";
+    }
+    if (timezone.startsWith("America/Toronto") || timezone.startsWith("America/Vancouver") || 
+        timezone.startsWith("America/Montreal") || timezone.startsWith("America/Edmonton")) {
+      return "CA";
+    }
+    if (timezone.startsWith("America/")) {
+      return "US";
+    }
+  } catch {}
+  
+  return "US";
+}
+
+export function useCMSContent(pageSlug: string, sectionId?: string, country?: string | null) {
+  const detectedCountry = country !== undefined ? country : detectUserCountry();
+  
+  let endpoint = sectionId 
     ? `/api/pages/${pageSlug}/${sectionId}`
     : `/api/pages/${pageSlug}`;
+  
+  if (detectedCountry) {
+    endpoint += `?country=${detectedCountry}`;
+  }
 
   const { data, isLoading, error } = useQuery<PageContent | PageContent[]>({
-    queryKey: ["/api/pages", pageSlug, sectionId].filter(Boolean),
+    queryKey: ["/api/pages", pageSlug, sectionId, detectedCountry].filter(Boolean),
     staleTime: 0,
     refetchOnMount: true,
   });
@@ -25,6 +64,7 @@ export function useCMSContent(pageSlug: string, sectionId?: string) {
       content: section?.content || null,
       isLoading,
       error,
+      country: detectedCountry,
     };
   }
 
@@ -41,9 +81,14 @@ export function useCMSContent(pageSlug: string, sectionId?: string) {
     content: contentMap,
     isLoading,
     error,
+    country: detectedCountry,
   };
 }
 
-export function useCMSSection(pageSlug: string, sectionId: string) {
-  return useCMSContent(pageSlug, sectionId);
+export function useCMSSection(pageSlug: string, sectionId: string, country?: string | null) {
+  return useCMSContent(pageSlug, sectionId, country);
+}
+
+export function useUserCountry() {
+  return detectUserCountry();
 }

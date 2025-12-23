@@ -1,6 +1,6 @@
 import session from "express-session";
 import MemoryStore from "memorystore";
-import { eq, desc, and, lt } from "drizzle-orm";
+import { eq, desc, and, lt, isNull } from "drizzle-orm";
 import { db } from "./db";
 import {
   users,
@@ -581,35 +581,52 @@ export class DatabaseStorage implements IStorage {
     return true;
   }
 
-  // Page Content CMS Methods (with locale support)
+  // Page Content CMS Methods (with locale support and fallback)
   async getPageContent(pageSlug: string, sectionId?: string, country?: string): Promise<PageContent[]> {
     if (sectionId) {
       if (country) {
-        return await db.select().from(pageContent)
+        let result = await db.select().from(pageContent)
           .where(and(
             eq(pageContent.pageSlug, pageSlug),
             eq(pageContent.isActive, 1),
             eq(pageContent.sectionId, sectionId),
             eq(pageContent.country, country)
           ));
+        if (result.length === 0) {
+          result = await db.select().from(pageContent)
+            .where(and(
+              eq(pageContent.pageSlug, pageSlug),
+              eq(pageContent.isActive, 1),
+              eq(pageContent.sectionId, sectionId),
+              isNull(pageContent.country)
+            ));
+        }
+        return result;
       }
       return await db.select().from(pageContent)
         .where(and(
           eq(pageContent.pageSlug, pageSlug),
           eq(pageContent.isActive, 1),
-          eq(pageContent.sectionId, sectionId)
+          eq(pageContent.sectionId, sectionId),
+          isNull(pageContent.country)
         ));
     }
-    if (country) {
-      return await db.select().from(pageContent)
-        .where(and(
-          eq(pageContent.pageSlug, pageSlug), 
-          eq(pageContent.isActive, 1),
-          eq(pageContent.country, country)
-        ));
-    }
-    return await db.select().from(pageContent)
+    const allContent = await db.select().from(pageContent)
       .where(and(eq(pageContent.pageSlug, pageSlug), eq(pageContent.isActive, 1)));
+    
+    if (!country) {
+      return allContent.filter(item => item.country === null);
+    }
+    
+    const contentBySection: Record<string, PageContent> = {};
+    for (const item of allContent) {
+      if (item.country === country) {
+        contentBySection[item.sectionId] = item;
+      } else if (item.country === null && !contentBySection[item.sectionId]) {
+        contentBySection[item.sectionId] = item;
+      }
+    }
+    return Object.values(contentBySection);
   }
 
   async getLocalizedPageContent(pageSlug: string, country?: string): Promise<Record<string, Record<string, any>>> {
