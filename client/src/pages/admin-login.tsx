@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Lock, ArrowRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { Logo } from "@/components/logo";
 
 export default function AdminLogin() {
@@ -43,6 +44,7 @@ export default function AdminLogin() {
       });
       
       if (response.ok) {
+        await queryClient.invalidateQueries({ queryKey: ["/api/admin/session"] });
         setLocation("/admin");
       } else {
         const data = await response.json();
