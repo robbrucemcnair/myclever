@@ -15,11 +15,11 @@ const faqItems = [
       },
       {
         q: "Do I need a credit card to start?",
-        a: "No. You can start completely free with full access to our AI insights. Only upgrade when you need advanced features.",
+        a: "You can start with a 14-day free trial. A payment method is required to start the trial, but you won't be charged until the trial ends. Cancel anytime.",
       },
       {
-        q: "What tools can I connect?",
-        a: "We support 30+ business tools including Xero, Sage, Shopify, HubSpot, Pipedrive, Toggl, Harvest, GA4, Mailchimp, and many more.",
+        q: "Which tools do you support today?",
+        a: "We currently support Xero, Shopify, HubSpot, and Stripe as fully working integrations. QuickBooks, Sage, Pipedrive, and others are coming soon.",
       },
     ],
   },
@@ -28,15 +28,15 @@ const faqItems = [
     items: [
       {
         q: "How does the AI generate insights?",
-        a: "Our AI analyzes your connected business data (financials, sales, time tracking, etc.) against your goals to identify the highest-impact opportunities.",
+        a: "Our AI connects to your business tools and analyses your data against your goals to identify the highest-impact opportunities and create prioritised action plans.",
       },
       {
-        q: "Can I trust the recommendations?",
-        a: "Our AI is trained on successful small business strategies. Recommendations are based on your actual data, not guesses. You always have final say.",
+        q: "How often do insights update?",
+        a: "Insights update as your connected tools update. Core plan users receive weekly action plans. Pro and Scale users can generate on-demand action plans anytime.",
       },
       {
-        q: "How often are insights updated?",
-        a: "Insights are generated on-demand when you request them. Your data stays current with real-time connections to your tools.",
+        q: "What happens if my data is missing or wrong?",
+        a: "myclever AI works with the data available in your connected tools. If data is incomplete, insights may be limited. We recommend connecting multiple data sources for better results. You can always reconnect or update your tool connections.",
       },
     ],
   },
@@ -44,33 +44,37 @@ const faqItems = [
     category: "Pricing & Billing",
     items: [
       {
-        q: "What's included in the free plan?",
-        a: "Goal setting & tracking, AI-powered action plans, basic insights, and email summaries. Upgrade to Pro to unlock data connections and advanced features.",
+        q: "What's included in each plan?",
+        a: "Core: 3 tool connections, 1 active goal, 1 user seat, weekly action plans. Pro: 8 connections, 3 goals, 3 user seats, on-demand plans, 100% private data. Scale: 20 connections, 10 goals, 5 user seats, on-demand plans, team features, priority support, 100% private data.",
       },
       {
         q: "Can I cancel anytime?",
-        a: "Yes. No lock-in, no cancellation fees. Cancel your subscription at any time from your settings.",
+        a: "Yes. No lock-in, no cancellation fees. Cancel your subscription at any time from your settings. You'll retain access until the end of your billing period.",
       },
       {
-        q: "Is there a refund policy?",
-        a: "We offer 14-day money-back guarantee on annual plans if you're not satisfied.",
+        q: "Which countries do you support?",
+        a: "myclever AI is available in the United Kingdom, United States, and Canada. Pricing is displayed in your local currency (GBP, USD, or CAD).",
       },
     ],
   },
   {
-    category: "Data & Security",
+    category: "Data & Privacy",
     items: [
       {
+        q: "Do you train AI models on my business data?",
+        a: "Core plan data may be used in anonymised, aggregated form for benchmarking. Pro and Scale plans are 100% private - your data is never used for training or benchmarking.",
+      },
+      {
+        q: "What data do you store and for how long?",
+        a: "We store connection metadata and generated insights. Core plans retain 90 days of insight history. Pro and Scale plans retain full decision history. Raw data from your tools is processed but not permanently stored.",
+      },
+      {
+        q: "Can I delete all my data?",
+        a: "Yes. You can request complete data deletion at any time by contacting support@myclever.ai. We will remove all your data within 30 days as required by UK GDPR.",
+      },
+      {
         q: "Is my data secure?",
-        a: "We use enterprise-grade encryption (SSL/TLS) for all data in transit. Your data is encrypted at rest and never shared with third parties.",
-      },
-      {
-        q: "Where is my data stored?",
-        a: "Data is stored on secure, compliant servers in the UK and EU. We comply with GDPR and maintain SOC 2 certification.",
-      },
-      {
-        q: "Can I export my data?",
-        a: "Yes. You can export insights, reports, and action plans anytime from your dashboard.",
+        a: "Yes. We use encryption for all data in transit and at rest. We implement access controls, audit logging, and follow security best practices. Pro and Scale plans include additional privacy guarantees.",
       },
     ],
   },
@@ -83,9 +87,9 @@ export default function FAQ() {
     <div className="min-h-screen bg-background">
       <PageMeta 
         title="FAQ | myclever AI Questions Answered" 
-        description="Find answers to common questions about myclever AI business intelligence. Learn about setup, pricing, integrations, data security, and how AI insights help you use 100% of your data."
+        description="Find answers to common questions about myclever AI. Learn about setup, pricing, data privacy, integrations, and how AI action plans help your business."
         path="/faq"
-        keywords="business intelligence FAQ, AI data tools questions, myclever AI help, data analytics support"
+        keywords="myclever AI FAQ, business AI questions, data privacy FAQ, action plans help"
       />
       <PublicHeader />
 

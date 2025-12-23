@@ -139,17 +139,17 @@ export default function Privacy() {
 
                   <div className="pt-4 border-t">
                     <h3 className="font-semibold text-lg mb-2 flex items-center gap-2">
-                      Pro Plan
+                      Pro & Scale Plans
                       <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full">100% Private</span>
                     </h3>
                     <p className="text-muted-foreground mb-3">
-                      <strong className="text-foreground">Contractual Commitment:</strong> As a Pro Plan subscriber, myclever AI Ltd 
+                      <strong className="text-foreground">Contractual Commitment:</strong> As a Pro or Scale Plan subscriber, myclever AI Ltd 
                       contractually commits that your data is completely private and will never be used for any purpose beyond 
                       providing your personal insights. This is a binding commitment forming part of your subscription agreement.
                     </p>
                     <ul className="list-disc pl-6 space-y-1 text-muted-foreground text-sm">
-                      <li><strong className="text-foreground">Your data is never used to train AI models</strong> - We do not use Pro plan data to train, improve, or develop any AI or machine learning models</li>
-                      <li><strong className="text-foreground">Your data is never used for benchmarking</strong> - We do not include Pro plan data in any aggregate analytics, benchmarking, or industry reports</li>
+                      <li><strong className="text-foreground">Your data is never used to train AI models</strong> - We do not use Pro or Scale plan data to train, improve, or develop any AI or machine learning models</li>
+                      <li><strong className="text-foreground">Your data is never used for benchmarking</strong> - We do not include Pro or Scale plan data in any aggregate analytics, benchmarking, or industry reports</li>
                       <li><strong className="text-foreground">Your data is never shared with third parties</strong> - Beyond the service providers listed in Section 8 who process data solely to deliver the service to you</li>
                       <li><strong className="text-foreground">Enterprise-grade privacy guarantee</strong> - Equivalent to ChatGPT Enterprise and similar premium AI service commitments</li>
                     </ul>

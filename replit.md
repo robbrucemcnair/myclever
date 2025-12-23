@@ -37,16 +37,18 @@ Preferred communication style: Simple, everyday language.
   - **Pro:** Pricing → Signup (plan=pro) → Stripe Checkout → Business Type → Connections → Goals → Dashboard
   - **Fallback:** Trial page allows manual plan selection if no plan parameter is present
 - **Payment:** Integrated trial payment via Stripe Checkout, automatically triggered after signup with selected plan.
-- **Pricing:** Three tiers with monthly and annual options (17% annual discount):
-  - **Core:** $19/month or $190/year
-    - 1 goal per month, 1 seat, data used for anonymised benchmarking
-  - **Pro:** $49/month or $490/year  
-    - 3 goals per month, 1 seat, 100% private data
-  - **Scale:** $99/month or $990/year
-    - 10 goals per month, up to 5 seats, team collaboration, 100% private data
+- **Pricing:** Three tiers with monthly and annual options (17% annual discount), localized by country:
+  - **Supported Countries:** UK (GBP), US (USD), Canada (CAD) only
+  - **UK Pricing:** Core £29/mo, Pro £99/mo, Scale £199/mo
+  - **US Pricing:** Core $39/mo, Pro $129/mo, Scale $249/mo
+  - **CA Pricing:** Core $49 CAD/mo, Pro $149 CAD/mo, Scale $279 CAD/mo
+  - **Plan Entitlements:**
+    - **Core:** 3 tool connections, 1 active goal, 1 user seat, weekly action plans, data used for anonymised benchmarking
+    - **Pro:** 8 tool connections, 3 active goals, 3 user seats, on-demand action plans, 100% private data
+    - **Scale:** 20 tool connections, 10 active goals, 5 user seats, on-demand action plans, team features, priority support, 100% private data
   - Key differentiator: Pro/Scale data privacy (similar to ChatGPT Enterprise)
-  - All plans: 14-day free trial, unlimited tool connections, AI action plans
-  - Target customer: Digital agencies with 5-30 people
+  - All plans: 14-day free trial, AI action plans
+  - Target customer: 10-49 person businesses in UK/US/CA
   - Goal limits enforced in backend POST /api/goals route
 - **Multi-Goal Experience:** Users can have multiple concurrent goals based on their plan tier:
   - Goals page shows usage indicator ("X of Y goals used this month") with CTA to add more goals when slots available
@@ -56,9 +58,16 @@ Preferred communication style: Simple, everyday language.
   - API endpoints: `/api/goals/usage` (usage stats), `/api/goals/with-insights` (all goals with their latest insights)
 - **Navigation:** All navigation paths are verified and registered including landing pages, authentication, legal pages, and core application routes.
 - **Legal Pages:** UK GDPR compliant Terms & Conditions and Privacy Policy pages for myclever AI Ltd:
-  - `/terms` - Terms & Conditions with UK law governance
+  - `/terms` - Terms & Conditions with UK law governance, plan entitlements, and billing info
   - `/privacy` - Data Security & Privacy Policy with full UK GDPR disclosures
-  - Pro plan privacy guarantee is a binding contractual commitment (similar to ChatGPT Enterprise)
+  - Pro & Scale plans privacy guarantee is a binding contractual commitment (similar to ChatGPT Enterprise)
+- **Integrations Page:** `/integrations` replaces `/partners` with split view:
+  - **Available now:** Xero, Shopify, HubSpot, Stripe (fully working)
+  - **Coming soon:** QuickBooks, Sage, Pipedrive, and 20+ more integrations
+- **Contact Page:** Email-only support (no live chat):
+  - General support: hello@myclever.ai
+  - Sales inquiries: sales@myclever.ai  
+  - Privacy requests: privacy@myclever.ai
 - **Settings Page:** Full account management with:
   - **Billing & Subscription:** Opens Stripe billing portal for subscription management (cancel, upgrade, payment method changes)
   - **Security:** Password change functionality with current password verification, two-factor authentication management

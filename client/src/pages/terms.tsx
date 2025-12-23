@@ -56,11 +56,29 @@ export default function Terms() {
                 </p>
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                   <li><strong className="text-foreground">Free Trial:</strong> 14-day free trial period for new users</li>
-                  <li><strong className="text-foreground">Billing:</strong> Subscriptions are billed monthly in British Pounds (GBP)</li>
+                  <li><strong className="text-foreground">Billing:</strong> Subscriptions are billed monthly or annually in your local currency (GBP, USD, or CAD)</li>
                   <li><strong className="text-foreground">Payment:</strong> Processed securely through Stripe</li>
                   <li><strong className="text-foreground">Cancellation:</strong> You may cancel at any time; access continues until the end of the billing period</li>
                   <li><strong className="text-foreground">Refunds:</strong> We do not offer refunds for partial subscription periods</li>
                 </ul>
+                
+                <div className="mt-6 space-y-4">
+                  <h3 className="font-semibold text-lg">Plan Entitlements</h3>
+                  <div className="grid gap-4">
+                    <div className="p-4 bg-muted/30 rounded-lg">
+                      <p className="font-medium mb-2">Core Plan</p>
+                      <p className="text-sm text-muted-foreground">3 tool connections, 1 active goal, 1 user seat, weekly action plans</p>
+                    </div>
+                    <div className="p-4 bg-muted/30 rounded-lg">
+                      <p className="font-medium mb-2">Pro Plan</p>
+                      <p className="text-sm text-muted-foreground">8 tool connections, 3 active goals, 3 user seats, on-demand action plans, 100% private data</p>
+                    </div>
+                    <div className="p-4 bg-muted/30 rounded-lg">
+                      <p className="font-medium mb-2">Scale Plan</p>
+                      <p className="text-sm text-muted-foreground">20 tool connections, 10 active goals, 5 user seats, on-demand action plans, team features, priority support, 100% private data</p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div>
@@ -79,11 +97,11 @@ export default function Terms() {
 
                 <div className="p-4 bg-primary/5 rounded-lg border border-primary/20 mb-4">
                   <h3 className="font-semibold mb-2 flex items-center gap-2">
-                    Pro Plan - Contractual Privacy Guarantee
+                    Pro & Scale Plans - Contractual Privacy Guarantee
                     <span className="text-xs bg-primary text-primary-foreground px-2 py-0.5 rounded-full">Binding Commitment</span>
                   </h3>
                   <p className="text-muted-foreground text-sm mb-3">
-                    myclever AI Ltd contractually commits to Pro Plan subscribers that:
+                    myclever AI Ltd contractually commits to Pro and Scale Plan subscribers that:
                   </p>
                   <ul className="list-disc pl-6 space-y-1 text-muted-foreground text-sm">
                     <li><strong className="text-foreground">Your data will never be used to train AI models</strong> - We will not use your data to train, improve, or develop any artificial intelligence or machine learning models</li>

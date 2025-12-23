@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, MessageSquare, Phone } from "lucide-react";
+import { Mail, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { PublicHeader } from "@/components/public-header";
@@ -88,18 +88,18 @@ export default function Contact() {
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-4 mx-auto">
                   <MessageSquare className="h-6 w-6 text-primary" />
                 </div>
-                <h3 className="font-semibold mb-2">Live Chat</h3>
-                <p className="text-sm text-muted-foreground mb-4">Available Mon-Fri 9am-5pm GMT</p>
-                <p className="text-xs text-muted-foreground">Click the chat icon in your dashboard</p>
+                <h3 className="font-semibold mb-2">Sales</h3>
+                <p className="text-sm text-muted-foreground mb-4">sales@myclever.ai</p>
+                <p className="text-xs text-muted-foreground">For business inquiries</p>
               </Card>
 
               <Card className="p-6 text-center hover-elevate">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mb-4 mx-auto">
-                  <Phone className="h-6 w-6 text-primary" />
+                  <Mail className="h-6 w-6 text-primary" />
                 </div>
-                <h3 className="font-semibold mb-2">Sales</h3>
-                <p className="text-sm text-muted-foreground mb-4">sales@myclever.ai</p>
-                <p className="text-xs text-muted-foreground">For enterprise inquiries</p>
+                <h3 className="font-semibold mb-2">Privacy</h3>
+                <p className="text-sm text-muted-foreground mb-4">privacy@myclever.ai</p>
+                <p className="text-xs text-muted-foreground">For data and privacy requests</p>
               </Card>
             </div>
 

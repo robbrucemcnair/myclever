@@ -54,9 +54,9 @@ export function PublicHeader() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <Link href="/partners">
-                <DropdownMenuItem className="cursor-pointer" data-testid="link-partners-nav">
-                  Partners
+              <Link href="/integrations">
+                <DropdownMenuItem className="cursor-pointer" data-testid="link-integrations-nav">
+                  Integrations
                 </DropdownMenuItem>
               </Link>
               <Link href="/blog">
@@ -127,9 +127,9 @@ export function PublicHeader() {
                   Contact
                 </Button>
               </Link>
-              <Link href="/partners" onClick={() => setMenuOpen(false)}>
-                <Button variant="ghost" className="w-full justify-start" data-testid="link-partners">
-                  Partners
+              <Link href="/integrations" onClick={() => setMenuOpen(false)}>
+                <Button variant="ghost" className="w-full justify-start" data-testid="link-integrations">
+                  Integrations
                 </Button>
               </Link>
               <Link href="/blog" onClick={() => setMenuOpen(false)}>

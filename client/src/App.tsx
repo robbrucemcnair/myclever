@@ -22,7 +22,7 @@ import Features from "@/pages/features";
 import Blog from "@/pages/blog";
 import BlogPost from "@/pages/blog-post";
 import AboutUs from "@/pages/about-us";
-import Partners from "@/pages/partners";
+import Integrations from "@/pages/integrations";
 import Terms from "@/pages/terms";
 import Privacy from "@/pages/privacy";
 import Accessibility from "@/pages/accessibility";
@@ -66,7 +66,8 @@ function Router() {
         <Route path="/blog" component={Blog} />
         <Route path="/blog/:slug" component={BlogPost} />
         <Route path="/about-us" component={AboutUs} />
-        <Route path="/partners" component={Partners} />
+        <Route path="/integrations" component={Integrations} />
+        <Route path="/partners" component={Integrations} />
         <Route path="/terms" component={Terms} />
         <Route path="/privacy" component={Privacy} />
         <Route path="/accessibility" component={Accessibility} />

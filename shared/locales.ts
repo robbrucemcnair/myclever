@@ -1,4 +1,4 @@
-export type LocaleCode = 'en-GB' | 'en-US' | 'en-EU' | 'en-AU' | 'en-CA' | 'en-DE' | 'en-FR' | 'en-ES' | 'en-IT' | 'en-NL' | 'en-PL' | 'en-RO';
+export type LocaleCode = 'en-GB' | 'en-US' | 'en-CA';
 
 export interface PlanPricing {
   monthly: number;
@@ -98,22 +98,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 19,
-        annual: 190,
+        monthly: 29,
+        annual: 290,
         monthlySavings: 0,
-        annualSavings: 38,
+        annualSavings: 58,
       },
       pro: {
-        monthly: 49,
-        annual: 490,
-        monthlySavings: 0,
-        annualSavings: 98,
-      },
-      scale: {
         monthly: 99,
         annual: 990,
         monthlySavings: 0,
         annualSavings: 198,
+      },
+      scale: {
+        monthly: 199,
+        annual: 1990,
+        monthlySavings: 0,
+        annualSavings: 398,
       },
     },
     stripePriceIds: {
@@ -146,22 +146,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 19,
-        annual: 190,
+        monthly: 39,
+        annual: 390,
         monthlySavings: 0,
-        annualSavings: 38,
+        annualSavings: 78,
       },
       pro: {
-        monthly: 49,
-        annual: 490,
+        monthly: 129,
+        annual: 1290,
         monthlySavings: 0,
-        annualSavings: 98,
+        annualSavings: 258,
       },
       scale: {
-        monthly: 99,
-        annual: 990,
+        monthly: 249,
+        annual: 2490,
         monthlySavings: 0,
-        annualSavings: 198,
+        annualSavings: 498,
       },
     },
     stripePriceIds: {
@@ -183,438 +183,6 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
       terms: americanTerms,
     },
   },
-  'en-EU': {
-    code: 'en-EU',
-    name: 'Europe',
-    country: 'EU',
-    currency: {
-      code: 'EUR',
-      symbol: '€',
-      position: 'before',
-    },
-    pricing: {
-      core: {
-        monthly: 19,
-        annual: 190,
-        monthlySavings: 0,
-        annualSavings: 38,
-      },
-      pro: {
-        monthly: 49,
-        annual: 490,
-        monthlySavings: 0,
-        annualSavings: 98,
-      },
-      scale: {
-        monthly: 99,
-        annual: 990,
-        monthlySavings: 0,
-        annualSavings: 198,
-      },
-    },
-    stripePriceIds: {
-      core: {
-        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
-        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
-      },
-      pro: {
-        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
-        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
-      },
-      scale: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
-        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
-      },
-    },
-    copy: {
-      spellingVariant: 'british',
-      terms: britishTerms,
-    },
-  },
-  'en-DE': {
-    code: 'en-DE',
-    name: 'Germany',
-    country: 'DE',
-    currency: {
-      code: 'EUR',
-      symbol: '€',
-      position: 'before',
-    },
-    pricing: {
-      core: {
-        monthly: 19,
-        annual: 190,
-        monthlySavings: 0,
-        annualSavings: 38,
-      },
-      pro: {
-        monthly: 49,
-        annual: 490,
-        monthlySavings: 0,
-        annualSavings: 98,
-      },
-      scale: {
-        monthly: 99,
-        annual: 990,
-        monthlySavings: 0,
-        annualSavings: 198,
-      },
-    },
-    stripePriceIds: {
-      core: {
-        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
-        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
-      },
-      pro: {
-        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
-        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
-      },
-      scale: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
-        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
-      },
-    },
-    copy: {
-      spellingVariant: 'british',
-      terms: britishTerms,
-    },
-  },
-  'en-FR': {
-    code: 'en-FR',
-    name: 'France',
-    country: 'FR',
-    currency: {
-      code: 'EUR',
-      symbol: '€',
-      position: 'before',
-    },
-    pricing: {
-      core: {
-        monthly: 19,
-        annual: 190,
-        monthlySavings: 0,
-        annualSavings: 38,
-      },
-      pro: {
-        monthly: 49,
-        annual: 490,
-        monthlySavings: 0,
-        annualSavings: 98,
-      },
-      scale: {
-        monthly: 99,
-        annual: 990,
-        monthlySavings: 0,
-        annualSavings: 198,
-      },
-    },
-    stripePriceIds: {
-      core: {
-        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
-        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
-      },
-      pro: {
-        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
-        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
-      },
-      scale: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
-        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
-      },
-    },
-    copy: {
-      spellingVariant: 'british',
-      terms: britishTerms,
-    },
-  },
-  'en-ES': {
-    code: 'en-ES',
-    name: 'Spain',
-    country: 'ES',
-    currency: {
-      code: 'EUR',
-      symbol: '€',
-      position: 'before',
-    },
-    pricing: {
-      core: {
-        monthly: 19,
-        annual: 190,
-        monthlySavings: 0,
-        annualSavings: 38,
-      },
-      pro: {
-        monthly: 49,
-        annual: 490,
-        monthlySavings: 0,
-        annualSavings: 98,
-      },
-      scale: {
-        monthly: 99,
-        annual: 990,
-        monthlySavings: 0,
-        annualSavings: 198,
-      },
-    },
-    stripePriceIds: {
-      core: {
-        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
-        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
-      },
-      pro: {
-        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
-        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
-      },
-      scale: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
-        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
-      },
-    },
-    copy: {
-      spellingVariant: 'british',
-      terms: britishTerms,
-    },
-  },
-  'en-IT': {
-    code: 'en-IT',
-    name: 'Italy',
-    country: 'IT',
-    currency: {
-      code: 'EUR',
-      symbol: '€',
-      position: 'before',
-    },
-    pricing: {
-      core: {
-        monthly: 19,
-        annual: 190,
-        monthlySavings: 0,
-        annualSavings: 38,
-      },
-      pro: {
-        monthly: 49,
-        annual: 490,
-        monthlySavings: 0,
-        annualSavings: 98,
-      },
-      scale: {
-        monthly: 99,
-        annual: 990,
-        monthlySavings: 0,
-        annualSavings: 198,
-      },
-    },
-    stripePriceIds: {
-      core: {
-        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
-        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
-      },
-      pro: {
-        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
-        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
-      },
-      scale: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
-        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
-      },
-    },
-    copy: {
-      spellingVariant: 'british',
-      terms: britishTerms,
-    },
-  },
-  'en-NL': {
-    code: 'en-NL',
-    name: 'Netherlands',
-    country: 'NL',
-    currency: {
-      code: 'EUR',
-      symbol: '€',
-      position: 'before',
-    },
-    pricing: {
-      core: {
-        monthly: 19,
-        annual: 190,
-        monthlySavings: 0,
-        annualSavings: 38,
-      },
-      pro: {
-        monthly: 49,
-        annual: 490,
-        monthlySavings: 0,
-        annualSavings: 98,
-      },
-      scale: {
-        monthly: 99,
-        annual: 990,
-        monthlySavings: 0,
-        annualSavings: 198,
-      },
-    },
-    stripePriceIds: {
-      core: {
-        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
-        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
-      },
-      pro: {
-        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
-        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
-      },
-      scale: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
-        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
-      },
-    },
-    copy: {
-      spellingVariant: 'british',
-      terms: britishTerms,
-    },
-  },
-  'en-PL': {
-    code: 'en-PL',
-    name: 'Poland',
-    country: 'PL',
-    currency: {
-      code: 'PLN',
-      symbol: 'zł',
-      position: 'after',
-    },
-    pricing: {
-      core: {
-        monthly: 79,
-        annual: 790,
-        monthlySavings: 0,
-        annualSavings: 158,
-      },
-      pro: {
-        monthly: 199,
-        annual: 1990,
-        monthlySavings: 0,
-        annualSavings: 398,
-      },
-      scale: {
-        monthly: 399,
-        annual: 3990,
-        monthlySavings: 0,
-        annualSavings: 798,
-      },
-    },
-    stripePriceIds: {
-      core: {
-        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
-        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
-      },
-      pro: {
-        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
-        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
-      },
-      scale: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
-        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
-      },
-    },
-    copy: {
-      spellingVariant: 'british',
-      terms: britishTerms,
-    },
-  },
-  'en-RO': {
-    code: 'en-RO',
-    name: 'Romania',
-    country: 'RO',
-    currency: {
-      code: 'RON',
-      symbol: 'lei',
-      position: 'after',
-    },
-    pricing: {
-      core: {
-        monthly: 89,
-        annual: 890,
-        monthlySavings: 0,
-        annualSavings: 178,
-      },
-      pro: {
-        monthly: 229,
-        annual: 2290,
-        monthlySavings: 0,
-        annualSavings: 458,
-      },
-      scale: {
-        monthly: 459,
-        annual: 4590,
-        monthlySavings: 0,
-        annualSavings: 918,
-      },
-    },
-    stripePriceIds: {
-      core: {
-        monthly: 'price_1Sg2otA0aZPRbQbSMxxiJfqI',
-        annual: 'price_1Sg2otA0aZPRbQbSL4DIhdQe',
-      },
-      pro: {
-        monthly: 'price_1Sg2otA0aZPRbQbS6wDA29Ou',
-        annual: 'price_1Sg2ouA0aZPRbQbSBsmf1bI4',
-      },
-      scale: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSQbEhQ3se',
-        annual: 'price_1Sg2ouA0aZPRbQbSPBq47JcB',
-      },
-    },
-    copy: {
-      spellingVariant: 'british',
-      terms: britishTerms,
-    },
-  },
-  'en-AU': {
-    code: 'en-AU',
-    name: 'Australia',
-    country: 'AU',
-    currency: {
-      code: 'AUD',
-      symbol: 'A$',
-      position: 'before',
-    },
-    pricing: {
-      core: {
-        monthly: 29,
-        annual: 290,
-        monthlySavings: 0,
-        annualSavings: 58,
-      },
-      pro: {
-        monthly: 79,
-        annual: 790,
-        monthlySavings: 0,
-        annualSavings: 158,
-      },
-      scale: {
-        monthly: 159,
-        annual: 1590,
-        monthlySavings: 0,
-        annualSavings: 318,
-      },
-    },
-    stripePriceIds: {
-      core: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSfRKalojs',
-        annual: 'price_1Sg2ouA0aZPRbQbSLSrENSBo',
-      },
-      pro: {
-        monthly: 'price_1Sg2ouA0aZPRbQbSPRMgRiZ4',
-        annual: 'price_1Sg2ovA0aZPRbQbSdocOhqMG',
-      },
-      scale: {
-        monthly: 'price_1Sg2ovA0aZPRbQbSabCHUM74',
-        annual: 'price_1Sg2ovA0aZPRbQbSY2V0bbUY',
-      },
-    },
-    copy: {
-      spellingVariant: 'british',
-      terms: britishTerms,
-    },
-  },
   'en-CA': {
     code: 'en-CA',
     name: 'Canada',
@@ -626,22 +194,22 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     pricing: {
       core: {
-        monthly: 25,
-        annual: 250,
+        monthly: 49,
+        annual: 490,
         monthlySavings: 0,
-        annualSavings: 50,
+        annualSavings: 98,
       },
       pro: {
-        monthly: 69,
-        annual: 690,
+        monthly: 149,
+        annual: 1490,
         monthlySavings: 0,
-        annualSavings: 138,
+        annualSavings: 298,
       },
       scale: {
-        monthly: 139,
-        annual: 1390,
+        monthly: 279,
+        annual: 2790,
         monthlySavings: 0,
-        annualSavings: 278,
+        annualSavings: 558,
       },
     },
     stripePriceIds: {
@@ -672,38 +240,7 @@ export function getLocaleFromCountryCode(countryCode: string): LocaleCode {
     'GB': 'en-GB',
     'UK': 'en-GB',
     'US': 'en-US',
-    'AU': 'en-AU',
     'CA': 'en-CA',
-    'NZ': 'en-AU',
-    'DE': 'en-DE',
-    'FR': 'en-FR',
-    'ES': 'en-ES',
-    'IT': 'en-IT',
-    'NL': 'en-NL',
-    'PL': 'en-PL',
-    'RO': 'en-RO',
-    'AT': 'en-EU',
-    'BE': 'en-EU',
-    'BG': 'en-EU',
-    'HR': 'en-EU',
-    'CY': 'en-EU',
-    'CZ': 'en-EU',
-    'DK': 'en-EU',
-    'EE': 'en-EU',
-    'FI': 'en-EU',
-    'GR': 'en-EU',
-    'HU': 'en-EU',
-    'IE': 'en-EU',
-    'LV': 'en-EU',
-    'LT': 'en-EU',
-    'LU': 'en-EU',
-    'MT': 'en-EU',
-    'PT': 'en-EU',
-    'SK': 'en-EU',
-    'SI': 'en-EU',
-    'SE': 'en-EU',
-    'CH': 'en-EU',
-    'NO': 'en-EU',
   };
   
   return countryToLocale[countryCode.toUpperCase()] || defaultLocale;

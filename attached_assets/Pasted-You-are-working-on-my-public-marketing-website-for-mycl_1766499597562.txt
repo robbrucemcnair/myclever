@@ -1,0 +1,170 @@
+You are working on my public marketing website for myclever.ai. Your job is to update the public-facing pages to remove inconsistencies, tighten conversion copy, and align everything to a clear product thesis: myclever AI is a decision layer and action plan system, not a dashboard or analytics product.
+
+CRITICAL RULES
+- Only support these countries: United Kingdom, United States, Canada. Remove any mention of Germany, France, Poland, Australia, or “global” country lists.
+- Remove or rewrite any unverifiable claims such as: “SOC 2 certified”, “military-grade encryption”, “Join 1000+ businesses”, fake testimonials, or anything implying certifications or customer counts unless backed by real evidence. When in doubt, remove.
+- Remove “Real-time analytics” language. Replace with “live connected inputs” or “always up-to-date connections”.
+- Ensure Terms and Privacy match the pricing page and plan names. No currency contradictions.
+- Ensure integrations page does not imply all logos are live if they are not. Split into Available now vs Coming soon.
+
+PRICING REQUIREMENTS (MUST IMPLEMENT)
+We need 3 tiers with country-specific pricing and currency display.
+Tiers and feature entitlements should be shown on Pricing page and referenced consistently across site, Terms, and Privacy.
+
+PLAN NAMES: Core, Pro, Scale
+FREE TRIAL: 14-day free trial on all plans. Cancel anytime.
+
+COUNTRY PRICING
+- United Kingdom (GBP):
+  - Core: £29 / month
+  - Pro: £99 / month
+  - Scale: £199 / month
+
+- United States (USD):
+  - Core: $39 / month
+  - Pro: $129 / month
+  - Scale: $249 / month
+
+- Canada (CAD):
+  - Core: $49 / month
+  - Pro: $149 / month
+  - Scale: $279 / month
+
+(If you have to pick a default, default to UK GBP unless geolocation is already implemented.)
+
+PLAN ENTITLEMENTS (DISPLAY THESE ON PRICING PAGE)
+Core:
+- Up to 3 tool connections
+- 1 active goal
+- Weekly action plan + email summary
+- Basic insights + tracking
+- 90-day insight history
+- Anonymised benchmarking enabled
+
+Pro (Most popular):
+- Up to 8 tool connections
+- Up to 3 active goals
+- On-demand action plans
+- Smart alerts (basic)
+- Full decision history
+- 100% private data
+- No benchmarking
+- Up to 3 seats included
+
+Scale:
+- Up to 20 tool connections
+- Up to 10 active goals
+- Up to 5 seats included
+- Assign owners + track execution
+- Smart alerts (advanced)
+- Priority support
+- 100% private data
+- No benchmarking
+
+SITEWIDE COPY UPDATES (MUST APPLY)
+- Replace “analytics” / “real-time analytics” with “live connected inputs” / “connected data”.
+- Replace “Real businesses using 100% of their data” with “Stop guessing what to focus on next” and copy that emphasises weekly priorities and action plans.
+- Add ICP clarity: “Built for 10 to 49 person businesses running on multiple tools” (UK, USA, Canada).
+- Remove or replace testimonials if not real.
+- Any mention of “partners” should be renamed to “Integrations”.
+
+PAGES TO UPDATE AND EXACT COPY TO APPLY
+
+1) HOME PAGE
+Hero:
+H1: “Your business, thinking as one.”
+Subhead: “For 10 to 49 person businesses running on multiple tools. myclever AI turns your connected data into a weekly priority list.”
+Proof line (small): “Connect your tools. Set one goal. Get prioritised actions with evidence.”
+Primary CTA: “Start free 14-day trial”
+Secondary CTA: “See an example plan”
+
+Replace “Real businesses using 100% of their data” section with:
+Title: “Stop guessing what to focus on next”
+Body: “Most businesses already have the answers in their tools. The problem is deciding what matters this week.”
+Add a section titled “What you get every week” with bullets:
+- “Top 3 priorities for your goal”
+- “Why each one matters (evidence from your tools)”
+- “Step-by-step action plan”
+- “Risks to watch and what to do next”
+
+Remove “Join 1000+ businesses” and any fake testimonials. If you need a replacement section, use tool logos and output screenshot/placeholder.
+
+2) FEATURES PAGE
+H1: “Prioritised actions from the tools you already use”
+Subhead: “myclever AI connects your data and turns it into clear next steps tied to profit, cash, and growth.”
+
+Replace feature grid with:
+- “AI-Powered Priorities: We rank what to do next using impact, urgency, and confidence.”
+- “Action Plans, Not Dashboards: Step-by-step recommendations you can implement this week.”
+- “Evidence Included: Every recommendation shows the data signals behind it.”
+- “Live Connected Inputs: Insights update as your tools update.”
+- “Privacy by Plan: Core supports anonymised benchmarking. Pro and Scale are 100% private, no benchmarking.”
+- “Team Ready (Scale): Assign actions, track progress, and share priorities across the team.”
+
+Remove “Enterprise security, SOC 2” claim blocks. Replace with:
+Title: “Built with practical security controls”
+Body: “Encryption, access controls, and deletion on request. We only use what’s needed to generate insights.”
+
+3) PRICING PAGE
+- Implement country selector for UK/USA/Canada only OR automatically choose based on locale if available.
+- Show monthly prices in the correct currency.
+- Display entitlements exactly as specified above.
+- Keep Pro as “Most popular”.
+
+4) INTEGRATIONS PAGE (rename from Partners)
+H1: “Integrations”
+Subhead: “Connect the tools you already run your business on.”
+Split list into:
+- “Available now” (only truly working integrations)
+- “Coming soon” (logos allowed, but clearly labelled)
+Add “Request an integration” CTA.
+
+5) FAQ PAGE
+Add these FAQs with clear, short answers aligned to Privacy Policy:
+- “Do you train AI models on my business data?”
+- “What data do you store and for how long?”
+- “What happens if my data is missing or wrong?”
+- “How often do insights update?”
+- “Can I delete all my data?”
+- “Which tools do you support today (not ‘soon’)?”
+
+6) ABOUT PAGE
+H1: “Why myclever AI exists”
+Body: “Small businesses are not short on data. They’re short on time and clarity. Tools multiplied, but prioritisation did not. myclever AI is the decision layer that turns connected data into weekly action.”
+Move founder section below the thesis.
+
+7) BLOG PAGE
+- Use author “myclever AI Team” unless you have real authors.
+- Align categories and messaging to business focus, priorities, decisions.
+- Add newsletter block:
+Title: “Get one useful business focus email per week”
+CTA: “Subscribe”
+
+8) CONTACT PAGE
+- Remove Live Chat unless it exists.
+- Keep support email and sales email only:
+support@myclever.ai
+sales@myclever.ai
+Ensure copy matches actual response behaviour.
+
+9) TERMS & CONDITIONS
+- Update plan names, billing details, free trial language, and currency logic to match the pricing page.
+- If billing supports multiple currencies, specify that charges are displayed in local currency (UK/USA/CA).
+- Remove any SOC 2 or certification claims unless proven.
+
+10) PRIVACY POLICY
+- Ensure “Data usage by plan” matches the pricing rules:
+Core: anonymised benchmarking enabled, no PII shared, deletion on request
+Pro/Scale: 100% private, not used for training, not used for benchmarking, deletion on request
+
+IMPLEMENTATION TASKS
+- Search the codebase for references to: Australia, Germany, France, Poland, SOC 2, military-grade, 1000+, real-time analytics, “partners”.
+  Replace/remove as instructed.
+- Create a single pricing configuration object (per country) and render plan cards from it so future updates happen in one place.
+- Ensure nav and footer do not mention removed countries.
+- Run a quick sanity check: Pricing page, Terms, Privacy, FAQ all agree on plan names, trial length, and privacy rules.
+
+DELIVERABLE
+- Commit changes to all affected pages.
+- Provide a summary of what files were changed and what was updated on each page.
+- Confirm the final visible pricing and country selector only shows UK, USA, Canada.

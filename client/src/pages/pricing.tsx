@@ -228,13 +228,13 @@ export default function Pricing() {
       name: "Core",
       pricing: corePricing,
       annualSavings: coreAnnualPricing.savings,
-      description: "For data-connected SMEs getting clarity fast",
+      description: "For 10-49 person businesses getting started with AI priorities",
       features: [
-        "Unlimited tool connections",
-        "1 goal per month",
-        "AI action plans",
-        "Email summaries",
-        "Basic insights & tracking",
+        "Up to 3 tool connections",
+        "1 active goal",
+        "Weekly action plan + email summary",
+        "Basic insights + tracking",
+        "90-day insight history",
       ],
       cta: "Start 14-day trial",
       href: "/auth?signup=true&plan=core",
@@ -246,38 +246,38 @@ export default function Pricing() {
       name: "Pro",
       pricing: proPricing,
       annualSavings: proAnnualPricing.savings,
-      description: "For growing businesses that need privacy and deeper insights",
+      description: "For growing businesses that need privacy and on-demand insights",
       features: [
-        "Everything in Core",
-        "3 goals per month",
+        "Up to 8 tool connections",
+        "Up to 3 active goals",
+        "On-demand action plans",
+        "Smart alerts (basic)",
+        "Full decision history",
         "100% private data",
-        "Advanced insights & analytics",
-        "Priority support",
-        "Goal history & tracking",
       ],
       cta: "Start 14-day trial",
       href: "/auth?signup=true&plan=pro",
       highlighted: true,
-      dataNote: "100% private - no training, no benchmarking",
-      seats: "1 user",
+      dataNote: "100% private - no benchmarking",
+      seats: "Up to 3 users",
     },
     {
       name: "Scale",
       pricing: scalePricing,
       annualSavings: scaleAnnualPricing.savings,
-      description: "For scaling teams that need throughput and collaboration",
+      description: "For teams that need execution tracking and collaboration",
       features: [
-        "Everything in Pro",
-        "10 goals per month",
-        "Up to 5 seats included",
-        "Team collaboration features",
-        "100% private data",
+        "Up to 20 tool connections",
+        "Up to 10 active goals",
+        "Assign owners + track execution",
+        "Smart alerts (advanced)",
         "Priority support",
+        "100% private data",
       ],
       cta: "Start 14-day trial",
       href: "/auth?signup=true&plan=scale",
       highlighted: false,
-      dataNote: "100% private - no training, no benchmarking",
+      dataNote: "100% private - no benchmarking",
       seats: "Up to 5 users",
     },
   ];
@@ -285,23 +285,14 @@ export default function Pricing() {
   const availableLocales: { code: LocaleCode; name: string; currency: string }[] = [
     { code: 'en-GB', name: 'United Kingdom', currency: 'GBP' },
     { code: 'en-US', name: 'United States', currency: 'USD' },
-    { code: 'en-DE', name: 'Germany', currency: 'EUR' },
-    { code: 'en-FR', name: 'France', currency: 'EUR' },
-    { code: 'en-ES', name: 'Spain', currency: 'EUR' },
-    { code: 'en-IT', name: 'Italy', currency: 'EUR' },
-    { code: 'en-NL', name: 'Netherlands', currency: 'EUR' },
-    { code: 'en-PL', name: 'Poland', currency: 'PLN' },
-    { code: 'en-RO', name: 'Romania', currency: 'RON' },
-    { code: 'en-EU', name: 'Other Europe', currency: 'EUR' },
-    { code: 'en-AU', name: 'Australia', currency: 'AUD' },
     { code: 'en-CA', name: 'Canada', currency: 'CAD' },
   ];
 
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="myclever AI Pricing | Unify Your Data | Plans from $19/month" 
-        description="myclever AI pricing - Unify your business data from $19/month. Core, Pro, and Scale plans for SMEs. 14-day free trial. Cancel anytime."
+        title="myclever AI Pricing | Weekly Priorities from Your Data" 
+        description="myclever AI pricing for 10-49 person businesses. Core, Pro, and Scale plans. 14-day free trial. Cancel anytime."
         path="/pricing"
         keywords="AI business intelligence pricing, data analytics cost, affordable business insights, business software pricing UK"
       />
