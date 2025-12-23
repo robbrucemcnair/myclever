@@ -26,7 +26,7 @@ export function AppNav() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { href: "/app", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/app", label: "Priority List", icon: LayoutDashboard },
     { href: "/app/goals", label: "Goals", icon: Target },
     { href: "/app/insights", label: "Insights", icon: Lightbulb },
     { href: "/app/connections", label: "Connections", icon: Plug2 },

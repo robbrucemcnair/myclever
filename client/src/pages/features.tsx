@@ -17,22 +17,22 @@ export default function Features() {
     {
       icon: Lightbulb,
       title: "AI-Powered Priorities",
-      description: `We rank what to do next using impact, urgency, and confidence from your connected data.`,
+      description: "We rank what to do next using impact, urgency, and confidence.",
     },
     {
       icon: ListChecks,
-      title: "Action Plans, Not Dashboards",
-      description: `Step-by-step recommendations you can implement this week. No more staring at charts.`,
+      title: "Action Plans, Not More Reports",
+      description: "Step-by-step recommendations you can implement this week.",
     },
     {
       icon: Database,
       title: "Evidence Included",
-      description: `Every recommendation shows the data signals behind it. Know why, not just what.`,
+      description: "Every recommendation shows the signals behind it.",
     },
     {
       icon: Target,
       title: "Live Connected Inputs",
-      description: "Insights update as your tools update. Always current, never stale.",
+      description: "Insights update as your systems update.",
     },
     {
       icon: Lock,
@@ -42,15 +42,15 @@ export default function Features() {
     {
       icon: Users,
       title: "Team Ready (Scale)",
-      description: `Assign actions, track progress, and share priorities across the team.`,
+      description: "Assign actions, track progress, and share priorities across the team.",
     },
   ];
 
   return (
     <div className="min-h-screen bg-background">
       <PageMeta 
-        title="myclever AI Features | Prioritised Actions from Your Data" 
-        description="myclever AI connects your data and turns it into clear next steps tied to profit, cash, and growth. Action plans, not dashboards."
+        title={`myclever AI Features | ${isAmerican ? 'Prioritized' : 'Prioritised'} Actions from Your Data`}
+        description="Turn scattered business data into clear priorities tied to profit, cash, and growth. Action plans, not more reports."
         path="/features"
         keywords="AI business priorities, action plans, business decision layer, AI insights, data-driven priorities"
       />
@@ -61,12 +61,12 @@ export default function Features() {
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16 text-center">
             <h1 className="text-3xl md:text-4xl font-bold mb-4">
-              {heroContent?.title || `${isAmerican ? 'Prioritized' : 'Prioritised'} actions from the tools you already use`}
+              {heroContent?.title || `${isAmerican ? 'Prioritized' : 'Prioritised'} actions from the systems you already use`}
             </h1>
             <div 
               className="text-lg text-muted-foreground"
               dangerouslySetInnerHTML={{ 
-                __html: heroContent?.subtitle || "myclever AI connects your data and turns it into clear next steps tied to profit, cash, and growth." 
+                __html: heroContent?.subtitle || "Turn scattered business data into clear priorities tied to profit, cash, and growth." 
               }}
             />
           </div>
@@ -119,7 +119,7 @@ export default function Features() {
             {/* CTA */}
             <div className="mt-12 text-center space-y-4 p-8 rounded-lg bg-card">
               <h2 className="text-2xl font-bold">Ready to stop guessing?</h2>
-              <p className="text-muted-foreground">Built for 10-49 person businesses in the UK, USA, and Canada.</p>
+              <p className="text-muted-foreground">Available for small businesses in the UK, USA, and Canada.</p>
               <Link href="/pricing">
                 <Button size="lg" data-testid="button-view-pricing">
                   View Pricing

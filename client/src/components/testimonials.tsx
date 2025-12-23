@@ -79,7 +79,7 @@ export function Testimonials() {
             </div>
             <div className="flex flex-col items-center gap-2">
               <BarChart3 className="h-8 w-8" />
-              <span className="text-xs">Analytics</span>
+              <span className="text-xs">QuickBooks</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <DollarSign className="h-8 w-8" />

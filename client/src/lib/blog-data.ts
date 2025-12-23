@@ -222,7 +222,7 @@ He implemented a monthly "value call" with each client, discussing results achie
 
 2. **Small changes compound** - No single change was revolutionary, but together they transformed the business.
 
-3. **Regular analysis matters** - James now reviews his dashboard weekly, catching issues before they become problems.
+3. **Regular analysis matters** - James now reviews his priority list weekly, catching issues before they become problems.
 
 "The biggest shift was realising I was running a business, not just doing consulting work," James reflects. "The AI didn't do the work for me, but it showed me exactly where to focus."
 
@@ -286,7 +286,7 @@ If something takes less than two minutes, do it immediately. Otherwise, schedule
 
 ### The AI Advantage
 
-This is where AI-powered tools shine. Instead of you manually reviewing dashboards, analysing trends, and creating reports, AI can:
+This is where AI-powered tools shine. Instead of you manually reviewing reports, analysing trends, and creating summaries, AI can:
 
 - Surface the most important insights automatically
 - Prioritise what needs your attention
@@ -323,7 +323,7 @@ Based on your feedback, we're excited to announce Goal Tracking with Real-Time P
 
 2. **Connect your data** - Link the tools that contain relevant data (accounting, CRM, e-commerce)
 
-3. **See progress instantly** - Your dashboard updates in real-time as new data flows in
+3. **See progress instantly** - Your priority list updates as new data flows in
 
 4. **Get proactive alerts** - If you're falling behind, we'll let you know with specific recommendations
 
@@ -354,7 +354,7 @@ Goal-setting without tracking is just wishful thinking. But manual tracking is t
 The new Goal Tracking feature is available now for all Pro users. Core users can track one goal at a time.
 
 To enable:
-1. Navigate to your Dashboard
+1. Navigate to your Priority List
 2. Click "Set New Goal"
 3. Connect the relevant data sources
 4. Watch your progress in real-time
@@ -408,7 +408,7 @@ Here's how to apply the [SMART framework](/blog/5-goal-setting-frameworks-that-a
 
 Breaking this down:
 - **Specific:** £60,000 monthly revenue (not "grow sales")
-- **Measurable:** Track daily via Shopify/WooCommerce dashboard
+- **Measurable:** Track daily via Shopify/WooCommerce reports
 - **Achievable:** 33% increase is ambitious but realistic
 - **Relevant:** Revenue directly impacts profitability
 - **Time-bound:** 90-day deadline creates urgency
@@ -850,7 +850,7 @@ By connecting your billing system (Stripe), product analytics, and CRM, you get 
 1. **Identify your stage** - Seed, growth, or scale determines focus
 2. **Pick your North Star metric** - One number to rule them all
 3. **Set one 90-day goal** - Specific, measurable, aggressive
-4. **Build a dashboard** - Track weekly, not just monthly
+4. **Track weekly progress** - Review weekly, not just monthly
 5. **Review and adjust** - Course-correct based on data
 
 Ready to set smarter SaaS goals? [See how myclever AI works](/features) for software companies tracking growth metrics.

@@ -1,7 +1,13 @@
 # myclever AI - Your business, thinking as one
 
 ## Overview
-myclever AI is an AI-powered business intelligence platform. Our slogan is "Your business, thinking as one" with the description "We unify your data to reveal opportunities and risks." The platform enables users to connect their business tools, set goals, and receive AI-generated insights with prioritised action plans. It analyses connected data (accounting, CRM, e-commerce) using OpenAI's GPT models to provide evidence-based, tailored recommendations.
+myclever AI provides clarity on what to focus on next for small businesses. Our slogan is "Your business, thinking as one" with the positioning "Small businesses should not have to guess what to focus on next." 
+
+**Why:** Small businesses should not have to guess what to focus on next.
+**How:** We connect the systems you already use and turn scattered signals into one ranked set of priorities tied to your goals. We score actions by impact, urgency, and confidence, and show the evidence so you can trust the recommendation.
+**What:** myclever AI gives you a data-backed priority list and action plan each week to achieve your goals. Not more reports. Clear next steps you can execute, with proof from your business data.
+
+The platform enables users to connect their business tools (accounting, CRM, e-commerce), set goals, and receive AI-generated insights with prioritised action plans using OpenAI's GPT models.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -48,11 +54,11 @@ Preferred communication style: Simple, everyday language.
     - **Scale:** 20 tool connections, 10 active goals, 5 user seats, on-demand action plans, team features, priority support, 100% private data
   - Key differentiator: Pro/Scale data privacy (similar to ChatGPT Enterprise)
   - All plans: 14-day free trial, AI action plans
-  - Target customer: 10-49 person businesses in UK/US/CA
+  - Target customer: Small businesses in UK/US/CA
   - Goal limits enforced in backend POST /api/goals route
 - **Multi-Goal Experience:** Users can have multiple concurrent goals based on their plan tier:
   - Goals page shows usage indicator ("X of Y goals used this month") with CTA to add more goals when slots available
-  - Dashboard features tabbed navigation: "Priority Actions" unified view (when multiple goals) plus individual goal tabs
+  - Priority List features tabbed navigation: "Priority Actions" unified view (when multiple goals) plus individual goal tabs
   - Priority Actions view ranks actions across all goals using impact × effort scoring
   - Cache invalidation ensures all views stay synchronized when goals, insights, or actions change
   - API endpoints: `/api/goals/usage` (usage stats), `/api/goals/with-insights` (all goals with their latest insights)

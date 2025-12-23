@@ -355,17 +355,17 @@ export default function Insights() {
                 </Card>
               </div>
               
-              {/* CTA to Dashboard */}
+              {/* CTA to Priority List */}
               <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/30">
                 <CardContent className="pt-6 pb-6">
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
                       <p className="font-semibold text-foreground">Ready to track progress?</p>
-                      <p className="text-sm text-muted-foreground mt-1">Move to the Dashboard to check off tasks and monitor your goal progress in real-time</p>
+                      <p className="text-sm text-muted-foreground mt-1">Move to your Priority List to check off tasks and monitor your goal progress</p>
                     </div>
-                    <Link href="/app/dashboard">
-                      <Button className="gap-2 whitespace-nowrap" data-testid="button-go-to-dashboard">
-                        Go to Dashboard
+                    <Link href="/app">
+                      <Button className="gap-2 whitespace-nowrap" data-testid="button-go-to-priorities">
+                        Go to Priority List
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </Link>

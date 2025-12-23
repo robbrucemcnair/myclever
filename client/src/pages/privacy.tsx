@@ -215,7 +215,7 @@ export default function Privacy() {
                 <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
                   <li><strong className="text-foreground">Stripe:</strong> Payment processing (PCI DSS compliant)</li>
                   <li><strong className="text-foreground">OpenAI:</strong> AI analysis (with Pro plan data exclusion from training)</li>
-                  <li><strong className="text-foreground">Neon:</strong> Database hosting (SOC 2 compliant)</li>
+                  <li><strong className="text-foreground">Neon:</strong> Database hosting with enterprise-grade security</li>
                   <li><strong className="text-foreground">Integration Partners:</strong> Xero, Shopify, HubSpot, etc. (subject to their privacy policies)</li>
                 </ul>
               </div>

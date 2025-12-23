@@ -144,14 +144,14 @@ const DEFAULT_CONTENT: Record<string, Record<string, Record<string, string>>> = 
       image: "",
     },
     features: {
-      title: "Real businesses using 100% of their data",
-      subtitle: "See how businesses like yours are using myclever AI",
+      title: "What you get every week",
+      subtitle: "See how businesses like yours find clarity with myclever AI",
       feature1Title: "E-Commerce Store",
       feature1Description: "Connected Shopify + Xero data. myclever AI identified pricing optimization opportunity = +£637/month in the first week.",
       feature2Title: "Digital Agency",
       feature2Description: "Unified CRM + project data. AI analysis found 12 at-risk clients worth £2,850/mo and provided retention playbooks.",
       feature3Title: "SaaS Platform",
-      feature3Description: "Combined analytics + billing data. myclever AI found 425 high-propensity users with exact messaging for each segment.",
+      feature3Description: "Combined customer + billing data. myclever AI found 425 high-propensity users with exact messaging for each segment.",
     },
     howItWorks: {
       title: "How It Works",
@@ -172,8 +172,8 @@ const DEFAULT_CONTENT: Record<string, Record<string, Record<string, string>>> = 
       testimonial2Role: "Founder, Digital Agency",
     },
     cta: {
-      title: "Ready to use 100% of your data?",
-      subtitle: "Join 1000+ businesses unlocking the power of their data with AI. Start free, upgrade whenever you're ready.",
+      title: "Ready to stop guessing?",
+      subtitle: "Get clarity on what to focus on next. Start free, upgrade whenever you're ready.",
       ctaText: "Start Free Trial",
       ctaLink: "/auth?signup=true",
     },
@@ -228,18 +228,18 @@ const DEFAULT_CONTENT: Record<string, Record<string, Record<string, string>>> = 
     integrations: {
       title: "Connect All Your Tools",
       subtitle: "Seamlessly integrate with the business tools you already use.",
-      description: "myclever AI connects with your existing tools including Xero, Shopify, HubSpot, Google Analytics, Stripe, and 50+ more. Your data stays secure and syncs automatically.",
+      description: "myclever AI connects with your existing tools including Xero, Shopify, HubSpot, Stripe, and more. Your data stays secure and syncs automatically.",
     },
   },
   about: {
     hero: {
       title: "About myclever AI",
-      subtitle: "We're on a mission to help businesses use 100% of their data.",
+      subtitle: "We're on a mission to give small businesses clarity on what to focus on next.",
       image: "",
     },
     mission: {
       title: "Our Mission",
-      content: "We believe every business should have access to the power of AI and data analytics. myclever AI makes it simple to connect your tools, understand your data, and take action.",
+      content: "We believe every business should have access to the power of AI-driven priorities. myclever AI makes it simple to connect your tools, understand your data, and take action.",
     },
     team: {
       title: "Meet Our Team",
@@ -255,7 +255,7 @@ const DEFAULT_CONTENT: Record<string, Record<string, Record<string, string>>> = 
       value1Title: "Transparency",
       value1Description: "We believe in clear, honest communication with our customers and partners.",
       value2Title: "Innovation",
-      value2Description: "We constantly push the boundaries of what's possible with AI and data analytics.",
+      value2Description: "We constantly push the boundaries of what's possible with AI and data-driven priorities.",
       value3Title: "Customer Success",
       value3Description: "Your success is our success. We're committed to helping you achieve your business goals.",
     },

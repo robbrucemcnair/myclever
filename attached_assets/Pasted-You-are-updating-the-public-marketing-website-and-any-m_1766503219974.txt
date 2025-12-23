@@ -1,0 +1,124 @@
+You are updating the public marketing website (and any matching UI copy in the Replit app if those strings are shared) for myclever AI. The goal is to align all messaging with a single, consistent Why/How/What narrative and remove any remaining contradictions.
+
+PRIMARY POSITIONING (SOURCE OF TRUTH)
+Headline stays: “Your business, thinking as one.”
+
+WHY (use this exact wording wherever “why” is needed):
+“Small businesses should not have to guess what to focus on next.”
+
+HOW (use this exact wording wherever “how” is needed):
+“We connect the systems you already use and turn scattered signals into one ranked set of priorities tied to your goals. We score actions by impact, urgency, and confidence, and show the evidence so you can trust the recommendation.”
+
+WHAT (use this exact wording wherever “what” is needed):
+“myclever AI gives you a data-backed priority list and action plan each week to achieve your goals. Not more dashboards. Clear next steps you can execute, with proof from your business data.”
+
+CRITICAL RULES
+- Remove or replace any “analytics” / “real-time analytics” / “dashboards” framing. Replace with “priorities”, “actions”, “evidence”, “confidence”, “what to focus on next”.
+- Remove unverifiable claims: SOC 2 certified, military-grade encryption, 1000+ businesses, fake testimonials, etc.
+- Only support these countries: UK, USA, Canada. Remove all other countries everywhere.
+- Ensure Terms + Privacy + Pricing page are consistent with plan names and pricing logic (Core/Pro/Scale, 14-day free trial).
+
+A) HOME PAGE CHANGES (EXACT COPY)
+1) Hero block:
+- H1: “Your business, thinking as one.”
+- Subheader (primary): “Clarity on what to focus on next, for small businesses.”
+- Support line (small): “A data-backed priority list and action plan to achieve your goals, backed by evidence from your business data.”
+- CTA primary: “Start free 14-day trial”
+- CTA secondary: “See an example plan”
+
+2) Replace any section that says “Real businesses using 100% of their data” with:
+- Section title: “Stop running your business on guesswork”
+- Body: “Most businesses already have the answers in their finance, sales, marketing, and operations systems. The hard part is deciding what matters this week.”
+
+3) Add a section titled “What you get every week” with bullets:
+- “A ranked priority list tied to your goal”
+- “Step-by-step actions to take next”
+- “Evidence from the systems you already use”
+- “Confidence and risk signals so you can act fast”
+
+B) FEATURES PAGE CHANGES (EXACT COPY)
+- H1: “Prioritised actions from the systems you already use”
+- Subhead: “Turn scattered business data into clear priorities tied to profit, cash, and growth.”
+
+Replace feature grid with these exact blocks:
+1) “AI-Powered Priorities: We rank what to do next using impact, urgency, and confidence.”
+2) “Action Plans, Not Dashboards: Step-by-step recommendations you can implement this week.”
+3) “Evidence Included: Every recommendation shows the signals behind it.”
+4) “Live Connected Inputs: Insights update as your systems update.”
+5) “Privacy by Plan: Core supports anonymised benchmarking. Pro and Scale are 100% private, no benchmarking.”
+6) “Team Ready (Scale): Assign actions, track progress, and share priorities across the team.”
+
+Replace any “Enterprise security/SOC2” section with:
+- Title: “Built with practical security controls”
+- Body: “Encryption, access controls, and deletion on request. We only use what’s needed to generate insights.”
+
+C) ABOUT PAGE (MISSION/VISION) REWRITE (USE EXACT COPY)
+Page heading: “About myclever AI”
+
+Sections:
+1) Why we exist
+“Small businesses should not have to guess what to focus on next.
+Most teams already have the answers in their finance, sales, marketing, and operations systems. The problem is the data is scattered and time is limited, so priorities get decided by gut instinct, noise, or whoever shouts loudest.
+myclever AI exists to turn that chaos into clarity.”
+
+2) Our mission
+“To help small businesses make better decisions, faster, by turning connected business data into clear priorities and action plans.”
+
+3) Our vision
+“A world where every small business runs with the clarity of a high-performing team, without needing analysts, complicated dashboards, or endless spreadsheets.”
+
+4) How it works
+“We connect the systems you already use and unify the signals into one view.
+Then we rank what to do next based on impact, urgency, and confidence and show the evidence behind each recommendation so you can trust it.”
+
+5) What we deliver
+“A data-backed priority list and action plan each week, tied to your goals.
+Not more dashboards. Clear next steps you can execute, with proof from your business data.”
+
+6) What we believe
+- “Clarity beats complexity”
+- “Decisions matter more than reports”
+- “Small businesses deserve tools built for speed and focus, not enterprise overhead”
+
+D) FAQ PAGE ADDITIONS (ADD THESE QUESTIONS + SHORT ANSWERS CONSISTENT WITH PRIVACY)
+Add FAQs:
+- “Do you train AI models on my business data?”
+- “What data do you store and for how long?”
+- “What happens if my data is missing or wrong?”
+- “How often do insights update?”
+- “Can I delete all my data?”
+- “Which systems do you support today (not ‘soon’)?”
+
+E) PRICING AND LEGAL CONSISTENCY (RECONFIRM AND CLEAN UP)
+- Confirm plan names: Core, Pro, Scale.
+- Confirm 14-day free trial appears consistently.
+- Confirm country support: UK/USA/Canada only.
+- Remove any references to other countries in pricing, footer, terms, marketing pages.
+
+Pricing by country:
+UK (GBP): Core £29/mo, Pro £99/mo, Scale £199/mo
+USA (USD): Core $39/mo, Pro $129/mo, Scale $249/mo
+Canada (CAD): Core $49/mo, Pro $149/mo, Scale $279/mo
+
+Privacy plan messaging:
+Core: anonymised benchmarking enabled
+Pro/Scale: 100% private, no benchmarking, not used for training
+
+F) APP UI COPY (IF APPLICABLE)
+If the Replit app shares copy or has a dashboard/empty state, update labels to match the thesis:
+- Replace “Dashboard” with “Priority list” where present.
+- Add header line after login: “Your priority list for this week, based on your goal.”
+- Goal creation helper text: “Pick the outcome you want. We’ll tell you what to focus on next.”
+- Insight cards should include labels: Impact / Urgency / Confidence and an “Evidence” section.
+
+IMPLEMENTATION INSTRUCTIONS
+1) Search the codebase for these terms and remove/replace:
+“analytics”, “real-time analytics”, “dashboards”, “SOC 2”, “military-grade”, “1000+”, “Germany”, “France”, “Poland”, “Australia”.
+2) Apply the copy changes above exactly to the relevant pages/components.
+3) Keep typography and layout consistent with the existing design; don’t redesign unless required to fit copy.
+4) Output a summary of files changed and confirm the final visible messaging matches Why/How/What.
+
+DELIVERABLE
+- Updated Home, Features, About, FAQ, Pricing (and Terms/Privacy if needed for consistency).
+- Confirmation that only UK/USA/Canada appear anywhere.
+- Confirmation that “analytics/dashboard” framing is removed and replaced with “priorities/actions/evidence/confidence”.
