@@ -34,7 +34,7 @@ export default function Landing() {
     <div className="min-h-screen bg-background">
       <PageMeta 
         title="myclever AI | Your business, thinking as one" 
-        description="AI for small businesses that want a clear plan to achieve their goals. 14-day free trial."
+        description="Clarity on what to focus on next for small businesses. 14-day free trial."
         path="/"
         keywords="AI business priorities, weekly action plans, business decision layer, AI insights, small business priorities, data-driven decisions"
       />
@@ -54,7 +54,7 @@ export default function Landing() {
           <div 
             className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto"
             dangerouslySetInnerHTML={{ 
-              __html: heroContent?.subtitle || "AI for small businesses that want a clear plan to achieve their goals." 
+              __html: heroContent?.subtitle || "Clarity on what to focus on next for small businesses." 
             }}
           />
 
