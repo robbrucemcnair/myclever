@@ -2,11 +2,12 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Target, Zap, Shield, Users, TrendingUp, Lightbulb, CheckCircle2 } from "lucide-react";
+import { Heart, Target, Zap, Shield, TrendingUp, Lightbulb, CheckCircle2 } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { Logo } from "@/components/logo";
 import { useLocale } from "@/hooks/use-locale";
+import founderHeadshotUrl from "@assets/Gemini_Generated_Image_wiaw1lwiaw1lwiaw_1766507289502.png";
 
 export default function AboutUs() {
   const { locale } = useLocale();
@@ -146,8 +147,12 @@ export default function AboutUs() {
               <CardContent className="p-0">
                 <div className="grid md:grid-cols-5 gap-0">
                   <div className="md:col-span-2 bg-gradient-to-br from-primary/20 to-primary/5 p-8 flex items-center justify-center">
-                    <div className="w-48 h-48 rounded-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center border-4 border-background">
-                      <Users className="h-20 w-20 text-primary/50" />
+                    <div className="w-48 h-48 rounded-full overflow-hidden border-4 border-background">
+                      <img 
+                        src={founderHeadshotUrl} 
+                        alt="Rob McNair - Founder & CEO" 
+                        className="w-full h-full object-cover object-top"
+                      />
                     </div>
                   </div>
                   <div className="md:col-span-3 p-8 space-y-4">
