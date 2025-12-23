@@ -1572,20 +1572,20 @@ export function registerRoutes(app: Express): Server {
   // Page Content CMS Routes
   // =====================
 
-  // Get all page content (admin)
+  // Get all page content (admin) - returns all records including both global and localized
   app.get("/api/admin/pages", requireAdmin, async (req: any, res, next) => {
     try {
-      const content = await storage.getAllPageContent();
+      const content = await storage.getAllPageContentForAdmin();
       res.json(content);
     } catch (error) {
       next(error);
     }
   });
 
-  // Get page content by page slug (admin)
+  // Get page content by page slug (admin) - returns all records for that page
   app.get("/api/admin/pages/:pageSlug", requireAdmin, async (req: any, res, next) => {
     try {
-      const content = await storage.getPageContent(req.params.pageSlug);
+      const content = await storage.getAllPageContentForAdmin(req.params.pageSlug);
       res.json(content);
     } catch (error) {
       next(error);

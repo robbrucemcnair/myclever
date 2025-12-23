@@ -681,14 +681,27 @@ export default function AdminDashboard() {
     return sections.find(s => s.id === sectionId);
   };
 
-  const getPageContentForSection = (pageSlug: string, sectionId: string, country?: string) => {
-    // Look for country-specific content first, then fall back to global
-    const countryContent = pageContents?.find(p => 
+  const getPageContentForSection = (pageSlug: string, sectionId: string, country: string | null | undefined, activeOnly?: boolean) => {
+    // When country is undefined, we want to look for global content (country === null)
+    // When country is null, we explicitly want global content
+    // When country is a string like "US", we want that specific country
+    const targetCountry = country === undefined ? null : country;
+    
+    const matches = pageContents?.filter(p => 
       p.pageSlug === pageSlug && 
       p.sectionId === sectionId && 
-      p.country === (country || null)
-    );
-    return countryContent;
+      p.country === targetCountry
+    ) || [];
+    
+    if (activeOnly) {
+      return matches.find(p => p.isActive === 1);
+    }
+    
+    // Prefer active content over inactive when not filtering
+    const activeMatch = matches.find(p => p.isActive === 1);
+    if (activeMatch) return activeMatch;
+    
+    return matches[0];
   };
 
   // Blog helper functions
@@ -2030,9 +2043,13 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {PAGE_SECTIONS[selectedPage as keyof typeof PAGE_SECTIONS]?.map(section => {
                 const existingContent = getPageContentForSection(selectedPage, section.id, selectedCountry || undefined);
+                const activeContent = getPageContentForSection(selectedPage, section.id, selectedCountry || undefined, true);
                 const globalContent = getPageContentForSection(selectedPage, section.id, undefined);
+                const activeGlobalContent = getPageContentForSection(selectedPage, section.id, undefined, true);
                 const hasContent = !!existingContent;
-                const hasGlobalFallback = !hasContent && !!globalContent;
+                const hasActiveContent = !!activeContent;
+                const hasGlobalFallback = !hasActiveContent && !!activeGlobalContent;
+                const isDraft = hasContent && !hasActiveContent;
                 
                 return (
                   <Card key={section.id} className="p-4">
@@ -2044,9 +2061,14 @@ export default function AdminDashboard() {
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-1">
-                        <Badge variant={hasContent ? "default" : hasGlobalFallback ? "outline" : "secondary"}>
-                          {hasContent ? "Customized" : hasGlobalFallback ? "Using Global" : "Default"}
+                        <Badge variant={hasActiveContent ? "default" : hasGlobalFallback ? "outline" : "secondary"}>
+                          {hasActiveContent ? "Active" : hasGlobalFallback ? "Using Global" : "Default"}
                         </Badge>
+                        {isDraft && (
+                          <Badge variant="outline" className="text-yellow-600 border-yellow-600">
+                            Draft
+                          </Badge>
+                        )}
                         {selectedCountry && hasGlobalFallback && (
                           <span className="text-xs text-muted-foreground">
                             No {COUNTRIES.find(c => c.code === selectedCountry)?.name} content

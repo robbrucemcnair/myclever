@@ -143,6 +143,7 @@ export interface IStorage {
   getPageContent(pageSlug: string, sectionId?: string, country?: string): Promise<PageContent[]>;
   getPageContentById(id: number): Promise<PageContent | undefined>;
   getAllPageContent(): Promise<PageContent[]>;
+  getAllPageContentForAdmin(pageSlug?: string): Promise<PageContent[]>;
   createPageContent(content: InsertPageContent): Promise<PageContent>;
   updatePageContent(id: number, data: Partial<PageContent>): Promise<PageContent>;
   deletePageContent(id: number): Promise<void>;
@@ -582,51 +583,41 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Page Content CMS Methods (with locale support and fallback)
+  // Gets content with fallback: country-specific if exists, otherwise global
   async getPageContent(pageSlug: string, sectionId?: string, country?: string): Promise<PageContent[]> {
-    if (sectionId) {
-      if (country) {
-        let result = await db.select().from(pageContent)
-          .where(and(
-            eq(pageContent.pageSlug, pageSlug),
-            eq(pageContent.isActive, 1),
-            eq(pageContent.sectionId, sectionId),
-            eq(pageContent.country, country)
-          ));
-        if (result.length === 0) {
-          result = await db.select().from(pageContent)
-            .where(and(
-              eq(pageContent.pageSlug, pageSlug),
-              eq(pageContent.isActive, 1),
-              eq(pageContent.sectionId, sectionId),
-              isNull(pageContent.country)
-            ));
-        }
-        return result;
-      }
-      return await db.select().from(pageContent)
-        .where(and(
-          eq(pageContent.pageSlug, pageSlug),
-          eq(pageContent.isActive, 1),
-          eq(pageContent.sectionId, sectionId),
-          isNull(pageContent.country)
-        ));
-    }
     const allContent = await db.select().from(pageContent)
       .where(and(eq(pageContent.pageSlug, pageSlug), eq(pageContent.isActive, 1)));
     
-    if (!country) {
-      return allContent.filter(item => item.country === null);
+    if (sectionId) {
+      const localizedItem = country 
+        ? allContent.find(item => item.sectionId === sectionId && item.country === country)
+        : null;
+      const globalItem = allContent.find(item => item.sectionId === sectionId && item.country === null);
+      
+      if (localizedItem) return [localizedItem];
+      if (globalItem) return [globalItem];
+      return [];
     }
     
+    // Build fallback map: prefer country-specific, fallback to global
     const contentBySection: Record<string, PageContent> = {};
     for (const item of allContent) {
-      if (item.country === country) {
+      if (country && item.country === country) {
         contentBySection[item.sectionId] = item;
       } else if (item.country === null && !contentBySection[item.sectionId]) {
         contentBySection[item.sectionId] = item;
       }
     }
     return Object.values(contentBySection);
+  }
+
+  // Gets all page content records for admin (both global and localized)
+  async getAllPageContentForAdmin(pageSlug?: string): Promise<PageContent[]> {
+    if (pageSlug) {
+      return await db.select().from(pageContent)
+        .where(eq(pageContent.pageSlug, pageSlug));
+    }
+    return await db.select().from(pageContent);
   }
 
   async getLocalizedPageContent(pageSlug: string, country?: string): Promise<Record<string, Record<string, any>>> {
@@ -637,10 +628,9 @@ export class DatabaseStorage implements IStorage {
     
     for (const item of allContent) {
       const sectionId = item.sectionId;
-      
       if (country && item.country === country) {
         result[sectionId] = item.content;
-      } else if (!item.country && !result[sectionId]) {
+      } else if (item.country === null && !result[sectionId]) {
         result[sectionId] = item.content;
       }
     }

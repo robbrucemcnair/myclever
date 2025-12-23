@@ -53,7 +53,15 @@ export function useCMSContent(pageSlug: string, sectionId?: string, country?: st
   }
 
   const { data, isLoading, error } = useQuery<PageContent | PageContent[]>({
-    queryKey: ["/api/pages", pageSlug, sectionId, detectedCountry].filter(Boolean),
+    queryKey: ["cms-content", pageSlug, sectionId, detectedCountry].filter(Boolean),
+    queryFn: async () => {
+      const res = await fetch(endpoint, { credentials: "include" });
+      if (!res.ok) {
+        if (res.status === 404) return sectionId ? null : [];
+        throw new Error(`Failed to fetch CMS content: ${res.statusText}`);
+      }
+      return res.json();
+    },
     staleTime: 0,
     refetchOnMount: true,
   });
