@@ -2,7 +2,14 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTrigger } from "@/components/ui/sheet";
-import { Menu } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Menu, ChevronDown } from "lucide-react";
 import { ResponsiveLogo } from "@/components/logo";
 
 export function PublicHeader() {
@@ -18,22 +25,64 @@ export function PublicHeader() {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-2">
-          <Link href="/features">
-            <Button variant="ghost" size="sm" data-testid="link-features-nav">
-              Features
-            </Button>
-          </Link>
+        <div className="hidden md:flex items-center gap-1">
           <Link href="/pricing">
             <Button variant="ghost" size="sm" data-testid="link-pricing-nav">
               Pricing
             </Button>
           </Link>
-          <Link href="/blog">
-            <Button variant="ghost" size="sm" data-testid="link-blog-nav">
-              Blog
+          <Link href="/features">
+            <Button variant="ghost" size="sm" data-testid="link-features-nav">
+              Features
             </Button>
           </Link>
+          <Link href="/faq">
+            <Button variant="ghost" size="sm" data-testid="link-faq-nav">
+              FAQ
+            </Button>
+          </Link>
+          <Link href="/contact">
+            <Button variant="ghost" size="sm" data-testid="link-contact-nav">
+              Contact
+            </Button>
+          </Link>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="gap-1" data-testid="button-more-nav">
+                More
+                <ChevronDown className="h-3 w-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <Link href="/partners">
+                <DropdownMenuItem className="cursor-pointer" data-testid="link-partners-nav">
+                  Partners
+                </DropdownMenuItem>
+              </Link>
+              <Link href="/blog">
+                <DropdownMenuItem className="cursor-pointer" data-testid="link-blog-nav">
+                  Blog
+                </DropdownMenuItem>
+              </Link>
+              <Link href="/about-us">
+                <DropdownMenuItem className="cursor-pointer" data-testid="link-about-nav">
+                  About Us
+                </DropdownMenuItem>
+              </Link>
+              <DropdownMenuSeparator />
+              <Link href="/terms">
+                <DropdownMenuItem className="cursor-pointer" data-testid="link-terms-nav">
+                  Terms & Conditions
+                </DropdownMenuItem>
+              </Link>
+              <Link href="/privacy">
+                <DropdownMenuItem className="cursor-pointer" data-testid="link-privacy-nav">
+                  Data Security & Privacy
+                </DropdownMenuItem>
+              </Link>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <div className="w-px h-6 bg-border mx-2" />
           <Link href="/auth">
             <Button variant="outline" size="sm" data-testid="button-login-nav">
               Log In
