@@ -1179,7 +1179,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Admin endpoints - analytics only (no confidential data)
-  app.get("/api/admin/overview", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/overview", requireAdmin, async (req: any, res, next) => {
     try {
       const totalUsers = await db.select({ count: sql`count(*)` }).from(users);
       const totalWorkspaces = await db.select({ count: sql`count(*)` }).from(workspaces);
@@ -1229,7 +1229,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.get("/api/admin/businesses", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/businesses", requireAdmin, async (req: any, res, next) => {
     try {
       const byType = await db.select({
         businessType: workspaces.businessType,
@@ -1256,7 +1256,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.get("/api/admin/workspaces", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/workspaces", requireAdmin, async (req: any, res, next) => {
     try {
       const workspacesList = await db.select({
         id: workspaces.id,
@@ -1275,7 +1275,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.get("/api/admin/revenue-breakdown", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/revenue-breakdown", requireAdmin, async (req: any, res, next) => {
     try {
       const breakdown = await db.select({
         range: workspaces.monthlyRevenue,
@@ -1288,7 +1288,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.get("/api/admin/contact-messages", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/contact-messages", requireAdmin, async (req: any, res, next) => {
     try {
       const messages = await db.select().from(contactMessages).orderBy(desc(contactMessages.createdAt)).limit(20);
       res.json(messages);
@@ -1297,7 +1297,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.get("/api/admin/nps-scores", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/nps-scores", requireAdmin, async (req: any, res, next) => {
     try {
       const scores = await db.select({
         avg: sql`avg(score)::integer as avg`,
@@ -1321,7 +1321,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.get("/api/admin/referrals", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/referrals", requireAdmin, async (req: any, res, next) => {
     try {
       const stats = await db.select({
         total: sql`count(*) as total`,
@@ -1344,7 +1344,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.get("/api/admin/customer-health", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/customer-health", requireAdmin, async (req: any, res, next) => {
     try {
       const health = await db.select({
         avgScore: sql`avg(health_score)::integer as avg`,
@@ -1373,7 +1373,7 @@ export function registerRoutes(app: Express): Server {
   // =====================
 
   // Get all blog posts (admin)
-  app.get("/api/admin/blog/posts", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/blog/posts", requireAdmin, async (req: any, res, next) => {
     try {
       const status = req.query.status as string | undefined;
       const posts = await storage.getBlogPosts(status ? { status } : undefined);
@@ -1384,7 +1384,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Get single blog post (admin)
-  app.get("/api/admin/blog/posts/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/blog/posts/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
       const post = await storage.getBlogPost(id);
@@ -1398,7 +1398,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Create blog post
-  app.post("/api/admin/blog/posts", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.post("/api/admin/blog/posts", requireAdmin, async (req: any, res, next) => {
     try {
       const { title, slug, excerpt, content, category, tags, author, authorRole, featuredImage, readingTime, metaTitle, metaDescription, metaKeywords, status } = req.body;
       
@@ -1442,7 +1442,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Update blog post
-  app.patch("/api/admin/blog/posts/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.patch("/api/admin/blog/posts/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
       const existing = await storage.getBlogPost(id);
@@ -1492,7 +1492,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Delete blog post
-  app.delete("/api/admin/blog/posts/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.delete("/api/admin/blog/posts/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
       const existing = await storage.getBlogPost(id);
@@ -1509,7 +1509,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Toggle publish status
-  app.post("/api/admin/blog/posts/:id/toggle-publish", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.post("/api/admin/blog/posts/:id/toggle-publish", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
       const existing = await storage.getBlogPost(id);
@@ -1573,7 +1573,7 @@ export function registerRoutes(app: Express): Server {
   // =====================
 
   // Get all page content (admin)
-  app.get("/api/admin/pages", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/pages", requireAdmin, async (req: any, res, next) => {
     try {
       const content = await storage.getAllPageContent();
       res.json(content);
@@ -1583,7 +1583,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Get page content by page slug (admin)
-  app.get("/api/admin/pages/:pageSlug", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/pages/:pageSlug", requireAdmin, async (req: any, res, next) => {
     try {
       const content = await storage.getPageContent(req.params.pageSlug);
       res.json(content);
@@ -1593,7 +1593,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Get single page content by id (admin)
-  app.get("/api/admin/pages/content/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/pages/content/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
       const content = await storage.getPageContentById(id);
@@ -1607,7 +1607,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Create page content
-  app.post("/api/admin/pages", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.post("/api/admin/pages", requireAdmin, async (req: any, res, next) => {
     try {
       const { pageSlug, sectionId, content, isActive } = req.body;
       
@@ -1629,7 +1629,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Update page content
-  app.patch("/api/admin/pages/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.patch("/api/admin/pages/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
       const existing = await storage.getPageContentById(id);
@@ -1646,7 +1646,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Delete page content
-  app.delete("/api/admin/pages/:id", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.delete("/api/admin/pages/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
       const existing = await storage.getPageContentById(id);
@@ -1663,7 +1663,7 @@ export function registerRoutes(app: Express): Server {
   });
 
   // Tracking Settings Admin Routes
-  app.get("/api/admin/tracking", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.get("/api/admin/tracking", requireAdmin, async (req: any, res, next) => {
     try {
       const settings = await storage.getAllTrackingSettings();
       res.json(settings);
@@ -1672,7 +1672,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.put("/api/admin/tracking/:platform", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.put("/api/admin/tracking/:platform", requireAdmin, async (req: any, res, next) => {
     try {
       const { platform } = req.params;
       const { trackingId, conversionLabels, isActive } = req.body;
@@ -1707,7 +1707,7 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  app.delete("/api/admin/tracking/:platform", requireAuth, requireAdmin, async (req: any, res, next) => {
+  app.delete("/api/admin/tracking/:platform", requireAdmin, async (req: any, res, next) => {
     try {
       await storage.deleteTrackingSettings(req.params.platform);
       res.status(204).send();
