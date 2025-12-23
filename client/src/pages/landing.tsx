@@ -10,12 +10,17 @@ import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { Testimonials } from "@/components/testimonials";
 import { useLocalizedPricing, useLocale } from "@/hooks/use-locale";
+import { useCMSContent } from "@/hooks/use-cms-content";
 
 export default function Landing() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { getPlanPricing, locale } = useLocalizedPricing();
   const { t } = useLocale();
+
+  const { content: cmsContent } = useCMSContent("landing");
+  const heroContent = (cmsContent as Record<string, any>)?.hero;
+  const featuresContent = (cmsContent as Record<string, any>)?.features;
 
   useEffect(() => {
     if (user) {
@@ -42,12 +47,15 @@ export default function Landing() {
           </div>
           
           <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
-            Your business, thinking as one.
+            {heroContent?.title || "Your business, thinking as one."}
           </h1>
           
-          <p className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto">
-            We unify your data to reveal opportunities and risks.
-          </p>
+          <div 
+            className="text-base md:text-xl lg:text-2xl text-muted-foreground max-w-2xl mx-auto"
+            dangerouslySetInnerHTML={{ 
+              __html: heroContent?.subtitle || "We unify your data to reveal opportunities and risks." 
+            }}
+          />
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center text-sm text-muted-foreground">
             <div className="flex items-center gap-1">

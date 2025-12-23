@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { LocaleCode } from "@shared/locales";
+import { useCMSContent } from "@/hooks/use-cms-content";
 
 interface SubscriptionInfo {
   hasSubscription: boolean;
@@ -55,6 +56,9 @@ export default function Pricing() {
   const [selectedUpgradePlan, setSelectedUpgradePlan] = useState<string | null>(null);
   const [upgradePreview, setUpgradePreview] = useState<UpgradePreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+
+  const { content: cmsContent } = useCMSContent("pricing");
+  const headerContent = (cmsContent as Record<string, any>)?.header;
 
   // Fetch current subscription for logged-in users
   const { data: subscriptionData } = useQuery<SubscriptionInfo>({
@@ -308,10 +312,15 @@ export default function Pricing() {
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="text-center space-y-3 md:space-y-4 mb-12 md:mb-16">
-            <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold">Simple, transparent pricing</h1>
-            <p className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto">
-              Three plans. 14-day free trials. Cancel anytime.
-            </p>
+            <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold">
+              {headerContent?.title || "Simple, transparent pricing"}
+            </h1>
+            <div 
+              className="text-base md:text-lg lg:text-xl text-muted-foreground max-w-2xl mx-auto"
+              dangerouslySetInnerHTML={{ 
+                __html: headerContent?.subtitle || "Three plans. 14-day free trials. Cancel anytime." 
+              }}
+            />
             
             {/* Billing Toggle */}
             <div className="flex items-center justify-center gap-2 pt-4">

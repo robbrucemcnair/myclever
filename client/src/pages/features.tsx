@@ -4,10 +4,14 @@ import { Lightbulb, Zap, BarChart3, Lock, Users, Sliders } from "lucide-react";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { useLocale } from "@/hooks/use-locale";
+import { useCMSContent } from "@/hooks/use-cms-content";
 
 export default function Features() {
   const { locale } = useLocale();
   const isAmerican = locale?.copy.spellingVariant === 'american';
+
+  const { content: cmsContent } = useCMSContent("features");
+  const heroContent = (cmsContent as Record<string, any>)?.hero;
 
   const features = [
     {
@@ -56,8 +60,15 @@ export default function Features() {
         {/* Hero */}
         <section className="bg-gradient-to-b from-primary/5 to-background border-b">
           <div className="max-w-4xl mx-auto p-4 md:p-8 py-12 md:py-16 text-center">
-            <h1 className="text-3xl md:text-4xl font-bold mb-4">Your business, thinking as one.</h1>
-            <p className="text-lg text-muted-foreground">We unify your data to reveal opportunities and risks.</p>
+            <h1 className="text-3xl md:text-4xl font-bold mb-4">
+              {heroContent?.title || "Your business, thinking as one."}
+            </h1>
+            <div 
+              className="text-lg text-muted-foreground"
+              dangerouslySetInnerHTML={{ 
+                __html: heroContent?.subtitle || "We unify your data to reveal opportunities and risks." 
+              }}
+            />
           </div>
         </section>
 
