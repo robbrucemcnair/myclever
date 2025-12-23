@@ -457,11 +457,12 @@ export const insertBlogPostSchema = createInsertSchema(blogPosts).pick({
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
 
-// Page content table for CMS
+// Page content table for CMS with localization support
 export const pageContent = pgTable("page_content", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  pageSlug: text("page_slug").notNull(), // landing, pricing, about, features, etc.
+  pageSlug: text("page_slug").notNull(), // landing, pricing, about, features, faq, contact, etc.
   sectionId: text("section_id").notNull(), // hero, features, testimonials, cta, etc.
+  country: text("country"), // null = global/default, 'US' = USA, 'GB' = UK, 'CA' = Canada
   content: json("content").$type<Record<string, any>>().notNull(), // Flexible JSON for section content
   isActive: integer("is_active").notNull().default(1), // 1 = active, 0 = inactive
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -471,6 +472,7 @@ export const pageContent = pgTable("page_content", {
 export const insertPageContentSchema = createInsertSchema(pageContent).pick({
   pageSlug: true,
   sectionId: true,
+  country: true,
   content: true,
   isActive: true,
 });
