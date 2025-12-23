@@ -139,13 +139,14 @@ export interface IStorage {
   deleteBlogPost(id: number): Promise<void>;
   checkSlugExists(slug: string, excludeId?: number): Promise<boolean>;
   
-  // Page Content CMS Methods
-  getPageContent(pageSlug: string, sectionId?: string): Promise<PageContent[]>;
+  // Page Content CMS Methods (with locale support)
+  getPageContent(pageSlug: string, sectionId?: string, country?: string): Promise<PageContent[]>;
   getPageContentById(id: number): Promise<PageContent | undefined>;
   getAllPageContent(): Promise<PageContent[]>;
   createPageContent(content: InsertPageContent): Promise<PageContent>;
   updatePageContent(id: number, data: Partial<PageContent>): Promise<PageContent>;
   deletePageContent(id: number): Promise<void>;
+  getLocalizedPageContent(pageSlug: string, country?: string): Promise<Record<string, Record<string, any>>>;
   
   // Tracking Settings Methods
   getAllTrackingSettings(): Promise<TrackingSettings[]>;
@@ -580,9 +581,18 @@ export class DatabaseStorage implements IStorage {
     return true;
   }
 
-  // Page Content CMS Methods
-  async getPageContent(pageSlug: string, sectionId?: string): Promise<PageContent[]> {
+  // Page Content CMS Methods (with locale support)
+  async getPageContent(pageSlug: string, sectionId?: string, country?: string): Promise<PageContent[]> {
     if (sectionId) {
+      if (country) {
+        return await db.select().from(pageContent)
+          .where(and(
+            eq(pageContent.pageSlug, pageSlug),
+            eq(pageContent.isActive, 1),
+            eq(pageContent.sectionId, sectionId),
+            eq(pageContent.country, country)
+          ));
+      }
       return await db.select().from(pageContent)
         .where(and(
           eq(pageContent.pageSlug, pageSlug),
@@ -590,8 +600,35 @@ export class DatabaseStorage implements IStorage {
           eq(pageContent.sectionId, sectionId)
         ));
     }
+    if (country) {
+      return await db.select().from(pageContent)
+        .where(and(
+          eq(pageContent.pageSlug, pageSlug), 
+          eq(pageContent.isActive, 1),
+          eq(pageContent.country, country)
+        ));
+    }
     return await db.select().from(pageContent)
       .where(and(eq(pageContent.pageSlug, pageSlug), eq(pageContent.isActive, 1)));
+  }
+
+  async getLocalizedPageContent(pageSlug: string, country?: string): Promise<Record<string, Record<string, any>>> {
+    const allContent = await db.select().from(pageContent)
+      .where(and(eq(pageContent.pageSlug, pageSlug), eq(pageContent.isActive, 1)));
+    
+    const result: Record<string, Record<string, any>> = {};
+    
+    for (const item of allContent) {
+      const sectionId = item.sectionId;
+      
+      if (country && item.country === country) {
+        result[sectionId] = item.content;
+      } else if (!item.country && !result[sectionId]) {
+        result[sectionId] = item.content;
+      }
+    }
+    
+    return result;
   }
 
   async getPageContentById(id: number): Promise<PageContent | undefined> {

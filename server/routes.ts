@@ -1752,10 +1752,22 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Public page content API - get localized content for a page (with fallbacks)
+  app.get("/api/pages/:pageSlug/localized", async (req, res, next) => {
+    try {
+      const country = req.query.country as string | undefined;
+      const content = await storage.getLocalizedPageContent(req.params.pageSlug, country);
+      res.json(content);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   // Public page content API - get active content for a page
   app.get("/api/pages/:pageSlug", async (req, res, next) => {
     try {
-      const content = await storage.getPageContent(req.params.pageSlug);
+      const country = req.query.country as string | undefined;
+      const content = await storage.getPageContent(req.params.pageSlug, undefined, country);
       res.json(content);
     } catch (error) {
       next(error);
@@ -1765,7 +1777,8 @@ export function registerRoutes(app: Express): Server {
   // Public page content API - get specific section
   app.get("/api/pages/:pageSlug/:sectionId", async (req, res, next) => {
     try {
-      const content = await storage.getPageContent(req.params.pageSlug, req.params.sectionId);
+      const country = req.query.country as string | undefined;
+      const content = await storage.getPageContent(req.params.pageSlug, req.params.sectionId, country);
       if (content.length === 0) {
         return res.status(404).json({ error: "Section not found" });
       }
