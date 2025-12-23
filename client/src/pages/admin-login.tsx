@@ -10,7 +10,7 @@ import { queryClient } from "@/lib/queryClient";
 import { Logo } from "@/components/logo";
 
 export default function AdminLogin() {
-  const [email, setEmail] = useState("rob.bruce.mcnair@gmail.com");
+  const [email, setEmail] = useState("admin@myclever.ai");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -18,7 +18,7 @@ export default function AdminLogin() {
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    if (user && user.email === "rob.bruce.mcnair@gmail.com") {
+    if (user && user.email === "admin@myclever.ai") {
       setLocation("/admin");
     } else if (user) {
       setLocation("/app");
@@ -29,7 +29,7 @@ export default function AdminLogin() {
     e.preventDefault();
     setError("");
 
-    if (email !== "rob.bruce.mcnair@gmail.com") {
+    if (email !== "admin@myclever.ai") {
       setError("Only authorized admins can access this area");
       return;
     }
@@ -39,7 +39,7 @@ export default function AdminLogin() {
       return;
     }
 
-    if (password !== "demo123") {
+    if (password !== "admin123") {
       setError("Invalid admin password");
       return;
     }
