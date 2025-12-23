@@ -133,6 +133,114 @@ interface PageSection {
   fields: SectionField[];
 }
 
+// Default content for each page section - matches what's hardcoded in the actual pages
+const DEFAULT_CONTENT: Record<string, Record<string, Record<string, string>>> = {
+  landing: {
+    hero: {
+      title: "Your business, thinking as one.",
+      subtitle: "We unify your data to reveal opportunities and risks.",
+      ctaText: "Unlock Your Data",
+      ctaLink: "/auth?signup=true",
+    },
+    features: {
+      title: "Real businesses using 100% of their data",
+      feature1Title: "E-Commerce Store",
+      feature1Description: "Connected Shopify + Xero data. myclever AI identified pricing optimization opportunity = +£637/month in the first week.",
+      feature2Title: "Digital Agency",
+      feature2Description: "Unified CRM + project data. AI analysis found 12 at-risk clients worth £2,850/mo and provided retention playbooks.",
+      feature3Title: "SaaS Platform",
+      feature3Description: "Combined analytics + billing data. myclever AI found 425 high-propensity users with exact messaging for each segment.",
+    },
+    howItWorks: {
+      title: "How It Works",
+      step1Title: "Connect your tools",
+      step1Description: "Link your accounting, CRM, e-commerce, and other business tools in minutes.",
+      step2Title: "Set your goals",
+      step2Description: "Tell us what you want to achieve - grow revenue, reduce churn, improve efficiency.",
+      step3Title: "Get AI insights",
+      step3Description: "Receive prioritised action plans based on your actual business data.",
+    },
+    testimonials: {
+      title: "What Our Users Say",
+      testimonial1Quote: "myclever AI helped us identify £50k in missed opportunities we never knew existed.",
+      testimonial1Author: "Sarah Chen",
+      testimonial1Role: "CEO, TechStartup Ltd",
+      testimonial2Quote: "Finally, all our data in one place with actionable insights. Game changer.",
+      testimonial2Author: "James Wilson",
+      testimonial2Role: "Founder, Digital Agency",
+    },
+    cta: {
+      title: "Ready to use 100% of your data?",
+      subtitle: "Join 1000+ businesses unlocking the power of their data with AI. Start free, upgrade whenever you're ready.",
+      ctaText: "Start Free Trial",
+      ctaLink: "/auth?signup=true",
+    },
+  },
+  pricing: {
+    header: {
+      title: "Simple, Transparent Pricing",
+      subtitle: "Choose the plan that fits your business. All plans include a 14-day free trial.",
+    },
+    corePlan: {
+      name: "Core",
+      price: "£11/month",
+      description: "Perfect for small businesses getting started with AI insights.",
+      feature1: "1 goal per month",
+      feature2: "1 seat",
+      feature3: "Unlimited tool connections",
+      ctaText: "Start Free Trial",
+    },
+    proPlan: {
+      name: "Pro",
+      price: "£29/month",
+      description: "For growing businesses that need more goals and private data.",
+      feature1: "3 goals per month",
+      feature2: "1 seat",
+      feature3: "100% private data",
+      ctaText: "Start Free Trial",
+    },
+    faq: {
+      title: "Frequently Asked Questions",
+      question1: "How does the 14-day free trial work?",
+      answer1: "Start using myclever AI immediately with full access. No payment required until your trial ends.",
+      question2: "Can I change plans later?",
+      answer2: "Yes, you can upgrade or downgrade at any time. Changes take effect on your next billing cycle.",
+      question3: "What happens to my data?",
+      answer3: "Your data is encrypted and secure. Pro and Scale plans keep your data 100% private.",
+    },
+  },
+  features: {
+    hero: {
+      title: "Features",
+      subtitle: "Everything you need to unlock the full potential of your business data.",
+    },
+    integrations: {
+      title: "Connect All Your Tools",
+      subtitle: "Seamlessly integrate with the business tools you already use.",
+    },
+    aiInsights: {
+      title: "AI-Powered Insights",
+      subtitle: "Get actionable recommendations based on your actual business data.",
+    },
+  },
+  about: {
+    hero: {
+      title: "About myclever AI",
+      subtitle: "We're on a mission to help businesses use 100% of their data.",
+    },
+    mission: {
+      title: "Our Mission",
+      content: "We believe every business should have access to the power of AI and data analytics. myclever AI makes it simple to connect your tools, understand your data, and take action.",
+    },
+    team: {
+      title: "Meet Our Team",
+      member1Name: "Team Member",
+      member1Role: "Founder & CEO",
+      member1Bio: "Passionate about helping businesses succeed with AI.",
+    },
+  },
+};
+
 const PAGE_SECTIONS: Record<string, PageSection[]> = {
   landing: [
     { 
@@ -665,14 +773,28 @@ export default function AdminDashboard() {
 
   // Page Content helper functions
   const openPageEditor = (pageSlug: string, sectionId: string, country?: string) => {
-    // Find content for this specific country, or fall back to global
+    // Find content for this specific country
     const countryContent = pageContents?.find(p => 
       p.pageSlug === pageSlug && 
       p.sectionId === sectionId && 
       p.country === (country || null)
     );
+    
+    // If no country-specific content, look for global content
+    const globalContent = country ? pageContents?.find(p => 
+      p.pageSlug === pageSlug && 
+      p.sectionId === sectionId && 
+      p.country === null
+    ) : null;
+    
+    // Get default content for this section
+    const defaultContent = DEFAULT_CONTENT[pageSlug]?.[sectionId] || {};
+    
+    // Priority: country-specific > global > default
+    const contentToEdit = countryContent?.content || globalContent?.content || defaultContent;
+    
     setEditingSection({ pageSlug, sectionId, country, existingId: countryContent?.id });
-    setPageFormData(countryContent?.content || {});
+    setPageFormData(contentToEdit as Record<string, string>);
     setIsPageEditorOpen(true);
   };
 
