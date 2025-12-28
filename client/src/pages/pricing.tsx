@@ -537,7 +537,7 @@ export default function Pricing() {
               </thead>
               <tbody>
                 <tr className="border-b">
-                  <td className="py-3 px-4">Goals per month</td>
+                  <td className="py-3 px-4">Active goals</td>
                   <td className="py-3 px-4 text-center">1</td>
                   <td className="py-3 px-4 text-center font-medium">3</td>
                   <td className="py-3 px-4 text-center font-medium">10</td>
