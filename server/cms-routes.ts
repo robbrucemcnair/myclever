@@ -2,6 +2,100 @@ import type { Express } from "express";
 import { db } from "./db";
 import { cmsPages, cmsPageSeo, cmsSections, cmsBlocks, cmsMedia, blogPosts } from "@shared/schema";
 import { eq, desc, asc } from "drizzle-orm";
+import { z } from "zod";
+
+// Validation schemas
+const createPageSchema = z.object({
+  slug: z.string().min(1).max(255).regex(/^[a-z0-9-]+$/, "Slug must be lowercase alphanumeric with hyphens"),
+  internalName: z.string().min(1).max(255),
+  pageType: z.enum(["standard", "landing", "blog", "contact", "legal"]).optional().default("standard"),
+  status: z.enum(["draft", "published", "archived"]).optional().default("draft"),
+});
+
+const updatePageSchema = z.object({
+  slug: z.string().min(1).max(255).regex(/^[a-z0-9-]+$/, "Slug must be lowercase alphanumeric with hyphens").optional(),
+  internalName: z.string().min(1).max(255).optional(),
+  pageType: z.enum(["standard", "landing", "blog", "contact", "legal"]).optional(),
+  status: z.enum(["draft", "published", "archived"]).optional(),
+});
+
+const updateSeoSchema = z.object({
+  title: z.string().max(70).optional(),
+  metaDescription: z.string().max(160).optional(),
+  ogTitle: z.string().max(95).optional(),
+  ogDescription: z.string().max(200).optional(),
+  ogImage: z.string().url().optional().nullable(),
+  canonicalUrl: z.string().url().optional().nullable(),
+  noindex: z.number().int().min(0).max(1).optional(),
+});
+
+// Section settings schema - flexible but with type safety
+const sectionSettingsSchema = z.object({
+  backgroundColor: z.string().max(50).optional(),
+  paddingTop: z.string().max(20).optional(),
+  paddingBottom: z.string().max(20).optional(),
+  maxWidth: z.string().max(20).optional(),
+  cssClasses: z.string().max(255).optional(),
+}).passthrough(); // Allow additional properties for future flexibility
+
+const createSectionSchema = z.object({
+  pageId: z.number().int().positive(),
+  sectionType: z.string().min(1).max(100),
+  position: z.number().int().min(0).optional().default(0),
+  isEnabled: z.number().int().min(0).max(1).optional().default(1),
+  settings: sectionSettingsSchema.optional().default({}),
+});
+
+const updateSectionSchema = z.object({
+  sectionType: z.string().min(1).max(100).optional(),
+  position: z.number().int().min(0).optional(),
+  isEnabled: z.number().int().min(0).max(1).optional(),
+  settings: sectionSettingsSchema.optional(),
+});
+
+// Block content schema - validates common block content fields
+const blockContentSchema = z.object({
+  text: z.string().max(50000).optional(),
+  heading: z.string().max(500).optional(),
+  level: z.number().int().min(1).max(6).optional(),
+  src: z.string().max(2000).optional(),
+  alt: z.string().max(500).optional(),
+  href: z.string().max(2000).optional(),
+  label: z.string().max(255).optional(),
+  variant: z.string().max(50).optional(),
+  author: z.string().max(255).optional(),
+  role: z.string().max(255).optional(),
+  quote: z.string().max(5000).optional(),
+  html: z.string().max(100000).optional(),
+}).passthrough(); // Allow additional properties for specialized block types
+
+const createBlockSchema = z.object({
+  sectionId: z.number().int().positive(),
+  blockType: z.string().min(1).max(100),
+  position: z.number().int().min(0).optional().default(0),
+  content: blockContentSchema.optional().default({}),
+});
+
+const updateBlockSchema = z.object({
+  blockType: z.string().min(1).max(100).optional(),
+  position: z.number().int().min(0).optional(),
+  content: blockContentSchema.optional(),
+});
+
+const createMediaSchema = z.object({
+  filename: z.string().min(1).max(255),
+  url: z.string().url(),
+  mimeType: z.string().min(1).max(100).optional(),
+  fileSize: z.number().int().positive().optional(),
+  altText: z.string().max(255).optional(),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+});
+
+const updateMediaSchema = z.object({
+  filename: z.string().min(1).max(255).optional(),
+  altText: z.string().max(255).optional(),
+});
 
 function requireAdmin(req: any, res: any, next: any) {
   if (!req.session?.isAdmin) {
@@ -53,16 +147,17 @@ export function registerCmsRoutes(app: Express) {
   // Create CMS page
   app.post("/api/admin/cms/pages", requireAdmin, async (req: any, res, next) => {
     try {
-      const { slug, internalName, pageType, status } = req.body;
-      if (!slug || !internalName) {
-        return res.status(400).json({ error: "slug and internalName are required" });
+      const parsed = createPageSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
       }
+      const { slug, internalName, pageType, status } = parsed.data;
 
       const [page] = await db.insert(cmsPages).values({
         slug,
         internalName,
-        pageType: pageType || "standard",
-        status: status || "draft",
+        pageType,
+        status,
       }).returning();
 
       // Create default SEO
@@ -81,17 +176,25 @@ export function registerCmsRoutes(app: Express) {
   app.patch("/api/admin/cms/pages/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
-      const { slug, internalName, pageType, status } = req.body;
+      const parsed = updatePageSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
+      }
+      const { slug, internalName, pageType, status } = parsed.data;
+
+      const updateData: Record<string, any> = { updatedAt: new Date() };
+      if (slug !== undefined) updateData.slug = slug;
+      if (internalName !== undefined) updateData.internalName = internalName;
+      if (pageType !== undefined) updateData.pageType = pageType;
+      if (status !== undefined) {
+        updateData.status = status;
+        if (status === "published") {
+          updateData.publishedAt = new Date();
+        }
+      }
 
       const [page] = await db.update(cmsPages)
-        .set({ 
-          slug, 
-          internalName, 
-          pageType, 
-          status,
-          publishedAt: status === "published" ? new Date() : undefined,
-          updatedAt: new Date(),
-        })
+        .set(updateData)
         .where(eq(cmsPages.id, id))
         .returning();
 
@@ -124,13 +227,26 @@ export function registerCmsRoutes(app: Express) {
   app.patch("/api/admin/cms/pages/:id/seo", requireAdmin, async (req: any, res, next) => {
     try {
       const pageId = parseInt(req.params.id);
-      const { title, metaDescription, canonicalUrl, ogTitle, ogDescription, ogImage, noindex } = req.body;
+      const parsed = updateSeoSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
+      }
+      const { title, metaDescription, canonicalUrl, ogTitle, ogDescription, ogImage, noindex } = parsed.data;
 
       const [existing] = await db.select().from(cmsPageSeo).where(eq(cmsPageSeo.pageId, pageId));
       
       if (existing) {
         const [seo] = await db.update(cmsPageSeo)
-          .set({ title, metaDescription, canonicalUrl, ogTitle, ogDescription, ogImage, noindex, updatedAt: new Date() })
+          .set({ 
+            ...(title !== undefined && { title }),
+            ...(metaDescription !== undefined && { metaDescription }),
+            ...(canonicalUrl !== undefined && { canonicalUrl }),
+            ...(ogTitle !== undefined && { ogTitle }),
+            ...(ogDescription !== undefined && { ogDescription }),
+            ...(ogImage !== undefined && { ogImage }),
+            ...(noindex !== undefined && { noindex }),
+            updatedAt: new Date() 
+          })
           .where(eq(cmsPageSeo.pageId, pageId))
           .returning();
         res.json(seo);
@@ -159,17 +275,18 @@ export function registerCmsRoutes(app: Express) {
   // Create section
   app.post("/api/admin/cms/sections", requireAdmin, async (req: any, res, next) => {
     try {
-      const { pageId, sectionType, position, isEnabled, settings } = req.body;
-      if (!pageId || !sectionType) {
-        return res.status(400).json({ error: "pageId and sectionType are required" });
+      const parsed = createSectionSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
       }
+      const { pageId, sectionType, position, isEnabled, settings } = parsed.data;
 
       const [section] = await db.insert(cmsSections).values({
         pageId,
         sectionType,
-        position: position || 0,
-        isEnabled: isEnabled ?? 1,
-        settings: settings || {},
+        position,
+        isEnabled,
+        settings,
       }).returning();
 
       res.status(201).json(section);
@@ -182,10 +299,20 @@ export function registerCmsRoutes(app: Express) {
   app.patch("/api/admin/cms/sections/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
-      const { sectionType, position, isEnabled, settings } = req.body;
+      const parsed = updateSectionSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
+      }
+      const { sectionType, position, isEnabled, settings } = parsed.data;
 
       const [section] = await db.update(cmsSections)
-        .set({ sectionType, position, isEnabled, settings, updatedAt: new Date() })
+        .set({ 
+          ...(sectionType !== undefined && { sectionType }),
+          ...(position !== undefined && { position }),
+          ...(isEnabled !== undefined && { isEnabled }),
+          ...(settings !== undefined && { settings }),
+          updatedAt: new Date() 
+        })
         .where(eq(cmsSections.id, id))
         .returning();
 
@@ -200,12 +327,18 @@ export function registerCmsRoutes(app: Express) {
   });
 
   // Reorder sections
+  const reorderSectionsSchema = z.object({
+    pageId: z.number().int().positive(),
+    sectionIds: z.array(z.number().int().positive()),
+  });
+
   app.post("/api/admin/cms/sections/reorder", requireAdmin, async (req: any, res, next) => {
     try {
-      const { pageId, sectionIds } = req.body;
-      if (!pageId || !Array.isArray(sectionIds)) {
-        return res.status(400).json({ error: "pageId and sectionIds array are required" });
+      const parsed = reorderSectionsSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
       }
+      const { pageId, sectionIds } = parsed.data;
 
       await Promise.all(
         sectionIds.map((sectionId: number, index: number) =>
@@ -239,15 +372,16 @@ export function registerCmsRoutes(app: Express) {
   // Create block
   app.post("/api/admin/cms/blocks", requireAdmin, async (req: any, res, next) => {
     try {
-      const { sectionId, blockType, position, content } = req.body;
-      if (!sectionId || !blockType || !content) {
-        return res.status(400).json({ error: "sectionId, blockType, and content are required" });
+      const parsed = createBlockSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
       }
+      const { sectionId, blockType, position, content } = parsed.data;
 
       const [block] = await db.insert(cmsBlocks).values({
         sectionId,
         blockType,
-        position: position || 0,
+        position,
         content,
       }).returning();
 
@@ -261,10 +395,19 @@ export function registerCmsRoutes(app: Express) {
   app.patch("/api/admin/cms/blocks/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
-      const { blockType, position, content } = req.body;
+      const parsed = updateBlockSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
+      }
+      const { blockType, position, content } = parsed.data;
 
       const [block] = await db.update(cmsBlocks)
-        .set({ blockType, position, content, updatedAt: new Date() })
+        .set({ 
+          ...(blockType !== undefined && { blockType }),
+          ...(position !== undefined && { position }),
+          ...(content !== undefined && { content }),
+          updatedAt: new Date() 
+        })
         .where(eq(cmsBlocks.id, id))
         .returning();
 
@@ -306,10 +449,11 @@ export function registerCmsRoutes(app: Express) {
   // Create media record (after upload)
   app.post("/api/admin/cms/media", requireAdmin, async (req: any, res, next) => {
     try {
-      const { filename, url, altText, mimeType, fileSize, width, height } = req.body;
-      if (!filename || !url) {
-        return res.status(400).json({ error: "filename and url are required" });
+      const parsed = createMediaSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
       }
+      const { filename, url, altText, mimeType, fileSize, width, height } = parsed.data;
 
       const [media] = await db.insert(cmsMedia).values({
         filename,
@@ -331,10 +475,17 @@ export function registerCmsRoutes(app: Express) {
   app.patch("/api/admin/cms/media/:id", requireAdmin, async (req: any, res, next) => {
     try {
       const id = parseInt(req.params.id);
-      const { altText } = req.body;
+      const parsed = updateMediaSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ error: "Validation failed", details: parsed.error.errors });
+      }
+      const { altText, filename } = parsed.data;
 
       const [media] = await db.update(cmsMedia)
-        .set({ altText })
+        .set({ 
+          ...(altText !== undefined && { altText }),
+          ...(filename !== undefined && { filename }),
+        })
         .where(eq(cmsMedia.id, id))
         .returning();
 
