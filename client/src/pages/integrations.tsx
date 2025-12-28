@@ -1,22 +1,11 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Clock, Link2 } from "lucide-react";
+import { Check, Clock } from "lucide-react";
 import { SiXero, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom, SiShopify } from "react-icons/si";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
-
-function IntegrationPlaceholder({ name, className }: { name: string; className?: string }) {
-  const initials = name.split(' ').map(word => word[0]).join('').slice(0, 2).toUpperCase();
-  return (
-    <div className={`flex items-center justify-center rounded-lg bg-muted border border-border ${className}`}>
-      <div className="flex flex-col items-center justify-center">
-        <Link2 className="h-4 w-4 text-muted-foreground mb-1" />
-        <span className="text-xs font-semibold text-muted-foreground">{initials}</span>
-      </div>
-    </div>
-  );
-}
+import { IntegrationPlaceholder } from "@/components/integration-placeholder";
 
 type Integration = {
   provider: string;
