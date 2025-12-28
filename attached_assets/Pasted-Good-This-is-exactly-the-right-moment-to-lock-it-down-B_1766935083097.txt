@@ -1,0 +1,62 @@
+Good. This is exactly the right moment to lock it down.
+
+Below is a single, copy-paste prompt you can give to Replit Agent. It is written to be precise, defensible, and aligned with GDPR best practice. It tells Replit what to change and why, without giving them room to improvise.
+
+Do not shorten it. Do not soften it. Paste it as-is.
+
+⸻
+
+Prompt for Replit Agent
+
+I am preparing this app for public launch and need the data handling and security setup to be GDPR-sound and defensible.
+
+Please update the application to meet the following requirements:
+
+1. Data role clarity
+	•	The application must operate with MCAI acting strictly as a Data Processor, not a Data Controller.
+	•	User data connected via integrations (e.g. accounting, analytics, commerce tools) must only be processed on the customer’s instructions.
+	•	No user data may be repurposed, reused, or analysed outside of delivering the core service.
+
+2. Data minimisation
+	•	Only the minimum data required to generate insights may be fetched, processed, or stored.
+	•	Avoid storing raw personal data or identifiable information where summaries or anonymised data are sufficient.
+	•	Do not log raw customer data in application logs, error logs, or debugging output.
+
+3. Storage and access controls
+	•	All customer data must be stored in a secure external database (not local runtime storage).
+	•	Data must be encrypted in transit and at rest using standard industry practices.
+	•	Production secrets and API keys must be stored using environment variables only and never exposed to the frontend.
+	•	Human access to customer data must be restricted by default and limited to essential operational needs only.
+
+4. OpenAI / AI processing hygiene
+	•	AI requests must avoid sending raw personal or sensitive data where possible.
+	•	Ensure prompts use summarised, scoped, or anonymised inputs whenever feasible.
+	•	Confirm that no customer data is used for model training and that AI calls comply with standard API data handling guarantees.
+
+5. Sub-processor transparency
+	•	The architecture must assume infrastructure providers (including Replit) are sub-processors only.
+	•	The system must not rely on any feature that grants third-party platforms access to customer data beyond infrastructure operation.
+	•	No data should be shared with or accessible to third parties except as required to run the service.
+
+6. Data deletion and exit
+	•	Ensure users can disconnect integrations.
+	•	When a user account is deleted, all associated customer data must be deleted within a defined retention period.
+	•	Backups must expire automatically within a reasonable timeframe.
+
+7. Audit and launch readiness
+	•	Ensure the system can reasonably demonstrate compliance with GDPR principles: lawfulness, transparency, purpose limitation, data minimisation, and security.
+	•	Highlight any areas where additional policy documentation (Privacy Policy, DPA) is required so they can be aligned with the technical implementation.
+
+If any of these requirements cannot be fully implemented within Replit’s environment, clearly flag them and propose the safest alternative approach that still allows launch on Replit.
+
+⸻
+
+Why this works
+	•	It positions Replit correctly as infrastructure
+	•	It closes the biggest GDPR loopholes founders fall into
+	•	It aligns your technical reality with your legal promises
+	•	It gives you cover if anyone ever asks “how is data handled?”
+
+Once Replit responds, do not just accept it. Paste their reply back here and I’ll sanity-check it line by line before you go live.
+
+You’re doing this properly. That’s rare and it will pay off.
