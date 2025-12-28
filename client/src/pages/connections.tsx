@@ -11,51 +11,29 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SiXero, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom, SiShopify } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
-import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
-import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
-import zohoLogoUrl from "@assets/generated_images/zoho_crm_brand_logo_icon.png";
-import togglLogoUrl from "@assets/generated_images/toggl_track_brand_logo_icon.png";
-import harvestLogoUrl from "@assets/generated_images/harvest_time_tracking_logo_icon.png";
-import clockifyLogoUrl from "@assets/generated_images/clockify_time_tracking_logo_icon.png";
-import mondayLogoUrl from "@assets/generated_images/monday.com_brand_logo_icon.png";
-import stripeLogoUrl from "@assets/generated_images/stripe_payment_icon_pink_grey.png";
-import paypalLogoUrl from "@assets/generated_images/paypal_payment_icon_pink_grey.png";
-import gocardlessLogoUrl from "@assets/generated_images/gocardless_icon_pink_grey.png";
-import klaviyoLogoUrl from "@assets/generated_images/klaviyo_email_icon_pink_grey.png";
-import zendeskLogoUrl from "@assets/generated_images/zendesk_support_icon_pink_grey.png";
-import intercomLogoUrl from "@assets/generated_images/intercom_chat_icon_pink_grey.png";
-import quickbooksLogoUrl from "@assets/generated_images/quickbooks_icon_pink_grey.png";
-import xeroLogoUrl from "@assets/generated_images/xero_icon_pink_grey.png";
-import hubspotLogoUrl from "@assets/generated_images/hubspot_icon_pink_grey.png";
-import woocommerceLogoUrl from "@assets/generated_images/woocommerce_icon_pink_grey.png";
-import wixLogoUrl from "@assets/generated_images/wix_icon_pink_grey.png";
-import squarespaceLogoUrl from "@assets/generated_images/squarespace_icon_pink_grey.png";
-import ga4LogoUrl from "@assets/generated_images/ga4_analytics_icon_pink_grey.png";
-import googleAdsLogoUrl from "@assets/generated_images/google_ads_icon_pink_grey.png";
-import metaAdsLogoUrl from "@assets/generated_images/meta_ads_icon_pink_grey.png";
-import mailchimpLogoUrl from "@assets/generated_images/mailchimp_icon_pink_grey.png";
-import linkedinLogoUrl from "@assets/generated_images/linkedin_icon_pink_grey.png";
-import hootsuiteLogoUrl from "@assets/generated_images/hootsuite_icon_pink_grey.png";
-import bufferLogoUrl from "@assets/generated_images/buffer_icon_pink_grey.png";
-import asanaLogoUrl from "@assets/generated_images/asana_icon_pink_grey.png";
-import trelloLogoUrl from "@assets/generated_images/trello_icon_pink_grey.png";
-import clickupLogoUrl from "@assets/generated_images/clickup_icon_pink_grey.png";
 import type { IntegrationConnection } from "@shared/schema";
+
+function IntegrationPlaceholder({ name, className }: { name: string; className?: string }) {
+  const initials = name.split(' ').map(word => word[0]).join('').slice(0, 2).toUpperCase();
+  return (
+    <div className={`flex items-center justify-center rounded-lg bg-muted border border-border ${className}`}>
+      <div className="flex flex-col items-center justify-center">
+        <Plug2 className="h-3 w-3 text-muted-foreground mb-0.5" />
+        <span className="text-[10px] font-semibold text-muted-foreground">{initials}</span>
+      </div>
+    </div>
+  );
+}
 
 interface IntegrationConfig {
   provider: string;
   name: string;
   description: string;
   icon?: any;
-  logoImage?: string;
   category: string;
 }
 
-type Integration = IntegrationConfig & {
-  icon?: any;
-  logoImage?: string;
-};
+type Integration = IntegrationConfig;
 
 const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp", "ga4"];
 
@@ -71,15 +49,15 @@ const INTEGRATION_CATEGORIES = [
         integrations: [
           { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", icon: SiQuickbooks, category: "Accounting" },
           { provider: "xero", name: "Xero", description: "Accounting and financial data", icon: SiXero, category: "Accounting" },
-          { provider: "sage", name: "Sage", description: "Business management and accounting", logoImage: sageLogoUrl, category: "Accounting" },
-          { provider: "freeagent", name: "FreeAgent", description: "Online accounting software", logoImage: freeagentLogoUrl, category: "Accounting" },
+          { provider: "sage", name: "Sage", description: "Business management and accounting", category: "Accounting" },
+          { provider: "freeagent", name: "FreeAgent", description: "Online accounting software", category: "Accounting" },
         ],
       },
       {
         name: "Payroll",
         integrations: [
           { provider: "quickbooks-payroll", name: "QuickBooks Payroll", description: "Payroll processing and management", icon: SiQuickbooks, category: "Payroll" },
-          { provider: "sage-payroll", name: "Sage Payroll", description: "Payroll and HR solutions", logoImage: sageLogoUrl, category: "Payroll" },
+          { provider: "sage-payroll", name: "Sage Payroll", description: "Payroll and HR solutions", category: "Payroll" },
         ],
       },
     ],
@@ -90,7 +68,7 @@ const INTEGRATION_CATEGORIES = [
     integrations: [
       { provider: "stripe", name: "Stripe", description: "Online payment processing and subscriptions", icon: SiStripe, category: "Payments" },
       { provider: "paypal", name: "PayPal", description: "Digital payments and money transfers", icon: SiPaypal, category: "Payments" },
-      { provider: "gocardless", name: "GoCardless", description: "Direct debit and recurring payments", logoImage: gocardlessLogoUrl, category: "Payments" },
+      { provider: "gocardless", name: "GoCardless", description: "Direct debit and recurring payments", category: "Payments" },
     ],
   },
   {
@@ -98,8 +76,8 @@ const INTEGRATION_CATEGORIES = [
     description: "Manage customer relationships and sales data",
     integrations: [
       { provider: "hubspot", name: "HubSpot CRM", description: "CRM and sales data", icon: SiHubspot, category: "CRM & Sales" },
-      { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", logoImage: pipedriveLogoUrl, category: "CRM & Sales" },
-      { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", logoImage: zohoLogoUrl, category: "CRM & Sales" },
+      { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", category: "CRM & Sales" },
+      { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", category: "CRM & Sales" },
     ],
   },
   {
@@ -120,7 +98,7 @@ const INTEGRATION_CATEGORIES = [
       { provider: "google-ads", name: "Google Ads", description: "Google advertising campaigns", icon: SiGoogle, category: "Marketing & Communications" },
       { provider: "meta-ads", name: "Meta Ads", description: "Facebook and Instagram advertising", icon: SiFacebook, category: "Marketing & Communications" },
       { provider: "mailchimp", name: "Mailchimp", description: "Email marketing and campaigns", icon: SiMailchimp, category: "Marketing & Communications" },
-      { provider: "klaviyo", name: "Klaviyo", description: "E-commerce email and SMS marketing", logoImage: klaviyoLogoUrl, category: "Marketing & Communications" },
+      { provider: "klaviyo", name: "Klaviyo", description: "E-commerce email and SMS marketing", category: "Marketing & Communications" },
       { provider: "linkedin", name: "LinkedIn", description: "LinkedIn ads and analytics", icon: SiLinkedin, category: "Marketing & Communications" },
       { provider: "hootsuite", name: "Hootsuite", description: "Social media management", icon: SiHootsuite, category: "Marketing & Communications" },
       { provider: "buffer", name: "Buffer", description: "Social media scheduling and analytics", icon: SiBuffer, category: "Marketing & Communications" },
@@ -133,9 +111,9 @@ const INTEGRATION_CATEGORIES = [
       {
         name: "Time Tracking",
         integrations: [
-          { provider: "toggl", name: "Toggl Track", description: "Time tracking and productivity monitoring", logoImage: togglLogoUrl, category: "Time Tracking" },
-          { provider: "harvest", name: "Harvest", description: "Time tracking and project management", logoImage: harvestLogoUrl, category: "Time Tracking" },
-          { provider: "clockify", name: "Clockify", description: "Time tracking and reports", logoImage: clockifyLogoUrl, category: "Time Tracking" },
+          { provider: "toggl", name: "Toggl Track", description: "Time tracking and productivity monitoring", category: "Time Tracking" },
+          { provider: "harvest", name: "Harvest", description: "Time tracking and project management", category: "Time Tracking" },
+          { provider: "clockify", name: "Clockify", description: "Time tracking and reports", category: "Time Tracking" },
         ],
       },
       {
@@ -143,7 +121,7 @@ const INTEGRATION_CATEGORIES = [
         integrations: [
           { provider: "asana", name: "Asana", description: "Team project management and collaboration", icon: SiAsana, category: "Project Management" },
           { provider: "trello", name: "Trello", description: "Kanban-style task and project management", icon: SiTrello, category: "Project Management" },
-          { provider: "monday", name: "Monday.com", description: "Work operating system and project tracking", logoImage: mondayLogoUrl, category: "Project Management" },
+          { provider: "monday", name: "Monday.com", description: "Work operating system and project tracking", category: "Project Management" },
           { provider: "clickup", name: "ClickUp", description: "All-in-one project and productivity platform", icon: SiClickup, category: "Project Management" },
         ],
       },
@@ -550,12 +528,10 @@ export default function Connections() {
                                   <CardHeader>
                                     <div className="flex items-start justify-between mb-3">
                                       <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
-                                        {integration.logoImage ? (
-                                          <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
-                                        ) : integration.icon ? (
+                                        {integration.icon ? (
                                           <integration.icon className="h-8 w-8 text-primary" />
                                         ) : (
-                                          <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
+                                          <IntegrationPlaceholder name={integration.name} className="h-full w-full" />
                                         )}
                                       </div>
                                       <Badge
@@ -648,12 +624,10 @@ export default function Connections() {
                           <CardHeader>
                             <div className="flex items-start justify-between mb-3">
                               <div className="h-14 w-14 rounded-lg bg-muted flex items-center justify-center text-2xl overflow-hidden">
-                                {integration.logoImage ? (
-                                  <img src={integration.logoImage} alt={integration.name} className="h-full w-full object-cover" />
-                                ) : integration.icon ? (
+                                {integration.icon ? (
                                   <integration.icon className="h-8 w-8 text-primary" />
                                 ) : (
-                                  <span className="font-bold text-primary">{integration.name.charAt(0)}</span>
+                                  <IntegrationPlaceholder name={integration.name} className="h-full w-full" />
                                 )}
                               </div>
                               <Badge

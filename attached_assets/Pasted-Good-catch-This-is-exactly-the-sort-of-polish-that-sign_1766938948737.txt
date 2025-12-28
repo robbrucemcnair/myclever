@@ -1,0 +1,88 @@
+Good catch. This is exactly the sort of polish that signals credibility, especially once you start running ads.
+
+Below is a clear, no-wiggle-room prompt for Replit that tells them what to do and what not to do. It avoids scraped logos, random icons, or “close enough” substitutes.
+
+Paste this as-is.
+
+⸻
+
+Prompt for Replit Agent – Fix Integration Logos (Official Brand Assets Only)
+
+Several integration logos in the Integrations view are incorrect or using unofficial placeholders (for example, Sage). This needs to be corrected before launch to avoid brand misuse and credibility issues.
+
+Please update the integration logos using the following rules:
+
+⸻
+
+1. Use official brand assets only
+
+For each integration:
+	•	Use official logos or brand assets provided by the company
+	•	Source logos only from:
+	•	Official brand guidelines pages
+	•	Official press kits
+	•	Official developer or partner documentation
+
+Do not:
+	•	Scrape logos from Google Images
+	•	Use app store icons unless explicitly allowed
+	•	Use third-party icon libraries as substitutes
+	•	Approximate or “similar” icons
+
+If an official logo is not publicly available or licensed for use, do not guess.
+
+⸻
+
+2. Fallback rule for unavailable logos
+
+If an official logo cannot be used legally or reliably, apply this fallback:
+	•	Use a clean, neutral placeholder tile with:
+	•	The product name (e.g. “Sage”, “FreeAgent”)
+	•	A simple generic icon (e.g. link or plug symbol)
+	•	Keep styling consistent across all “coming soon” integrations
+
+This is preferable to using an incorrect or unofficial logo.
+
+⸻
+
+3. Specific fixes required
+
+Please review and correct the following integrations:
+	•	Sage – current icon is incorrect; replace with official Sage logo or fallback
+	•	FreeAgent – verify against official brand assets
+	•	Pipedrive – confirm logo usage is current and approved
+	•	Zoho CRM – confirm correct Zoho CRM logo (not generic Zoho)
+
+Shopify and QuickBooks logos appear correct and should be used as the reference standard.
+
+⸻
+
+4. Visual consistency
+
+Ensure:
+	•	Logos are centred and sized consistently
+	•	No distortion or stretching
+	•	Neutral background where required
+	•	Similar visual weight across tiles
+
+This is a credibility surface, not decoration.
+
+⸻
+
+5. Confirmation required
+
+Once updated, please provide:
+	•	A list of logo sources used for each integration
+	•	Confirmation that all logos comply with brand usage guidelines
+	•	Identification of any integrations using fallback placeholders
+
+If any logo usage is uncertain, flag it rather than guessing.
+
+⸻
+
+This keeps you:
+	•	Legally safe
+	•	Visually credible
+	•	Aligned with future partnership conversations
+
+Once Replit updates this, send me a screenshot and I’ll do a quick visual sanity check before you publish.

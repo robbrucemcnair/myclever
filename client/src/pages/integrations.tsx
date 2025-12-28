@@ -1,26 +1,27 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Check, Clock } from "lucide-react";
+import { Check, Clock, Link2 } from "lucide-react";
 import { SiXero, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom, SiShopify } from "react-icons/si";
-import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
-import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
-import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
-import zohoLogoUrl from "@assets/generated_images/zoho_crm_brand_logo_icon.png";
-import togglLogoUrl from "@assets/generated_images/toggl_track_brand_logo_icon.png";
-import harvestLogoUrl from "@assets/generated_images/harvest_time_tracking_logo_icon.png";
-import clockifyLogoUrl from "@assets/generated_images/clockify_time_tracking_logo_icon.png";
-import mondayLogoUrl from "@assets/generated_images/monday.com_brand_logo_icon.png";
-import gocardlessLogoUrl from "@assets/generated_images/gocardless_icon_pink_grey.png";
-import klaviyoLogoUrl from "@assets/generated_images/klaviyo_email_icon_pink_grey.png";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
+
+function IntegrationPlaceholder({ name, className }: { name: string; className?: string }) {
+  const initials = name.split(' ').map(word => word[0]).join('').slice(0, 2).toUpperCase();
+  return (
+    <div className={`flex items-center justify-center rounded-lg bg-muted border border-border ${className}`}>
+      <div className="flex flex-col items-center justify-center">
+        <Link2 className="h-4 w-4 text-muted-foreground mb-1" />
+        <span className="text-xs font-semibold text-muted-foreground">{initials}</span>
+      </div>
+    </div>
+  );
+}
 
 type Integration = {
   provider: string;
   name: string;
   icon?: React.ComponentType<{ className?: string }>;
-  logoImage?: string;
   status: "available" | "coming_soon";
 };
 
@@ -33,29 +34,29 @@ const AVAILABLE_INTEGRATIONS: Integration[] = [
 const COMING_SOON_INTEGRATIONS: Integration[] = [
   { provider: "shopify", name: "Shopify", icon: SiShopify, status: "coming_soon" },
   { provider: "quickbooks", name: "QuickBooks", icon: SiQuickbooks, status: "coming_soon" },
-  { provider: "sage", name: "Sage", logoImage: sageLogoUrl, status: "coming_soon" },
-  { provider: "freeagent", name: "FreeAgent", logoImage: freeagentLogoUrl, status: "coming_soon" },
-  { provider: "pipedrive", name: "Pipedrive", logoImage: pipedriveLogoUrl, status: "coming_soon" },
-  { provider: "zoho-crm", name: "Zoho CRM", logoImage: zohoLogoUrl, status: "coming_soon" },
+  { provider: "sage", name: "Sage", status: "coming_soon" },
+  { provider: "freeagent", name: "FreeAgent", status: "coming_soon" },
+  { provider: "pipedrive", name: "Pipedrive", status: "coming_soon" },
+  { provider: "zoho-crm", name: "Zoho CRM", status: "coming_soon" },
   { provider: "woocommerce", name: "WooCommerce", icon: SiWoocommerce, status: "coming_soon" },
   { provider: "wix", name: "Wix", icon: SiWix, status: "coming_soon" },
   { provider: "squarespace", name: "Squarespace", icon: SiSquarespace, status: "coming_soon" },
   { provider: "paypal", name: "PayPal", icon: SiPaypal, status: "coming_soon" },
-  { provider: "gocardless", name: "GoCardless", logoImage: gocardlessLogoUrl, status: "coming_soon" },
+  { provider: "gocardless", name: "GoCardless", status: "coming_soon" },
   { provider: "ga4", name: "Google Analytics 4", icon: SiGoogleanalytics, status: "coming_soon" },
   { provider: "google-ads", name: "Google Ads", icon: SiGoogle, status: "coming_soon" },
   { provider: "meta-ads", name: "Meta Ads", icon: SiFacebook, status: "coming_soon" },
   { provider: "stripe", name: "Stripe", icon: SiStripe, status: "coming_soon" },
-  { provider: "klaviyo", name: "Klaviyo", logoImage: klaviyoLogoUrl, status: "coming_soon" },
+  { provider: "klaviyo", name: "Klaviyo", status: "coming_soon" },
   { provider: "linkedin", name: "LinkedIn", icon: SiLinkedin, status: "coming_soon" },
   { provider: "hootsuite", name: "Hootsuite", icon: SiHootsuite, status: "coming_soon" },
   { provider: "buffer", name: "Buffer", icon: SiBuffer, status: "coming_soon" },
-  { provider: "toggl", name: "Toggl Track", logoImage: togglLogoUrl, status: "coming_soon" },
-  { provider: "harvest", name: "Harvest", logoImage: harvestLogoUrl, status: "coming_soon" },
-  { provider: "clockify", name: "Clockify", logoImage: clockifyLogoUrl, status: "coming_soon" },
+  { provider: "toggl", name: "Toggl Track", status: "coming_soon" },
+  { provider: "harvest", name: "Harvest", status: "coming_soon" },
+  { provider: "clockify", name: "Clockify", status: "coming_soon" },
   { provider: "asana", name: "Asana", icon: SiAsana, status: "coming_soon" },
   { provider: "trello", name: "Trello", icon: SiTrello, status: "coming_soon" },
-  { provider: "monday", name: "Monday.com", logoImage: mondayLogoUrl, status: "coming_soon" },
+  { provider: "monday", name: "Monday.com", status: "coming_soon" },
   { provider: "clickup", name: "ClickUp", icon: SiClickup, status: "coming_soon" },
   { provider: "zendesk", name: "Zendesk", icon: SiZendesk, status: "coming_soon" },
   { provider: "intercom", name: "Intercom", icon: SiIntercom, status: "coming_soon" },
@@ -74,11 +75,11 @@ function IntegrationCard({ integration }: { integration: Integration }) {
       }`}
       data-testid={`integration-${integration.provider}`}
     >
-      {integration.logoImage ? (
-        <img src={integration.logoImage} alt={integration.name} className="h-12 w-12 mb-3 object-contain" />
-      ) : Icon ? (
+      {Icon ? (
         <Icon className={`h-12 w-12 mb-3 ${isAvailable ? "text-primary" : "text-muted-foreground"}`} />
-      ) : null}
+      ) : (
+        <IntegrationPlaceholder name={integration.name} className="h-12 w-12 mb-3" />
+      )}
       <p className="text-sm font-medium text-center mb-2">{integration.name}</p>
       {isAvailable ? (
         <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200 dark:bg-green-950 dark:text-green-300 dark:border-green-800">
