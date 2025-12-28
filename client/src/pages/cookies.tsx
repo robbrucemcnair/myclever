@@ -6,7 +6,7 @@ import { Cookie, Shield, BarChart3, Megaphone, Settings, ArrowLeft } from "lucid
 import { COOKIE_CATEGORIES } from "@/lib/cookie-consent";
 import { useCookieConsent } from "@/hooks/use-cookie-consent";
 import { CookieSettingsButton } from "@/components/cookie-consent";
-import iconPath from "@assets/icon.png";
+import { Logo } from "@/components/logo";
 
 export default function CookiePolicy() {
   const { openPreferences } = useCookieConsent();
@@ -16,7 +16,7 @@ export default function CookiePolicy() {
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <img src={iconPath} alt="myclever AI" className="h-8 w-8" />
+            <Logo variant="brain" size="sm" />
             <span className="font-semibold text-lg">myclever AI</span>
           </Link>
           <Link href="/">
