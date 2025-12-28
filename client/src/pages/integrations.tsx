@@ -28,7 +28,7 @@ const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "xero", name: "Xero", icon: SiXero, status: "available" },
   { provider: "shopify", name: "Shopify", icon: SiShopify, status: "available" },
   { provider: "hubspot", name: "HubSpot CRM", icon: SiHubspot, status: "available" },
-  { provider: "stripe", name: "Stripe", icon: SiStripe, status: "available" },
+  { provider: "mailchimp", name: "Mailchimp", icon: SiMailchimp, status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [
@@ -45,7 +45,7 @@ const COMING_SOON_INTEGRATIONS: Integration[] = [
   { provider: "ga4", name: "Google Analytics 4", icon: SiGoogleanalytics, status: "coming_soon" },
   { provider: "google-ads", name: "Google Ads", icon: SiGoogle, status: "coming_soon" },
   { provider: "meta-ads", name: "Meta Ads", icon: SiFacebook, status: "coming_soon" },
-  { provider: "mailchimp", name: "Mailchimp", icon: SiMailchimp, status: "coming_soon" },
+  { provider: "stripe", name: "Stripe", icon: SiStripe, status: "coming_soon" },
   { provider: "klaviyo", name: "Klaviyo", logoImage: klaviyoLogoUrl, status: "coming_soon" },
   { provider: "linkedin", name: "LinkedIn", icon: SiLinkedin, status: "coming_soon" },
   { provider: "hootsuite", name: "Hootsuite", icon: SiHootsuite, status: "coming_soon" },
@@ -100,9 +100,9 @@ export default function Integrations() {
     <div className="min-h-screen bg-background">
       <PageMeta 
         title="Integrations | Connect Your Business Tools" 
-        description="Connect Xero, Shopify, HubSpot, Stripe and more to myclever AI. See which integrations are available now and what's coming soon."
+        description="Connect Xero, Shopify, HubSpot, Mailchimp and more to myclever AI. See which integrations are available now and what's coming soon."
         path="/integrations"
-        keywords="business integrations, Xero integration, Shopify AI, HubSpot analytics, Stripe insights"
+        keywords="business integrations, Xero integration, Shopify AI, HubSpot CRM, Mailchimp email marketing"
       />
       <PublicHeader />
 

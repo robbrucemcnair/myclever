@@ -228,7 +228,7 @@ const DEFAULT_CONTENT: Record<string, Record<string, Record<string, string>>> = 
     integrations: {
       title: "Connect All Your Tools",
       subtitle: "Seamlessly integrate with the business tools you already use.",
-      description: "myclever AI connects with your existing tools including Xero, Shopify, HubSpot, Stripe, and more. Your data stays secure and syncs automatically.",
+      description: "myclever AI connects with your existing tools including Xero, Shopify, HubSpot, Mailchimp, and more. Your data stays secure and syncs automatically.",
     },
   },
   about: {

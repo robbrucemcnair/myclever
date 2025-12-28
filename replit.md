@@ -68,7 +68,7 @@ Preferred communication style: Simple, everyday language.
   - `/privacy` - Data Security & Privacy Policy with full UK GDPR disclosures
   - Pro & Scale plans privacy guarantee is a binding contractual commitment (similar to ChatGPT Enterprise)
 - **Integrations Page:** `/integrations` replaces `/partners` with split view:
-  - **Available now:** Xero, Shopify, HubSpot, Stripe (fully working)
+  - **Available now:** Xero, Shopify, HubSpot, Mailchimp (fully working OAuth)
   - **Coming soon:** QuickBooks, Sage, Pipedrive, and 20+ more integrations
 - **Contact Page:** Email-only support (no live chat):
   - General support: hello@myclever.ai
