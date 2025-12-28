@@ -1,0 +1,73 @@
+Before I proceed to launch, I need a final pre-launch verification across product, legal alignment, and user safety.
+
+Please perform a final audit of the codebase and user-facing behaviour against the following checklist and report back with confirmed / needs change / not applicable for each item.
+
+⸻
+
+1. AI insights positioning (critical)
+
+Confirm that:
+	•	AI-generated insights are presented as guidance or informational support, not advice
+	•	There are no guarantees, promises, or outcome claims in UI copy, responses, or logic
+	•	Any business recommendations are clearly framed as suggestions the user must evaluate
+
+If not already present, flag where a short disclaimer should be added (UI or copy level).
+
+⸻
+
+2. GDPR alignment (technical reality vs promises)
+
+Confirm that:
+	•	AI prompts contain no personal identifiers (names, emails, invoice refs)
+	•	No raw customer data appears in logs
+	•	Account deletion fully removes or schedules deletion of all user data
+	•	Integration disconnect revokes and deletes tokens
+	•	Sub-processors are used only as infrastructure/processors
+
+Flag any remaining edge cases or risks.
+
+⸻
+
+3. Error and edge-case handling
+
+Confirm behaviour when:
+	•	No data is connected
+	•	Partial or empty datasets exist
+	•	Integrations fail or timeout
+	•	AI responses fail or return empty results
+
+The app should fail gracefully with clear user messaging.
+
+⸻
+
+4. Billing and access safety (if applicable)
+
+Confirm that:
+	•	Paid features are correctly gated
+	•	Access is revoked on cancellation
+	•	There is no path to unintended free usage or billing errors
+
+⸻
+
+5. Security hygiene
+
+Confirm that:
+	•	No secrets are exposed client-side
+	•	Environment variables are locked down
+	•	There are no debug or test routes accessible in production
+
+⸻
+
+6. Launch blockers
+
+Explicitly answer:
+	•	Are there any known issues that would make launch unsafe, misleading, or legally risky?
+	•	If yes, list them clearly with recommended fixes.
+	•	If no, state that the app is technically and behaviourally safe to launch based on current implementation.
+
+⸻
+
+Please respond with:
+	•	A short summary
+	•	A checklist-style confirmation
+	•	Any final recommendations before public launch

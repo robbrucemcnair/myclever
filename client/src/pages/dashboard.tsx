@@ -192,7 +192,7 @@ export default function Dashboard() {
 
   const filteredInsights = insights || [];
 
-  const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}>}, subtaskId: string) => {
+  const handleSubtaskToggle = (action: ActionItem & {subtasks?: Array<{id: string; title: string; completed: boolean; details?: string}> | null}, subtaskId: string) => {
     if (!action.subtasks) return;
     const updatedSubtasks = action.subtasks.map((st) =>
       st.id === subtaskId ? { ...st, completed: !st.completed } : st
@@ -552,12 +552,13 @@ export default function Dashboard() {
             {/* Priority Actions Tab (Unified View) */}
             {hasMultipleGoals && (
               <TabsContent value="priority" className="mt-6 space-y-6">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
                     <h2 className="text-2xl font-semibold">Priority Actions</h2>
                     <p className="text-sm text-muted-foreground mt-1">
                       Actions ranked by impact across all your goals
                     </p>
+                    <p className="text-xs text-muted-foreground mt-1">AI-generated suggestions for guidance only. Review before acting.</p>
                   </div>
                   <Button 
                     variant="outline" 
@@ -715,8 +716,11 @@ export default function Dashboard() {
                   {/* Goal Actions */}
                   {goalActions.length > 0 ? (
                     <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-xl font-semibold">Recommended Actions</h3>
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <div>
+                          <h3 className="text-xl font-semibold">Recommended Actions</h3>
+                          <p className="text-xs text-muted-foreground mt-1">AI-generated suggestions for guidance only. Review before acting.</p>
+                        </div>
                         <Button 
                           variant="outline" 
                           className="gap-2"
