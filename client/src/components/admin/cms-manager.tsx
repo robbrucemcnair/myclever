@@ -283,37 +283,57 @@ export function CmsManager() {
     },
   });
 
+  const [isUploading, setIsUploading] = useState(false);
+  const uploadedPaths = new Map<string, string>();
+
   const handleUploadComplete = async (result: any) => {
     if (result.successful && result.successful.length > 0) {
       for (const file of result.successful) {
-        const objectPath = file.response?.body?.objectPath || `/objects/uploads/${file.id}`;
+        const objectPath = uploadedPaths.get(file.id) || `/objects/uploads/${file.id}`;
         const fullUrl = `${window.location.origin}${objectPath}`;
-        await createMediaMutation.mutateAsync({
-          filename: file.name,
-          url: fullUrl,
-          mimeType: file.type,
-          fileSize: file.size,
-        });
+        try {
+          await createMediaMutation.mutateAsync({
+            filename: file.name,
+            url: fullUrl,
+            mimeType: file.type,
+            fileSize: file.size,
+          });
+        } catch (error: any) {
+          toast({ title: "Failed to save", description: error.message || "Could not save file to library", variant: "destructive" });
+        }
       }
+      uploadedPaths.clear();
     }
+    setIsUploading(false);
   };
 
   const getUploadParameters = async (file: any) => {
-    const res = await fetch("/api/uploads/request-url", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: file.name,
-        size: file.size,
-        contentType: file.type,
-      }),
-    });
-    const { uploadURL } = await res.json();
-    return {
-      method: "PUT" as const,
-      url: uploadURL,
-      headers: { "Content-Type": file.type },
-    };
+    setIsUploading(true);
+    try {
+      const res = await fetch("/api/uploads/request-url", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: file.name,
+          size: file.size,
+          contentType: file.type,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error("Failed to get upload URL");
+      }
+      const { uploadURL, objectPath } = await res.json();
+      uploadedPaths.set(file.id, objectPath);
+      return {
+        method: "PUT" as const,
+        url: uploadURL,
+        headers: { "Content-Type": file.type },
+      };
+    } catch (error: any) {
+      setIsUploading(false);
+      toast({ title: "Upload failed", description: error.message || "Could not prepare upload", variant: "destructive" });
+      throw error;
+    }
   };
 
   const filteredPages = pages?.filter(page => 
@@ -570,9 +590,10 @@ export function CmsManager() {
               maxFileSize={10485760}
               onGetUploadParameters={getUploadParameters}
               onComplete={handleUploadComplete}
+              disabled={isUploading || createMediaMutation.isPending}
             >
               <Upload className="h-4 w-4 mr-2" />
-              Upload Media
+              {isUploading || createMediaMutation.isPending ? "Uploading..." : "Upload Media"}
             </ObjectUploader>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
