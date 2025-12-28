@@ -13,6 +13,8 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import { Upload } from "lucide-react";
 import { 
   Plus, 
   Edit, 
@@ -269,6 +271,51 @@ export function CmsManager() {
     },
   });
 
+  const createMediaMutation = useMutation({
+    mutationFn: (data: { filename: string; url: string; mimeType?: string; fileSize?: number }) =>
+      apiRequest("POST", "/api/admin/cms/media", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/cms/media"] });
+      toast({ title: "Media uploaded", description: "The file has been added to your media library." });
+    },
+    onError: (error: any) => {
+      toast({ title: "Upload failed", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const handleUploadComplete = async (result: any) => {
+    if (result.successful && result.successful.length > 0) {
+      for (const file of result.successful) {
+        const objectPath = file.response?.body?.objectPath || `/objects/uploads/${file.id}`;
+        const fullUrl = `${window.location.origin}${objectPath}`;
+        await createMediaMutation.mutateAsync({
+          filename: file.name,
+          url: fullUrl,
+          mimeType: file.type,
+          fileSize: file.size,
+        });
+      }
+    }
+  };
+
+  const getUploadParameters = async (file: any) => {
+    const res = await fetch("/api/uploads/request-url", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: file.name,
+        size: file.size,
+        contentType: file.type,
+      }),
+    });
+    const { uploadURL } = await res.json();
+    return {
+      method: "PUT" as const,
+      url: uploadURL,
+      headers: { "Content-Type": file.type },
+    };
+  };
+
   const filteredPages = pages?.filter(page => 
     page.internalName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     page.slug.toLowerCase().includes(searchQuery.toLowerCase())
@@ -518,10 +565,15 @@ export function CmsManager() {
         <TabsContent value="media" className="space-y-4">
           <div className="flex justify-between items-center">
             <p className="text-muted-foreground">Media library for images and files</p>
-            <Button disabled>
-              <Plus className="h-4 w-4 mr-2" />
+            <ObjectUploader
+              maxNumberOfFiles={10}
+              maxFileSize={10485760}
+              onGetUploadParameters={getUploadParameters}
+              onComplete={handleUploadComplete}
+            >
+              <Upload className="h-4 w-4 mr-2" />
               Upload Media
-            </Button>
+            </ObjectUploader>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {media?.map(item => (
