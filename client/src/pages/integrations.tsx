@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, Clock } from "lucide-react";
-import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom } from "react-icons/si";
+import { SiXero, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom, SiShopify } from "react-icons/si";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
 import freeagentLogoUrl from "@assets/generated_images/freeagent_blue_f_logo.png";
 import pipedriveLogoUrl from "@assets/generated_images/pipedrive_brand_logo_icon.png";
@@ -26,12 +26,12 @@ type Integration = {
 
 const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "xero", name: "Xero", icon: SiXero, status: "available" },
-  { provider: "shopify", name: "Shopify", icon: SiShopify, status: "available" },
   { provider: "hubspot", name: "HubSpot CRM", icon: SiHubspot, status: "available" },
   { provider: "mailchimp", name: "Mailchimp", icon: SiMailchimp, status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [
+  { provider: "shopify", name: "Shopify", icon: SiShopify, status: "coming_soon" },
   { provider: "quickbooks", name: "QuickBooks", icon: SiQuickbooks, status: "coming_soon" },
   { provider: "sage", name: "Sage", logoImage: sageLogoUrl, status: "coming_soon" },
   { provider: "freeagent", name: "FreeAgent", logoImage: freeagentLogoUrl, status: "coming_soon" },
@@ -100,9 +100,9 @@ export default function Integrations() {
     <div className="min-h-screen bg-background">
       <PageMeta 
         title="Integrations | Connect Your Business Tools" 
-        description="Connect Xero, Shopify, HubSpot, Mailchimp and more to myclever AI. See which integrations are available now and what's coming soon."
+        description="Connect Xero, HubSpot, Mailchimp and more to myclever AI. See which integrations are available now and what's coming soon."
         path="/integrations"
-        keywords="business integrations, Xero integration, Shopify AI, HubSpot CRM, Mailchimp email marketing"
+        keywords="business integrations, Xero integration, HubSpot CRM, Mailchimp email marketing"
       />
       <PublicHeader />
 

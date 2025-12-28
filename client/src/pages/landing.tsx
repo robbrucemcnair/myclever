@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Brain, Zap, CheckCircle2, Target, ListChecks, AlertTriangle, TrendingUp, Link2, Database, Sparkles } from "lucide-react";
 import { CookieSettingsButton } from "@/components/cookie-consent";
-import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
+import { SiXero, SiHubspot, SiMailchimp } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
@@ -166,8 +166,8 @@ export default function Landing() {
               <p className="text-xs text-center font-medium">Xero</p>
             </div>
             <div className="flex flex-col items-center justify-center p-4 rounded-lg border hover-elevate">
-              <SiShopify className="h-8 w-8 mb-2" />
-              <p className="text-xs text-center font-medium">Shopify</p>
+              <SiMailchimp className="h-8 w-8 mb-2" />
+              <p className="text-xs text-center font-medium">Mailchimp</p>
             </div>
             <div className="flex flex-col items-center justify-center p-4 rounded-lg border hover-elevate">
               <SiHubspot className="h-8 w-8 mb-2" />

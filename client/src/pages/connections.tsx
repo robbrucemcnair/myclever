@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Check, Plug2, ArrowRight, Clock, Timer, Zap, Briefcase, Square, Building2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SiXero, SiShopify, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom } from "react-icons/si";
+import { SiXero, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom, SiShopify } from "react-icons/si";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import sageLogoUrl from "@assets/generated_images/sage_pink_s_solid_grey_background.png";
@@ -28,7 +28,6 @@ import intercomLogoUrl from "@assets/generated_images/intercom_chat_icon_pink_gr
 import quickbooksLogoUrl from "@assets/generated_images/quickbooks_icon_pink_grey.png";
 import xeroLogoUrl from "@assets/generated_images/xero_icon_pink_grey.png";
 import hubspotLogoUrl from "@assets/generated_images/hubspot_icon_pink_grey.png";
-import shopifyLogoUrl from "@assets/generated_images/shopify_icon_pink_grey.png";
 import woocommerceLogoUrl from "@assets/generated_images/woocommerce_icon_pink_grey.png";
 import wixLogoUrl from "@assets/generated_images/wix_icon_pink_grey.png";
 import squarespaceLogoUrl from "@assets/generated_images/squarespace_icon_pink_grey.png";
@@ -107,7 +106,7 @@ const INTEGRATION_CATEGORIES = [
     name: "E-commerce & Commerce",
     description: "Connect your online store and commerce platforms",
     integrations: [
-      { provider: "shopify", name: "Shopify", description: "E-commerce and store data", icon: SiShopify, category: "E-commerce & Commerce" },
+      { provider: "shopify", name: "Shopify", description: "E-commerce and store data (coming soon)", icon: SiShopify, category: "E-commerce & Commerce" },
       { provider: "woocommerce", name: "WooCommerce", description: "WordPress e-commerce platform", icon: SiWoocommerce, category: "E-commerce & Commerce" },
       { provider: "wix", name: "Wix", description: "Website builder and online store", icon: SiWix, category: "E-commerce & Commerce" },
       { provider: "squarespace", name: "Squarespace", description: "Website builder and e-commerce", icon: SiSquarespace, category: "E-commerce & Commerce" },
