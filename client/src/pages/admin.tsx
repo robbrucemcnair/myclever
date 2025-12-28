@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import { CmsManager } from "@/components/admin/cms-manager";
 
 interface BlogPost {
   id: number;
@@ -1141,7 +1142,7 @@ export default function AdminDashboard() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           {/* Mobile-friendly scrollable tabs */}
           <div className="overflow-x-auto -mx-4 px-4 pb-2 md:mx-0 md:px-0">
-            <TabsList className="inline-flex w-max md:grid md:w-full md:grid-cols-6 gap-1">
+            <TabsList className="inline-flex w-max md:grid md:w-full md:grid-cols-7 gap-1">
               <TabsTrigger value="overview" className="px-4 py-2 whitespace-nowrap">
                 <Activity className="w-4 h-4 mr-2 md:hidden" />
                 Overview
@@ -1157,6 +1158,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="blog" data-testid="tab-blog-cms" className="px-4 py-2 whitespace-nowrap">
                 <FileText className="w-4 h-4 mr-2 md:hidden" />
                 Blog CMS
+              </TabsTrigger>
+              <TabsTrigger value="cms" data-testid="tab-full-cms" className="px-4 py-2 whitespace-nowrap">
+                <Globe className="w-4 h-4 mr-2 md:hidden" />
+                Full CMS
               </TabsTrigger>
               <TabsTrigger value="pages" data-testid="tab-pages-cms" className="px-4 py-2 whitespace-nowrap">
                 <Globe className="w-4 h-4 mr-2 md:hidden" />
@@ -2029,6 +2034,11 @@ export default function AdminDashboard() {
                 </div>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Full CMS Tab */}
+          <TabsContent value="cms" className="space-y-6">
+            <CmsManager />
           </TabsContent>
 
           {/* Pages CMS Tab */}
