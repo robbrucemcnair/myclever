@@ -632,6 +632,162 @@ export type InsertCrmDeal = z.infer<typeof insertCrmDealSchema>;
 export type CrmActivity = typeof crmActivities.$inferSelect;
 export type InsertCrmActivity = z.infer<typeof insertCrmActivitySchema>;
 
+// ===================
+// CMS Tables (Extended)
+// ===================
+
+// CMS Pages table - Master record for each public page
+export const cmsPages = pgTable("cms_pages", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  slug: text("slug").notNull().unique(), // URL path: /, /pricing, /contact, etc.
+  internalName: text("internal_name").notNull(), // Admin-friendly name
+  pageType: text("page_type").notNull().default("standard"), // standard, blog, legal
+  status: text("status").notNull().default("draft"), // draft, published
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// CMS Page SEO table - SEO metadata for each page
+export const cmsPageSeo = pgTable("cms_page_seo", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  pageId: integer("page_id").notNull().references(() => cmsPages.id, { onDelete: "cascade" }),
+  title: text("title").notNull(), // <title> tag
+  metaDescription: text("meta_description"),
+  canonicalUrl: text("canonical_url"),
+  ogTitle: text("og_title"),
+  ogDescription: text("og_description"),
+  ogImage: text("og_image"),
+  noindex: integer("noindex").notNull().default(0), // 0 = index, 1 = noindex
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// CMS Sections table - Sections within a page
+export const cmsSections = pgTable("cms_sections", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  pageId: integer("page_id").notNull().references(() => cmsPages.id, { onDelete: "cascade" }),
+  sectionType: text("section_type").notNull(), // hero, features, testimonials, cta, pricing, faq, legal, contact
+  position: integer("position").notNull().default(0), // Order within page
+  isEnabled: integer("is_enabled").notNull().default(1), // 1 = visible, 0 = hidden
+  settings: json("settings").$type<Record<string, any>>().default({}), // Section-specific settings
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// CMS Blocks table - Content blocks within sections
+export const cmsBlocks = pgTable("cms_blocks", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  sectionId: integer("section_id").notNull().references(() => cmsSections.id, { onDelete: "cascade" }),
+  blockType: text("block_type").notNull(), // heading, text, image, cta, list, card, testimonial
+  position: integer("position").notNull().default(0), // Order within section
+  content: json("content").$type<Record<string, any>>().notNull(), // Block content (varies by type)
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// CMS Media table - Media library for images
+export const cmsMedia = pgTable("cms_media", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  filename: text("filename").notNull(),
+  url: text("url").notNull(),
+  altText: text("alt_text"),
+  mimeType: text("mime_type"),
+  fileSize: integer("file_size"),
+  width: integer("width"),
+  height: integer("height"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// CMS Relations
+export const cmsPagesRelations = relations(cmsPages, ({ one, many }) => ({
+  seo: one(cmsPageSeo),
+  sections: many(cmsSections),
+}));
+
+export const cmsPageSeoRelations = relations(cmsPageSeo, ({ one }) => ({
+  page: one(cmsPages, {
+    fields: [cmsPageSeo.pageId],
+    references: [cmsPages.id],
+  }),
+}));
+
+export const cmsSectionsRelations = relations(cmsSections, ({ one, many }) => ({
+  page: one(cmsPages, {
+    fields: [cmsSections.pageId],
+    references: [cmsPages.id],
+  }),
+  blocks: many(cmsBlocks),
+}));
+
+export const cmsBlocksRelations = relations(cmsBlocks, ({ one }) => ({
+  section: one(cmsSections, {
+    fields: [cmsBlocks.sectionId],
+    references: [cmsSections.id],
+  }),
+}));
+
+// CMS Insert Schemas
+export const insertCmsPageSchema = createInsertSchema(cmsPages).pick({
+  slug: true,
+  internalName: true,
+  pageType: true,
+  status: true,
+  publishedAt: true,
+});
+
+export const insertCmsPageSeoSchema = createInsertSchema(cmsPageSeo).pick({
+  pageId: true,
+  title: true,
+  metaDescription: true,
+  canonicalUrl: true,
+  ogTitle: true,
+  ogDescription: true,
+  ogImage: true,
+  noindex: true,
+});
+
+export const insertCmsSectionSchema = createInsertSchema(cmsSections).pick({
+  pageId: true,
+  sectionType: true,
+  position: true,
+  isEnabled: true,
+  settings: true,
+});
+
+export const insertCmsBlockSchema = createInsertSchema(cmsBlocks).pick({
+  sectionId: true,
+  blockType: true,
+  position: true,
+  content: true,
+});
+
+export const insertCmsMediaSchema = createInsertSchema(cmsMedia).pick({
+  filename: true,
+  url: true,
+  altText: true,
+  mimeType: true,
+  fileSize: true,
+  width: true,
+  height: true,
+});
+
+// CMS Types
+export type CmsPage = typeof cmsPages.$inferSelect;
+export type InsertCmsPage = z.infer<typeof insertCmsPageSchema>;
+
+export type CmsPageSeo = typeof cmsPageSeo.$inferSelect;
+export type InsertCmsPageSeo = z.infer<typeof insertCmsPageSeoSchema>;
+
+export type CmsSection = typeof cmsSections.$inferSelect;
+export type InsertCmsSection = z.infer<typeof insertCmsSectionSchema>;
+
+export type CmsBlock = typeof cmsBlocks.$inferSelect;
+export type InsertCmsBlock = z.infer<typeof insertCmsBlockSchema>;
+
+export type CmsMedia = typeof cmsMedia.$inferSelect;
+export type InsertCmsMedia = z.infer<typeof insertCmsMediaSchema>;
+
 // Tracking Settings table - for admin-configurable analytics
 export const trackingSettings = pgTable("tracking_settings", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
