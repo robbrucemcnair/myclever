@@ -159,3 +159,42 @@ Without this key, the app works but verification emails won't be sent.
   - Signups (on successful registration)
   - Trial starts (on checkout initiation)
   - Purchases (on successful payment)
+
+### Content Management System (CMS)
+- **Database-Driven:** Full CMS with pages, sections, blocks, and media stored in PostgreSQL
+- **Admin UI:** "Full CMS" tab in admin dashboard (`/admin`) for managing all content
+- **Architecture:**
+  - **Pages:** Container for sections with SEO metadata, status (draft/published), and page types
+  - **SEO:** Per-page title tags, meta descriptions, Open Graph tags, canonical URLs, noindex flags
+  - **Sections:** Groupings within pages (hero, features, content, testimonials, etc.)
+  - **Blocks:** Individual content items (paragraphs, headings, images, CTAs, testimonials)
+  - **Media Library:** Centralized asset management with alt text and metadata
+- **API Endpoints:**
+  - `GET /api/admin/cms/pages` - List all pages
+  - `POST /api/admin/cms/pages` - Create new page
+  - `PATCH /api/admin/cms/pages/:id` - Update page
+  - `DELETE /api/admin/cms/pages/:id` - Delete page
+  - `GET /api/admin/cms/pages/:id/structure` - Get page with sections and blocks
+  - `/api/admin/cms/seo/:pageId` - SEO metadata CRUD
+  - `/api/admin/cms/sections` - Section CRUD
+  - `/api/admin/cms/blocks` - Block CRUD
+  - `/api/admin/cms/media` - Media library CRUD
+  - `GET /api/cms/render/:slug` - Public endpoint for rendering pages
+- **Dynamic Sitemap:**
+  - `GET /api/sitemap.xml` - Auto-generated XML sitemap
+  - Includes all published CMS pages and blog posts
+  - Respects noindex flags from page SEO settings
+  - Uses /sitemap.xml route via express middleware
+- **Files:**
+  - `shared/schema.ts` - CMS database schema (cmsPages, cmsPageSeo, cmsSections, cmsBlocks, cmsMedia)
+  - `server/cms-routes.ts` - All CMS API endpoints
+  - `client/src/components/admin/cms-manager.tsx` - Admin CMS UI component
+  - `client/src/pages/admin.tsx` - Admin dashboard with CMS tab
+
+### Cookie Consent (GDPR)
+- **UK GDPR Compliant:** Granular cookie consent with AI data processing disclaimers
+- **Cookie Categories:** Essential, Analytics, Marketing (with individual toggles)
+- **AI Processing Disclosure:** Explicit notice about data sent to OpenAI for analysis
+- **Files:**
+  - `client/src/lib/cookie-consent.ts` - Cookie consent logic and storage
+  - `client/src/components/cookie-consent-banner.tsx` - Consent UI component
