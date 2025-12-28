@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Brain, Zap, CheckCircle2, Target, ListChecks, AlertTriangle, TrendingUp, Link2, Database, Sparkles } from "lucide-react";
+import { CookieSettingsButton } from "@/components/cookie-consent";
 import { SiXero, SiHubspot, SiShopify } from "react-icons/si";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
@@ -258,13 +259,29 @@ export default function Landing() {
 
       {/* Footer */}
       <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
-        <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
-          <p className="text-xs md:text-sm text-muted-foreground">© 2024 myclever AI - Your business, thinking as one.</p>
-          <Link href="/admin-login">
-            <Button variant="ghost" size="sm" className="text-xs" data-testid="button-admin-link">
-              Admin Access
-            </Button>
-          </Link>
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-xs md:text-sm text-muted-foreground">
+              © {new Date().getFullYear()} myclever AI Ltd. All rights reserved.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
+              <Link href="/privacy" className="text-muted-foreground hover:text-foreground">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="text-muted-foreground hover:text-foreground">
+                Terms & Conditions
+              </Link>
+              <Link href="/cookies" className="text-muted-foreground hover:text-foreground">
+                Cookie Policy
+              </Link>
+              <CookieSettingsButton />
+              <Link href="/admin-login">
+                <Button variant="ghost" size="sm" className="text-xs h-auto p-0" data-testid="button-admin-link">
+                  Admin
+                </Button>
+              </Link>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

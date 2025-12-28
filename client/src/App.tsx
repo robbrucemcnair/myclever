@@ -9,6 +9,7 @@ import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { LocaleProvider } from "@/hooks/use-locale";
 import { ProtectedRoute } from "@/lib/protected-route";
 import { CookieConsent } from "@/components/cookie-consent";
+import { CookieConsentProvider } from "@/hooks/use-cookie-consent";
 import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 import { initAllAnalytics } from "@/lib/analytics";
 import { useAnalytics } from "@/hooks/use-analytics";
@@ -38,6 +39,7 @@ import AdminDashboard from "@/pages/admin";
 import TrialOffer from "@/pages/trial-offer";
 import VerifyEmail from "@/pages/verify-email";
 import ChooseBilling from "@/pages/choose-billing";
+import CookiePolicy from "@/pages/cookies";
 import OnboardingAssistant from "@/components/onboarding-assistant";
 
 function ScrollToTop() {
@@ -70,6 +72,7 @@ function Router() {
         <Route path="/partners" component={Integrations} />
         <Route path="/terms" component={Terms} />
         <Route path="/privacy" component={Privacy} />
+        <Route path="/cookies" component={CookiePolicy} />
         <Route path="/accessibility" component={Accessibility} />
         <Route path="/auth" component={AuthPage} />
         <Route path="/verify-email" component={VerifyEmail} />
@@ -113,13 +116,15 @@ function App() {
       <ThemeProvider defaultTheme="light" storageKey="myclever-theme">
         <TooltipProvider>
           <LocaleProvider>
-            <AuthProvider>
-              <Toaster />
-              <Router />
-              <OnboardingAssistantWrapper />
-              <CookieConsent />
-              <PWAInstallPrompt />
-            </AuthProvider>
+            <CookieConsentProvider>
+              <AuthProvider>
+                <Toaster />
+                <Router />
+                <OnboardingAssistantWrapper />
+                <CookieConsent />
+                <PWAInstallPrompt />
+              </AuthProvider>
+            </CookieConsentProvider>
           </LocaleProvider>
         </TooltipProvider>
       </ThemeProvider>

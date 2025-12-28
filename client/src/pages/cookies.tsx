@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Cookie, Shield, BarChart3, Megaphone, Settings, ArrowLeft } from "lucide-react";
 import { COOKIE_CATEGORIES } from "@/lib/cookie-consent";
 import { useCookieConsent } from "@/hooks/use-cookie-consent";
-import Footer from "@/components/footer";
+import { CookieSettingsButton } from "@/components/cookie-consent";
 import iconPath from "@assets/icon.png";
 
 export default function CookiePolicy() {
@@ -303,7 +303,24 @@ export default function CookiePolicy() {
         </div>
       </main>
 
-      <Footer />
+      <footer className="py-8 md:py-12 px-4 md:px-6 border-t">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-xs md:text-sm text-muted-foreground">
+              © {new Date().getFullYear()} myclever AI Ltd. All rights reserved.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
+              <Link href="/privacy" className="text-muted-foreground hover:text-foreground">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="text-muted-foreground hover:text-foreground">
+                Terms & Conditions
+              </Link>
+              <CookieSettingsButton />
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

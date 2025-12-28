@@ -1,3 +1,5 @@
+import { getStoredConsent, CookieConsent } from "./cookie-consent";
+
 declare global {
   interface Window {
     dataLayer: any[];
@@ -24,8 +26,9 @@ interface TrackingConfig {
 let trackingConfig: TrackingConfig = {};
 let isInitialized = false;
 let initializationPromise: Promise<void> | null = null;
+let analyticsLoaded = false;
+let marketingLoaded = false;
 
-// Refresh analytics config - useful after admin updates tracking settings
 export const refreshAnalyticsConfig = async () => {
   const newConfig = await loadTrackingConfig();
   trackingConfig = newConfig;
@@ -48,10 +51,8 @@ export const loadTrackingConfig = async (): Promise<TrackingConfig> => {
     console.log('Analytics: API unavailable, using environment variables');
   }
   
-  // Merge API config with environment variable fallbacks
   const config: TrackingConfig = { ...apiConfig };
   
-  // Only use env vars as fallback if API didn't provide the platform
   if (!config.ga4?.trackingId && GA_MEASUREMENT_ID) {
     config.ga4 = { trackingId: GA_MEASUREMENT_ID };
   }
@@ -79,6 +80,7 @@ const initGA = (ga4Id?: string, adsId?: string) => {
   const primaryId = ga4Id || adsId;
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${primaryId}`;
+  script.id = 'google-analytics-script';
   document.head.appendChild(script);
 
   window.dataLayer = window.dataLayer || [];
@@ -104,6 +106,7 @@ const initBingUET = (tagId: string) => {
   const script = document.createElement('script');
   script.async = true;
   script.src = '//bat.bing.com/bat.js';
+  script.id = 'bing-uet-script';
   script.onload = () => {
     if (typeof window.UET !== 'undefined') {
       const uetConfig = { ti: tagId, q: window.uetq };
@@ -131,6 +134,7 @@ const initMetaPixel = (pixelId: string) => {
     t = b.createElement(e) as HTMLScriptElement;
     t.async = true;
     t.src = v;
+    t.id = 'meta-pixel-script';
     s = b.getElementsByTagName(e)[0];
     s?.parentNode?.insertBefore(t, s);
   })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
@@ -195,6 +199,7 @@ const initTikTokPixel = (pixelId: string) => {
       o.type = 'text/javascript';
       o.async = true;
       o.src = i + '?sdkid=' + e + '&lib=' + t;
+      o.id = 'tiktok-pixel-script';
       const a = d.getElementsByTagName('script')[0];
       a?.parentNode?.insertBefore(o, a);
     };
@@ -205,41 +210,131 @@ const initTikTokPixel = (pixelId: string) => {
   console.log('Analytics: TikTok Pixel initialized');
 };
 
+const loadAnalyticsScripts = async () => {
+  if (analyticsLoaded) return;
+  
+  if (trackingConfig.ga4?.trackingId) {
+    initGA(trackingConfig.ga4.trackingId, undefined);
+  }
+  
+  analyticsLoaded = true;
+  console.log('Analytics: Analytics scripts loaded (with consent)');
+};
+
+const loadMarketingScripts = async () => {
+  if (marketingLoaded) return;
+  
+  if (trackingConfig.google_ads?.trackingId) {
+    if (!analyticsLoaded && !trackingConfig.ga4?.trackingId) {
+      initGA(undefined, trackingConfig.google_ads.trackingId);
+    } else if (window.gtag && trackingConfig.google_ads.trackingId) {
+      window.gtag('config', trackingConfig.google_ads.trackingId, { send_page_view: false });
+    }
+  }
+  
+  if (trackingConfig.bing?.trackingId) {
+    initBingUET(trackingConfig.bing.trackingId);
+  }
+  
+  if (trackingConfig.meta?.trackingId) {
+    initMetaPixel(trackingConfig.meta.trackingId);
+  }
+  
+  if (trackingConfig.linkedin?.trackingId) {
+    initLinkedInInsight(trackingConfig.linkedin.trackingId);
+  }
+  
+  if (trackingConfig.tiktok?.trackingId) {
+    initTikTokPixel(trackingConfig.tiktok.trackingId);
+  }
+  
+  marketingLoaded = true;
+  console.log('Analytics: Marketing scripts loaded (with consent)');
+};
+
+const removeMarketingScripts = () => {
+  const scriptsToRemove = [
+    'google-analytics-script',
+    'bing-uet-script',
+    'meta-pixel-script',
+    'linkedin-insight',
+    'tiktok-pixel-script',
+  ];
+  
+  scriptsToRemove.forEach(id => {
+    const script = document.getElementById(id);
+    if (script) {
+      script.remove();
+    }
+  });
+  
+  delete (window as any).gtag;
+  delete (window as any).dataLayer;
+  delete (window as any).fbq;
+  delete (window as any)._fbq;
+  delete (window as any).lintrk;
+  delete (window as any).ttq;
+  delete (window as any).uetq;
+  
+  analyticsLoaded = false;
+  marketingLoaded = false;
+  
+  console.log('Analytics: Marketing scripts removed');
+};
+
 export const initAllAnalytics = async () => {
   if (isInitialized) return;
   if (initializationPromise) return initializationPromise;
 
   initializationPromise = (async () => {
     trackingConfig = await loadTrackingConfig();
-
-    if (trackingConfig.ga4?.trackingId || trackingConfig.google_ads?.trackingId) {
-      initGA(trackingConfig.ga4?.trackingId, trackingConfig.google_ads?.trackingId);
+    
+    const consent = getStoredConsent();
+    
+    if (consent?.analytics) {
+      await loadAnalyticsScripts();
     }
-
-    if (trackingConfig.bing?.trackingId) {
-      initBingUET(trackingConfig.bing.trackingId);
+    
+    if (consent?.marketing) {
+      await loadMarketingScripts();
     }
-
-    if (trackingConfig.meta?.trackingId) {
-      initMetaPixel(trackingConfig.meta.trackingId);
-    }
-
-    if (trackingConfig.linkedin?.trackingId) {
-      initLinkedInInsight(trackingConfig.linkedin.trackingId);
-    }
-
-    if (trackingConfig.tiktok?.trackingId) {
-      initTikTokPixel(trackingConfig.tiktok.trackingId);
-    }
+    
+    window.addEventListener('cookieConsentUpdated', ((event: CustomEvent<CookieConsent>) => {
+      const newConsent = event.detail;
+      
+      if (newConsent.analytics && !analyticsLoaded) {
+        loadAnalyticsScripts();
+      }
+      
+      if (newConsent.marketing && !marketingLoaded) {
+        loadMarketingScripts();
+      }
+      
+      if (!newConsent.analytics && !newConsent.marketing && (analyticsLoaded || marketingLoaded)) {
+        removeMarketingScripts();
+      }
+    }) as EventListener);
 
     isInitialized = true;
+    console.log('Analytics: Initialization complete (consent-aware)');
   })();
 
   return initializationPromise;
 };
 
+const hasAnalyticsConsent = (): boolean => {
+  const consent = getStoredConsent();
+  return consent?.analytics ?? false;
+};
+
+const hasMarketingConsent = (): boolean => {
+  const consent = getStoredConsent();
+  return consent?.marketing ?? false;
+};
+
 export const trackPageView = (url: string, title?: string) => {
   if (typeof window === 'undefined') return;
+  if (!hasAnalyticsConsent()) return;
 
   if (window.gtag && (trackingConfig.ga4?.trackingId || trackingConfig.google_ads?.trackingId)) {
     if (trackingConfig.ga4?.trackingId) {
@@ -250,15 +345,15 @@ export const trackPageView = (url: string, title?: string) => {
     }
   }
 
-  if (window.uetq && trackingConfig.bing?.trackingId) {
+  if (window.uetq && trackingConfig.bing?.trackingId && hasMarketingConsent()) {
     window.uetq.push('pageLoad');
   }
 
-  if (window.fbq && trackingConfig.meta?.trackingId) {
+  if (window.fbq && trackingConfig.meta?.trackingId && hasMarketingConsent()) {
     window.fbq('track', 'PageView');
   }
 
-  if (window.ttq && trackingConfig.tiktok?.trackingId) {
+  if (window.ttq && trackingConfig.tiktok?.trackingId && hasMarketingConsent()) {
     window.ttq.page();
   }
 };
@@ -270,6 +365,7 @@ export const trackEvent = (
   value?: number
 ) => {
   if (typeof window === 'undefined' || !window.gtag) return;
+  if (!hasAnalyticsConsent()) return;
 
   window.gtag('event', action, {
     event_category: category,
@@ -281,19 +377,21 @@ export const trackEvent = (
 export const trackSignup = (method: string = 'email', plan?: string) => {
   if (typeof window === 'undefined') return;
 
-  if (window.gtag) {
+  if (hasAnalyticsConsent() && window.gtag) {
     window.gtag('event', 'sign_up', {
       method: method,
       plan: plan,
     });
+  }
 
-    if (trackingConfig.google_ads?.trackingId) {
-      const signupLabel = trackingConfig.google_ads.conversionLabels?.signup;
-      if (signupLabel) {
-        window.gtag('event', 'conversion', {
-          send_to: `${trackingConfig.google_ads.trackingId}/${signupLabel}`,
-        });
-      }
+  if (!hasMarketingConsent()) return;
+
+  if (window.gtag && trackingConfig.google_ads?.trackingId) {
+    const signupLabel = trackingConfig.google_ads.conversionLabels?.signup;
+    if (signupLabel) {
+      window.gtag('event', 'conversion', {
+        send_to: `${trackingConfig.google_ads.trackingId}/${signupLabel}`,
+      });
     }
   }
 
@@ -325,24 +423,26 @@ export const trackPurchase = (
 ) => {
   if (typeof window === 'undefined') return;
 
-  if (window.gtag) {
+  if (hasAnalyticsConsent() && window.gtag) {
     window.gtag('event', 'purchase', {
       transaction_id: transactionId,
       value: value,
       currency: currency,
       items: plan ? [{ item_name: plan }] : undefined,
     });
+  }
 
-    if (trackingConfig.google_ads?.trackingId) {
-      const purchaseLabel = trackingConfig.google_ads.conversionLabels?.purchase;
-      if (purchaseLabel) {
-        window.gtag('event', 'conversion', {
-          send_to: `${trackingConfig.google_ads.trackingId}/${purchaseLabel}`,
-          value: value,
-          currency: currency,
-          transaction_id: transactionId,
-        });
-      }
+  if (!hasMarketingConsent()) return;
+
+  if (window.gtag && trackingConfig.google_ads?.trackingId) {
+    const purchaseLabel = trackingConfig.google_ads.conversionLabels?.purchase;
+    if (purchaseLabel) {
+      window.gtag('event', 'conversion', {
+        send_to: `${trackingConfig.google_ads.trackingId}/${purchaseLabel}`,
+        value: value,
+        currency: currency,
+        transaction_id: transactionId,
+      });
     }
   }
 
@@ -380,18 +480,20 @@ export const trackPurchase = (
 export const trackTrialStart = (plan: string) => {
   if (typeof window === 'undefined') return;
 
-  if (window.gtag) {
+  if (hasAnalyticsConsent() && window.gtag) {
     window.gtag('event', 'begin_checkout', {
       items: [{ item_name: `${plan}_trial` }],
     });
+  }
 
-    if (trackingConfig.google_ads?.trackingId) {
-      const trialLabel = trackingConfig.google_ads.conversionLabels?.trial;
-      if (trialLabel) {
-        window.gtag('event', 'conversion', {
-          send_to: `${trackingConfig.google_ads.trackingId}/${trialLabel}`,
-        });
-      }
+  if (!hasMarketingConsent()) return;
+
+  if (window.gtag && trackingConfig.google_ads?.trackingId) {
+    const trialLabel = trackingConfig.google_ads.conversionLabels?.trial;
+    if (trialLabel) {
+      window.gtag('event', 'conversion', {
+        send_to: `${trackingConfig.google_ads.trackingId}/${trialLabel}`,
+      });
     }
   }
 
