@@ -1,0 +1,142 @@
+Here’s a single, complete prompt you can paste into Replit Agent.
+It covers cookie banner + consent logic + ad readiness + cookie policy copy in one go, so nothing gets missed or half-implemented.
+
+Do not trim this. Paste it as-is.
+
+⸻
+
+Prompt for Replit Agent – Cookie Consent System + Cookie Policy
+
+We need to implement a GDPR-compliant cookie consent system suitable for UK/EU users and required for connecting advertising platforms (Google Ads, Meta Ads, LinkedIn Ads). This must follow ICO and GDPR best practice.
+
+Please implement the following in full:
+
+⸻
+
+1. Cookie consent banner (mandatory)
+	•	Display a cookie consent banner to all first-time visitors
+	•	Banner must not be dismissible without a choice
+	•	Banner must include:
+	•	Accept all cookies
+	•	Reject non-essential cookies
+	•	Manage preferences
+	•	Banner must appear before any non-essential cookies or scripts load
+
+⸻
+
+2. Cookie categories
+
+Implement and enforce the following categories:
+
+a) Strictly necessary (always enabled)
+
+Used for:
+	•	Authentication
+	•	Security
+	•	Session management
+	•	Core app functionality
+
+These cookies must load regardless of consent.
+
+⸻
+
+b) Analytics (opt-in)
+
+Used for:
+	•	Product usage analytics
+	•	Performance monitoring
+
+Must not load unless user explicitly opts in.
+
+⸻
+
+c) Marketing / Advertising (opt-in)
+
+Used for:
+	•	Google Ads
+	•	Meta (Facebook) Pixel
+	•	LinkedIn Insight Tag
+
+Must not load unless user explicitly opts in.
+
+⸻
+
+3. Conditional script loading (critical requirement)
+	•	Analytics and marketing scripts must not load at all unless consent is granted
+	•	Do not rely on “disabled” flags or partial blocking
+	•	Scripts must be injected dynamically only after consent is given
+	•	This applies to:
+	•	gtag / Google Ads
+	•	Meta Pixel
+	•	LinkedIn Insight Tag
+
+⸻
+
+4. Consent storage and management
+	•	Store consent state in a cookie accessible across the site
+	•	If feasible, also persist consent at the user account level for logged-in users
+	•	Ensure consent applies across sessions
+	•	Provide ability to update or withdraw consent at any time
+
+⸻
+
+5. Cookie settings access
+	•	Add a “Cookie settings” link to the site footer
+	•	Clicking it must reopen the cookie preferences panel
+	•	Changes must take effect immediately (including script removal where applicable)
+
+⸻
+
+6. Cookie Policy page (required)
+
+Create a public Cookie Policy page that includes:
+
+Required content:
+	•	What cookies are
+	•	Why cookies are used on this site
+	•	Clear explanation of each cookie category:
+	•	Strictly necessary
+	•	Analytics
+	•	Marketing / Advertising
+	•	List of third-party cookies used (Google, Meta, LinkedIn, analytics tools)
+	•	How users can manage or withdraw consent
+	•	Link to the Privacy Policy
+	•	Statement that non-essential cookies are not set without consent
+
+Language should be clear and plain English, not legal jargon.
+
+⸻
+
+7. Compliance requirements
+	•	Do not use implied consent
+	•	Do not preload tracking scripts
+	•	Behaviour must align with UK GDPR and ICO guidance
+	•	System must support advertising platform compliance (Google Consent Mode readiness)
+
+⸻
+
+8. Verification and confirmation
+
+Please confirm:
+	•	Which scripts are blocked by default
+	•	Where consent state is stored
+	•	That no analytics or marketing requests fire before consent
+	•	That rejecting cookies fully prevents tracking
+
+If any part cannot be implemented cleanly in the current setup, flag it clearly and propose the safest alternative.
+
+⸻
+
+Once implemented, provide a short summary of:
+	•	Files changed
+	•	Scripts gated
+	•	Cookie categories enforced
+
+⸻
+
+This gives you:
+	•	GDPR compliance
+	•	Ad platform approval
+	•	Best-practice user trust
+
+Once Replit responds, paste their reply back here and I’ll do the final confirmation before you connect ad accounts.
