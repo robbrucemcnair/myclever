@@ -728,11 +728,13 @@ export function registerRoutes(app: Express): Server {
     try {
       const integrationId = parseInt(req.params.id);
       
-      const updatedIntegration = await storage.updateIntegration(integrationId, {
-        status: "disconnected",
-        accessToken: null,
-        refreshToken: null,
-      });
+      // GDPR: Use dedicated disconnect method that clears all tokens and credentials
+      await storage.disconnectIntegration(integrationId);
+      
+      // Fetch the updated integration to return
+      const updatedIntegration = await storage.getIntegration(integrationId);
+      console.log(`Integration ${integrationId} disconnected - all tokens cleared`);
+      
       res.json(updatedIntegration);
     } catch (error) {
       next(error);
@@ -939,7 +941,7 @@ export function registerRoutes(app: Express): Server {
             monthlySpend: parseInt((c.monthlyRetainer || "5000").toString().replace(/[$€£¥,]/g, '')) || 5000,
             acquisitionCost: Math.round(parseInt((c.monthlyRetainer || "5000").toString().replace(/[$€£¥,]/g, '')) * 0.5),
           }));
-        console.log("📊 Using AGENCY clients:", detailedCustomers.map(c => c.name));
+        console.log("📊 Using AGENCY clients:", detailedCustomers.length, "clients");
       } else if (businessType === 'other' && mockKPIs.recentClients?.length > 0) {
         // Other (Freelance): use recent clients
         detailedCustomers = mockKPIs.recentClients.map((c: any) => ({
@@ -947,7 +949,7 @@ export function registerRoutes(app: Express): Server {
           monthlySpend: parseInt((c.value || "1500").toString().replace(/[$€£¥,]/g, '')) || 1500,
           acquisitionCost: 200,
         }));
-        console.log("📊 Using OTHER clients:", detailedCustomers.map(c => c.name));
+        console.log("📊 Using OTHER clients:", detailedCustomers.length, "clients");
       } else {
         // Fallback: filter out placeholder names from database customers
         detailedCustomers = dbCustomers
@@ -957,12 +959,13 @@ export function registerRoutes(app: Express): Server {
             monthlySpend: c.monthlySpend,
             acquisitionCost: c.acquisitionCost,
           }));
-        console.log("📊 Using FILTERED DB customers:", detailedCustomers.map(c => c.name));
+        console.log("📊 Using FILTERED DB customers:", detailedCustomers.length, "customers");
       }
 
       // Call OpenAI for analysis with business context and detailed data
       // Pass REAL data from OAuth integrations (Xero, Shopify, etc.)
-      console.log("📊 Real integration data being passed to AI:", JSON.stringify(realData, null, 2).substring(0, 2000));
+      // GDPR: Don't log raw integration data - only log counts
+      console.log("📊 Real integration data sources:", Object.keys(realData).length, "integrations connected");
       
       const analysis = await analyzeGoal({
         goalDescription: goal.title + (goal.description ? ` - ${goal.description}` : ""),

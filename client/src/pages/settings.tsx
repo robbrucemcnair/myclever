@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Check, Edit2, Save, X, Settings as SettingsIcon, CreditCard, Lock, ExternalLink, Shield, Smartphone, KeyRound, Copy, Download, RefreshCw, TrendingUp, ArrowRight, TrendingDown, AlertTriangle, Calendar, Target } from "lucide-react";
+import { Loader2, Check, Edit2, Save, X, Settings as SettingsIcon, CreditCard, Lock, ExternalLink, Shield, Smartphone, KeyRound, Copy, Download, RefreshCw, TrendingUp, ArrowRight, TrendingDown, AlertTriangle, Calendar, Target, Trash2 } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -220,6 +220,11 @@ export default function Settings() {
   const [downgradeGoalLimit, setDowngradeGoalLimit] = useState(1);
   const [showGoalSelection, setShowGoalSelection] = useState(false);
 
+  // Account deletion state
+  const [deleteAccountDialogOpen, setDeleteAccountDialogOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+
   const { data: workspace, isLoading: workspaceLoading } = useQuery<Workspace>({
     queryKey: ["/api/workspace"],
   });
@@ -429,6 +434,40 @@ export default function Settings() {
     a.download = "myclever-backup-codes.txt";
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  // Account deletion mutation
+  const deleteAccountMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("DELETE", "/api/account", {
+        password: deletePassword,
+        confirmDelete: deleteConfirmText,
+      });
+      return await res.json();
+    },
+    onSuccess: () => {
+      // Redirect to home page after account deletion
+      window.location.href = "/?deleted=true";
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Account deletion failed",
+        description: error.message || "Unable to delete your account. Please check your password and try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteAccount = () => {
+    if (deleteConfirmText !== "DELETE MY ACCOUNT") {
+      toast({
+        title: "Confirmation required",
+        description: "Please type 'DELETE MY ACCOUNT' exactly to confirm.",
+        variant: "destructive",
+      });
+      return;
+    }
+    deleteAccountMutation.mutate();
   };
 
   const handlePasswordChange = () => {
@@ -1112,6 +1151,41 @@ export default function Settings() {
                         Enable 2FA
                       </Button>
                     )}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Danger Zone Section */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-semibold mb-1 text-destructive">Danger Zone</h2>
+                <p className="text-muted-foreground">Irreversible actions for your account</p>
+              </div>
+
+              <Card className="border-destructive/50">
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-start gap-4">
+                      <div className="h-12 w-12 rounded-lg bg-destructive/10 flex items-center justify-center flex-shrink-0">
+                        <Trash2 className="h-6 w-6 text-destructive" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold">Delete Account</h3>
+                        <p className="text-sm text-muted-foreground">
+                          Permanently delete your account and all associated data. This action cannot be undone.
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => setDeleteAccountDialogOpen(true)}
+                      className="gap-2 text-destructive border-destructive/50 hover:bg-destructive/10 hover:text-destructive"
+                      data-testid="button-delete-account"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete Account
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -1965,6 +2039,86 @@ export default function Settings() {
                 Schedule Downgrade
               </Button>
             )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Account Confirmation Dialog */}
+      <Dialog open={deleteAccountDialogOpen} onOpenChange={setDeleteAccountDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <AlertTriangle className="h-5 w-5" />
+              Delete Account
+            </DialogTitle>
+            <DialogDescription>
+              This action is permanent and cannot be undone. All your data will be permanently deleted including:
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+              <li>Your account and profile information</li>
+              <li>All workspaces and business data</li>
+              <li>Connected integrations and their data</li>
+              <li>Goals, insights, and action items</li>
+              <li>Customer and invoice records</li>
+            </ul>
+
+            {user?.password && (
+              <div className="space-y-2">
+                <Label htmlFor="deletePassword">Enter your password to confirm</Label>
+                <Input
+                  id="deletePassword"
+                  type="password"
+                  placeholder="Your current password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  data-testid="input-delete-password"
+                />
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="deleteConfirm">
+                Type <span className="font-mono font-bold text-destructive">DELETE MY ACCOUNT</span> to confirm
+              </Label>
+              <Input
+                id="deleteConfirm"
+                type="text"
+                placeholder="DELETE MY ACCOUNT"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                data-testid="input-delete-confirm"
+              />
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDeleteAccountDialogOpen(false);
+                setDeletePassword("");
+                setDeleteConfirmText("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteAccount}
+              disabled={deleteConfirmText !== "DELETE MY ACCOUNT" || deleteAccountMutation.isPending}
+              className="gap-2"
+              data-testid="button-confirm-delete-account"
+            >
+              {deleteAccountMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Trash2 className="h-4 w-4" />
+              )}
+              Permanently Delete Account
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

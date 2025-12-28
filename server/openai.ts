@@ -5,6 +5,48 @@ import { formatCurrency } from "./locales";
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 let openai: OpenAI | null = null;
 
+// GDPR Compliance: Anonymisation helpers for AI prompts
+// These functions ensure personal data is not sent to OpenAI
+
+// Create a pseudonym generator for consistent anonymisation within a session
+function createAnonymiser() {
+  const nameMap = new Map<string, string>();
+  let customerCounter = 0;
+  let supplierCounter = 0;
+  let contactCounter = 0;
+  
+  return {
+    anonymiseCustomer(realName: string): string {
+      if (!realName || realName === 'Unknown') return 'Customer';
+      if (nameMap.has(realName)) return nameMap.get(realName)!;
+      customerCounter++;
+      const pseudonym = `Customer ${String.fromCharCode(64 + customerCounter)}`; // Customer A, B, C...
+      nameMap.set(realName, pseudonym);
+      return pseudonym;
+    },
+    anonymiseSupplier(realName: string): string {
+      if (!realName || realName === 'Unknown') return 'Supplier';
+      if (nameMap.has(realName)) return nameMap.get(realName)!;
+      supplierCounter++;
+      const pseudonym = `Supplier ${supplierCounter}`;
+      nameMap.set(realName, pseudonym);
+      return pseudonym;
+    },
+    anonymiseContact(realName: string): string {
+      if (!realName || realName === 'Unknown') return 'Contact';
+      if (nameMap.has(realName)) return nameMap.get(realName)!;
+      contactCounter++;
+      const pseudonym = `Contact ${contactCounter}`;
+      nameMap.set(realName, pseudonym);
+      return pseudonym;
+    },
+    // Strip all email addresses from text
+    stripEmails(text: string): string {
+      return text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[email removed]');
+    }
+  };
+}
+
 // Helper to detect generic placeholder names that should be ignored
 // This catches any template/placeholder names that aren't from the sector-specific catalogs
 function isGenericPlaceholder(name: string): boolean {
@@ -356,13 +398,15 @@ Business Context:
         detailedDataStr += `- Outstanding (${outstanding.length}): $${outstanding.reduce((s, i) => s + i.amount, 0).toFixed(0)} total\n`;
       }
     }
-    // Filter out generic placeholder customers
+    // Filter out generic placeholder customers - GDPR: anonymise names
     const validCustomers = input.detailedData.customers?.filter(c => !isGenericPlaceholder(c.name)) || [];
     if (validCustomers.length > 0) {
       const topCustomers = [...validCustomers].sort((a, b) => b.monthlySpend - a.monthlySpend).slice(0, 3);
-      detailedDataStr += `\nTOP CUSTOMERS:\n`;
-      topCustomers.forEach(c => {
-        detailedDataStr += `- ${c.name}: $${c.monthlySpend}/month (acquired for $${c.acquisitionCost})\n`;
+      detailedDataStr += `\nTOP CUSTOMERS (anonymised):\n`;
+      topCustomers.forEach((c, idx) => {
+        // GDPR: Use pseudonyms instead of real customer names
+        const pseudonym = `Customer ${String.fromCharCode(65 + idx)}`; // Customer A, B, C
+        detailedDataStr += `- ${pseudonym}: $${c.monthlySpend}/month (acquired for $${c.acquisitionCost})\n`;
       });
     }
   }
@@ -497,6 +541,7 @@ IMPORTANT: Do NOT recommend "increase revenue" strategies. Focus on REDUCING COS
   }
 
   // For agency clients upsell - only for agency businesses (revenue goals only)
+  // GDPR: Anonymise client names
   if (businessType === 'agency' && input.mockKPIs.clients && input.mockKPIs.clients.length > 0) {
     specificActionPlan += `\n\nUPSELL ACTION - Increase revenue from top clients:\n`;
     const activeClients = input.mockKPIs.clients.filter((c: any) => c.status === 'active').slice(0, 3);
@@ -505,12 +550,14 @@ IMPORTANT: Do NOT recommend "increase revenue" strategies. Focus on REDUCING COS
       const targetRetainer = Math.round(currentRetainer * 1.25);
       const upsellAmount = targetRetainer - currentRetainer;
       const pct = (upsellAmount / twentyPercentTarget * 100).toFixed(1);
-      specificActionPlan += `${idx + 1}. ${client.name} (${client.industry}): Increase from ${client.monthlyRetainer}/month → ${formatCurrency(targetRetainer, input.country)}/month (+${formatCurrency(upsellAmount, input.country)}, +${pct}% of goal)\n`;
+      // GDPR: Use pseudonym instead of real client name
+      const clientPseudonym = `Client ${String.fromCharCode(65 + idx)}`; // Client A, B, C
+      specificActionPlan += `${idx + 1}. ${clientPseudonym} (${client.industry || 'general'}): Increase from ${client.monthlyRetainer}/month → ${formatCurrency(targetRetainer, input.country)}/month (+${formatCurrency(upsellAmount, input.country)}, +${pct}% of goal)\n`;
     });
-    specificActionPlan += `SUBTASK FORMAT for upsell: "Upsell [CLIENT NAME] from $[OLD] to $[NEW]/month by [DATE] = +$[DELTA] (+X% of 20% goal)"`;
+    specificActionPlan += `SUBTASK FORMAT for upsell: "Upsell [CLIENT] from $[OLD] to $[NEW]/month by [DATE] = +$[DELTA] (+X% of 20% goal)"`;
   }
 
-  // Filter out generic customer names from invoices
+  // Filter out generic customer names from invoices - GDPR: anonymise
   if (input.detailedData?.invoices && input.detailedData.invoices.length > 0) {
     const validInvoices = input.detailedData.invoices.filter(i => !isGenericPlaceholder(i.customerName));
     const overdue = validInvoices.filter(i => i.status === 'overdue');
@@ -521,13 +568,15 @@ IMPORTANT: Do NOT recommend "increase revenue" strategies. Focus on REDUCING COS
       specificActionPlan += `\n\nCASH FLOW ACTION - Collect overdue invoices:\n`;
       specificActionPlan += `Total overdue: $${overdueTotal}. Target collection: $${collectAmount} (+${pct}% of goal)\n`;
       overdue.slice(0, 3).forEach((inv, idx) => {
-        specificActionPlan += `${idx + 1}. ${inv.customerName}: $${inv.amount}\n`;
+        // GDPR: Use pseudonym instead of real customer name
+        const customerPseudonym = `Customer ${String.fromCharCode(65 + idx)}`; // Customer A, B, C
+        specificActionPlan += `${idx + 1}. ${customerPseudonym}: $${inv.amount}\n`;
       });
       specificActionPlan += `SUBTASK FORMAT for collections: "Collect $[AMOUNT] from [CUSTOMER] by [DATE] to recover $[TOTAL] in overdue invoices = +X% of 20% goal"`;
     }
   }
 
-  specificActionPlan += `\n\nIMPORTANT RULE: EVERY subtask title MUST include the EXACT numbers from above (service names, prices, customer names, amounts). NO generic titles like "Develop Program" or "Monitor Progress".`;
+  specificActionPlan += `\n\nIMPORTANT RULE: EVERY subtask title MUST include the EXACT numbers from above (service names, prices, amounts). NO generic titles like "Develop Program" or "Monitor Progress".`;
   } // End of else block for revenue goals
 
   let providerDataStr = "";
@@ -542,9 +591,12 @@ IMPORTANT: Do NOT recommend "increase revenue" strategies. Focus on REDUCING COS
   }
 
   // Add REAL integration data from OAuth providers (Xero, Shopify, etc.)
+  // GDPR: Create anonymiser to pseudonymise personal data before sending to AI
+  const anonymiser = createAnonymiser();
+  
   let realDataStr = "";
   if (input.realIntegrationData && Object.keys(input.realIntegrationData).length > 0) {
-    realDataStr = "\n\n=== REAL DATA FROM CONNECTED INTEGRATIONS (USE THIS DATA FOR RECOMMENDATIONS) ===\n";
+    realDataStr = "\n\n=== BUSINESS DATA FROM CONNECTED INTEGRATIONS (ANONYMISED) ===\n";
     
     Object.entries(input.realIntegrationData).forEach(([provider, data]: [string, any]) => {
       if (data.error) {
@@ -576,46 +628,41 @@ IMPORTANT: Do NOT recommend "increase revenue" strategies. Focus on REDUCING COS
           realDataStr += `    - Awaiting payment: ${authorisedInvoices.length} invoices (£${totalOutstanding.toFixed(2)})\n`;
           realDataStr += `    - Drafts: ${draftInvoices.length}\n`;
           
-          // Show specific overdue invoices for actionable recommendations
+          // Show specific overdue invoices for actionable recommendations (GDPR: anonymised)
           if (overdueInvoices.length > 0) {
             realDataStr += `\n    OVERDUE INVOICES REQUIRING ACTION:\n`;
             overdueInvoices.slice(0, 10).forEach((inv: any, idx: number) => {
-              const contactName = inv.Contact?.Name || 'Unknown';
+              // GDPR: Anonymise customer name, do not include email
+              const anonymisedName = anonymiser.anonymiseCustomer(inv.Contact?.Name || 'Unknown');
               const amount = inv.AmountDue || inv.Total || 0;
               const dueDate = inv.DueDateString || inv.DueDate || 'Unknown';
-              realDataStr += `      ${idx + 1}. ${contactName}: £${amount.toFixed(2)} (Due: ${dueDate})\n`;
+              realDataStr += `      ${idx + 1}. ${anonymisedName}: £${amount.toFixed(2)} (Due: ${dueDate})\n`;
             });
           }
           
-          // Show awaiting payment invoices
+          // Show awaiting payment invoices (GDPR: anonymised)
           if (authorisedInvoices.length > 0) {
             realDataStr += `\n    INVOICES AWAITING PAYMENT:\n`;
             authorisedInvoices.slice(0, 10).forEach((inv: any, idx: number) => {
-              const contactName = inv.Contact?.Name || 'Unknown';
+              // GDPR: Anonymise customer name, do not include email
+              const anonymisedName = anonymiser.anonymiseCustomer(inv.Contact?.Name || 'Unknown');
               const amount = inv.AmountDue || 0;
               const dueDate = inv.DueDateString || inv.DueDate || 'Unknown';
-              realDataStr += `      ${idx + 1}. ${contactName}: £${amount.toFixed(2)} (Due: ${dueDate})\n`;
+              realDataStr += `      ${idx + 1}. ${anonymisedName}: £${amount.toFixed(2)} (Due: ${dueDate})\n`;
             });
           }
         }
         
-        // Contacts/Customers summary
+        // Contacts/Customers summary (GDPR: counts only, no personal details)
         if (data.contacts && data.contacts.length > 0) {
           const customers = data.contacts.filter((c: any) => c.IsCustomer);
           const suppliers = data.contacts.filter((c: any) => c.IsSupplier);
           
-          realDataStr += `\n  CONTACTS:\n`;
+          realDataStr += `\n  CONTACTS SUMMARY:\n`;
           realDataStr += `    - Total contacts: ${data.contacts.length}\n`;
           realDataStr += `    - Customers: ${customers.length}\n`;
           realDataStr += `    - Suppliers: ${suppliers.length}\n`;
-          
-          // Show top customers by name
-          if (customers.length > 0) {
-            realDataStr += `\n    YOUR CUSTOMERS:\n`;
-            customers.slice(0, 10).forEach((c: any, idx: number) => {
-              realDataStr += `      ${idx + 1}. ${c.Name}${c.EmailAddress ? ` (${c.EmailAddress})` : ''}\n`;
-            });
-          }
+          // GDPR: Do not list individual customer names or emails - only aggregate counts
         }
         
         // Accounts summary
@@ -650,7 +697,7 @@ IMPORTANT: Do NOT recommend "increase revenue" strategies. Focus on REDUCING COS
       }
     });
     
-    realDataStr += `\nIMPORTANT: Use the REAL DATA above for your recommendations. Reference actual customer names, invoice amounts, and overdue payments in your action items.\n`;
+    realDataStr += `\nIMPORTANT: Use the business data above for your recommendations. Reference the anonymised customer identifiers (Customer A, B, C), invoice amounts, and overdue payments in your action items.\n`;
   }
 
   const userPrompt = `BUSINESS GOAL ANALYSIS - GENERATE SUBTASKS THAT DRIVE 20% REVENUE INCREASE

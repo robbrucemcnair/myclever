@@ -21,6 +21,8 @@ import {
   blogPosts,
   pageContent,
   trackingSettings,
+  npsScores,
+  referrals,
 } from "@shared/schema";
 import type {
   User,
@@ -160,6 +162,11 @@ export interface IStorage {
   enableTwoFactor(userId: number, backupCodes: string[]): Promise<void>;
   disableTwoFactor(userId: number): Promise<void>;
   consumeBackupCode(userId: number, code: string): Promise<boolean>;
+  
+  // GDPR: Account Deletion
+  deleteUserAccount(userId: number): Promise<void>;
+  deleteWorkspaceData(workspaceId: number): Promise<void>;
+  disconnectIntegration(integrationId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -754,6 +761,80 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId));
     
     return true;
+  }
+
+  // GDPR: Disconnect a single integration (clear tokens)
+  async disconnectIntegration(integrationId: number): Promise<void> {
+    await db.update(integrationConnections)
+      .set({ 
+        status: 'disconnected',
+        accessToken: null,
+        refreshToken: null,
+        expiresAt: null,
+        tenantId: null,
+        unifiedConnectionId: null,
+      })
+      .where(eq(integrationConnections.id, integrationId));
+  }
+
+  // GDPR: Delete all workspace data (cascade delete for workspace)
+  async deleteWorkspaceData(workspaceId: number): Promise<void> {
+    // Get all insights for this workspace to delete their action items
+    const workspaceInsights = await db.select().from(insights).where(eq(insights.workspaceId, workspaceId));
+    
+    // Delete action items for all workspace insights
+    for (const insight of workspaceInsights) {
+      await db.delete(actionItems).where(eq(actionItems.insightId, insight.id));
+    }
+    
+    // Delete insights
+    await db.delete(insights).where(eq(insights.workspaceId, workspaceId));
+    
+    // Delete goals
+    await db.delete(goals).where(eq(goals.workspaceId, workspaceId));
+    
+    // Delete integrations (and their tokens)
+    await db.delete(integrationConnections).where(eq(integrationConnections.workspaceId, workspaceId));
+    
+    // Delete business data
+    await db.delete(services).where(eq(services.workspaceId, workspaceId));
+    await db.delete(invoices).where(eq(invoices.workspaceId, workspaceId));
+    await db.delete(customers).where(eq(customers.workspaceId, workspaceId));
+    
+    // Delete CRM data
+    await db.delete(crmActivities).where(eq(crmActivities.workspaceId, workspaceId));
+    await db.delete(crmDeals).where(eq(crmDeals.workspaceId, workspaceId));
+    await db.delete(crmContacts).where(eq(crmContacts.workspaceId, workspaceId));
+    await db.delete(crmCompanies).where(eq(crmCompanies.workspaceId, workspaceId));
+    
+    // Delete NPS scores and referrals
+    await db.delete(npsScores).where(eq(npsScores.workspaceId, workspaceId));
+    await db.delete(referrals).where(eq(referrals.workspaceId, workspaceId));
+    
+    // Delete workspace members
+    await db.delete(workspaceMembers).where(eq(workspaceMembers.workspaceId, workspaceId));
+    
+    // Finally delete the workspace
+    await db.delete(workspaces).where(eq(workspaces.id, workspaceId));
+  }
+
+  // GDPR: Delete entire user account and all associated data
+  async deleteUserAccount(userId: number): Promise<void> {
+    // Get all workspaces owned by this user
+    const userWorkspaces = await db.select().from(workspaces).where(eq(workspaces.ownerId, userId));
+    
+    // Delete all workspace data for each workspace
+    for (const workspace of userWorkspaces) {
+      await this.deleteWorkspaceData(workspace.id);
+    }
+    
+    // Remove user from any workspaces they're a member of (but don't own)
+    await db.delete(workspaceMembers).where(eq(workspaceMembers.userId, userId));
+    
+    // Finally delete the user account
+    await db.delete(users).where(eq(users.id, userId));
+    
+    console.log(`GDPR: User account ${userId} and all associated data deleted`);
   }
 }
 

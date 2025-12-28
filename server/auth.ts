@@ -464,7 +464,8 @@ export function setupAuth(app: Express) {
           console.error("Failed to send verification email:", emailError);
         }
       } else {
-        console.log(`[DEV] New verification code for ${user.email}: ${verificationCode}`);
+        // GDPR: Don't log email addresses - only log user ID
+        console.log(`[DEV] New verification code for user ${user.id}: ${verificationCode}`);
       }
 
       // Include code for demo purposes (email delivery can be unreliable with shared domains)
@@ -797,5 +798,61 @@ export function setupAuth(app: Express) {
   app.get("/api/auth/google/available", (req, res) => {
     const available = !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
     res.json({ available });
+  });
+
+  // GDPR: Delete user account - permanently removes all user data
+  app.delete("/api/account", async (req, res, next) => {
+    try {
+      if (!req.isAuthenticated() || !req.user) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+
+      const user = req.user as SelectUser;
+      const { password, confirmDelete } = req.body;
+
+      // Require explicit confirmation
+      if (confirmDelete !== "DELETE MY ACCOUNT") {
+        return res.status(400).json({ message: "Please type 'DELETE MY ACCOUNT' to confirm" });
+      }
+
+      // Verify password for users with passwords (non-Google-only users)
+      if (user.password) {
+        const crypto = await import("crypto");
+        const [hash, salt] = user.password.split(".");
+        const hashBuffer = Buffer.from(hash, "hex");
+        const buf = await new Promise<Buffer>((resolve, reject) => {
+          crypto.scrypt(password, salt, 64, (err, derivedKey) => {
+            if (err) reject(err);
+            else resolve(derivedKey);
+          });
+        });
+        
+        if (!crypto.timingSafeEqual(hashBuffer, buf)) {
+          return res.status(401).json({ message: "Incorrect password" });
+        }
+      }
+
+      // Log out the user first
+      req.logout((logoutErr) => {
+        if (logoutErr) {
+          console.error("Error during logout:", logoutErr);
+        }
+      });
+
+      // Delete the user account and all associated data
+      await storage.deleteUserAccount(user.id);
+
+      // Destroy the session
+      req.session.destroy((err) => {
+        if (err) {
+          console.error("Error destroying session:", err);
+        }
+      });
+
+      res.json({ message: "Account deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      next(error);
+    }
   });
 }

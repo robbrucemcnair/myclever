@@ -27,7 +27,8 @@ async function seed() {
       })
       .returning();
 
-    console.log("Created demo user:", demoUser.email);
+    // GDPR: Don't log email addresses - only log user ID
+    console.log("Created demo user with ID:", demoUser.id);
 
     // Create demo workspace
     const [demoWorkspace] = await db

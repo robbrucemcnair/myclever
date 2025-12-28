@@ -450,17 +450,8 @@ export async function fetchHubSpotData(integration: IntegrationConnection) {
       totalDealValue: result.totalDealValue,
     });
 
-    // Log sample contact/company names for verification
-    if (result.contacts.length > 0) {
-      console.log("📋 Sample HubSpot contacts:", result.contacts.slice(0, 3).map((c: any) => 
-        `${c.properties?.firstname || ''} ${c.properties?.lastname || ''} (${c.properties?.email || 'no email'})`
-      ));
-    }
-    if (result.companies.length > 0) {
-      console.log("🏢 Sample HubSpot companies:", result.companies.slice(0, 3).map((c: any) => 
-        c.properties?.name || 'unnamed'
-      ));
-    }
+    // GDPR: Don't log personal data - only log counts
+    console.log("📋 HubSpot data summary: contacts:", result.contacts.length, "companies:", result.companies.length);
 
     return result;
   } catch (error) {

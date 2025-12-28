@@ -90,6 +90,19 @@ Preferred communication style: Simple, everyday language.
     - `client/src/pages/settings.tsx` - 2FA management UI in Security section
     - `client/src/pages/auth-page.tsx` - 2FA verification during login
   - **Packages:** `otplib` (TOTP generation/verification), `qrcode` (QR code generation)
+- **GDPR Compliance Features:**
+  - **AI Data Anonymisation:** All personal data (customer names, emails, contact names) is anonymised before sending to OpenAI. Uses pseudonyms (Customer A, B, C) and strips email addresses.
+  - **Logging Hygiene:** Personal data removed from all server-side console.log statements. Only non-identifying metadata is logged.
+  - **Account Deletion:** Full GDPR "right to erasure" support via Settings > Danger Zone:
+    - `DELETE /api/account` - Permanently deletes user and all associated data
+    - Requires password verification + typing "DELETE MY ACCOUNT"
+    - Cascade deletes: workspaces, goals, insights, action items, integrations, business data, CRM data, NPS scores, referrals
+  - **Integration Token Revocation:** When disconnecting integrations, all OAuth tokens (accessToken, refreshToken, tenantId, expiresAt) are securely cleared via `storage.disconnectIntegration()`.
+  - **Files:**
+    - `server/openai.ts` - Anonymisation helpers (createAnonymiser, isGenericPlaceholder, stripEmails)
+    - `server/storage.ts` - GDPR methods (deleteUserAccount, deleteWorkspaceData, disconnectIntegration)
+    - `server/auth.ts` - DELETE /api/account endpoint
+    - `client/src/pages/settings.tsx` - Danger Zone UI with account deletion
 
 ## Setup Required
 
