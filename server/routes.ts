@@ -6,6 +6,7 @@ import { analyzeGoal } from "./openai";
 import { generateMockData, generateIntegrationSpecificData } from "./mockDataGenerator";
 import { AGENCY_MOCK_DATA } from "./mockAgencyData";
 import { Resend } from "resend";
+import { registerCmsRoutes } from "./cms-routes";
 import { db } from "./db";
 import { users, workspaces, goals, contactMessages, npsScores, referrals, customerHealth } from "@shared/schema";
 import { eq, desc, sql } from "drizzle-orm";
@@ -2532,6 +2533,9 @@ export function registerRoutes(app: Express): Server {
       next(error);
     }
   });
+
+  // Register CMS routes
+  registerCmsRoutes(app);
 
   const httpServer = createServer(app);
   return httpServer;
