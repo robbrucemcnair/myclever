@@ -1,0 +1,165 @@
+Here is the final, complete, copy-and-paste-ready prompt.
+This version is intentionally unambiguous, future-proof, and cost-protective.
+It gives you self-serve control and preserves the ability to ask Replit for structural work when you choose.
+
+Paste exactly this into Replit Agent.
+
+⸻
+
+Prompt for Replit Agent – Hybrid Admin CMS for All Public Content & SEO
+
+I need a CMS-driven system that supports two clear modes of change:
+	1.	Self-serve content editing via admin login for all routine updates
+	2.	Manual structural changes by Replit only when explicitly requested
+
+This separation is intentional and must be respected.
+
+⸻
+
+1. Universal rule (non-negotiable)
+
+Any route, page, or content that is publicly accessible (not behind authentication) must source all content and SEO metadata from the CMS.
+
+There must be:
+	•	No hardcoded public copy
+	•	No hardcoded public images
+	•	No hardcoded public SEO tags
+
+This rule must apply to:
+	•	All current public pages
+	•	Any future public pages added later
+
+⸻
+
+2. Admin-only CMS access
+	•	All CMS editing must be accessible via an admin dashboard after login
+	•	Only admin users may edit content
+	•	Admin permissions must be enforced server-side
+	•	Public users must never see CMS controls
+
+⸻
+
+3. What admins must be able to edit (self-serve)
+
+For every public page, admins must be able to edit from the CMS:
+
+Content
+	•	Page name (internal)
+	•	URL slug / path
+	•	Headlines and subheadings (H1–H6)
+	•	Body copy blocks
+	•	CTAs (text and destination)
+	•	Lists (features, FAQs, testimonials, etc.)
+
+Media
+	•	Hero images
+	•	Section images
+	•	Featured images
+	•	Image alt text (required field)
+
+Layout
+	•	Enable / disable existing sections
+	•	Reorder sections
+	•	Choose from predefined section / block types
+
+⸻
+
+4. SEO controls (critical)
+
+For every public page and content item, admins must be able to edit:
+	•	Page title (<title>)
+	•	Meta description
+	•	Canonical URL
+	•	Open Graph title
+	•	Open Graph description
+	•	Open Graph image
+	•	Index / noindex toggle
+
+Defaults may exist, but full override must be possible.
+
+⸻
+
+5. Blog and dynamic content
+
+Any blog, article, guide, or similar dynamic content must be CMS-managed and support:
+	•	Create / edit / publish / unpublish
+	•	Editable:
+	•	Title
+	•	Slug
+	•	Meta title & description
+	•	Body content (Markdown or rich text)
+	•	Featured image + alt text
+	•	Publish state
+	•	Automatic inclusion in sitemap when published
+	•	SEO-friendly URLs
+
+⸻
+
+6. Structural changes (manual by request only)
+
+The following must not be self-serve and should require manual Replit changes only when explicitly requested:
+	•	Creating new section or block types
+	•	Creating new page templates
+	•	Changing CMS data models or schema
+	•	Adding new field types
+	•	Changing routing or rendering logic
+
+Please design the CMS so these changes are possible without refactoring the system.
+
+⸻
+
+7. CMS architecture expectations
+	•	Use structured, extensible content models (pages, blocks, SEO metadata)
+	•	Keep content and structure cleanly separated
+	•	Avoid over-engineering simple content
+	•	Content changes must not require redeploys
+	•	Safe caching is acceptable but updates must propagate quickly
+
+Avoid:
+	•	Hardcoded public strings
+	•	JSON files acting as CMS
+	•	Config-only solutions without admin UI
+
+⸻
+
+8. SEO & indexing readiness
+
+Ensure:
+	•	Clean server-rendered HTML for crawlers
+	•	Correct heading hierarchy
+	•	Sitemap generated dynamically from all published public content
+	•	robots.txt allows indexing
+	•	Canonical URLs respected
+
+⸻
+
+9. Verification required
+
+Once implemented, please confirm:
+	•	Admin CMS access URL
+	•	How admin users are defined
+	•	That all public routes are CMS-driven
+	•	Which changes are self-serve vs manual
+	•	How new public pages are added using existing templates
+
+If any public content is not CMS-controlled, list it explicitly with reasons.
+
+⸻
+
+Intent (important)
+
+The goal is to:
+	•	Avoid paying for routine content and SEO changes
+	•	Enable rapid iteration for SEO and marketing
+	•	Preserve the ability to evolve structure deliberately via manual work when needed
+
+This CMS must be the single source of truth for all public-facing content and SEO.
+
+⸻
+
+Once Replit responds, paste their reply here and I’ll review it specifically for:
+	•	SEO correctness
+	•	Admin usability
+	•	Long-term maintainability
+
+This is the right setup for where the product is going.
