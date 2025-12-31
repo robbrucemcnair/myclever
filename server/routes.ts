@@ -19,6 +19,7 @@ import {
 } from "./oauth";
 import { fetchIntegrationData, setTokenUpdateCallback } from "./integrationFetchers";
 import { locales, getLocaleFromCountryCode, defaultLocale, type LocaleCode } from "@shared/locales";
+import { getUsageInfo, canActivateGoal, recordGoalActivation, PLAN_LIMITS, type PlanType } from "./plan-limits";
 // Unified.to removed - using direct OAuth for all integrations
 
 // Helper to detect generic placeholder names that should be filtered out
@@ -226,32 +227,22 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
-  // Get goal usage for the current month
+  // Get goal usage for the current billing cycle
   app.get("/api/goals/usage", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
-      const planLimits: Record<string, number> = {
-        core: 1,
-        pro: 3,
-        scale: 10,
-        essential: 1,
-      };
-
+      const usage = await getUsageInfo(req.workspace.id);
       const userPlan = (req.workspace.plan || 'core').toLowerCase();
-      const maxGoals = planLimits[userPlan] || 1;
-
-      const now = new Date();
-      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-      const existingGoals = await storage.getWorkspaceGoals(req.workspace.id);
-      const goalsThisMonth = existingGoals.filter(g => {
-        const createdAt = new Date(g.createdAt || 0);
-        return createdAt >= startOfMonth;
-      }).length;
 
       res.json({
-        used: goalsThisMonth,
-        limit: maxGoals,
-        remaining: Math.max(0, maxGoals - goalsThisMonth),
+        used: usage.activeGoals,
+        limit: usage.limit,
+        remaining: usage.remaining,
         plan: userPlan,
+        canAddGoal: usage.canAddGoal,
+        courtesySwapAvailable: usage.courtesySwapAvailable,
+        activationsThisCycle: usage.activationsThisCycle,
+        currentPeriodStart: usage.currentPeriodStart,
+        currentPeriodEnd: usage.currentPeriodEnd,
       });
     } catch (error) {
       next(error);
@@ -270,35 +261,20 @@ export function registerRoutes(app: Express): Server {
         });
       }
 
-      // Enforce goal limits based on subscription plan
-      const planLimits: Record<string, number> = {
-        core: 1,
-        pro: 3,
-        scale: 10,
-        essential: 1,
-      };
-
-      const userPlan = (req.workspace.plan || 'core').toLowerCase();
-      const maxGoals = planLimits[userPlan] || 1;
-
-      // Count goals created this month
-      const now = new Date();
-      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-      const existingGoals = await storage.getWorkspaceGoals(req.workspace.id);
-      const goalsThisMonth = existingGoals.filter(g => {
-        const createdAt = new Date(g.createdAt || 0);
-        return createdAt >= startOfMonth;
-      }).length;
-
-      if (goalsThisMonth >= maxGoals) {
-        const planName = userPlan.charAt(0).toUpperCase() + userPlan.slice(1);
+      // Check if user can activate a new goal using plan limits service
+      const activationCheck = await canActivateGoal(req.workspace.id);
+      const usage = await getUsageInfo(req.workspace.id);
+      
+      if (!activationCheck.allowed) {
         return res.status(403).json({
-          error: `You've reached your ${planName} plan limit of ${maxGoals} goal${maxGoals === 1 ? '' : 's'} per month. Upgrade to create more goals.`,
+          error: activationCheck.reason,
           code: 'GOAL_LIMIT_REACHED',
-          currentCount: goalsThisMonth,
-          limit: maxGoals,
+          currentCount: usage.activeGoals,
+          limit: usage.limit,
         });
       }
+
+      const existingGoals = await storage.getWorkspaceGoals(req.workspace.id);
 
       // Prevent duplicate goal types
       const requestedGoalType = req.body.goalType;
@@ -336,6 +312,14 @@ export function registerRoutes(app: Express): Server {
         workspaceId: req.workspace.id,
         targetDate: req.body.targetDate ? new Date(req.body.targetDate) : null,
       });
+
+      // Record the goal activation for usage tracking
+      await recordGoalActivation(
+        req.workspace.id,
+        goal.id,
+        activationCheck.isCourtesySwap || false
+      );
+
       res.status(201).json(goal);
     } catch (error) {
       next(error);

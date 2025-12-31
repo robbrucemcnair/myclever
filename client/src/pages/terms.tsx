@@ -79,6 +79,25 @@ export default function Terms() {
                     </div>
                   </div>
                 </div>
+
+                <div className="mt-6 space-y-4">
+                  <h3 className="font-semibold text-lg">Active Goal Policy</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Each plan includes a limit on the number of concurrent active goals. An "active goal" is any goal currently 
+                    being tracked for AI-generated insights and action plans. Goals that are completed or archived do not count 
+                    toward your active goal limit.
+                  </p>
+                  <ul className="list-disc pl-6 space-y-2 text-sm text-muted-foreground">
+                    <li><strong className="text-foreground">Goal Activation:</strong> Creating a new goal or reactivating an archived goal counts as an activation</li>
+                    <li><strong className="text-foreground">Edit Window:</strong> You have 15 minutes after activating a goal to edit its details without using additional activation credits</li>
+                    <li><strong className="text-foreground">Courtesy Swap:</strong> Once per billing cycle, you may replace an active goal even if you have reached your limit</li>
+                    <li><strong className="text-foreground">Completing Goals:</strong> Marking a goal as complete frees up a slot for a new goal</li>
+                    <li><strong className="text-foreground">Archiving Goals:</strong> Archived goals do not count toward your active goal limit</li>
+                  </ul>
+                  <p className="text-sm text-muted-foreground">
+                    To increase your active goal limit, upgrade to a higher plan. Plan changes take effect immediately.
+                  </p>
+                </div>
               </div>
 
               <div>

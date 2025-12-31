@@ -19,6 +19,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { LayoutDashboard, LogOut, Menu, Settings, Target, Lightbulb, Plug2 } from "lucide-react";
 import { ResponsiveLogo } from "@/components/logo";
+import { GoalUsageMeter } from "@/components/goal-usage-meter";
 
 export function AppNav() {
   const { user, logoutMutation } = useAuth();
@@ -68,7 +69,12 @@ export function AppNav() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex items-center gap-3 ml-auto">
+          {/* Goal Usage Meter - Desktop only */}
+          <div className="hidden md:block">
+            <GoalUsageMeter variant="compact" />
+          </div>
+
           {/* Mobile Menu */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild className="md:hidden">
@@ -98,6 +104,9 @@ export function AppNav() {
                   );
                 })}
               </nav>
+              <div className="mt-6 pt-6 border-t">
+                <GoalUsageMeter variant="full" showAddButton />
+              </div>
             </SheetContent>
           </Sheet>
 
