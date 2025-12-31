@@ -1,0 +1,40 @@
+I’ve finished setting up Stripe in LIVE mode.
+
+What I’ve already done in Stripe LIVE:
+- Created 3 subscription products: myclever AI Core, Pro, Scale
+- Each product has monthly recurring prices for GBP, USD, CAD
+- Each product also has an annual recurring price with a 17% discount (GBP, USD, CAD)
+- I have live API keys available in Stripe (publishable + secret)
+
+Now I need you to connect Stripe LIVE to this Replit app and make subscriptions work end-to-end.
+
+Please do ALL of the following:
+
+1) Audit the codebase and tell me exactly how Stripe is currently integrated (files + routes + whether it’s test or live).
+2) List the exact values you need from me (and their Stripe names), for example:
+   - STRIPE_SECRET_KEY (live)
+   - STRIPE_PUBLISHABLE_KEY (live)
+   - STRIPE_WEBHOOK_SECRET (whsec_… from the live webhook endpoint)
+   - any Price IDs / Product IDs if your implementation requires them
+   - SUCCESS_URL and CANCEL_URL
+   - base site URL/domain you will use for redirects and webhook endpoint
+3) Confirm whether your implementation expects:
+   - Stripe Checkout + webhooks (recommended), or
+   - direct subscription creation via API, or
+   - Stripe Customer Portal for upgrades/downgrades
+4) Implement or update:
+   - Checkout flow for monthly and annual plans (Core/Pro/Scale)
+   - Webhook endpoint to sync subscription status to our database (active, cancelled, past_due)
+   - Plan gating in the app based on Stripe subscription status (Core=1 active goal, Pro=3, Scale=10)
+   - Upgrade/downgrade flow (proration rules clear and consistent)
+5) Give me a step-by-step list of what I must do in Stripe Dashboard (exact clicks) to finish:
+   - create webhook endpoint URL you provide
+   - select the exact events you need
+   - enable Customer Portal (if you use it)
+   - tax settings (if required)
+
+Before coding changes, show me:
+- which environment variables you’ll use (exact names)
+- whether you need Price IDs, and if so, where to paste them
+
+Ask me only for the missing items you cannot infer from the repo.
