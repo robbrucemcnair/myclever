@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer, real, json } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, real, json, boolean } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -30,6 +30,10 @@ export const workspaces = pgTable("workspaces", {
   name: text("name").notNull(),
   ownerId: integer("owner_id").notNull().references(() => users.id),
   plan: text("plan").default("core"), // core, pro, scale - subscription plan tier
+  subscriptionStatus: text("subscription_status").default("active"), // active, trialing, past_due, canceled
+  currentPeriodStart: timestamp("current_period_start"), // Billing cycle start from Stripe
+  currentPeriodEnd: timestamp("current_period_end"), // Billing cycle end from Stripe
+  trialEnd: timestamp("trial_end"), // Trial end date if trialing
   businessType: text("business_type"), // agency, ecommerce, service, other
   businessStage: text("business_stage"), // startup, growth, established, scaling
   primaryGoal: text("primary_goal"), // revenue_growth, profitability, efficiency, market_expansion, team_expansion
@@ -69,6 +73,21 @@ export const goals = pgTable("goals", {
   targetDate: timestamp("target_date"),
   completedDate: timestamp("completed_date"), // When user marked it as achieved
   status: text("status").notNull().default("active"), // active, completed, archived
+  activatedAt: timestamp("activated_at"), // When the goal became active (consumed an activation)
+  lastPlanGeneratedAt: timestamp("last_plan_generated_at"), // Last time AI generated action plan for this goal
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+// Usage cycles table - tracks goal activations per billing cycle
+export const usageCycles = pgTable("usage_cycles", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  workspaceId: integer("workspace_id").notNull().references(() => workspaces.id),
+  periodStart: timestamp("period_start").notNull(), // Start of billing cycle
+  periodEnd: timestamp("period_end").notNull(), // End of billing cycle
+  activationsUsed: integer("activations_used").notNull().default(0), // Goal activations consumed this cycle
+  courtesySwapUsed: boolean("courtesy_swap_used").notNull().default(false), // Whether 24h courtesy swap was used
+  firstActivationAt: timestamp("first_activation_at"), // When first activation occurred this cycle (for courtesy swap timing)
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -316,6 +335,16 @@ export const insertGoalSchema = createInsertSchema(goals).pick({
   baselineValue: true,
   targetDate: true,
   status: true,
+  goalType: true,
+});
+
+export const insertUsageCycleSchema = createInsertSchema(usageCycles).pick({
+  workspaceId: true,
+  periodStart: true,
+  periodEnd: true,
+  activationsUsed: true,
+  courtesySwapUsed: true,
+  firstActivationAt: true,
 });
 
 export const insertIntegrationConnectionSchema = createInsertSchema(integrationConnections).pick({
@@ -388,6 +417,9 @@ export type InsertWorkspaceMember = z.infer<typeof insertWorkspaceMemberSchema>;
 
 export type Goal = typeof goals.$inferSelect;
 export type InsertGoal = z.infer<typeof insertGoalSchema>;
+
+export type UsageCycle = typeof usageCycles.$inferSelect;
+export type InsertUsageCycle = z.infer<typeof insertUsageCycleSchema>;
 
 export type IntegrationConnection = typeof integrationConnections.$inferSelect;
 export type InsertIntegrationConnection = z.infer<typeof insertIntegrationConnectionSchema>;

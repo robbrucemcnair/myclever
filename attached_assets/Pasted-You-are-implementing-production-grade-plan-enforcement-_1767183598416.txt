@@ -1,0 +1,222 @@
+You are implementing production-grade plan enforcement and upgrade nudges for myclever AI. Current state: there are no restrictions implemented yet. You must implement caps for Active Goals and Goal Activations across Core, Pro, Scale, plus clear UX messaging (pricing page + in-app + emails), and Stripe billing with country pricing and tax.
+
+GOAL
+Prevent goal limit gaming, protect AI/compute costs, and drive a clean upgrade path Core → Pro → Scale without annoying users.
+
+DEFINITIONS (MUST USE)
+1) Active Goal Slot:
+- A goal counts as “active” if its status is ACTIVE (not archived).
+- Each plan has a max number of concurrently active goals.
+
+2) Goal Activation:
+- An “activation” is consumed when a user creates a new goal that becomes ACTIVE, OR swaps an ACTIVE slot to a different goal that requires generating a new plan/insights run.
+- Editing a goal’s text/metadata does NOT consume activation if it stays the same goal.
+- Deleting/archiving a goal does NOT refund activations.
+
+3) Billing Cycle:
+- Activation limits reset at the start of each billing cycle (monthly).
+- Store the user’s current period start/end from Stripe subscription metadata.
+
+PLANS AND LIMITS (MUST IMPLEMENT)
+Plans: Core, Pro, Scale
+
+Active goal slots:
+- Core: 1 active goal
+- Pro: 3 active goals
+- Scale: 10 active goals
+
+Goal activations per billing cycle:
+- Core: 1 activation / month
+- Pro: 3 activations / month
+- Scale: 10 activations / month
+
+Grace rules (to reduce churn without enabling gaming):
+- Free edit window: allow editing a newly created goal for 15 minutes after creation without consuming an extra activation (applies only to edits that do NOT create a new goal).
+- One courtesy swap: allow one goal swap within 24 hours of the first activation in the billing cycle IF it is marked as “setup mistake” and the user has not already used the courtesy swap this cycle. After that, swaps consume activations normally.
+- Courtesy swap should NOT increase the activation counter; it replaces the last activated goal and is tracked as courtesy_swap_used=true for the cycle.
+
+COUNTRY, PRICING, TAX (STRIPE) (MUST IMPLEMENT)
+Only support: UK, USA, Canada. Remove all other countries and currencies.
+
+Monthly prices by country:
+- UK (GBP): Core £29, Pro £99, Scale £199
+- USA (USD): Core $39, Pro $129, Scale $249
+- Canada (CAD): Core $49, Pro $149, Scale $279
+
+Stripe setup requirements:
+- Create Stripe Products: Core, Pro, Scale.
+- Create country/currency-specific Prices for each plan (GBP, USD, CAD).
+- 14-day free trial on all plans.
+- Enable Stripe Tax (preferred). If Stripe Tax not available, implement VAT/sales tax collection logic per country OR clearly state taxes may apply at checkout via Stripe.
+- Use Stripe Customer Portal for billing management (upgrade/downgrade/cancel) if possible.
+
+Webhooks to implement (MUST):
+- checkout.session.completed
+- customer.subscription.created
+- customer.subscription.updated
+- customer.subscription.deleted
+- invoice.paid
+- invoice.payment_failed
+
+On webhook receipt, update local user subscription fields:
+- plan_name (core/pro/scale)
+- stripe_customer_id
+- stripe_subscription_id
+- current_period_start
+- current_period_end
+- trial_end (if present)
+- status (active/trialing/past_due/canceled)
+
+DATA MODEL (MUST CREATE/UPDATE)
+Add/ensure tables/collections (names can match your codebase conventions):
+
+1) users
+- id
+- email
+- plan_name (core/pro/scale)
+- country (UK/US/CA)
+- stripe_customer_id
+- stripe_subscription_id
+- subscription_status
+- current_period_start (timestamp)
+- current_period_end (timestamp)
+- created_at
+
+2) goals
+- id
+- user_id
+- title
+- description
+- status (ACTIVE/ARCHIVED)
+- created_at
+- updated_at
+- activated_at (timestamp when became active)
+- last_plan_generated_at
+
+3) usage_cycles (one row per user per billing cycle OR derived each time)
+- id
+- user_id
+- period_start
+- period_end
+- activations_used (int)
+- courtesy_swap_used (bool)
+- created_at
+
+If you do not want a usage_cycles table, you can store usage in user metadata keyed by current_period_start, but it must reset cleanly at cycle boundaries.
+
+BUSINESS LOGIC (MUST IMPLEMENT)
+On “Create Goal”:
+1) Fetch user plan limits.
+2) Count user ACTIVE goals.
+3) If ACTIVE count >= active_goal_limit:
+   - Block activation, show Upgrade Modal (copy below) with reset date if relevant.
+4) Else check activations_used for current billing cycle:
+   - If activations_used >= activation_limit:
+       Block activation, show Upgrade Modal + show reset date/time.
+   - Else allow create:
+       - Create goal as ACTIVE
+       - Increment activations_used by 1
+       - Set goal.activated_at = now
+
+On “Swap Goal” (changing which goal is active OR creating a new goal while archiving another):
+- If within 24 hours of first activation AND courtesy_swap_used=false:
+   Allow swap without incrementing activations_used. Set courtesy_swap_used=true.
+- Else:
+   Treat as activation: require activations_used < activation_limit, then increment.
+
+On “Archive Goal”:
+- Allow always (does not refund activations).
+- If archiving reduces ACTIVE goals below the cap, user can activate another goal only if activations remain OR courtesy swap rules allow.
+
+IMPORTANT: “Editing goal copy” (title/description/metric) should be allowed without consuming activation if the goal remains the same record. Keep an audit of changes if possible, but do not charge activations.
+
+UI/UX REQUIREMENTS (MUST IMPLEMENT)
+
+A) Persistent Usage Meter (in-app)
+Add a small usage widget in the app header or sidebar visible on the main dashboard:
+- Active goals: X/Y
+- Goal changes this month: A/B
+- Next reset: date (from current_period_end)
+Button: “Upgrade” (opens pricing or Stripe checkout)
+
+B) Nudges at 80% and 100%
+For each limit type (active goals, activations):
+- At 80% of limit: show a non-blocking banner:
+  “You’re close to your plan limit. Upgrade to keep momentum.”
+- At 100%: show blocking modal when they attempt restricted action:
+  “You’ve reached your plan limit.”
+
+C) Goal Creation Confirmation (pre-commit)
+In the goal creation flow, add a final step or line near the Create button:
+- “Your plan includes {N} active goals and {M} goal changes per month.”
+- If Core, include: “You can correct mistakes within 24 hours.”
+
+D) Limit Reached Modal (EXACT COPY TO USE)
+Title: “You’ve reached your plan limit”
+Body (dynamic):
+- If active goal cap reached:
+  “Your {Plan} plan allows {N} active goals. Archive an existing goal to free a slot, or upgrade for more active goals.”
+- If activation cap reached:
+  “Your {Plan} plan includes {M} goal changes per month. Your limit resets on {ResetDate}. Upgrade to run more goals without waiting.”
+
+Buttons:
+Primary: “Upgrade to Pro” (for Core users) OR “Upgrade to Scale” (for Pro users)
+Secondary: “I’ll wait until {ResetDate}”
+Tertiary link: “How goal limits work”
+
+E) “How goal limits work” Help Drawer (add this content)
+- Active goals = how many goals you can run at the same time.
+- Goal changes per month = how many times you can start a new goal or swap goals that month.
+- Editing goal details doesn’t count.
+- Archiving doesn’t refund goal changes.
+- Reset happens on your billing renewal date.
+
+PRICING PAGE / MARKETING SITE UPDATES (MUST IMPLEMENT)
+Update pricing cards to include plain-language caps:
+Core:
+- “1 active goal”
+- “1 goal change per month”
+Pro:
+- “3 active goals”
+- “3 goal changes per month”
+Scale:
+- “10 active goals”
+- “10 goal changes per month”
+
+Also add a short note under pricing:
+“Editing goals is always free. Goal changes reset each billing cycle.”
+
+EMAIL NUDGES (OPTIONAL BUT RECOMMENDED; IMPLEMENT IF EMAIL SERVICE EXISTS)
+If the app has transactional email configured (Resend/Postmark/SendGrid), implement:
+- At 80% activation usage: email subject “You’re close to your goal limit”
+- At 100% activation usage: email subject “You’ve hit your goal limit (reset on {date})”
+Include upgrade link.
+
+SECURITY / ABUSE / EDGE CASES (MUST HANDLE)
+- If Stripe subscription is past_due or canceled:
+  - Downgrade to Core limits (or freeze new activations) and show banner to update payment.
+- If user is trialing:
+  - Use the plan they are trialing.
+- If Stripe webhook fails:
+  - Provide a “Refresh subscription status” button that re-checks Stripe.
+
+IMPLEMENTATION REQUIREMENTS
+1) Identify the app framework and where goal creation and goal listing logic lives.
+2) Implement backend enforcement first (API must reject disallowed actions even if UI is bypassed).
+3) Implement frontend UI meter, pre-create confirmation message, and limit reached modal.
+4) Add tests or at minimum manual test steps documented:
+   - Core create first goal OK
+   - Core try second active goal blocked
+   - Core try to swap goal blocked after courtesy swap used
+   - Pro allow up to 3 active goals and 3 activations
+   - Reset occurs correctly at new billing period
+   - Archive does not refund activations
+
+DELIVERABLE
+- Commit code changes
+- List all files changed
+- Confirm enforcement works server-side and client-side
+- Confirm pricing page and in-app UI reflect caps clearly
+- Confirm only UK/USA/Canada pricing and currency are shown
+
+START NOW: Inspect codebase, find goal models and goal create endpoints, then implement the above.
