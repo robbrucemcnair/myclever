@@ -120,6 +120,22 @@ export default function AuthPage() {
         }
       });
     } else {
+      if (!name.trim()) {
+        alert("Please enter your full name");
+        return;
+      }
+      if (!email.trim()) {
+        alert("Please enter your email address");
+        return;
+      }
+      if (!password) {
+        alert("Please enter a password");
+        return;
+      }
+      if (password.length < 6) {
+        alert("Password must be at least 6 characters");
+        return;
+      }
       if (password !== confirmPassword) {
         alert("Passwords don't match");
         return;
@@ -128,7 +144,7 @@ export default function AuthPage() {
         alert("Please select your country");
         return;
       }
-      registerMutation.mutate({ name, email, password, country }, {
+      registerMutation.mutate({ name: name.trim(), email: email.trim(), password, country }, {
         onSuccess: (result) => {
           // Check if verification is required
           if ('requiresVerification' in result && result.requiresVerification) {
@@ -264,33 +280,35 @@ export default function AuthPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {!isLogin && (
                 <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
+                  <Label htmlFor="name">Full Name <span className="text-destructive">*</span></Label>
                   <Input
                     id="name"
                     placeholder="John Doe"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    required
                     data-testid="input-name"
                   />
                 </div>
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">Email {!isLogin && <span className="text-destructive">*</span>}</Label>
                 <Input
                   id="email"
                   type="email"
                   placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  required
                   data-testid="input-email"
                 />
               </div>
 
               {!isLogin && (
                 <div className="space-y-2">
-                  <Label htmlFor="country">Country</Label>
-                  <Select value={country} onValueChange={setCountry}>
+                  <Label htmlFor="country">Country <span className="text-destructive">*</span></Label>
+                  <Select value={country} onValueChange={setCountry} required>
                     <SelectTrigger id="country" data-testid="select-country">
                       <SelectValue placeholder="Select your country" />
                     </SelectTrigger>
@@ -306,26 +324,30 @@ export default function AuthPage() {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">Password {!isLogin && <span className="text-destructive">*</span>}</Label>
                 <Input
                   id="password"
                   type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={6}
                   data-testid="input-password"
                 />
               </div>
 
               {!isLogin && (
                 <div className="space-y-2">
-                  <Label htmlFor="confirm-password">Confirm Password</Label>
+                  <Label htmlFor="confirm-password">Confirm Password <span className="text-destructive">*</span></Label>
                   <Input
                     id="confirm-password"
                     type="password"
                     placeholder="••••••••"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    minLength={6}
                     data-testid="input-confirm-password"
                   />
                 </div>

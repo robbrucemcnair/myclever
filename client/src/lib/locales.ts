@@ -703,23 +703,9 @@ export const LOCALES: Record<Country, LocaleConfig> = {
 };
 
 export const COUNTRIES = [
-  { value: "us", label: "United States", language: "en" },
   { value: "uk", label: "United Kingdom", language: "en" },
+  { value: "us", label: "United States", language: "en" },
   { value: "ca", label: "Canada", language: "en" },
-  { value: "au", label: "Australia", language: "en" },
-  { value: "nz", label: "New Zealand", language: "en" },
-  { value: "es", label: "España", language: "es" },
-  { value: "mx", label: "México", language: "es" },
-  { value: "fr", label: "France", language: "fr" },
-  { value: "de", label: "Deutschland", language: "de" },
-  { value: "it", label: "Italia", language: "it" },
-  { value: "br", label: "Brasil", language: "pt" },
-  { value: "pt", label: "Portugal", language: "pt" },
-  { value: "nl", label: "Nederland", language: "nl" },
-  { value: "se", label: "Sverige", language: "sv" },
-  { value: "jp", label: "日本", language: "ja" },
-  { value: "cn", label: "中国", language: "zh" },
-  { value: "zh", label: "台灣", language: "zh" },
 ];
 
 export const getLocale = (country?: string): LocaleConfig => {
