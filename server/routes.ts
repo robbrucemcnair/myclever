@@ -2168,7 +2168,27 @@ export function registerRoutes(app: Express): Server {
   // Public locale detection endpoint - detects country from IP and returns locale config
   app.get("/api/public/locale", async (req: any, res, next) => {
     try {
-      // Check if user has a locale preference cookie
+      // Priority 1: Check if authenticated user has a workspace with country set
+      if (req.isAuthenticated && req.isAuthenticated() && req.user) {
+        try {
+          const workspace = await storage.getUserWorkspace(req.user.id);
+          if (workspace && workspace.country) {
+            const workspaceCountry = workspace.country;
+            const workspaceLocale = getLocaleFromCountryCode(workspaceCountry.toUpperCase());
+            if (locales[workspaceLocale]) {
+              return res.json({
+                locale: locales[workspaceLocale],
+                source: 'workspace',
+                detected: workspaceCountry,
+              });
+            }
+          }
+        } catch (err) {
+          // Ignore workspace lookup errors, fall through to other methods
+        }
+      }
+
+      // Priority 2: Check if user has a locale preference cookie
       const cookieLocale = req.cookies?.locale as LocaleCode;
       if (cookieLocale && locales[cookieLocale]) {
         return res.json({

@@ -18,6 +18,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocalizedPricing } from "@/hooks/use-locale";
 import { locales, type LocaleCode } from "@shared/locales";
+import { COUNTRIES } from "@/lib/locales";
 import type { Workspace } from "@shared/schema";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
@@ -279,6 +280,8 @@ export default function Settings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/workspace"] });
+      // Refresh locale/pricing when country changes
+      queryClient.invalidateQueries({ queryKey: ["/api/public/locale"] });
       setIsEditingProfile(false);
       toast({
         title: "Profile updated",
@@ -1323,7 +1326,29 @@ export default function Settings() {
                         </Select>
                       </div>
 
-                      <div className="md:col-span-2">
+                      <div>
+                        <Label htmlFor="country">Country</Label>
+                        <Select
+                          value={editedProfile.country || ""}
+                          onValueChange={(value) => {
+                            setEditedProfile({ ...editedProfile, country: value });
+                          }}
+                        >
+                          <SelectTrigger id="country" data-testid="select-country-settings">
+                            <SelectValue placeholder="Select your country" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {COUNTRIES.map((c) => (
+                              <SelectItem key={c.value} value={c.value}>
+                                {c.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <p className="text-sm text-muted-foreground mt-1">This affects pricing display and currency</p>
+                      </div>
+
+                      <div>
                         <Label htmlFor="monthlyRevenue">Monthly Revenue</Label>
                         <Select
                           value={editedProfile.monthlyRevenue || ""}
