@@ -297,6 +297,7 @@ export function getAvailableProviders(): Array<{
     { id: "hubspot", name: "HubSpot", category: "crm" },
     { id: "mailchimp", name: "Mailchimp", category: "email_marketing" },
     { id: "googleAnalytics", name: "Google Analytics", category: "analytics" },
+    { id: "google-ads", name: "Google Ads", category: "advertising" },
     { id: "stripe", name: "Stripe", category: "payments" },
   ];
 }
