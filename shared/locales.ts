@@ -118,16 +118,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_1Sg2osA0aZPRbQbSx4Xqmpsd',
-        annual: 'price_1Sg2osA0aZPRbQbSNW9cgm0V',
+        monthly: 'price_1SkP7tC5Wr4J2tM9jpBqqrYv',
+        annual: 'price_1SkPURC5Wr4J2tM9UcElZ5Az',
       },
       pro: {
-        monthly: 'price_1Sg2osA0aZPRbQbSDYUQssww',
-        annual: 'price_1Sg2otA0aZPRbQbS9PZnaSXN',
+        monthly: 'price_1SkPDMC5Wr4J2tM9eY9DlfAi',
+        annual: 'price_1SkPR2C5Wr4J2tM986FNa44D',
       },
       scale: {
-        monthly: 'price_1Sg2otA0aZPRbQbSfUBsW6WF',
-        annual: 'price_1Sg2otA0aZPRbQbSVZ6U9DFu',
+        monthly: 'price_1SkPB1C5Wr4J2tM9VbKMBG9q',
+        annual: 'price_1SkPT7C5Wr4J2tM9XHNzbRXW',
       },
     },
     copy: {
@@ -166,16 +166,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_1Sg2orA0aZPRbQbSV3hrHVhK',
-        annual: 'price_1Sg2orA0aZPRbQbS5qEHtaFO',
+        monthly: 'price_1SkP7tC5Wr4J2tM9jpBqqrYv',
+        annual: 'price_1SkPURC5Wr4J2tM9UcElZ5Az',
       },
       pro: {
-        monthly: 'price_1Sg2orA0aZPRbQbSHfZjzohB',
-        annual: 'price_1Sg2osA0aZPRbQbSzB08lxZS',
+        monthly: 'price_1SkPDMC5Wr4J2tM9eY9DlfAi',
+        annual: 'price_1SkPR2C5Wr4J2tM986FNa44D',
       },
       scale: {
-        monthly: 'price_1Sg2osA0aZPRbQbSGn0zIHe3',
-        annual: 'price_1Sg2osA0aZPRbQbSO4YRFYhM',
+        monthly: 'price_1SkPB1C5Wr4J2tM9VbKMBG9q',
+        annual: 'price_1SkPT7C5Wr4J2tM9XHNzbRXW',
       },
     },
     copy: {
@@ -214,16 +214,16 @@ export const locales: Record<LocaleCode, LocaleConfig> = {
     },
     stripePriceIds: {
       core: {
-        monthly: 'price_1Sg2ovA0aZPRbQbS10oo5mo5',
-        annual: 'price_1Sg2ovA0aZPRbQbS6lwkL9LX',
+        monthly: 'price_1SkP7tC5Wr4J2tM9jpBqqrYv',
+        annual: 'price_1SkPURC5Wr4J2tM9UcElZ5Az',
       },
       pro: {
-        monthly: 'price_1Sg2ovA0aZPRbQbSvYQVw8HF',
-        annual: 'price_1Sg2owA0aZPRbQbSbXdZHDrb',
+        monthly: 'price_1SkPDMC5Wr4J2tM9eY9DlfAi',
+        annual: 'price_1SkPR2C5Wr4J2tM986FNa44D',
       },
       scale: {
-        monthly: 'price_1Sg2owA0aZPRbQbS3qwVyabX',
-        annual: 'price_1Sg2owA0aZPRbQbSQB5Aa3fp',
+        monthly: 'price_1SkPB1C5Wr4J2tM9VbKMBG9q',
+        annual: 'price_1SkPT7C5Wr4J2tM9XHNzbRXW',
       },
     },
     copy: {
