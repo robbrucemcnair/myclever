@@ -88,6 +88,7 @@ export default function BusinessType() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const [businessName, setBusinessName] = useState<string>("");
+  const [country, setCountry] = useState<string>("");
   const [businessType, setBusinessType] = useState<string>("");
   const [teamSize, setTeamSize] = useState<string>("");
   const [businessStage, setBusinessStage] = useState<string>("");
@@ -101,6 +102,7 @@ export default function BusinessType() {
   useEffect(() => {
     if (workspace) {
       if (workspace.name) setBusinessName(workspace.name);
+      if (workspace.country) setCountry(workspace.country);
       if (workspace.businessType) setBusinessType(workspace.businessType);
       if (workspace.teamSize) setTeamSize(workspace.teamSize);
       if (workspace.businessStage) setBusinessStage(workspace.businessStage);
@@ -112,6 +114,7 @@ export default function BusinessType() {
     mutationFn: async () => {
       const res = await apiRequest("PATCH", "/api/workspace", {
         name: businessName,
+        country,
         businessType,
         businessStage,
         teamSize,
@@ -121,6 +124,7 @@ export default function BusinessType() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/workspace"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/public/locale"] });
       toast({
         title: "Perfect!",
         description: "Now let's connect your business tools...",
@@ -136,7 +140,7 @@ export default function BusinessType() {
     },
   });
 
-  const isComplete = businessName && businessType && teamSize && businessStage;
+  const isComplete = businessName && country && businessType && teamSize && businessStage;
 
   const handleSubmit = () => {
     if (!isComplete) {
@@ -195,6 +199,29 @@ export default function BusinessType() {
                 onChange={(e) => setBusinessName(e.target.value)}
                 data-testid="input-business-name"
               />
+            </div>
+
+            {/* Country Selection */}
+            <div className="space-y-3">
+              <div>
+                <Label htmlFor="country" className="text-base font-semibold flex items-center gap-2">
+                  <Globe className="h-4 w-4" />
+                  Where is your business based?
+                </Label>
+                <p className="text-sm text-muted-foreground mt-1">This sets your currency and pricing display</p>
+              </div>
+              <Select value={country} onValueChange={setCountry}>
+                <SelectTrigger id="country" data-testid="select-country-onboarding">
+                  <SelectValue placeholder="Select your country" />
+                </SelectTrigger>
+                <SelectContent>
+                  {COUNTRIES.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>
+                      {c.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Business Type - Card Selection */}
