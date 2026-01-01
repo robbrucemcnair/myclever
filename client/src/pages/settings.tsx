@@ -29,14 +29,11 @@ function getPriceIdForCurrency(
   plan: 'core' | 'pro' | 'scale', 
   period: 'monthly' | 'annual'
 ): string {
-  // Map currency to locale
+  // Map currency to locale - only UK, US, CA are supported
   const currencyToLocale: Record<string, LocaleCode> = {
     'gbp': 'en-GB',
     'usd': 'en-US',
-    'eur': 'en-EU',
-    'aud': 'en-AU',
     'cad': 'en-CA',
-    'nzd': 'en-AU', // NZD uses same locale as AUD
   };
   
   const localeCode = currencyToLocale[currency.toLowerCase()] || 'en-US';
