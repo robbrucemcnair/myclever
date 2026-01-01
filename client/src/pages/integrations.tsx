@@ -20,6 +20,7 @@ const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "mailchimp", name: "Mailchimp", icon: SiMailchimp, status: "available" },
   { provider: "ga4", name: "Google Analytics 4", icon: SiGoogleanalytics, status: "available" },
   { provider: "shopify", name: "Shopify", icon: SiShopify, status: "available" },
+  { provider: "google-ads", name: "Google Ads", icon: SiGoogle, status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [
@@ -33,7 +34,6 @@ const COMING_SOON_INTEGRATIONS: Integration[] = [
   { provider: "squarespace", name: "Squarespace", icon: SiSquarespace, status: "coming_soon" },
   { provider: "paypal", name: "PayPal", icon: SiPaypal, status: "coming_soon" },
   { provider: "gocardless", name: "GoCardless", status: "coming_soon" },
-  { provider: "google-ads", name: "Google Ads", icon: SiGoogle, status: "coming_soon" },
   { provider: "meta-ads", name: "Meta Ads", icon: SiFacebook, status: "coming_soon" },
   { provider: "stripe", name: "Stripe", icon: SiStripe, status: "coming_soon" },
   { provider: "klaviyo", name: "Klaviyo", status: "coming_soon" },

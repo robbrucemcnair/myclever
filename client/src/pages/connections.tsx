@@ -24,7 +24,7 @@ interface IntegrationConfig {
 
 type Integration = IntegrationConfig;
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp", "ga4", "shopify"];
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp", "ga4", "shopify", "google-ads"];
 
 const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
 

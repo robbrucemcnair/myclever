@@ -98,6 +98,16 @@ const OAUTH_PROVIDERS: Record<
       "https://www.googleapis.com/auth/analytics.readonly",
     ],
   },
+  "google-ads": {
+    name: "Google Ads",
+    clientId: process.env.GOOGLE_CLIENT_ID || "",
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+    authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    scopes: [
+      "https://www.googleapis.com/auth/adwords",
+    ],
+  },
 };
 
 // Store for OAuth state (in production, use database/redis)
@@ -146,7 +156,7 @@ export function generateOAuthAuthorizationUrl(
   });
 
   // For Google OAuth, add extra parameters to force consent and get refresh token
-  if (provider === 'ga4' || provider === 'googleAnalytics') {
+  if (provider === 'ga4' || provider === 'googleAnalytics' || provider === 'google-ads') {
     params.set('response_type', 'code');
     params.set('scope', providerConfig.scopes.join(" ")); // Google uses space-separated
     params.set('access_type', 'offline');
