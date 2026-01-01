@@ -19,10 +19,10 @@ const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "hubspot", name: "HubSpot CRM", icon: SiHubspot, status: "available" },
   { provider: "mailchimp", name: "Mailchimp", icon: SiMailchimp, status: "available" },
   { provider: "ga4", name: "Google Analytics 4", icon: SiGoogleanalytics, status: "available" },
+  { provider: "shopify", name: "Shopify", icon: SiShopify, status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [
-  { provider: "shopify", name: "Shopify", icon: SiShopify, status: "coming_soon" },
   { provider: "quickbooks", name: "QuickBooks", icon: SiQuickbooks, status: "coming_soon" },
   { provider: "sage", name: "Sage", status: "coming_soon" },
   { provider: "freeagent", name: "FreeAgent", status: "coming_soon" },
