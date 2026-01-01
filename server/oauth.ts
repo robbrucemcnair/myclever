@@ -101,7 +101,7 @@ const OAUTH_PROVIDERS: Record<
 };
 
 // Store for OAuth state (in production, use database/redis)
-const oauthStates = new Map<string, { provider: string; workspaceId: number; expiresAt: number }>();
+const oauthStates = new Map<string, { provider: string; workspaceId: number; expiresAt: number; shop?: string }>();
 
 // Clean up expired states
 setInterval(() => {
@@ -113,11 +113,17 @@ setInterval(() => {
 export function generateOAuthAuthorizationUrl(
   provider: string,
   workspaceId: number,
-  redirectUri: string
+  redirectUri: string,
+  shop?: string
 ): string | null {
   const providerConfig = OAUTH_PROVIDERS[provider];
 
   if (!providerConfig || !providerConfig.clientId) {
+    return null;
+  }
+
+  // For Shopify, shop is required
+  if (provider === 'shopify' && !shop) {
     return null;
   }
 
@@ -129,29 +135,38 @@ export function generateOAuthAuthorizationUrl(
     provider,
     workspaceId,
     expiresAt,
+    ...(shop ? { shop } : {}),
   });
 
   const params = new URLSearchParams({
     client_id: providerConfig.clientId,
-    response_type: "code",
-    scope: providerConfig.scopes.join(" "),
+    scope: providerConfig.scopes.join(","), // Shopify uses comma-separated scopes
     redirect_uri: redirectUri,
     state,
   });
 
   // For Google OAuth, add extra parameters to force consent and get refresh token
   if (provider === 'ga4' || provider === 'googleAnalytics') {
+    params.set('response_type', 'code');
+    params.set('scope', providerConfig.scopes.join(" ")); // Google uses space-separated
     params.set('access_type', 'offline');
     params.set('prompt', 'consent select_account');
   }
 
-  return `${providerConfig.authUrl}?${params.toString()}`;
+  // Build auth URL - replace {{shop}} placeholder for Shopify
+  let authUrl = providerConfig.authUrl;
+  if (provider === 'shopify' && shop) {
+    authUrl = authUrl.replace('{{shop}}', `${shop}.myshopify.com`);
+  }
+
+  return `${authUrl}?${params.toString()}`;
 }
 
 export async function exchangeCodeForTokens(
   provider: string,
   code: string,
-  redirectUri: string
+  redirectUri: string,
+  shop?: string
 ): Promise<{ accessToken: string; refreshToken?: string; expiresAt?: Date; metadata?: Record<string, any> } | null> {
   const providerConfig = OAUTH_PROVIDERS[provider];
 
@@ -159,16 +174,29 @@ export async function exchangeCodeForTokens(
     return null;
   }
 
+  // For Shopify, shop is required
+  if (provider === 'shopify' && !shop) {
+    return null;
+  }
+
   try {
-    const tokenUrl = providerConfig.tokenUrl;
+    // Build token URL - replace {{shop}} placeholder for Shopify
+    let tokenUrl = providerConfig.tokenUrl;
+    if (provider === 'shopify' && shop) {
+      tokenUrl = tokenUrl.replace('{{shop}}', `${shop}.myshopify.com`);
+    }
 
     const params = new URLSearchParams({
-      grant_type: "authorization_code",
       code,
-      redirect_uri: redirectUri,
       client_id: providerConfig.clientId,
       client_secret: providerConfig.clientSecret,
     });
+
+    // Shopify doesn't use grant_type or redirect_uri in token request
+    if (provider !== 'shopify') {
+      params.set('grant_type', 'authorization_code');
+      params.set('redirect_uri', redirectUri);
+    }
 
     const response = await fetch(tokenUrl, {
       method: "POST",
@@ -226,7 +254,7 @@ export async function exchangeCodeForTokens(
   }
 }
 
-export function validateOAuthState(state: string): { provider: string; workspaceId: number } | null {
+export function validateOAuthState(state: string): { provider: string; workspaceId: number; shop?: string } | null {
   const stateData = oauthStates.get(state);
 
   if (!stateData) {
@@ -245,6 +273,7 @@ export function validateOAuthState(state: string): { provider: string; workspace
   return {
     provider: stateData.provider,
     workspaceId: stateData.workspaceId,
+    shop: stateData.shop,
   };
 }
 

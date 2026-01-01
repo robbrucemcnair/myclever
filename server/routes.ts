@@ -405,13 +405,19 @@ export function registerRoutes(app: Express): Server {
   app.post("/api/integrations/:provider/oauth-start", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
       const { provider } = req.params;
+      const { shop } = req.body; // For Shopify, the shop name is required
       const protocol = req.headers["x-forwarded-proto"] || req.protocol;
       const host = req.headers["x-forwarded-host"] || req.get("host");
       const redirectUri = `${protocol}://${host}/api/integrations/${provider}/oauth-callback`;
 
-      const authUrl = generateOAuthAuthorizationUrl(provider, req.workspace.id, redirectUri);
+      const authUrl = generateOAuthAuthorizationUrl(provider, req.workspace.id, redirectUri, shop);
 
       if (!authUrl) {
+        if (provider === 'shopify' && !shop) {
+          return res.status(400).json({
+            error: "Shop name is required for Shopify connection",
+          });
+        }
         return res.status(400).json({
           error: `OAuth not configured for ${provider}. Please set up credentials.`,
         });
@@ -449,12 +455,18 @@ export function registerRoutes(app: Express): Server {
       const host = req.headers["x-forwarded-host"] || req.get("host");
       const redirectUri = `${protocol}://${host}/api/integrations/${provider}/oauth-callback`;
 
-      // Exchange code for tokens
-      const tokens = await exchangeCodeForTokens(provider, code as string, redirectUri);
+      // Exchange code for tokens (pass shop for Shopify)
+      const tokens = await exchangeCodeForTokens(provider, code as string, redirectUri, stateData.shop);
       if (!tokens) {
         return res.redirect(
           "/app/connections?error=Failed to exchange authorization code"
         );
+      }
+
+      // For Shopify, store the shop name in metadata
+      let shopifyShop: string | null = null;
+      if (provider === 'shopify' && stateData.shop) {
+        shopifyShop = stateData.shop;
       }
 
       // For Xero, fetch the tenant ID (organization) 
@@ -488,6 +500,12 @@ export function registerRoutes(app: Express): Server {
       if (provider === 'mailchimp' && tokens.metadata?.dc) {
         tenantId = tokens.metadata.dc;
         console.log('Mailchimp datacenter:', tenantId);
+      }
+
+      // For Shopify, store the shop name in tenantId field
+      if (provider === 'shopify' && shopifyShop) {
+        tenantId = shopifyShop;
+        console.log('Shopify shop:', tenantId);
       }
 
       // For GA4, we need to let user select a property - store tokens temporarily and redirect to selection

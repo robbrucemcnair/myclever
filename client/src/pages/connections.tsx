@@ -24,7 +24,7 @@ interface IntegrationConfig {
 
 type Integration = IntegrationConfig;
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp", "ga4"];
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp", "ga4", "shopify"];
 
 const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
 
@@ -137,6 +137,8 @@ export default function Connections() {
   const [selectedGA4Property, setSelectedGA4Property] = useState<string>("");
   const [loadingGA4Properties, setLoadingGA4Properties] = useState(false);
   const [savingGA4Property, setSavingGA4Property] = useState(false);
+  const [showShopifyDialog, setShowShopifyDialog] = useState(false);
+  const [shopifyStore, setShopifyStore] = useState("");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -229,6 +231,46 @@ export default function Connections() {
     }
   };
 
+  const handleShopifyConnect = async () => {
+    if (!shopifyStore.trim()) return;
+    
+    // Clean up shop name - remove .myshopify.com if included
+    let shop = shopifyStore.trim().toLowerCase();
+    shop = shop.replace(/\.myshopify\.com$/, "");
+    shop = shop.replace(/^https?:\/\//, "");
+    
+    try {
+      const oauthRes = await apiRequest("POST", `/api/integrations/shopify/oauth-start`, { shop });
+      const oauthData = await oauthRes.json();
+      
+      if (oauthData.authUrl) {
+        setShowShopifyDialog(false);
+        toast({
+          title: "Authorization window opened",
+          description: "Please complete authorization in the popup window",
+        });
+        openOAuthPopup(oauthData.authUrl, "shopify");
+      } else if (oauthData.error) {
+        toast({
+          title: "Connection failed",
+          description: oauthData.error,
+          variant: "destructive",
+        });
+        setConnectingProvider(null);
+      }
+    } catch (error: any) {
+      console.error("Error starting Shopify OAuth:", error);
+      toast({
+        title: "Connection failed",
+        description: error.message || "Failed to start Shopify connection",
+        variant: "destructive",
+      });
+      setConnectingProvider(null);
+    }
+    
+    setShopifyStore("");
+  };
+
   const { data: workspace } = useQuery<any>({
     queryKey: ["/api/workspace"],
   });
@@ -300,7 +342,13 @@ export default function Connections() {
       setConnectingProvider(provider);
       
       // Providers that should use direct OAuth (not Unified.to)
-      const directOAuthProviders = ['xero', 'hubspot', 'mailchimp', 'ga4'];
+      const directOAuthProviders = ['xero', 'hubspot', 'mailchimp', 'ga4', 'shopify'];
+      
+      // Shopify requires store name first - show dialog
+      if (provider.toLowerCase() === 'shopify') {
+        setShowShopifyDialog(true);
+        return { needsInput: true };
+      }
       
       // Try Unified.to first for supported providers
       if (!directOAuthProviders.includes(provider.toLowerCase())) {
@@ -343,8 +391,8 @@ export default function Connections() {
       return await res.json();
     },
     onSuccess: (data, provider) => {
-      if (data?.redirecting) {
-        // Don't clear connecting state if redirecting to popup
+      if (data?.redirecting || data?.needsInput) {
+        // Don't clear connecting state if redirecting to popup or needs input
         return;
       }
       setConnectingProvider(null);
@@ -449,6 +497,61 @@ export default function Connections() {
                 </Button>
               </>
             )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Shopify Store Dialog */}
+      <Dialog open={showShopifyDialog} onOpenChange={(open) => {
+        setShowShopifyDialog(open);
+        if (!open) {
+          setConnectingProvider(null);
+          setShopifyStore("");
+        }
+      }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <SiShopify className="h-5 w-5 text-[#96BF48]" />
+              Connect Shopify Store
+            </DialogTitle>
+            <DialogDescription>
+              Enter your Shopify store name to connect.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Store name</label>
+              <div className="flex items-center">
+                <input
+                  type="text"
+                  value={shopifyStore}
+                  onChange={(e) => setShopifyStore(e.target.value)}
+                  placeholder="your-store-name"
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 rounded-r-none"
+                  data-testid="input-shopify-store"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleShopifyConnect();
+                    }
+                  }}
+                />
+                <span className="flex h-9 items-center rounded-r-md border border-l-0 border-input bg-muted px-3 text-sm text-muted-foreground">
+                  .myshopify.com
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Enter just your store name without the domain
+              </p>
+            </div>
+            <Button
+              onClick={handleShopifyConnect}
+              disabled={!shopifyStore.trim()}
+              className="w-full"
+              data-testid="button-connect-shopify"
+            >
+              Connect Store
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
