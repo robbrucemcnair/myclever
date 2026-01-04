@@ -1,0 +1,114 @@
+Build a single-purpose paid-traffic landing page for myclever AI.
+
+URL / ROUTE
+- The page must live at: https://myclever.ai/focus
+- If this is a local build, use the route: /focus
+
+PRIMARY GOAL
+This page has one job: get a new visitor to type their business goal and click the main CTA. Everything else is secondary.
+
+NON-NEGOTIABLE RULES
+- No top navigation
+- No footer links
+- No pricing
+- No feature sections
+- No testimonials
+- No logo wall
+- No scrolling required on a standard laptop viewport (everything must fit above the fold)
+- One screen, one action, zero distractions
+
+LAYOUT (DESKTOP)
+Create a clean two-column hero layout that is vertically centred in the viewport.
+
+LEFT COLUMN (conversion column)
+1) Headline (H1)
+2) Subheadline (H2)
+3) Small label above input
+4) Large single input field
+5) One primary CTA button
+6) Two lines of small trust text beneath the button
+
+RIGHT COLUMN (supporting visual)
+A soft “preview” of the product output presented as a UI-style card. It should look like a lightweight product snippet, not a marketing graphic. It should be slightly muted so it supports the CTA without competing with it.
+
+LAYOUT (MOBILE)
+- Collapse into a single column
+- Order: left column first (headline → CTA), then the preview card
+- Keep the CTA visible without excessive scrolling
+
+COPY (USE EXACTLY)
+
+H1:
+"Not sure what to focus on next in your business?"
+
+H2:
+"Turn one sentence into clear business priorities in under 60 seconds."
+
+Input label (small text above input):
+"Your goal"
+
+Input placeholder (inside input):
+"What’s your main business goal right now?"
+
+Primary CTA button:
+"Get my priorities"
+
+Trust line (small text under button):
+"No setup. No dashboards. No card required."
+
+Secondary trust line (smaller, muted):
+"Built for small businesses using tools like Xero, Shopify and HubSpot."
+
+RIGHT SIDE PREVIEW CARD (EXACT CONTENT)
+
+Card title:
+"Your top priorities"
+
+Priority 1
+Title: "Improve cashflow consistency"
+Line 1: "Why it matters: protects growth and reduces stress"
+Line 2: "What to do next: tighten invoice follow-ups and fix late payer leaks"
+
+Priority 2
+Title: "Focus on your highest-converting channel"
+Line 1: "Why it matters: stops wasted spend and guesswork"
+Line 2: "What to do next: pick one channel, set a weekly target, and measure properly"
+
+Priority 3
+Title: "Increase repeat purchases"
+Line 1: "Why it matters: lifts profit without more acquisition"
+Line 2: "What to do next: add a simple post-purchase email and a reason to come back"
+
+Footer note (small muted text at bottom of card):
+"Example output. Your results will be tailored to your goal."
+
+INTERACTION (SIMPLE)
+- When the user clicks "Get my priorities":
+  - If the input is empty, show a small inline error under the input:
+    "Please enter a goal to continue."
+  - If the input is filled, show a modal (no page change) with:
+
+Modal title:
+"Your priorities are ready"
+
+Modal message:
+"Next step: create your free account to save this plan and get weekly focus prompts."
+
+Primary button:
+"Create free account"
+
+Secondary option:
+"Not now"
+
+- Clicking "Create free account" can be a placeholder action for now (it can show a simple confirmation message like: "Account creation coming next.").
+
+IMAGERY / VISUALS
+- Do not use stock photos.
+- Do not use illustrations.
+- The only “image” element should be the right-side preview card that looks like a real product output.
+- Keep everything minimal and calm so the headline and input are the focus.
+
+DONE CONDITION
+- On desktop, the full page fits above the fold.
+- The user can understand the offer in under 3 seconds.
+- The page has exactly one primary action: enter a goal and click the button.

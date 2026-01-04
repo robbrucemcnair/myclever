@@ -40,6 +40,7 @@ import TrialOffer from "@/pages/trial-offer";
 import VerifyEmail from "@/pages/verify-email";
 import ChooseBilling from "@/pages/choose-billing";
 import CookiePolicy from "@/pages/cookies";
+import Focus from "@/pages/focus";
 import OnboardingAssistant from "@/components/onboarding-assistant";
 
 function ScrollToTop() {
@@ -87,6 +88,7 @@ function Router() {
         <ProtectedRoute path="/app/metrics" component={Metrics} />
         <ProtectedRoute path="/app/settings" component={Settings} />
         <Route path="/admin" component={AdminDashboard} />
+        <Route path="/focus" component={Focus} />
         <Route component={NotFound} />
       </Switch>
     </>
