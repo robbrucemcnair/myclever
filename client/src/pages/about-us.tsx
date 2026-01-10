@@ -7,7 +7,7 @@ import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { Logo } from "@/components/logo";
 import { useLocale } from "@/hooks/use-locale";
-import founderHeadshotUrl from "@assets/Gemini_Generated_Image_wiaw1lwiaw1lwiaw_1766507289502.png";
+import founderHeadshotUrl from "@assets/Rob_Headshot_grey_1768084378431.png";
 
 export default function AboutUs() {
   const { locale } = useLocale();
