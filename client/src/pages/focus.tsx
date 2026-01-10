@@ -40,8 +40,8 @@ export default function Focus() {
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
             <div className="space-y-6">
               <div className="flex items-center gap-2 mb-8">
-                <img src={logoPath} alt="myclever AI" className="h-8 w-8" />
-                <span className="font-semibold text-lg">myclever</span>
+                <img src={logoPath} alt="myclever AI" className="h-6 w-6" />
+                <span className="font-semibold text-xl">myclever</span>
               </div>
 
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-foreground leading-tight" data-testid="text-headline">
