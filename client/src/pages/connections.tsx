@@ -24,7 +24,7 @@ interface IntegrationConfig {
 
 type Integration = IntegrationConfig;
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe"];
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe"];
 
 const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
 
@@ -73,7 +73,7 @@ const INTEGRATION_CATEGORIES = [
     name: "E-commerce & Commerce",
     description: "Connect your online store and commerce platforms",
     integrations: [
-      { provider: "shopify", name: "Shopify", description: "E-commerce and store data (coming soon)", icon: SiShopify, category: "E-commerce & Commerce" },
+      { provider: "shopify", name: "Shopify", description: "E-commerce and store data", icon: SiShopify, category: "E-commerce & Commerce" },
       { provider: "woocommerce", name: "WooCommerce", description: "WordPress e-commerce platform", icon: SiWoocommerce, category: "E-commerce & Commerce" },
       { provider: "wix", name: "Wix", description: "Website builder and online store", icon: SiWix, category: "E-commerce & Commerce" },
       { provider: "squarespace", name: "Squarespace", description: "Website builder and e-commerce", icon: SiSquarespace, category: "E-commerce & Commerce" },

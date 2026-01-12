@@ -16,15 +16,16 @@ type Integration = {
 
 const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "xero", name: "Xero", icon: SiXero, status: "available" },
+  { provider: "quickbooks", name: "QuickBooks", icon: SiQuickbooks, status: "available" },
   { provider: "hubspot", name: "HubSpot CRM", icon: SiHubspot, status: "available" },
   { provider: "mailchimp", name: "Mailchimp", icon: SiMailchimp, status: "available" },
   { provider: "ga4", name: "Google Analytics 4", icon: SiGoogleanalytics, status: "available" },
   { provider: "shopify", name: "Shopify", icon: SiShopify, status: "available" },
   { provider: "google-ads", name: "Google Ads", icon: SiGoogle, status: "available" },
+  { provider: "stripe", name: "Stripe", icon: SiStripe, status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [
-  { provider: "quickbooks", name: "QuickBooks", icon: SiQuickbooks, status: "coming_soon" },
   { provider: "sage", name: "Sage", status: "coming_soon" },
   { provider: "freeagent", name: "FreeAgent", status: "coming_soon" },
   { provider: "pipedrive", name: "Pipedrive", status: "coming_soon" },
@@ -35,7 +36,6 @@ const COMING_SOON_INTEGRATIONS: Integration[] = [
   { provider: "paypal", name: "PayPal", icon: SiPaypal, status: "coming_soon" },
   { provider: "gocardless", name: "GoCardless", status: "coming_soon" },
   { provider: "meta-ads", name: "Meta Ads", icon: SiFacebook, status: "coming_soon" },
-  { provider: "stripe", name: "Stripe", icon: SiStripe, status: "coming_soon" },
   { provider: "klaviyo", name: "Klaviyo", status: "coming_soon" },
   { provider: "linkedin", name: "LinkedIn", icon: SiLinkedin, status: "coming_soon" },
   { provider: "hootsuite", name: "Hootsuite", icon: SiHootsuite, status: "coming_soon" },

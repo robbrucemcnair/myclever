@@ -19,7 +19,7 @@ const faqItems = [
       },
       {
         q: "Which tools do you support today?",
-        a: "We currently support Xero, Shopify, HubSpot, and Mailchimp as fully working integrations. QuickBooks, Sage, Pipedrive, and others are coming soon.",
+        a: "We currently support Xero, QuickBooks, HubSpot, Mailchimp, Google Analytics 4, Shopify, Google Ads, and Stripe as fully working integrations. Sage, Pipedrive, PayPal, and others are coming soon.",
       },
     ],
   },
