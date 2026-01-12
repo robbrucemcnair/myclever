@@ -23,6 +23,7 @@ const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "shopify", name: "Shopify", icon: SiShopify, status: "available" },
   { provider: "google-ads", name: "Google Ads", icon: SiGoogle, status: "available" },
   { provider: "stripe", name: "Stripe", icon: SiStripe, status: "available" },
+  { provider: "gocardless", name: "GoCardless", status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [
@@ -34,7 +35,6 @@ const COMING_SOON_INTEGRATIONS: Integration[] = [
   { provider: "wix", name: "Wix", icon: SiWix, status: "coming_soon" },
   { provider: "squarespace", name: "Squarespace", icon: SiSquarespace, status: "coming_soon" },
   { provider: "paypal", name: "PayPal", icon: SiPaypal, status: "coming_soon" },
-  { provider: "gocardless", name: "GoCardless", status: "coming_soon" },
   { provider: "meta-ads", name: "Meta Ads", icon: SiFacebook, status: "coming_soon" },
   { provider: "klaviyo", name: "Klaviyo", status: "coming_soon" },
   { provider: "linkedin", name: "LinkedIn", icon: SiLinkedin, status: "coming_soon" },

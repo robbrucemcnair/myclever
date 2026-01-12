@@ -792,6 +792,74 @@ export async function fetchQuickBooksData(
   }
 }
 
+export async function fetchGoCardlessData(integration: IntegrationConnection) {
+  if (!integration.accessToken) {
+    throw new Error("GoCardless access token not available");
+  }
+
+  try {
+    const headers = {
+      Authorization: `Bearer ${integration.accessToken}`,
+      "GoCardless-Version": "2015-07-06",
+      "Content-Type": "application/json",
+    };
+
+    // Fetch mandates (customer authorizations for direct debit)
+    const mandatesResponse = await fetch(
+      "https://api.gocardless.com/mandates?limit=100",
+      { headers }
+    );
+    const mandates = await mandatesResponse.json();
+
+    // Fetch payments
+    const paymentsResponse = await fetch(
+      "https://api.gocardless.com/payments?limit=100",
+      { headers }
+    );
+    const payments = await paymentsResponse.json();
+
+    // Fetch subscriptions (recurring payments)
+    const subscriptionsResponse = await fetch(
+      "https://api.gocardless.com/subscriptions?limit=100",
+      { headers }
+    );
+    const subscriptions = await subscriptionsResponse.json();
+
+    // Fetch customers
+    const customersResponse = await fetch(
+      "https://api.gocardless.com/customers?limit=100",
+      { headers }
+    );
+    const customers = await customersResponse.json();
+
+    // Calculate total collected from successful payments
+    const totalCollected = (payments.payments || []).reduce(
+      (sum: number, payment: any) =>
+        payment.status === "confirmed" || payment.status === "paid_out"
+          ? sum + (parseInt(payment.amount, 10) / 100)
+          : sum,
+      0
+    );
+
+    return {
+      mandates: mandates.mandates || [],
+      payments: payments.payments || [],
+      subscriptions: subscriptions.subscriptions || [],
+      customers: customers.customers || [],
+      totalCollected,
+      activeMandates: (mandates.mandates || []).filter(
+        (m: any) => m.status === "active"
+      ).length,
+      activeSubscriptions: (subscriptions.subscriptions || []).filter(
+        (s: any) => s.status === "active"
+      ).length,
+    };
+  } catch (error) {
+    console.error("Error fetching GoCardless data:", error);
+    throw error;
+  }
+}
+
 export async function fetchSageData(integration: IntegrationConnection) {
   if (!integration.accessToken) {
     throw new Error("Sage access token not available");
@@ -862,6 +930,8 @@ export async function fetchIntegrationData(
       );
     case "sage":
       return fetchSageData(integration);
+    case "gocardless":
+      return fetchGoCardlessData(integration);
     default:
       throw new Error(`Unknown provider: ${provider}`);
   }

@@ -108,6 +108,14 @@ const OAUTH_PROVIDERS: Record<
       "https://www.googleapis.com/auth/adwords",
     ],
   },
+  gocardless: {
+    name: "GoCardless",
+    clientId: process.env.GOCARDLESS_CLIENT_ID || "",
+    clientSecret: process.env.GOCARDLESS_CLIENT_SECRET || "",
+    authUrl: "https://connect.gocardless.com/oauth/authorize",
+    tokenUrl: "https://connect.gocardless.com/oauth/access_token",
+    scopes: ["read_only"],
+  },
 };
 
 // Store for OAuth state (in production, use database/redis)
@@ -172,6 +180,12 @@ export function generateOAuthAuthorizationUrl(
   if (provider === 'quickbooks') {
     params.set('response_type', 'code');
     params.set('scope', providerConfig.scopes.join(" ")); // QuickBooks uses space-separated
+  }
+
+  // For GoCardless OAuth
+  if (provider === 'gocardless') {
+    params.set('response_type', 'code');
+    params.set('scope', providerConfig.scopes.join(" ")); // GoCardless uses space-separated
   }
 
   // Build auth URL - replace {{shop}} placeholder for Shopify
@@ -331,5 +345,6 @@ export function getAvailableProviders(): Array<{
     { id: "googleAnalytics", name: "Google Analytics", category: "analytics" },
     { id: "google-ads", name: "Google Ads", category: "advertising" },
     { id: "stripe", name: "Stripe", category: "payments" },
+    { id: "gocardless", name: "GoCardless", category: "payments" },
   ];
 }
