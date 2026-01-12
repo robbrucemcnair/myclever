@@ -313,10 +313,18 @@ const OAUTH_PROVIDERS: Record<
     tokenUrl: "https://oauth.pipedrive.com/oauth/token",
     scopes: [],
   },
+  zendesk: {
+    name: "Zendesk",
+    clientId: process.env.ZENDESK_CLIENT_ID || "",
+    clientSecret: process.env.ZENDESK_CLIENT_SECRET || "",
+    authUrl: "https://{{subdomain}}.zendesk.com/oauth/authorizations/new",
+    tokenUrl: "https://{{subdomain}}.zendesk.com/oauth/tokens",
+    scopes: ["read", "write"],
+  },
 };
 
 // Store for OAuth state (in production, use database/redis)
-const oauthStates = new Map<string, { provider: string; workspaceId: number; expiresAt: number; shop?: string }>();
+const oauthStates = new Map<string, { provider: string; workspaceId: number; expiresAt: number; shop?: string; subdomain?: string }>();
 
 // Clean up expired states
 setInterval(() => {
@@ -329,7 +337,8 @@ export function generateOAuthAuthorizationUrl(
   provider: string,
   workspaceId: number,
   redirectUri: string,
-  shop?: string
+  shop?: string,
+  subdomain?: string
 ): string | null {
   const providerConfig = OAUTH_PROVIDERS[provider];
 
@@ -342,6 +351,11 @@ export function generateOAuthAuthorizationUrl(
     return null;
   }
 
+  // For Zendesk, subdomain is required
+  if (provider === 'zendesk' && !subdomain) {
+    return null;
+  }
+
   // Generate state token for CSRF protection
   const state = randomBytes(32).toString("hex");
   const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
@@ -351,6 +365,7 @@ export function generateOAuthAuthorizationUrl(
     workspaceId,
     expiresAt,
     ...(shop ? { shop } : {}),
+    ...(subdomain ? { subdomain } : {}),
   });
 
   const params = new URLSearchParams({
@@ -385,10 +400,19 @@ export function generateOAuthAuthorizationUrl(
     params.set('scope', providerConfig.scopes.join(" ")); // GoCardless uses space-separated
   }
 
-  // Build auth URL - replace {{shop}} placeholder for Shopify
+  // For Zendesk OAuth
+  if (provider === 'zendesk') {
+    params.set('response_type', 'code');
+    params.set('scope', providerConfig.scopes.join(" ")); // Zendesk uses space-separated
+  }
+
+  // Build auth URL - replace {{shop}} placeholder for Shopify, {{subdomain}} for Zendesk
   let authUrl = providerConfig.authUrl;
   if (provider === 'shopify' && shop) {
     authUrl = authUrl.replace('{{shop}}', `${shop}.myshopify.com`);
+  }
+  if (provider === 'zendesk' && subdomain) {
+    authUrl = authUrl.replace('{{subdomain}}', subdomain);
   }
 
   return `${authUrl}?${params.toString()}`;
@@ -398,7 +422,8 @@ export async function exchangeCodeForTokens(
   provider: string,
   code: string,
   redirectUri: string,
-  shop?: string
+  shop?: string,
+  subdomain?: string
 ): Promise<{ accessToken: string; refreshToken?: string; expiresAt?: Date; metadata?: Record<string, any> } | null> {
   const providerConfig = OAUTH_PROVIDERS[provider];
 
@@ -411,11 +436,19 @@ export async function exchangeCodeForTokens(
     return null;
   }
 
+  // For Zendesk, subdomain is required
+  if (provider === 'zendesk' && !subdomain) {
+    return null;
+  }
+
   try {
-    // Build token URL - replace {{shop}} placeholder for Shopify
+    // Build token URL - replace {{shop}} placeholder for Shopify, {{subdomain}} for Zendesk
     let tokenUrl = providerConfig.tokenUrl;
     if (provider === 'shopify' && shop) {
       tokenUrl = tokenUrl.replace('{{shop}}', `${shop}.myshopify.com`);
+    }
+    if (provider === 'zendesk' && subdomain) {
+      tokenUrl = tokenUrl.replace('{{subdomain}}', subdomain);
     }
 
     const params = new URLSearchParams({
@@ -506,7 +539,7 @@ export async function exchangeCodeForTokens(
   }
 }
 
-export function validateOAuthState(state: string): { provider: string; workspaceId: number; shop?: string } | null {
+export function validateOAuthState(state: string): { provider: string; workspaceId: number; shop?: string; subdomain?: string } | null {
   const stateData = oauthStates.get(state);
 
   if (!stateData) {
@@ -526,6 +559,7 @@ export function validateOAuthState(state: string): { provider: string; workspace
     provider: stateData.provider,
     workspaceId: stateData.workspaceId,
     shop: stateData.shop,
+    subdomain: stateData.subdomain,
   };
 }
 
@@ -546,5 +580,11 @@ export function getAvailableProviders(): Array<{
     { id: "freeagent", name: "FreeAgent", category: "accounting" },
     { id: "pipedrive", name: "Pipedrive", category: "crm" },
     { id: "trello", name: "Trello", category: "project_management" },
+    { id: "zendesk", name: "Zendesk", category: "support" },
   ];
+}
+
+// Check if Zendesk is configured
+export function isZendeskConfigured(): boolean {
+  return !!(process.env.ZENDESK_CLIENT_ID && process.env.ZENDESK_CLIENT_SECRET);
 }

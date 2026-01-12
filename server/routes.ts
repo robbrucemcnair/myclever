@@ -408,17 +408,22 @@ export function registerRoutes(app: Express): Server {
   app.post("/api/integrations/:provider/oauth-start", requireAuth, attachWorkspace, async (req: any, res, next) => {
     try {
       const { provider } = req.params;
-      const { shop } = req.body; // For Shopify, the shop name is required
+      const { shop, subdomain } = req.body; // For Shopify: shop, for Zendesk: subdomain
       const protocol = req.headers["x-forwarded-proto"] || req.protocol;
       const host = req.headers["x-forwarded-host"] || req.get("host");
       const redirectUri = `${protocol}://${host}/api/integrations/${provider}/oauth-callback`;
 
-      const authUrl = generateOAuthAuthorizationUrl(provider, req.workspace.id, redirectUri, shop);
+      const authUrl = generateOAuthAuthorizationUrl(provider, req.workspace.id, redirectUri, shop, subdomain);
 
       if (!authUrl) {
         if (provider === 'shopify' && !shop) {
           return res.status(400).json({
             error: "Shop name is required for Shopify connection",
+          });
+        }
+        if (provider === 'zendesk' && !subdomain) {
+          return res.status(400).json({
+            error: "Zendesk subdomain is required for connection",
           });
         }
         return res.status(400).json({
@@ -458,8 +463,8 @@ export function registerRoutes(app: Express): Server {
       const host = req.headers["x-forwarded-host"] || req.get("host");
       const redirectUri = `${protocol}://${host}/api/integrations/${provider}/oauth-callback`;
 
-      // Exchange code for tokens (pass shop for Shopify)
-      const tokens = await exchangeCodeForTokens(provider, code as string, redirectUri, stateData.shop);
+      // Exchange code for tokens (pass shop for Shopify, subdomain for Zendesk)
+      const tokens = await exchangeCodeForTokens(provider, code as string, redirectUri, stateData.shop, stateData.subdomain);
       if (!tokens) {
         return res.redirect(
           "/app/connections?error=Failed to exchange authorization code"
@@ -515,6 +520,12 @@ export function registerRoutes(app: Express): Server {
       if (provider === 'quickbooks' && realmId) {
         tenantId = realmId as string;
         console.log('QuickBooks realmId:', tenantId);
+      }
+
+      // For Zendesk, store the subdomain in tenantId field
+      if (provider === 'zendesk' && stateData.subdomain) {
+        tenantId = stateData.subdomain;
+        console.log('Zendesk subdomain:', tenantId);
       }
 
       // For GA4, we need to let user select a property - store tokens temporarily and redirect to selection

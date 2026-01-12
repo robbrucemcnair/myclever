@@ -1390,6 +1390,109 @@ export async function fetchTrelloData(integration: IntegrationConnection) {
   }
 }
 
+export async function fetchZendeskData(
+  integration: IntegrationConnection,
+  subdomain: string
+) {
+  if (!integration.accessToken) {
+    throw new Error("Zendesk access token not available");
+  }
+
+  if (!subdomain) {
+    // Use tenantId as subdomain fallback
+    subdomain = integration.tenantId || "";
+    if (!subdomain) {
+      throw new Error("Zendesk subdomain not available");
+    }
+  }
+
+  console.log(`🎫 Fetching Zendesk data for subdomain: ${subdomain}...`);
+
+  try {
+    const baseUrl = `https://${subdomain}.zendesk.com/api/v2`;
+    const headers = {
+      Authorization: `Bearer ${integration.accessToken}`,
+      "Content-Type": "application/json",
+    };
+
+    // Fetch tickets
+    const ticketsResponse = await fetch(`${baseUrl}/tickets.json?per_page=100`, { headers });
+    let tickets: any[] = [];
+    if (ticketsResponse.ok) {
+      const data = await ticketsResponse.json();
+      tickets = data.tickets || [];
+      console.log(`✅ Zendesk tickets: ${tickets.length} found`);
+    } else {
+      console.error("Failed to fetch tickets:", ticketsResponse.status, await ticketsResponse.text());
+    }
+
+    // Fetch users (agents and end-users)
+    const usersResponse = await fetch(`${baseUrl}/users.json?per_page=100`, { headers });
+    let users: any[] = [];
+    if (usersResponse.ok) {
+      const data = await usersResponse.json();
+      users = data.users || [];
+      console.log(`✅ Zendesk users: ${users.length} found`);
+    }
+
+    // Fetch organizations
+    const orgsResponse = await fetch(`${baseUrl}/organizations.json?per_page=100`, { headers });
+    let organizations: any[] = [];
+    if (orgsResponse.ok) {
+      const data = await orgsResponse.json();
+      organizations = data.organizations || [];
+      console.log(`✅ Zendesk organizations: ${organizations.length} found`);
+    }
+
+    // Fetch ticket stats
+    const statsResponse = await fetch(`${baseUrl}/ticket_metrics.json?per_page=100`, { headers });
+    let ticketMetrics: any[] = [];
+    if (statsResponse.ok) {
+      const data = await statsResponse.json();
+      ticketMetrics = data.ticket_metrics || [];
+    }
+
+    // Calculate metrics
+    const openTickets = tickets.filter(t => t.status !== "solved" && t.status !== "closed");
+    const pendingTickets = tickets.filter(t => t.status === "pending");
+    const solvedTickets = tickets.filter(t => t.status === "solved" || t.status === "closed");
+    const highPriorityTickets = tickets.filter(t => t.priority === "high" || t.priority === "urgent");
+    
+    // Calculate average response time from metrics
+    let avgFirstReplyTime = 0;
+    if (ticketMetrics.length > 0) {
+      const replyTimes = ticketMetrics.filter(m => m.reply_time_in_minutes?.calendar).map(m => m.reply_time_in_minutes.calendar);
+      if (replyTimes.length > 0) {
+        avgFirstReplyTime = replyTimes.reduce((a: number, b: number) => a + b, 0) / replyTimes.length;
+      }
+    }
+
+    // Group by status for insights
+    const statusBreakdown = tickets.reduce((acc: Record<string, number>, ticket: any) => {
+      acc[ticket.status] = (acc[ticket.status] || 0) + 1;
+      return acc;
+    }, {});
+
+    return {
+      tickets: tickets.slice(0, 50), // Limit to recent 50 for payload size
+      users: users.slice(0, 50),
+      organizations,
+      totalTickets: tickets.length,
+      openTickets: openTickets.length,
+      pendingTickets: pendingTickets.length,
+      solvedTickets: solvedTickets.length,
+      highPriorityTickets: highPriorityTickets.length,
+      avgFirstReplyTimeMinutes: Math.round(avgFirstReplyTime),
+      statusBreakdown,
+      agentCount: users.filter(u => u.role === "agent" || u.role === "admin").length,
+      organizationCount: organizations.length,
+    };
+  } catch (error) {
+    console.error("Error fetching Zendesk data:", error);
+    throw error;
+  }
+}
+
 /**
  * Generic fetcher that dispatches to provider-specific functions
  */
@@ -1433,6 +1536,11 @@ export async function fetchIntegrationData(
       return fetchPipedriveData(integration);
     case "trello":
       return fetchTrelloData(integration);
+    case "zendesk":
+      return fetchZendeskData(
+        integration,
+        additionalParams?.subdomain || ""
+      );
     default:
       throw new Error(`Unknown provider: ${provider}`);
   }

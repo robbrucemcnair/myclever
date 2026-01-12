@@ -28,7 +28,7 @@ interface IntegrationConfig {
 
 type Integration = IntegrationConfig;
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless", "freeagent", "pipedrive", "trello"];
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless", "freeagent", "pipedrive", "trello", "zendesk"];
 
 const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
 
@@ -143,6 +143,8 @@ export default function Connections() {
   const [savingGA4Property, setSavingGA4Property] = useState(false);
   const [showShopifyDialog, setShowShopifyDialog] = useState(false);
   const [shopifyStore, setShopifyStore] = useState("");
+  const [showZendeskDialog, setShowZendeskDialog] = useState(false);
+  const [zendeskSubdomain, setZendeskSubdomain] = useState("");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -275,6 +277,46 @@ export default function Connections() {
     setShopifyStore("");
   };
 
+  const handleZendeskConnect = async () => {
+    if (!zendeskSubdomain.trim()) return;
+    
+    // Clean up subdomain - remove .zendesk.com if included
+    let subdomain = zendeskSubdomain.trim().toLowerCase();
+    subdomain = subdomain.replace(/\.zendesk\.com$/, "");
+    subdomain = subdomain.replace(/^https?:\/\//, "");
+    
+    try {
+      const oauthRes = await apiRequest("POST", `/api/integrations/zendesk/oauth-start`, { subdomain });
+      const oauthData = await oauthRes.json();
+      
+      if (oauthData.authUrl) {
+        setShowZendeskDialog(false);
+        toast({
+          title: "Authorization window opened",
+          description: "Please complete authorization in the popup window",
+        });
+        openOAuthPopup(oauthData.authUrl, "zendesk");
+      } else if (oauthData.error) {
+        toast({
+          title: "Connection failed",
+          description: oauthData.error,
+          variant: "destructive",
+        });
+        setConnectingProvider(null);
+      }
+    } catch (error: any) {
+      console.error("Error starting Zendesk OAuth:", error);
+      toast({
+        title: "Connection failed",
+        description: error.message || "Failed to start Zendesk connection",
+        variant: "destructive",
+      });
+      setConnectingProvider(null);
+    }
+    
+    setZendeskSubdomain("");
+  };
+
   const { data: workspace } = useQuery<any>({
     queryKey: ["/api/workspace"],
   });
@@ -351,6 +393,12 @@ export default function Connections() {
       // Shopify requires store name first - show dialog
       if (provider.toLowerCase() === 'shopify') {
         setShowShopifyDialog(true);
+        return { needsInput: true };
+      }
+      
+      // Zendesk requires subdomain first - show dialog
+      if (provider.toLowerCase() === 'zendesk') {
+        setShowZendeskDialog(true);
         return { needsInput: true };
       }
       
@@ -555,6 +603,61 @@ export default function Connections() {
               data-testid="button-connect-shopify"
             >
               Connect Store
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Zendesk Subdomain Dialog */}
+      <Dialog open={showZendeskDialog} onOpenChange={(open) => {
+        setShowZendeskDialog(open);
+        if (!open) {
+          setConnectingProvider(null);
+          setZendeskSubdomain("");
+        }
+      }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <SiZendesk className="h-5 w-5 text-[#03363D]" />
+              Connect Zendesk
+            </DialogTitle>
+            <DialogDescription>
+              Enter your Zendesk subdomain to connect.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Zendesk subdomain</label>
+              <div className="flex items-center">
+                <input
+                  type="text"
+                  value={zendeskSubdomain}
+                  onChange={(e) => setZendeskSubdomain(e.target.value)}
+                  placeholder="your-company"
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 rounded-r-none"
+                  data-testid="input-zendesk-subdomain"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleZendeskConnect();
+                    }
+                  }}
+                />
+                <span className="flex h-9 items-center rounded-r-md border border-l-0 border-input bg-muted px-3 text-sm text-muted-foreground">
+                  .zendesk.com
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Enter just your subdomain without the domain
+              </p>
+            </div>
+            <Button
+              onClick={handleZendeskConnect}
+              disabled={!zendeskSubdomain.trim()}
+              className="w-full"
+              data-testid="button-connect-zendesk"
+            >
+              Connect Zendesk
             </Button>
           </div>
         </DialogContent>
