@@ -163,6 +163,11 @@ export function generateOAuthAuthorizationUrl(
     params.set('prompt', 'consent select_account');
   }
 
+  // For Stripe Connect OAuth
+  if (provider === 'stripe') {
+    params.set('response_type', 'code');
+  }
+
   // Build auth URL - replace {{shop}} placeholder for Shopify
   let authUrl = providerConfig.authUrl;
   if (provider === 'shopify' && shop) {
@@ -248,6 +253,16 @@ export async function exchangeCodeForTokens(
       } catch (metadataError) {
         console.error("Error fetching Mailchimp metadata:", metadataError);
       }
+    }
+
+    // For Stripe Connect, store the stripe_user_id
+    if (provider === "stripe" && data.stripe_user_id) {
+      console.log("Stripe Connect user ID:", data.stripe_user_id);
+      metadata = {
+        stripeUserId: data.stripe_user_id,
+        stripePublishableKey: data.stripe_publishable_key,
+        livemode: data.livemode,
+      };
     }
 
     return {
