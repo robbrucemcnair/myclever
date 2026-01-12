@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Check, Clock } from "lucide-react";
-import { SiXero, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiTrello, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom, SiShopify } from "react-icons/si";
+import { SiXero, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiSquarespace, SiGoogleanalytics, SiHootsuite, SiBuffer, SiFacebook, SiGoogle, SiLinkedin, SiAsana, SiClickup, SiStripe, SiPaypal, SiZendesk, SiIntercom, SiShopify } from "react-icons/si";
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { IntegrationPlaceholder } from "@/components/integration-placeholder";
@@ -31,6 +31,7 @@ const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "freeagent", name: "FreeAgent", icon: FreeAgentIcon, status: "available" },
   { provider: "pipedrive", name: "Pipedrive", icon: PipedriveIcon, status: "available" },
   { provider: "trello", name: "Trello", icon: TrelloIcon, status: "available" },
+  { provider: "zendesk", name: "Zendesk", icon: SiZendesk, status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [
@@ -49,10 +50,8 @@ const COMING_SOON_INTEGRATIONS: Integration[] = [
   { provider: "harvest", name: "Harvest", status: "coming_soon" },
   { provider: "clockify", name: "Clockify", status: "coming_soon" },
   { provider: "asana", name: "Asana", icon: SiAsana, status: "coming_soon" },
-  { provider: "trello", name: "Trello", icon: SiTrello, status: "coming_soon" },
   { provider: "monday", name: "Monday.com", status: "coming_soon" },
   { provider: "clickup", name: "ClickUp", icon: SiClickup, status: "coming_soon" },
-  { provider: "zendesk", name: "Zendesk", icon: SiZendesk, status: "coming_soon" },
   { provider: "intercom", name: "Intercom", icon: SiIntercom, status: "coming_soon" },
 ];
 
