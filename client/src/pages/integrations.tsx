@@ -9,6 +9,7 @@ import { IntegrationPlaceholder } from "@/components/integration-placeholder";
 import { GoCardlessIcon } from "@/components/gocardless-icon";
 import { FreeAgentIcon } from "@/components/freeagent-icon";
 import { PipedriveIcon } from "@/components/pipedrive-icon";
+import { TrelloIcon } from "@/components/trello-icon";
 
 type Integration = {
   provider: string;
@@ -29,6 +30,7 @@ const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "gocardless", name: "GoCardless", icon: GoCardlessIcon, status: "available" },
   { provider: "freeagent", name: "FreeAgent", icon: FreeAgentIcon, status: "available" },
   { provider: "pipedrive", name: "Pipedrive", icon: PipedriveIcon, status: "available" },
+  { provider: "trello", name: "Trello", icon: TrelloIcon, status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [

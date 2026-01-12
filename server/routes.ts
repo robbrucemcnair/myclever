@@ -16,6 +16,9 @@ import {
   exchangeCodeForTokens,
   validateOAuthState,
   getAvailableProviders,
+  getTrelloRequestToken,
+  exchangeTrelloToken,
+  isTrelloConfigured,
 } from "./oauth";
 import { fetchIntegrationData, setTokenUpdateCallback } from "./integrationFetchers";
 import { locales, getLocaleFromCountryCode, defaultLocale, type LocaleCode } from "@shared/locales";
@@ -581,6 +584,81 @@ export function registerRoutes(app: Express): Server {
       res.json(providers);
     } catch (error) {
       next(error);
+    }
+  });
+
+  // Trello OAuth 1.0a - Start authorization
+  app.post("/api/integrations/trello/oauth-start", requireAuth, attachWorkspace, async (req: any, res, next) => {
+    try {
+      if (!isTrelloConfigured()) {
+        return res.status(400).json({
+          error: "Trello API credentials not configured. Please set TRELLO_API_KEY and TRELLO_API_SECRET.",
+        });
+      }
+
+      const protocol = req.headers["x-forwarded-proto"] || req.protocol;
+      const host = req.headers["x-forwarded-host"] || req.get("host");
+      const callbackUrl = `${protocol}://${host}/api/integrations/trello/oauth-callback`;
+
+      const result = await getTrelloRequestToken(req.workspace.id, callbackUrl);
+
+      if (!result) {
+        return res.status(500).json({
+          error: "Failed to initiate Trello authorization. Please try again.",
+        });
+      }
+
+      res.json({ authUrl: result.authUrl });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Trello OAuth 1.0a - Callback
+  app.get("/api/integrations/trello/oauth-callback", async (req: any, res, next) => {
+    try {
+      const { oauth_token, oauth_verifier } = req.query;
+
+      if (!oauth_token || !oauth_verifier) {
+        return res.redirect("/app/connections?error=Missing Trello authorization");
+      }
+
+      const result = await exchangeTrelloToken(
+        oauth_token as string,
+        oauth_verifier as string
+      );
+
+      if (!result) {
+        return res.redirect("/app/connections?error=Failed to complete Trello authorization");
+      }
+
+      // Save integration to database
+      // Store tokenSecret in metadata field for future API calls
+      const existing = await storage.getWorkspaceIntegrations(result.workspaceId);
+      const existingIntegration = existing.find((i) => i.provider === "trello");
+
+      if (existingIntegration) {
+        await storage.updateIntegration(existingIntegration.id, {
+          status: "connected",
+          accessToken: result.accessToken,
+          refreshToken: result.tokenSecret, // Store token secret in refreshToken field
+          expiresAt: null, // Trello tokens don't expire (we set expiration: "never")
+        });
+      } else {
+        await storage.createIntegration({
+          workspaceId: result.workspaceId,
+          provider: "trello",
+          status: "connected",
+          accessToken: result.accessToken,
+          refreshToken: result.tokenSecret, // Store token secret in refreshToken field
+          expiresAt: null,
+        });
+      }
+
+      res.redirect("/app/connections?success=trello");
+    } catch (error) {
+      console.error("Trello OAuth callback error:", error);
+      res.redirect("/app/connections?error=Trello authentication failed");
     }
   });
 

@@ -1277,6 +1277,119 @@ export async function fetchPipedriveData(integration: IntegrationConnection) {
   }
 }
 
+export async function fetchTrelloData(integration: IntegrationConnection) {
+  if (!integration.accessToken) {
+    throw new Error("Trello access token not available");
+  }
+
+  console.log("📋 Fetching Trello data...");
+
+  try {
+    const apiKey = process.env.TRELLO_API_KEY;
+    const token = integration.accessToken;
+
+    if (!apiKey) {
+      throw new Error("Trello API key not configured");
+    }
+
+    const baseUrl = "https://api.trello.com/1";
+    const authParams = `key=${apiKey}&token=${token}`;
+
+    // Fetch member info (current user)
+    const memberResponse = await fetch(`${baseUrl}/members/me?${authParams}`);
+    if (!memberResponse.ok) {
+      const errorText = await memberResponse.text();
+      console.error("Trello member fetch failed:", memberResponse.status, errorText);
+      throw new Error(`Failed to fetch Trello member: ${memberResponse.status}`);
+    }
+    const member = await memberResponse.json();
+
+    // Fetch boards
+    const boardsResponse = await fetch(
+      `${baseUrl}/members/me/boards?${authParams}&filter=open&fields=name,desc,closed,url,dateLastActivity`
+    );
+    if (!boardsResponse.ok) {
+      const errorText = await boardsResponse.text();
+      console.error("Trello boards fetch failed:", boardsResponse.status, errorText);
+      throw new Error(`Failed to fetch Trello boards: ${boardsResponse.status}`);
+    }
+    const boards = await boardsResponse.json();
+    console.log(`✅ Trello boards: ${boards.length} found`);
+
+    // Fetch cards from all boards (limit to first 5 boards for performance)
+    const allCards: any[] = [];
+    const allLists: any[] = [];
+    
+    for (const board of boards.slice(0, 5)) {
+      try {
+        // Fetch lists for this board
+        const listsResponse = await fetch(
+          `${baseUrl}/boards/${board.id}/lists?${authParams}&fields=name,closed,pos`
+        );
+        if (listsResponse.ok) {
+          const lists = await listsResponse.json();
+          allLists.push(...lists.map((l: any) => ({ ...l, boardId: board.id, boardName: board.name })));
+        }
+
+        // Fetch cards for this board
+        const cardsResponse = await fetch(
+          `${baseUrl}/boards/${board.id}/cards?${authParams}&fields=name,desc,due,dueComplete,closed,labels,idList,dateLastActivity&limit=50`
+        );
+        if (cardsResponse.ok) {
+          const cards = await cardsResponse.json();
+          allCards.push(...cards.map((c: any) => ({ ...c, boardId: board.id, boardName: board.name })));
+        }
+      } catch (e) {
+        console.error(`Error fetching data for board ${board.id}:`, e);
+      }
+    }
+
+    console.log(`✅ Trello cards: ${allCards.length} found`);
+    console.log(`✅ Trello lists: ${allLists.length} found`);
+
+    // Fetch recent actions (activity) for insight into what's happening
+    const actionsResponse = await fetch(
+      `${baseUrl}/members/me/actions?${authParams}&filter=all&limit=50`
+    );
+    let actions: any[] = [];
+    if (actionsResponse.ok) {
+      actions = await actionsResponse.json();
+    }
+    console.log(`✅ Trello actions: ${actions.length} found`);
+
+    // Calculate metrics
+    const openCards = allCards.filter(c => !c.closed);
+    const overdueCards = openCards.filter(c => c.due && new Date(c.due) < new Date() && !c.dueComplete);
+    const dueSoonCards = openCards.filter(c => {
+      if (!c.due || c.dueComplete) return false;
+      const dueDate = new Date(c.due);
+      const now = new Date();
+      const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+      return dueDate >= now && dueDate <= weekFromNow;
+    });
+
+    return {
+      member: {
+        id: member.id,
+        username: member.username,
+        fullName: member.fullName,
+      },
+      boards,
+      lists: allLists,
+      cards: allCards,
+      actions,
+      totalBoards: boards.length,
+      totalCards: allCards.length,
+      openCards: openCards.length,
+      overdueCards: overdueCards.length,
+      dueSoonCards: dueSoonCards.length,
+    };
+  } catch (error) {
+    console.error("Error fetching Trello data:", error);
+    throw error;
+  }
+}
+
 /**
  * Generic fetcher that dispatches to provider-specific functions
  */
@@ -1318,6 +1431,8 @@ export async function fetchIntegrationData(
       return fetchFreeAgentData(integration);
     case "pipedrive":
       return fetchPipedriveData(integration);
+    case "trello":
+      return fetchTrelloData(integration);
     default:
       throw new Error(`Unknown provider: ${provider}`);
   }

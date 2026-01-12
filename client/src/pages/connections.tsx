@@ -16,6 +16,7 @@ import { IntegrationPlaceholder } from "@/components/integration-placeholder";
 import { GoCardlessIcon } from "@/components/gocardless-icon";
 import { FreeAgentIcon } from "@/components/freeagent-icon";
 import { PipedriveIcon } from "@/components/pipedrive-icon";
+import { TrelloIcon } from "@/components/trello-icon";
 
 interface IntegrationConfig {
   provider: string;
@@ -27,7 +28,7 @@ interface IntegrationConfig {
 
 type Integration = IntegrationConfig;
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless", "freeagent", "pipedrive"];
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless", "freeagent", "pipedrive", "trello"];
 
 const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
 

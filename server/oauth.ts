@@ -1,4 +1,185 @@
 import { randomBytes } from "crypto";
+import OAuth from "oauth-1.0a";
+import CryptoJS from "crypto-js";
+
+// Trello OAuth 1.0a configuration
+const TRELLO_API_KEY = process.env.TRELLO_API_KEY || "";
+const TRELLO_API_SECRET = process.env.TRELLO_API_SECRET || "";
+
+// OAuth 1.0a instance for Trello
+const trelloOAuth = new OAuth({
+  consumer: {
+    key: TRELLO_API_KEY,
+    secret: TRELLO_API_SECRET,
+  },
+  signature_method: "HMAC-SHA1",
+  hash_function(base_string, key) {
+    return CryptoJS.HmacSHA1(base_string, key).toString(CryptoJS.enc.Base64);
+  },
+});
+
+// Store for Trello request tokens (temporary, during OAuth flow)
+const trelloRequestTokens = new Map<string, { token: string; tokenSecret: string; workspaceId: number; expiresAt: number }>();
+
+// Clean up expired Trello request tokens
+setInterval(() => {
+  const now = Date.now();
+  const entriesToDelete = Array.from(trelloRequestTokens.entries()).filter(([, value]) => value.expiresAt < now);
+  entriesToDelete.forEach(([key]) => trelloRequestTokens.delete(key));
+}, 60000);
+
+// Trello OAuth 1.0a: Get request token
+export async function getTrelloRequestToken(
+  workspaceId: number,
+  callbackUrl: string
+): Promise<{ authUrl: string; token: string } | null> {
+  if (!TRELLO_API_KEY || !TRELLO_API_SECRET) {
+    console.error("Trello API credentials not configured");
+    return null;
+  }
+
+  try {
+    const requestData = {
+      url: "https://trello.com/1/OAuthGetRequestToken",
+      method: "POST",
+      data: {
+        oauth_callback: callbackUrl,
+      },
+    };
+
+    const authHeader = trelloOAuth.toHeader(trelloOAuth.authorize(requestData));
+
+    const response = await fetch(requestData.url, {
+      method: "POST",
+      headers: {
+        ...authHeader,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: `oauth_callback=${encodeURIComponent(callbackUrl)}`,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Trello request token failed:", response.status, errorText);
+      return null;
+    }
+
+    const responseText = await response.text();
+    const tokenData = new URLSearchParams(responseText);
+    const oauthToken = tokenData.get("oauth_token");
+    const oauthTokenSecret = tokenData.get("oauth_token_secret");
+
+    if (!oauthToken || !oauthTokenSecret) {
+      console.error("Trello request token response missing tokens:", responseText);
+      return null;
+    }
+
+    // Store request token for later verification
+    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 minutes
+    trelloRequestTokens.set(oauthToken, {
+      token: oauthToken,
+      tokenSecret: oauthTokenSecret,
+      workspaceId,
+      expiresAt,
+    });
+
+    // Build authorization URL with app name and permissions
+    const authParams = new URLSearchParams({
+      oauth_token: oauthToken,
+      name: "myclever AI",
+      scope: "read",
+      expiration: "never",
+      return_url: callbackUrl,
+    });
+
+    const authUrl = `https://trello.com/1/OAuthAuthorizeToken?${authParams.toString()}`;
+
+    return { authUrl, token: oauthToken };
+  } catch (error) {
+    console.error("Error getting Trello request token:", error);
+    return null;
+  }
+}
+
+// Trello OAuth 1.0a: Exchange request token for access token
+export async function exchangeTrelloToken(
+  oauthToken: string,
+  oauthVerifier: string
+): Promise<{ accessToken: string; tokenSecret: string; workspaceId: number } | null> {
+  const requestTokenData = trelloRequestTokens.get(oauthToken);
+  
+  if (!requestTokenData) {
+    console.error("Trello request token not found or expired");
+    return null;
+  }
+
+  // Check if expired
+  if (requestTokenData.expiresAt < Date.now()) {
+    trelloRequestTokens.delete(oauthToken);
+    console.error("Trello request token expired");
+    return null;
+  }
+
+  try {
+    const requestData = {
+      url: "https://trello.com/1/OAuthGetAccessToken",
+      method: "POST",
+    };
+
+    const token = {
+      key: oauthToken,
+      secret: requestTokenData.tokenSecret,
+    };
+
+    const authHeader = trelloOAuth.toHeader(
+      trelloOAuth.authorize(requestData, token)
+    );
+
+    const params = new URLSearchParams({
+      oauth_verifier: oauthVerifier,
+    });
+
+    const response = await fetch(`${requestData.url}?${params.toString()}`, {
+      method: "POST",
+      headers: {
+        ...authHeader,
+      },
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Trello access token exchange failed:", response.status, errorText);
+      return null;
+    }
+
+    const responseText = await response.text();
+    const tokenData = new URLSearchParams(responseText);
+    const accessToken = tokenData.get("oauth_token");
+    const accessTokenSecret = tokenData.get("oauth_token_secret");
+
+    if (!accessToken || !accessTokenSecret) {
+      console.error("Trello access token response missing tokens:", responseText);
+      return null;
+    }
+
+    // Clean up request token
+    trelloRequestTokens.delete(oauthToken);
+
+    return {
+      accessToken,
+      tokenSecret: accessTokenSecret,
+      workspaceId: requestTokenData.workspaceId,
+    };
+  } catch (error) {
+    console.error("Error exchanging Trello token:", error);
+    return null;
+  }
+}
+
+// Check if Trello is configured
+export function isTrelloConfigured(): boolean {
+  return !!(TRELLO_API_KEY && TRELLO_API_SECRET);
+}
 
 // OAuth provider configurations
 const OAUTH_PROVIDERS: Record<
@@ -364,5 +545,6 @@ export function getAvailableProviders(): Array<{
     { id: "gocardless", name: "GoCardless", category: "payments" },
     { id: "freeagent", name: "FreeAgent", category: "accounting" },
     { id: "pipedrive", name: "Pipedrive", category: "crm" },
+    { id: "trello", name: "Trello", category: "project_management" },
   ];
 }
