@@ -809,6 +809,11 @@ export async function fetchGoCardlessData(integration: IntegrationConnection) {
       "https://api.gocardless.com/mandates?limit=100",
       { headers }
     );
+    if (!mandatesResponse.ok) {
+      const errorText = await mandatesResponse.text();
+      console.error("GoCardless mandates fetch failed:", mandatesResponse.status, errorText);
+      throw new Error(`Failed to fetch GoCardless mandates: ${mandatesResponse.status}`);
+    }
     const mandates = await mandatesResponse.json();
 
     // Fetch payments
@@ -816,6 +821,11 @@ export async function fetchGoCardlessData(integration: IntegrationConnection) {
       "https://api.gocardless.com/payments?limit=100",
       { headers }
     );
+    if (!paymentsResponse.ok) {
+      const errorText = await paymentsResponse.text();
+      console.error("GoCardless payments fetch failed:", paymentsResponse.status, errorText);
+      throw new Error(`Failed to fetch GoCardless payments: ${paymentsResponse.status}`);
+    }
     const payments = await paymentsResponse.json();
 
     // Fetch subscriptions (recurring payments)
@@ -823,6 +833,11 @@ export async function fetchGoCardlessData(integration: IntegrationConnection) {
       "https://api.gocardless.com/subscriptions?limit=100",
       { headers }
     );
+    if (!subscriptionsResponse.ok) {
+      const errorText = await subscriptionsResponse.text();
+      console.error("GoCardless subscriptions fetch failed:", subscriptionsResponse.status, errorText);
+      throw new Error(`Failed to fetch GoCardless subscriptions: ${subscriptionsResponse.status}`);
+    }
     const subscriptions = await subscriptionsResponse.json();
 
     // Fetch customers
@@ -830,10 +845,16 @@ export async function fetchGoCardlessData(integration: IntegrationConnection) {
       "https://api.gocardless.com/customers?limit=100",
       { headers }
     );
+    if (!customersResponse.ok) {
+      const errorText = await customersResponse.text();
+      console.error("GoCardless customers fetch failed:", customersResponse.status, errorText);
+      throw new Error(`Failed to fetch GoCardless customers: ${customersResponse.status}`);
+    }
     const customers = await customersResponse.json();
 
     // Calculate total collected from successful payments
-    const totalCollected = (payments.payments || []).reduce(
+    const paymentsList = payments.payments || [];
+    const totalCollected = paymentsList.reduce(
       (sum: number, payment: any) =>
         payment.status === "confirmed" || payment.status === "paid_out"
           ? sum + (parseInt(payment.amount, 10) / 100)
@@ -841,18 +862,24 @@ export async function fetchGoCardlessData(integration: IntegrationConnection) {
       0
     );
 
+    const mandatesList = mandates.mandates || [];
+    const subscriptionsList = subscriptions.subscriptions || [];
+    const customersList = customers.customers || [];
+
     return {
-      mandates: mandates.mandates || [],
-      payments: payments.payments || [],
-      subscriptions: subscriptions.subscriptions || [],
-      customers: customers.customers || [],
+      mandates: mandatesList,
+      payments: paymentsList,
+      subscriptions: subscriptionsList,
+      customers: customersList,
       totalCollected,
-      activeMandates: (mandates.mandates || []).filter(
+      activeMandates: mandatesList.filter(
         (m: any) => m.status === "active"
       ).length,
-      activeSubscriptions: (subscriptions.subscriptions || []).filter(
+      activeSubscriptions: subscriptionsList.filter(
         (s: any) => s.status === "active"
       ).length,
+      totalCustomers: customersList.length,
+      totalPayments: paymentsList.length,
     };
   } catch (error) {
     console.error("Error fetching GoCardless data:", error);
