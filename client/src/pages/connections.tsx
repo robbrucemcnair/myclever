@@ -14,6 +14,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { IntegrationConnection } from "@shared/schema";
 import { IntegrationPlaceholder } from "@/components/integration-placeholder";
 import { GoCardlessIcon } from "@/components/gocardless-icon";
+import { FreeAgentIcon } from "@/components/freeagent-icon";
 
 interface IntegrationConfig {
   provider: string;
@@ -25,7 +26,7 @@ interface IntegrationConfig {
 
 type Integration = IntegrationConfig;
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless"];
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless", "freeagent"];
 
 const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
 
@@ -40,7 +41,7 @@ const INTEGRATION_CATEGORIES = [
           { provider: "quickbooks", name: "QuickBooks", description: "Accounting and bookkeeping software", icon: SiQuickbooks, category: "Accounting" },
           { provider: "xero", name: "Xero", description: "Accounting and financial data", icon: SiXero, category: "Accounting" },
           { provider: "sage", name: "Sage", description: "Business management and accounting", category: "Accounting" },
-          { provider: "freeagent", name: "FreeAgent", description: "Online accounting software", category: "Accounting" },
+          { provider: "freeagent", name: "FreeAgent", description: "Online accounting software", icon: FreeAgentIcon, category: "Accounting" },
         ],
       },
       {

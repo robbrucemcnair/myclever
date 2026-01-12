@@ -116,6 +116,14 @@ const OAUTH_PROVIDERS: Record<
     tokenUrl: "https://connect.gocardless.com/oauth/access_token",
     scopes: ["read_only"],
   },
+  freeagent: {
+    name: "FreeAgent",
+    clientId: process.env.FREEAGENT_CLIENT_ID || "",
+    clientSecret: process.env.FREEAGENT_CLIENT_SECRET || "",
+    authUrl: "https://api.freeagent.com/v2/approve_app",
+    tokenUrl: "https://api.freeagent.com/v2/token_endpoint",
+    scopes: [],
+  },
 };
 
 // Store for OAuth state (in production, use database/redis)
@@ -238,7 +246,7 @@ export async function exchangeCodeForTokens(
       "Content-Type": "application/x-www-form-urlencoded",
     };
 
-    if (provider === 'quickbooks') {
+    if (provider === 'quickbooks' || provider === 'freeagent') {
       const basicAuth = Buffer.from(`${providerConfig.clientId}:${providerConfig.clientSecret}`).toString('base64');
       headers['Authorization'] = `Basic ${basicAuth}`;
       params.delete('client_id');
@@ -346,5 +354,6 @@ export function getAvailableProviders(): Array<{
     { id: "google-ads", name: "Google Ads", category: "advertising" },
     { id: "stripe", name: "Stripe", category: "payments" },
     { id: "gocardless", name: "GoCardless", category: "payments" },
+    { id: "freeagent", name: "FreeAgent", category: "accounting" },
   ];
 }

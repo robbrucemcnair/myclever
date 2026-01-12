@@ -37,7 +37,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   payments: "Payments",
 };
 
-const ACTIVE_INTEGRATIONS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless"];
+const ACTIVE_INTEGRATIONS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless", "freeagent"];
 
 const isComingSoon = (providerId: string) => !ACTIVE_INTEGRATIONS.includes(providerId);
 

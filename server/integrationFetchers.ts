@@ -922,6 +922,199 @@ export async function fetchSageData(integration: IntegrationConnection) {
   }
 }
 
+// Refresh FreeAgent access token using refresh token
+async function refreshFreeAgentToken(integration: IntegrationConnection): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date } | null> {
+  if (!integration.refreshToken) {
+    console.error('No refresh token available for FreeAgent');
+    return null;
+  }
+
+  const clientId = process.env.FREEAGENT_CLIENT_ID;
+  const clientSecret = process.env.FREEAGENT_CLIENT_SECRET;
+
+  if (!clientId || !clientSecret) {
+    console.error('FreeAgent client credentials not configured');
+    return null;
+  }
+
+  try {
+    console.log('🔄 Refreshing FreeAgent access token...');
+    
+    const tokenResponse = await fetch('https://api.freeagent.com/v2/token_endpoint', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+      },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: integration.refreshToken,
+      }),
+    });
+
+    if (!tokenResponse.ok) {
+      const errorText = await tokenResponse.text();
+      console.error('FreeAgent token refresh failed:', tokenResponse.status, errorText);
+      return null;
+    }
+
+    const tokens = await tokenResponse.json();
+    const expiresAt = new Date(Date.now() + tokens.expires_in * 1000);
+    
+    console.log('✅ FreeAgent token refreshed successfully');
+    
+    // Update tokens in database
+    if (tokenUpdateCallback) {
+      await tokenUpdateCallback(integration.id, tokens.access_token, tokens.refresh_token, expiresAt);
+    }
+
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      expiresAt,
+    };
+  } catch (error) {
+    console.error('Error refreshing FreeAgent token:', error);
+    return null;
+  }
+}
+
+export async function fetchFreeAgentData(integration: IntegrationConnection) {
+  if (!integration.accessToken) {
+    throw new Error("FreeAgent access token not available");
+  }
+
+  let accessToken = integration.accessToken;
+  
+  // Check if token is expired or about to expire (within 5 minutes)
+  const now = new Date();
+  const expiresAt = integration.expiresAt ? new Date(integration.expiresAt) : null;
+  const fiveMinutes = 5 * 60 * 1000;
+  
+  if (expiresAt && (now.getTime() > expiresAt.getTime() - fiveMinutes)) {
+    console.log('FreeAgent token expired or expiring soon, refreshing...');
+    const newTokens = await refreshFreeAgentToken(integration);
+    if (newTokens) {
+      accessToken = newTokens.accessToken;
+    } else {
+      throw new Error('Failed to refresh FreeAgent token');
+    }
+  }
+
+  try {
+    const headers = {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    };
+
+    // Fetch invoices
+    const invoicesResponse = await fetch(
+      "https://api.freeagent.com/v2/invoices",
+      { headers }
+    );
+    if (!invoicesResponse.ok) {
+      const errorText = await invoicesResponse.text();
+      console.error("FreeAgent invoices fetch failed:", invoicesResponse.status, errorText);
+      throw new Error(`Failed to fetch FreeAgent invoices: ${invoicesResponse.status}`);
+    }
+    const invoices = await invoicesResponse.json();
+
+    // Fetch contacts
+    const contactsResponse = await fetch(
+      "https://api.freeagent.com/v2/contacts",
+      { headers }
+    );
+    if (!contactsResponse.ok) {
+      const errorText = await contactsResponse.text();
+      console.error("FreeAgent contacts fetch failed:", contactsResponse.status, errorText);
+      throw new Error(`Failed to fetch FreeAgent contacts: ${contactsResponse.status}`);
+    }
+    const contacts = await contactsResponse.json();
+
+    // Fetch bills
+    const billsResponse = await fetch(
+      "https://api.freeagent.com/v2/bills",
+      { headers }
+    );
+    if (!billsResponse.ok) {
+      const errorText = await billsResponse.text();
+      console.error("FreeAgent bills fetch failed:", billsResponse.status, errorText);
+      throw new Error(`Failed to fetch FreeAgent bills: ${billsResponse.status}`);
+    }
+    const bills = await billsResponse.json();
+
+    // Fetch expenses
+    const expensesResponse = await fetch(
+      "https://api.freeagent.com/v2/expenses",
+      { headers }
+    );
+    if (!expensesResponse.ok) {
+      const errorText = await expensesResponse.text();
+      console.error("FreeAgent expenses fetch failed:", expensesResponse.status, errorText);
+      throw new Error(`Failed to fetch FreeAgent expenses: ${expensesResponse.status}`);
+    }
+    const expenses = await expensesResponse.json();
+
+    // Fetch bank accounts
+    const bankAccountsResponse = await fetch(
+      "https://api.freeagent.com/v2/bank_accounts",
+      { headers }
+    );
+    if (!bankAccountsResponse.ok) {
+      const errorText = await bankAccountsResponse.text();
+      console.error("FreeAgent bank accounts fetch failed:", bankAccountsResponse.status, errorText);
+      throw new Error(`Failed to fetch FreeAgent bank accounts: ${bankAccountsResponse.status}`);
+    }
+    const bankAccounts = await bankAccountsResponse.json();
+
+    // Fetch projects
+    const projectsResponse = await fetch(
+      "https://api.freeagent.com/v2/projects",
+      { headers }
+    );
+    if (!projectsResponse.ok) {
+      const errorText = await projectsResponse.text();
+      console.error("FreeAgent projects fetch failed:", projectsResponse.status, errorText);
+      throw new Error(`Failed to fetch FreeAgent projects: ${projectsResponse.status}`);
+    }
+    const projects = await projectsResponse.json();
+
+    const invoicesList = invoices.invoices || [];
+    const contactsList = contacts.contacts || [];
+    const billsList = bills.bills || [];
+    const expensesList = expenses.expenses || [];
+    const bankAccountsList = bankAccounts.bank_accounts || [];
+    const projectsList = projects.projects || [];
+
+    // Calculate totals
+    const totalInvoiced = invoicesList.reduce(
+      (sum: number, inv: any) => sum + (parseFloat(inv.total_value) || 0),
+      0
+    );
+    const totalOutstanding = invoicesList
+      .filter((inv: any) => inv.status === "Open" || inv.status === "Overdue")
+      .reduce((sum: number, inv: any) => sum + (parseFloat(inv.due_value) || 0), 0);
+
+    return {
+      invoices: invoicesList,
+      contacts: contactsList,
+      bills: billsList,
+      expenses: expensesList,
+      bankAccounts: bankAccountsList,
+      projects: projectsList,
+      totalInvoiced,
+      totalOutstanding,
+      invoiceCount: invoicesList.length,
+      contactCount: contactsList.length,
+      expenseCount: expensesList.length,
+      projectCount: projectsList.length,
+    };
+  } catch (error) {
+    console.error("Error fetching FreeAgent data:", error);
+    throw error;
+  }
+}
+
 /**
  * Generic fetcher that dispatches to provider-specific functions
  */
@@ -959,6 +1152,8 @@ export async function fetchIntegrationData(
       return fetchSageData(integration);
     case "gocardless":
       return fetchGoCardlessData(integration);
+    case "freeagent":
+      return fetchFreeAgentData(integration);
     default:
       throw new Error(`Unknown provider: ${provider}`);
   }

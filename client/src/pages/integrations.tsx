@@ -7,6 +7,7 @@ import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { IntegrationPlaceholder } from "@/components/integration-placeholder";
 import { GoCardlessIcon } from "@/components/gocardless-icon";
+import { FreeAgentIcon } from "@/components/freeagent-icon";
 
 type Integration = {
   provider: string;
@@ -25,11 +26,11 @@ const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "google-ads", name: "Google Ads", icon: SiGoogle, status: "available" },
   { provider: "stripe", name: "Stripe", icon: SiStripe, status: "available" },
   { provider: "gocardless", name: "GoCardless", icon: GoCardlessIcon, status: "available" },
+  { provider: "freeagent", name: "FreeAgent", icon: FreeAgentIcon, status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [
   { provider: "sage", name: "Sage", status: "coming_soon" },
-  { provider: "freeagent", name: "FreeAgent", status: "coming_soon" },
   { provider: "pipedrive", name: "Pipedrive", status: "coming_soon" },
   { provider: "zoho-crm", name: "Zoho CRM", status: "coming_soon" },
   { provider: "woocommerce", name: "WooCommerce", icon: SiWoocommerce, status: "coming_soon" },
