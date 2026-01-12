@@ -24,7 +24,7 @@ interface IntegrationConfig {
 
 type Integration = IntegrationConfig;
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp", "ga4", "shopify", "google-ads"];
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe"];
 
 const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
 
@@ -342,7 +342,7 @@ export default function Connections() {
       setConnectingProvider(provider);
       
       // Providers that should use direct OAuth (not Unified.to)
-      const directOAuthProviders = ['xero', 'hubspot', 'mailchimp', 'ga4', 'shopify'];
+      const directOAuthProviders = ['xero', 'hubspot', 'mailchimp', 'ga4', 'shopify', 'stripe'];
       
       // Shopify requires store name first - show dialog
       if (provider.toLowerCase() === 'shopify') {

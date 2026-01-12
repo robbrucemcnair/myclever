@@ -67,10 +67,10 @@ const OAUTH_PROVIDERS: Record<
   stripe: {
     name: "Stripe",
     clientId: process.env.STRIPE_CLIENT_ID || "",
-    clientSecret: process.env.STRIPE_CLIENT_SECRET || "",
+    clientSecret: process.env.STRIPE_SECRET_KEY || "",
     authUrl: "https://connect.stripe.com/oauth/authorize",
     tokenUrl: "https://connect.stripe.com/oauth/token",
-    scopes: ["read_write"],
+    scopes: ["read_only"],
   },
   quickbooks: {
     name: "QuickBooks",
