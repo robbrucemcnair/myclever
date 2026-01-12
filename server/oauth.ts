@@ -77,7 +77,7 @@ const OAUTH_PROVIDERS: Record<
     clientId: process.env.QUICKBOOKS_CLIENT_ID || "",
     clientSecret: process.env.QUICKBOOKS_CLIENT_SECRET || "",
     authUrl: "https://appcenter.intuit.com/connect/oauth2",
-    tokenUrl: "https://quickbooks.api.intuit.com/oauth2/tokens/bearer",
+    tokenUrl: "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer",
     scopes: ["com.intuit.quickbooks.accounting"],
   },
   sage: {
@@ -168,6 +168,12 @@ export function generateOAuthAuthorizationUrl(
     params.set('response_type', 'code');
   }
 
+  // For QuickBooks OAuth
+  if (provider === 'quickbooks') {
+    params.set('response_type', 'code');
+    params.set('scope', providerConfig.scopes.join(" ")); // QuickBooks uses space-separated
+  }
+
   // Build auth URL - replace {{shop}} placeholder for Shopify
   let authUrl = providerConfig.authUrl;
   if (provider === 'shopify' && shop) {
@@ -213,11 +219,21 @@ export async function exchangeCodeForTokens(
       params.set('redirect_uri', redirectUri);
     }
 
+    // QuickBooks uses Basic Auth header instead of client credentials in body
+    const headers: Record<string, string> = {
+      "Content-Type": "application/x-www-form-urlencoded",
+    };
+
+    if (provider === 'quickbooks') {
+      const basicAuth = Buffer.from(`${providerConfig.clientId}:${providerConfig.clientSecret}`).toString('base64');
+      headers['Authorization'] = `Basic ${basicAuth}`;
+      params.delete('client_id');
+      params.delete('client_secret');
+    }
+
     const response = await fetch(tokenUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
+      headers,
       body: params.toString(),
     });
 
@@ -309,6 +325,7 @@ export function getAvailableProviders(): Array<{
 }> {
   return [
     { id: "xero", name: "Xero", category: "accounting" },
+    { id: "quickbooks", name: "QuickBooks", category: "accounting" },
     { id: "hubspot", name: "HubSpot", category: "crm" },
     { id: "mailchimp", name: "Mailchimp", category: "email_marketing" },
     { id: "googleAnalytics", name: "Google Analytics", category: "analytics" },

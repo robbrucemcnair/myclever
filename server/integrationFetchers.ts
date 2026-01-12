@@ -656,6 +656,65 @@ export async function fetchStripeData(integration: IntegrationConnection) {
   }
 }
 
+// Refresh QuickBooks access token using refresh token
+async function refreshQuickBooksToken(integration: IntegrationConnection): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date } | null> {
+  if (!integration.refreshToken) {
+    console.error('No refresh token available for QuickBooks');
+    return null;
+  }
+
+  const clientId = process.env.QUICKBOOKS_CLIENT_ID;
+  const clientSecret = process.env.QUICKBOOKS_CLIENT_SECRET;
+
+  if (!clientId || !clientSecret) {
+    console.error('QuickBooks client credentials not configured');
+    return null;
+  }
+
+  try {
+    console.log('🔄 Refreshing QuickBooks access token...');
+    
+    const basicAuth = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+    
+    const tokenResponse = await fetch('https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': `Basic ${basicAuth}`,
+      },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: integration.refreshToken,
+      }),
+    });
+
+    if (!tokenResponse.ok) {
+      const errorText = await tokenResponse.text();
+      console.error('QuickBooks token refresh failed:', tokenResponse.status, errorText);
+      return null;
+    }
+
+    const tokens = await tokenResponse.json();
+    const expiresAt = new Date(Date.now() + tokens.expires_in * 1000);
+    
+    console.log('✅ QuickBooks token refreshed successfully');
+    
+    // Update tokens in database
+    if (tokenUpdateCallback) {
+      await tokenUpdateCallback(integration.id, tokens.access_token, tokens.refresh_token, expiresAt);
+    }
+
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      expiresAt,
+    };
+  } catch (error) {
+    console.error('Error refreshing QuickBooks token:', error);
+    return null;
+  }
+}
+
 export async function fetchQuickBooksData(
   integration: IntegrationConnection,
   realmId: string
@@ -664,29 +723,68 @@ export async function fetchQuickBooksData(
     throw new Error("QuickBooks access token not available");
   }
 
+  let accessToken = integration.accessToken;
+  
+  // Check if token is expired or about to expire (within 5 minutes)
+  const now = new Date();
+  const expiresAt = integration.expiresAt ? new Date(integration.expiresAt) : null;
+  const isExpired = expiresAt && now >= expiresAt;
+  const isAboutToExpire = expiresAt && (expiresAt.getTime() - now.getTime() < 5 * 60 * 1000);
+  
+  if (isExpired || isAboutToExpire) {
+    console.log('🔄 QuickBooks token expired or expiring soon, refreshing...');
+    const newTokens = await refreshQuickBooksToken(integration);
+    if (newTokens) {
+      accessToken = newTokens.accessToken;
+    } else {
+      throw new Error("Failed to refresh QuickBooks token. Please reconnect QuickBooks.");
+    }
+  }
+
+  // Get realmId from tenantId if not provided
+  const companyId = realmId || integration.tenantId;
+  if (!companyId) {
+    throw new Error("QuickBooks company ID (realmId) not available. Please reconnect QuickBooks.");
+  }
+
   try {
     const headers = {
-      Authorization: `Bearer ${integration.accessToken}`,
-      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+      Accept: "application/json",
     };
+
+    // Use v3 API and production endpoint
+    const baseUrl = "https://quickbooks.api.intuit.com/v3/company";
 
     // Fetch invoices
     const invoicesResponse = await fetch(
-      `https://quickbooks.api.intuit.com/v2/company/${realmId}/query?query=select * from Invoice`,
+      `${baseUrl}/${companyId}/query?query=SELECT * FROM Invoice MAXRESULTS 100`,
       { headers }
     );
     const invoices = await invoicesResponse.json();
 
     // Fetch customers
     const customersResponse = await fetch(
-      `https://quickbooks.api.intuit.com/v2/company/${realmId}/query?query=select * from Customer`,
+      `${baseUrl}/${companyId}/query?query=SELECT * FROM Customer MAXRESULTS 100`,
       { headers }
     );
     const customers = await customersResponse.json();
 
+    // Fetch profit and loss report
+    const profitLossResponse = await fetch(
+      `${baseUrl}/${companyId}/reports/ProfitAndLoss?date_macro=This Month`,
+      { headers }
+    );
+    const profitLoss = await profitLossResponse.json();
+
     return {
       invoices: invoices.QueryResponse?.Invoice || [],
       customers: customers.QueryResponse?.Customer || [],
+      profitLoss: profitLoss.Report || null,
+      totalInvoiced: (invoices.QueryResponse?.Invoice || []).reduce(
+        (sum: number, inv: any) => sum + (inv.TotalAmt || 0),
+        0
+      ),
     };
   } catch (error) {
     console.error("Error fetching QuickBooks data:", error);

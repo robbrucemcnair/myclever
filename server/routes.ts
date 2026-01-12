@@ -433,7 +433,7 @@ export function registerRoutes(app: Express): Server {
   app.get("/api/integrations/:provider/oauth-callback", async (req: any, res, next) => {
     try {
       const { provider } = req.params;
-      const { code, state, error: oauthError } = req.query;
+      const { code, state, error: oauthError, realmId } = req.query;
 
       if (oauthError) {
         return res.redirect(
@@ -506,6 +506,12 @@ export function registerRoutes(app: Express): Server {
       if (provider === 'shopify' && shopifyShop) {
         tenantId = shopifyShop;
         console.log('Shopify shop:', tenantId);
+      }
+
+      // For QuickBooks, store the realmId (company ID) in tenantId field
+      if (provider === 'quickbooks' && realmId) {
+        tenantId = realmId as string;
+        console.log('QuickBooks realmId:', tenantId);
       }
 
       // For GA4, we need to let user select a property - store tokens temporarily and redirect to selection
