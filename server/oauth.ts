@@ -124,6 +124,14 @@ const OAUTH_PROVIDERS: Record<
     tokenUrl: "https://api.freeagent.com/v2/token_endpoint",
     scopes: [],
   },
+  pipedrive: {
+    name: "Pipedrive",
+    clientId: process.env.PIPEDRIVE_CLIENT_ID || "",
+    clientSecret: process.env.PIPEDRIVE_CLIENT_SECRET || "",
+    authUrl: "https://oauth.pipedrive.com/oauth/authorize",
+    tokenUrl: "https://oauth.pipedrive.com/oauth/token",
+    scopes: [],
+  },
 };
 
 // Store for OAuth state (in production, use database/redis)
@@ -355,5 +363,6 @@ export function getAvailableProviders(): Array<{
     { id: "stripe", name: "Stripe", category: "payments" },
     { id: "gocardless", name: "GoCardless", category: "payments" },
     { id: "freeagent", name: "FreeAgent", category: "accounting" },
+    { id: "pipedrive", name: "Pipedrive", category: "crm" },
   ];
 }

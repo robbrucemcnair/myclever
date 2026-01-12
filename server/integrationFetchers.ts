@@ -1115,6 +1115,168 @@ export async function fetchFreeAgentData(integration: IntegrationConnection) {
   }
 }
 
+// Refresh Pipedrive access token using refresh token
+async function refreshPipedriveToken(integration: IntegrationConnection): Promise<{ accessToken: string; refreshToken: string; expiresAt: Date } | null> {
+  if (!integration.refreshToken) {
+    console.error('No refresh token available for Pipedrive');
+    return null;
+  }
+
+  const clientId = process.env.PIPEDRIVE_CLIENT_ID;
+  const clientSecret = process.env.PIPEDRIVE_CLIENT_SECRET;
+
+  if (!clientId || !clientSecret) {
+    console.error('Pipedrive client credentials not configured');
+    return null;
+  }
+
+  try {
+    console.log('🔄 Refreshing Pipedrive access token...');
+    
+    const tokenResponse = await fetch('https://oauth.pipedrive.com/oauth/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Authorization': `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+      },
+      body: new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: integration.refreshToken,
+      }),
+    });
+
+    if (!tokenResponse.ok) {
+      const errorText = await tokenResponse.text();
+      console.error('Pipedrive token refresh failed:', tokenResponse.status, errorText);
+      return null;
+    }
+
+    const tokens = await tokenResponse.json();
+    const expiresAt = new Date(Date.now() + tokens.expires_in * 1000);
+    
+    console.log('✅ Pipedrive token refreshed successfully');
+    
+    if (tokenUpdateCallback) {
+      await tokenUpdateCallback(integration.id, tokens.access_token, tokens.refresh_token, expiresAt);
+    }
+
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      expiresAt,
+    };
+  } catch (error) {
+    console.error('Error refreshing Pipedrive token:', error);
+    return null;
+  }
+}
+
+export async function fetchPipedriveData(integration: IntegrationConnection) {
+  if (!integration.accessToken) {
+    throw new Error("Pipedrive access token not available");
+  }
+
+  let accessToken = integration.accessToken;
+  
+  const now = new Date();
+  const expiresAt = integration.expiresAt ? new Date(integration.expiresAt) : null;
+  const fiveMinutes = 5 * 60 * 1000;
+  
+  if (expiresAt && (now.getTime() > expiresAt.getTime() - fiveMinutes)) {
+    console.log('Pipedrive token expired or expiring soon, refreshing...');
+    const newTokens = await refreshPipedriveToken(integration);
+    if (newTokens) {
+      accessToken = newTokens.accessToken;
+    } else {
+      throw new Error('Failed to refresh Pipedrive token');
+    }
+  }
+
+  try {
+    const baseUrl = "https://api.pipedrive.com/v1";
+    const headers = {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    };
+
+    // Fetch deals
+    const dealsResponse = await fetch(`${baseUrl}/deals?limit=100`, { headers });
+    if (!dealsResponse.ok) {
+      const errorText = await dealsResponse.text();
+      console.error("Pipedrive deals fetch failed:", dealsResponse.status, errorText);
+      throw new Error(`Failed to fetch Pipedrive deals: ${dealsResponse.status}`);
+    }
+    const deals = await dealsResponse.json();
+
+    // Fetch persons (contacts)
+    const personsResponse = await fetch(`${baseUrl}/persons?limit=100`, { headers });
+    if (!personsResponse.ok) {
+      const errorText = await personsResponse.text();
+      console.error("Pipedrive persons fetch failed:", personsResponse.status, errorText);
+      throw new Error(`Failed to fetch Pipedrive persons: ${personsResponse.status}`);
+    }
+    const persons = await personsResponse.json();
+
+    // Fetch organizations
+    const orgsResponse = await fetch(`${baseUrl}/organizations?limit=100`, { headers });
+    if (!orgsResponse.ok) {
+      const errorText = await orgsResponse.text();
+      console.error("Pipedrive organizations fetch failed:", orgsResponse.status, errorText);
+      throw new Error(`Failed to fetch Pipedrive organizations: ${orgsResponse.status}`);
+    }
+    const organizations = await orgsResponse.json();
+
+    // Fetch activities
+    const activitiesResponse = await fetch(`${baseUrl}/activities?limit=100`, { headers });
+    if (!activitiesResponse.ok) {
+      const errorText = await activitiesResponse.text();
+      console.error("Pipedrive activities fetch failed:", activitiesResponse.status, errorText);
+      throw new Error(`Failed to fetch Pipedrive activities: ${activitiesResponse.status}`);
+    }
+    const activities = await activitiesResponse.json();
+
+    // Fetch leads
+    const leadsResponse = await fetch(`${baseUrl}/leads?limit=100`, { headers });
+    if (!leadsResponse.ok) {
+      const errorText = await leadsResponse.text();
+      console.error("Pipedrive leads fetch failed:", leadsResponse.status, errorText);
+      throw new Error(`Failed to fetch Pipedrive leads: ${leadsResponse.status}`);
+    }
+    const leads = await leadsResponse.json();
+
+    const dealsList = deals.data || [];
+    const personsList = persons.data || [];
+    const orgsList = organizations.data || [];
+    const activitiesList = activities.data || [];
+    const leadsList = leads.data || [];
+
+    // Calculate pipeline value
+    const totalPipelineValue = dealsList.reduce(
+      (sum: number, deal: any) => sum + (deal.value || 0),
+      0
+    );
+    const openDeals = dealsList.filter((d: any) => d.status === "open");
+    const wonDeals = dealsList.filter((d: any) => d.status === "won");
+
+    return {
+      deals: dealsList,
+      persons: personsList,
+      organizations: orgsList,
+      activities: activitiesList,
+      leads: leadsList,
+      totalPipelineValue,
+      openDealsCount: openDeals.length,
+      wonDealsCount: wonDeals.length,
+      contactCount: personsList.length,
+      organizationCount: orgsList.length,
+      leadCount: leadsList.length,
+    };
+  } catch (error) {
+    console.error("Error fetching Pipedrive data:", error);
+    throw error;
+  }
+}
+
 /**
  * Generic fetcher that dispatches to provider-specific functions
  */
@@ -1154,6 +1316,8 @@ export async function fetchIntegrationData(
       return fetchGoCardlessData(integration);
     case "freeagent":
       return fetchFreeAgentData(integration);
+    case "pipedrive":
+      return fetchPipedriveData(integration);
     default:
       throw new Error(`Unknown provider: ${provider}`);
   }

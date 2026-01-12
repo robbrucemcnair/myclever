@@ -15,6 +15,7 @@ import type { IntegrationConnection } from "@shared/schema";
 import { IntegrationPlaceholder } from "@/components/integration-placeholder";
 import { GoCardlessIcon } from "@/components/gocardless-icon";
 import { FreeAgentIcon } from "@/components/freeagent-icon";
+import { PipedriveIcon } from "@/components/pipedrive-icon";
 
 interface IntegrationConfig {
   provider: string;
@@ -26,7 +27,7 @@ interface IntegrationConfig {
 
 type Integration = IntegrationConfig;
 
-const ACTIVE_OAUTH_PROVIDERS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless", "freeagent"];
+const ACTIVE_OAUTH_PROVIDERS = ["xero", "quickbooks", "hubspot", "mailchimp", "ga4", "shopify", "google-ads", "stripe", "gocardless", "freeagent", "pipedrive"];
 
 const hasOAuth = (provider: string) => ACTIVE_OAUTH_PROVIDERS.includes(provider.toLowerCase());
 
@@ -67,7 +68,7 @@ const INTEGRATION_CATEGORIES = [
     description: "Manage customer relationships and sales data",
     integrations: [
       { provider: "hubspot", name: "HubSpot CRM", description: "CRM and sales data", icon: SiHubspot, category: "CRM & Sales" },
-      { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", category: "CRM & Sales" },
+      { provider: "pipedrive", name: "Pipedrive", description: "Sales CRM and pipeline management", icon: PipedriveIcon, category: "CRM & Sales" },
       { provider: "zoho-crm", name: "Zoho CRM", description: "Customer relationship management", category: "CRM & Sales" },
     ],
   },
