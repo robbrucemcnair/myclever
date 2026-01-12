@@ -808,7 +808,17 @@ export function registerRoutes(app: Express): Server {
       const realData: Record<string, any> = {};
       for (const integration of connectedIntegrations) {
         try {
-          const providerData = await fetchIntegrationData(integration.provider, integration);
+          // Build additional params based on provider (Shopify needs shopDomain, GA4 needs propertyId, etc.)
+          const additionalParams: Record<string, any> = {};
+          if (integration.provider === 'shopify' && integration.tenantId) {
+            additionalParams.shopDomain = `${integration.tenantId}.myshopify.com`;
+          } else if ((integration.provider === 'googleanalytics' || integration.provider === 'ga4') && integration.tenantId) {
+            additionalParams.propertyId = integration.tenantId;
+          } else if (integration.provider === 'quickbooks' && integration.tenantId) {
+            additionalParams.realmId = integration.tenantId;
+          }
+          
+          const providerData = await fetchIntegrationData(integration.provider, integration, additionalParams);
           realData[integration.provider] = providerData;
           console.log(`✅ Fetched data from ${integration.provider}:`, providerData);
         } catch (error) {
