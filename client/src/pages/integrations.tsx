@@ -6,6 +6,7 @@ import { SiXero, SiHubspot, SiQuickbooks, SiMailchimp, SiWoocommerce, SiWix, SiS
 import { PublicHeader } from "@/components/public-header";
 import { PageMeta } from "@/components/page-meta";
 import { IntegrationPlaceholder } from "@/components/integration-placeholder";
+import { GoCardlessIcon } from "@/components/gocardless-icon";
 
 type Integration = {
   provider: string;
@@ -23,7 +24,7 @@ const AVAILABLE_INTEGRATIONS: Integration[] = [
   { provider: "shopify", name: "Shopify", icon: SiShopify, status: "available" },
   { provider: "google-ads", name: "Google Ads", icon: SiGoogle, status: "available" },
   { provider: "stripe", name: "Stripe", icon: SiStripe, status: "available" },
-  { provider: "gocardless", name: "GoCardless", status: "available" },
+  { provider: "gocardless", name: "GoCardless", icon: GoCardlessIcon, status: "available" },
 ];
 
 const COMING_SOON_INTEGRATIONS: Integration[] = [

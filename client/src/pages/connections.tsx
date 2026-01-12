@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { IntegrationConnection } from "@shared/schema";
 import { IntegrationPlaceholder } from "@/components/integration-placeholder";
+import { GoCardlessIcon } from "@/components/gocardless-icon";
 
 interface IntegrationConfig {
   provider: string;
@@ -57,7 +58,7 @@ const INTEGRATION_CATEGORIES = [
     integrations: [
       { provider: "stripe", name: "Stripe", description: "Online payment processing and subscriptions", icon: SiStripe, category: "Payments" },
       { provider: "paypal", name: "PayPal", description: "Digital payments and money transfers", icon: SiPaypal, category: "Payments" },
-      { provider: "gocardless", name: "GoCardless", description: "Direct debit and recurring payments", category: "Payments" },
+      { provider: "gocardless", name: "GoCardless", description: "Direct debit and recurring payments", icon: GoCardlessIcon, category: "Payments" },
     ],
   },
   {
